@@ -1,0 +1,223 @@
+/**
+ * Autonomous Content Bot - Admin Styles
+ */
+
+.acb-admin-wrap {
+    max-width: 1200px;
+}
+
+.acb-warning-box {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-left: 4px solid #ffc107;
+    padding: 15px 20px;
+    margin: 20px 0;
+    border-radius: 4px;
+}
+
+.acb-warning-box h3 {
+    margin-top: 0;
+    color: #856404;
+}
+
+.acb-warning-box ul {
+    margin-bottom: 0;
+}
+
+.acb-content-wrapper {
+    display: flex;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.acb-main-content {
+    flex: 1;
+    background: #fff;
+    padding: 20px;
+    border: 1px solid #ccd0d4;
+    border-radius: 4px;
+}
+
+.acb-sidebar {
+    width: 300px;
+    flex-shrink: 0;
+}
+
+.acb-sidebar-box {
+    background: #fff;
+    padding: 15px 20px;
+    border: 1px solid #ccd0d4;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.acb-sidebar-box h3 {
+    margin-top: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.acb-sidebar-box p {
+    margin-bottom: 15px;
+}
+
+.acb-status-message {
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 4px;
+    display: none;
+}
+
+.acb-status-message.success {
+    display: block;
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+    color: #155724;
+}
+
+.acb-status-message.error {
+    display: block;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    color: #721c24;
+}
+
+.acb-status-message.loading {
+    display: block;
+    background: #cce5ff;
+    border: 1px solid #b8daff;
+    color: #004085;
+}
+
+.acb-status-message.loading::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    border: 2px solid #004085;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: acb-spin 1s linear infinite;
+    vertical-align: middle;
+}
+
+@keyframes acb-spin {
+    to { transform: rotate(360deg); }
+}
+
+.acb-status-message a {
+    color: inherit;
+    font-weight: 600;
+}
+
+.acb-api-key {
+    font-family: monospace;
+}
+
+.acb-toggle-visibility {
+    margin-left: 5px !important;
+}
+
+/* Tab Navigation */
+.acb-tabs-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    border-bottom: 2px solid #2271b1;
+    margin-bottom: 20px;
+}
+
+.acb-tab-link {
+    padding: 10px 16px;
+    text-decoration: none;
+    color: #50575e;
+    font-weight: 500;
+    border: 1px solid transparent;
+    border-bottom: none;
+    margin-bottom: -2px;
+    background: transparent;
+    border-radius: 4px 4px 0 0;
+    transition: background 0.2s, color 0.2s;
+}
+
+.acb-tab-link:hover {
+    background: #f0f0f1;
+    color: #2271b1;
+}
+
+.acb-tab-link.active {
+    background: #fff;
+    color: #1d2327;
+    border-color: #2271b1 #2271b1 #fff;
+    font-weight: 600;
+}
+
+.acb-tab-content {
+    display: none;
+}
+
+.acb-tab-content.active {
+    display: block;
+}
+
+/* Form Sections */
+.form-table th {
+    width: 250px;
+}
+
+.form-table td .description {
+    display: block;
+    margin-top: 5px;
+    color: #666;
+    font-style: italic;
+}
+
+/* Logs Page */
+.acb-logs-container {
+    background: #1e1e1e;
+    border-radius: 4px;
+    margin-top: 20px;
+    overflow: hidden;
+}
+
+.acb-logs {
+    padding: 20px;
+    margin: 0;
+    color: #d4d4d4;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    max-height: 600px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.acb-logs-actions {
+    margin-bottom: 15px;
+}
+
+/* Responsive */
+@media screen and (max-width: 960px) {
+    .acb-content-wrapper {
+        flex-direction: column;
+    }
+
+    .acb-sidebar {
+        width: 100%;
+    }
+}
+
+/* Settings sections styling */
+h2.title {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+
+h2.title:first-of-type {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}

@@ -1,0 +1,537 @@
+<?php
+/**
+ * Content Gap Analyzer
+ *
+ * Identifies content gaps by analyzing existing site content and suggesting
+ * new topics with rationale and internal linking opportunities.
+ *
+ * @package Autonomous_Content_Bot
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+/**
+ * Class ACB_Content_Gap_Analyzer
+ */
+class ACB_Content_Gap_Analyzer {
+
+    /**
+     * Cache key for gap suggestions.
+     */
+    const CACHE_KEY = 'acb_content_gap_suggestions';
+
+    /**
+     * Cache duration (24 hours).
+     */
+    const CACHE_DURATION = DAY_IN_SECONDS;
+
+    /**
+     * GSC queries option key.
+     */
+    const GSC_QUERIES_KEY = 'acb_gsc_imported_queries';
+
+    /**
+     * Get content gap suggestions (cached).
+     *
+     * @param bool $force_refresh Force regeneration.
+     * @return array Gap suggestions.
+     */
+    public static function get_suggestions( bool $force_refresh = false ): array {
+        if ( ! $force_refresh ) {
+            $cached = get_transient( self::CACHE_KEY );
+            if ( false !== $cached ) {
+                return $cached;
+            }
+        }
+
+        $suggestions = self::analyze_content_gaps();
+        set_transient( self::CACHE_KEY, $suggestions, self::CACHE_DURATION );
+
+        return $suggestions;
+    }
+
+    /**
+     * Analyze content gaps.
+     *
+     * @return array Analysis results.
+     */
+    private static function analyze_content_gaps(): array {
+        $site_data = self::gather_site_data();
+        $gsc_queries = self::get_gsc_queries();
+
+        // Try LLM-based analysis first
+        $llm_suggestions = self::generate_llm_suggestions( $site_data, $gsc_queries );
+
+        if ( ! empty( $llm_suggestions ) ) {
+            return array(
+                'method'      => 'llm',
+                'generated'   => current_time( 'mysql' ),
+                'suggestions' => $llm_suggestions,
+                'site_stats'  => $site_data['stats'],
+            );
+        }
+
+        // Fallback to rule-based analysis
+        $rule_suggestions = self::generate_rule_based_suggestions( $site_data, $gsc_queries );
+
+        return array(
+            'method'      => 'rule_based',
+            'generated'   => current_time( 'mysql' ),
+            'suggestions' => $rule_suggestions,
+            'site_stats'  => $site_data['stats'],
+        );
+    }
+
+    /**
+     * Gather site content data.
+     *
+     * @return array Site data.
+     */
+    private static function gather_site_data(): array {
+        global $wpdb;
+
+        // Get all published posts/pages
+        $posts = $wpdb->get_results(
+            "SELECT ID, post_title, post_type, post_date
+             FROM {$wpdb->posts}
+             WHERE post_type IN ('post', 'page')
+             AND post_status = 'publish'
+             ORDER BY post_date DESC
+             LIMIT 200"
+        );
+
+        $titles = array();
+        $post_ids = array();
+        foreach ( $posts as $post ) {
+            $titles[] = $post->post_title;
+            $post_ids[] = $post->ID;
+        }
+
+        // Get categories
+        $categories = get_categories( array(
+            'hide_empty' => false,
+            'number'     => 50,
+        ) );
+        $category_data = array();
+        foreach ( $categories as $cat ) {
+            $category_data[] = array(
+                'name'  => $cat->name,
+                'slug'  => $cat->slug,
+                'count' => $cat->count,
+            );
+        }
+
+        // Get tags
+        $tags = get_tags( array(
+            'hide_empty' => false,
+            'number'     => 100,
+            'orderby'    => 'count',
+            'order'      => 'DESC',
+        ) );
+        $tag_data = array();
+        foreach ( $tags as $tag ) {
+            $tag_data[] = array(
+                'name'  => $tag->name,
+                'slug'  => $tag->slug,
+                'count' => $tag->count,
+            );
+        }
+
+        // Get cornerstone pages
+        $aeo_options = get_option( 'acb_aeo_settings', array() );
+        $cornerstone_ids = $aeo_options['cornerstone_pages'] ?? array();
+        $cornerstone_pages = array();
+        foreach ( $cornerstone_ids as $id ) {
+            $page = get_post( $id );
+            if ( $page ) {
+                $cornerstone_pages[] = array(
+                    'id'    => $id,
+                    'title' => $page->post_title,
+                    'url'   => get_permalink( $id ),
+                );
+            }
+        }
+
+        // Calculate stats
+        $posts_this_month = $wpdb->get_var( $wpdb->prepare(
+            "SELECT COUNT(*) FROM {$wpdb->posts}
+             WHERE post_type = 'post' AND post_status = 'publish'
+             AND post_date >= %s",
+            date( 'Y-m-01 00:00:00' )
+        ) );
+
+        $categories_with_few_posts = array_filter( $category_data, function( $c ) {
+            return $c['count'] > 0 && $c['count'] < 3;
+        } );
+
+        return array(
+            'titles'           => $titles,
+            'categories'       => $category_data,
+            'tags'             => $tag_data,
+            'cornerstone'      => $cornerstone_pages,
+            'stats'            => array(
+                'total_posts'           => count( $posts ),
+                'total_categories'      => count( $categories ),
+                'total_tags'            => count( $tags ),
+                'posts_this_month'      => (int) $posts_this_month,
+                'sparse_categories'     => count( $categories_with_few_posts ),
+                'cornerstone_count'     => count( $cornerstone_pages ),
+            ),
+        );
+    }
+
+    /**
+     * Get imported GSC queries.
+     *
+     * @return array GSC queries.
+     */
+    public static function get_gsc_queries(): array {
+        return get_option( self::GSC_QUERIES_KEY, array() );
+    }
+
+    /**
+     * Import GSC queries from text.
+     *
+     * @param string $text Raw text (one query per line or CSV).
+     * @return int Number of queries imported.
+     */
+    public static function import_gsc_queries( string $text ): int {
+        $lines = preg_split( '/[\r\n]+/', trim( $text ) );
+        $queries = array();
+
+        foreach ( $lines as $line ) {
+            $line = trim( $line );
+            if ( empty( $line ) ) {
+                continue;
+            }
+
+            // Handle CSV format (query, clicks, impressions, ctr, position)
+            if ( strpos( $line, ',' ) !== false ) {
+                $parts = str_getcsv( $line );
+                $query = trim( $parts[0] ?? '' );
+                $clicks = isset( $parts[1] ) ? (int) $parts[1] : 0;
+                $impressions = isset( $parts[2] ) ? (int) $parts[2] : 0;
+            } else {
+                $query = $line;
+                $clicks = 0;
+                $impressions = 0;
+            }
+
+            if ( ! empty( $query ) && strlen( $query ) > 2 ) {
+                $queries[] = array(
+                    'query'       => sanitize_text_field( $query ),
+                    'clicks'      => $clicks,
+                    'impressions' => $impressions,
+                );
+            }
+        }
+
+        // Keep only top 100 queries
+        $queries = array_slice( $queries, 0, 100 );
+
+        update_option( self::GSC_QUERIES_KEY, $queries );
+
+        // Clear cache to regenerate with new queries
+        delete_transient( self::CACHE_KEY );
+
+        return count( $queries );
+    }
+
+    /**
+     * Clear imported GSC queries.
+     */
+    public static function clear_gsc_queries(): void {
+        delete_option( self::GSC_QUERIES_KEY );
+        delete_transient( self::CACHE_KEY );
+    }
+
+    /**
+     * Generate suggestions using LLM.
+     *
+     * @param array $site_data  Site data.
+     * @param array $gsc_queries GSC queries.
+     * @return array|null Suggestions or null on failure.
+     */
+    private static function generate_llm_suggestions( array $site_data, array $gsc_queries ): ?array {
+        // Check if LLM is available
+        $acb_options = get_option( 'acb_settings', array() );
+        if ( empty( $acb_options['primary_llm'] ) ) {
+            return null;
+        }
+
+        try {
+            $llm_client = new ACB_LLM_Client( $acb_options );
+            $llm_client->use_model( 'speed' );
+
+            $system_prompt = self::build_system_prompt();
+            $user_prompt = self::build_user_prompt( $site_data, $gsc_queries );
+
+            $response = $llm_client->call( $system_prompt, $user_prompt );
+            $content = $response['content'] ?? '';
+
+            return self::parse_llm_response( $content, $site_data );
+
+        } catch ( Exception $e ) {
+            acb_log( 'warning', 'Content gap LLM analysis failed: ' . $e->getMessage() );
+            return null;
+        }
+    }
+
+    /**
+     * Build system prompt.
+     *
+     * @return string System prompt.
+     */
+    private static function build_system_prompt(): string {
+        return <<<'PROMPT'
+You are a content strategist analyzing a website to identify content gaps. Based on the existing content, categories, and search queries, suggest new topics that would:
+
+1. Fill gaps in topic coverage
+2. Answer user questions not currently addressed
+3. Strengthen internal linking opportunities
+4. Target underserved categories
+
+Output JSON array of 5-8 suggestions:
+[
+  {
+    "topic": "Suggested article topic/title",
+    "rationale": "Why this topic is needed (1-2 sentences)",
+    "target_category": "Best category for this content",
+    "link_from": ["Existing page title that should link TO this new content"],
+    "link_to": ["Existing page title this new content should link TO"],
+    "priority": "high|medium|low",
+    "type": "gap|question|expansion|cluster"
+  }
+]
+
+Types:
+- gap: Missing topic in a category
+- question: Answers a search query
+- expansion: Expands on existing popular content
+- cluster: Creates topic cluster around cornerstone
+
+Return ONLY valid JSON array.
+PROMPT;
+    }
+
+    /**
+     * Build user prompt.
+     *
+     * @param array $site_data   Site data.
+     * @param array $gsc_queries GSC queries.
+     * @return string User prompt.
+     */
+    private static function build_user_prompt( array $site_data, array $gsc_queries ): string {
+        $prompt = "## Existing Content (recent titles)\n";
+        $prompt .= implode( "\n", array_slice( $site_data['titles'], 0, 30 ) ) . "\n\n";
+
+        $prompt .= "## Categories (name: post count)\n";
+        foreach ( array_slice( $site_data['categories'], 0, 15 ) as $cat ) {
+            $prompt .= "- {$cat['name']}: {$cat['count']} posts\n";
+        }
+        $prompt .= "\n";
+
+        if ( ! empty( $site_data['tags'] ) ) {
+            $prompt .= "## Popular Tags\n";
+            $top_tags = array_slice( $site_data['tags'], 0, 20 );
+            $prompt .= implode( ', ', array_column( $top_tags, 'name' ) ) . "\n\n";
+        }
+
+        if ( ! empty( $site_data['cornerstone'] ) ) {
+            $prompt .= "## Cornerstone Pages (priority for linking)\n";
+            foreach ( $site_data['cornerstone'] as $page ) {
+                $prompt .= "- {$page['title']}\n";
+            }
+            $prompt .= "\n";
+        }
+
+        if ( ! empty( $gsc_queries ) ) {
+            $prompt .= "## Search Queries Users Are Finding This Site With\n";
+            foreach ( array_slice( $gsc_queries, 0, 25 ) as $q ) {
+                $prompt .= "- {$q['query']}";
+                if ( $q['impressions'] > 0 ) {
+                    $prompt .= " ({$q['impressions']} impressions)";
+                }
+                $prompt .= "\n";
+            }
+            $prompt .= "\n";
+        }
+
+        $prompt .= "Analyze and suggest 5-8 new content topics. Return JSON array only.";
+
+        return $prompt;
+    }
+
+    /**
+     * Parse LLM response.
+     *
+     * @param string $response  LLM response.
+     * @param array  $site_data Site data for enrichment.
+     * @return array|null Parsed suggestions.
+     */
+    private static function parse_llm_response( string $response, array $site_data ): ?array {
+        // Remove markdown code blocks
+        if ( preg_match( '/```(?:json)?\s*([\s\S]*?)\s*```/', $response, $matches ) ) {
+            $response = $matches[1];
+        }
+
+        // Extract JSON array
+        if ( preg_match( '/\[[\s\S]*\]/', $response, $matches ) ) {
+            $response = $matches[0];
+        }
+
+        $suggestions = json_decode( $response, true );
+
+        if ( json_last_error() !== JSON_ERROR_NONE || ! is_array( $suggestions ) ) {
+            return null;
+        }
+
+        // Validate and enrich suggestions
+        $valid = array();
+        foreach ( $suggestions as $s ) {
+            if ( empty( $s['topic'] ) ) {
+                continue;
+            }
+
+            $valid[] = array(
+                'topic'           => sanitize_text_field( $s['topic'] ),
+                'rationale'       => sanitize_text_field( $s['rationale'] ?? '' ),
+                'target_category' => sanitize_text_field( $s['target_category'] ?? '' ),
+                'link_from'       => array_map( 'sanitize_text_field', (array) ( $s['link_from'] ?? array() ) ),
+                'link_to'         => array_map( 'sanitize_text_field', (array) ( $s['link_to'] ?? array() ) ),
+                'priority'        => in_array( $s['priority'] ?? '', array( 'high', 'medium', 'low' ), true ) ? $s['priority'] : 'medium',
+                'type'            => in_array( $s['type'] ?? '', array( 'gap', 'question', 'expansion', 'cluster' ), true ) ? $s['type'] : 'gap',
+            );
+        }
+
+        return $valid;
+    }
+
+    /**
+     * Generate rule-based suggestions (fallback).
+     *
+     * @param array $site_data   Site data.
+     * @param array $gsc_queries GSC queries.
+     * @return array Suggestions.
+     */
+    private static function generate_rule_based_suggestions( array $site_data, array $gsc_queries ): array {
+        $suggestions = array();
+
+        // 1. Find sparse categories (have posts but few)
+        foreach ( $site_data['categories'] as $cat ) {
+            if ( $cat['count'] > 0 && $cat['count'] < 3 ) {
+                $suggestions[] = array(
+                    'topic'           => sprintf( 'Expand content in "%s" category', $cat['name'] ),
+                    'rationale'       => sprintf( 'Category "%s" has only %d post(s). Adding more content strengthens topic authority.', $cat['name'], $cat['count'] ),
+                    'target_category' => $cat['name'],
+                    'link_from'       => array(),
+                    'link_to'         => array(),
+                    'priority'        => 'medium',
+                    'type'            => 'gap',
+                );
+            }
+        }
+
+        // 2. Find question-based queries from GSC
+        foreach ( $gsc_queries as $q ) {
+            $query = strtolower( $q['query'] );
+            if ( preg_match( '/^(how|what|why|when|where|can|do|does|is|are|should)\b/i', $query ) ) {
+                // Check if this question is already covered
+                $covered = false;
+                foreach ( $site_data['titles'] as $title ) {
+                    similar_text( strtolower( $title ), $query, $percent );
+                    if ( $percent > 60 ) {
+                        $covered = true;
+                        break;
+                    }
+                }
+
+                if ( ! $covered ) {
+                    $suggestions[] = array(
+                        'topic'           => ucfirst( $q['query'] ),
+                        'rationale'       => 'Users are searching for this question but no dedicated content exists.',
+                        'target_category' => '',
+                        'link_from'       => array(),
+                        'link_to'         => array(),
+                        'priority'        => $q['impressions'] > 100 ? 'high' : 'medium',
+                        'type'            => 'question',
+                    );
+                }
+            }
+        }
+
+        // 3. Suggest cornerstone cluster content
+        foreach ( $site_data['cornerstone'] as $page ) {
+            $suggestions[] = array(
+                'topic'           => sprintf( 'Supporting article for "%s"', $page['title'] ),
+                'rationale'       => 'Create supporting content that links to and from this cornerstone page.',
+                'target_category' => '',
+                'link_from'       => array(),
+                'link_to'         => array( $page['title'] ),
+                'priority'        => 'high',
+                'type'            => 'cluster',
+            );
+        }
+
+        // 4. Suggest FAQ roundup if enough posts exist
+        if ( count( $site_data['titles'] ) > 20 ) {
+            $suggestions[] = array(
+                'topic'           => 'Frequently Asked Questions About [Your Main Topic]',
+                'rationale'       => 'Consolidate common questions into a comprehensive FAQ page for better featured snippet capture.',
+                'target_category' => '',
+                'link_from'       => array(),
+                'link_to'         => array(),
+                'priority'        => 'medium',
+                'type'            => 'expansion',
+            );
+        }
+
+        // Limit to 8 suggestions
+        return array_slice( $suggestions, 0, 8 );
+    }
+
+    /**
+     * Clear cached suggestions.
+     */
+    public static function clear_cache(): void {
+        delete_transient( self::CACHE_KEY );
+    }
+
+    /**
+     * Get suggestion type label.
+     *
+     * @param string $type Type key.
+     * @return string Label.
+     */
+    public static function get_type_label( string $type ): string {
+        $labels = array(
+            'gap'       => __( 'Content Gap', 'autonomous-content-bot' ),
+            'question'  => __( 'User Question', 'autonomous-content-bot' ),
+            'expansion' => __( 'Content Expansion', 'autonomous-content-bot' ),
+            'cluster'   => __( 'Topic Cluster', 'autonomous-content-bot' ),
+        );
+        return $labels[ $type ] ?? ucfirst( $type );
+    }
+
+    /**
+     * Get priority badge HTML.
+     *
+     * @param string $priority Priority level.
+     * @return string HTML badge.
+     */
+    public static function get_priority_badge( string $priority ): string {
+        $colors = array(
+            'high'   => '#d63638',
+            'medium' => '#dba617',
+            'low'    => '#50575e',
+        );
+        $color = $colors[ $priority ] ?? '#50575e';
+        return sprintf(
+            '<span style="background: %s; color: #fff; padding: 2px 8px; border-radius: 3px; font-size: 11px;">%s</span>',
+            $color,
+            esc_html( ucfirst( $priority ) )
+        );
+    }
+}

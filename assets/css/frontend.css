@@ -1,0 +1,134 @@
+/**
+ * Autonomous Content Bot - Frontend Styles
+ * Styles for generated article content elements
+ */
+
+/* Call-out boxes base styles */
+.acb-callout {
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    border-radius: 8px;
+    border-left: 4px solid;
+    background-color: #f8f9fa;
+}
+
+.acb-callout p {
+    margin: 0;
+}
+
+.acb-callout p:not(:last-child) {
+    margin-bottom: 0.75rem;
+}
+
+/* Info call-out (Key Takeaways) */
+.acb-callout-info {
+    background-color: #e7f3ff;
+    border-left-color: #0066cc;
+}
+
+.acb-callout-info strong:first-child {
+    color: #0066cc;
+}
+
+/* Tip call-out (Pro Tips) */
+.acb-callout-tip {
+    background-color: #e6f7ee;
+    border-left-color: #00875a;
+}
+
+.acb-callout-tip strong:first-child {
+    color: #00875a;
+}
+
+/* Warning call-out */
+.acb-callout-warning {
+    background-color: #fff8e6;
+    border-left-color: #ff9800;
+}
+
+.acb-callout-warning strong:first-child {
+    color: #e65100;
+}
+
+/* Highlight box for statistics/facts */
+.acb-highlight-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #ffffff;
+    padding: 2rem;
+    margin: 2rem 0;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.acb-highlight-box p {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.5;
+}
+
+.acb-highlight-box strong {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+/* Image attribution styling */
+.wp-block-image figcaption a {
+    color: #666;
+    text-decoration: none;
+}
+
+.wp-block-image figcaption a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 768px) {
+    .acb-callout {
+        padding: 1rem;
+        margin: 1rem 0;
+    }
+
+    .acb-highlight-box {
+        padding: 1.5rem;
+    }
+
+    .acb-highlight-box strong {
+        font-size: 1.5rem;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .acb-callout {
+        background-color: #1a1a2e;
+    }
+
+    .acb-callout-info {
+        background-color: #0d1b2a;
+        border-left-color: #4da6ff;
+    }
+
+    .acb-callout-info strong:first-child {
+        color: #4da6ff;
+    }
+
+    .acb-callout-tip {
+        background-color: #0d2818;
+        border-left-color: #00cc7a;
+    }
+
+    .acb-callout-tip strong:first-child {
+        color: #00cc7a;
+    }
+
+    .acb-callout-warning {
+        background-color: #2d1f00;
+        border-left-color: #ffb74d;
+    }
+
+    .acb-callout-warning strong:first-child {
+        color: #ffb74d;
+    }
+}
