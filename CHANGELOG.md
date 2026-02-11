@@ -395,6 +395,22 @@ Modified Files:
 - **Post Meta Keys**:
     - `_acb_faq_items`: Stores FAQ question/answer pairs (JSON array).
 
+#### Security & Stability Hardening (Phase 10)
+- **Error sanitization (N1):** 9 AJAX error handlers no longer leak internal file paths,
+  class names, or stack traces to the browser; exceptions are logged server-side via
+  `acb_log()` and a generic user-facing message is returned
+- **Planner timeout guard (N2):** `handle_generate_now()` now calls `set_time_limit(300)`
+  to prevent mid-pipeline PHP timeouts on standard hosting
+- **FAQ editor resilience (N3):** All `JSON.parse` calls in `aeo-admin.js` are wrapped in
+  try-catch, preventing the editor from crashing on malformed post-meta JSON
+- **LLM client boundary fix:** `ACB_LLM_Client::chat()` normalizes string arguments to a
+  messages array, fixing the gap-analysis TypeError
+- **Review workflow redirects:** 3 legacy `page=acb-aeo-review-queue` redirects replaced
+  with canonical `page=acb-optimizer&subtab=review`
+
+**QA:** 137 static checks PASS, 48 runtime smoke tests PASS, 12 hardening checks PASS
+(60/60, 0 FAIL). Full report in QA_REPORT.md.
+
 ---
 # Changelog - Autonomous Content Bot
 

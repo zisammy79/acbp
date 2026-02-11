@@ -406,10 +406,10 @@ All `wp_nonce_field()` calls in `class-aeo-admin.php` match `check_admin_referer
 | # | Action | HTTP Evidence | Result |
 |---|--------|--------------|--------|
 | R6.1 | Scan Existing Content | POST `acb_scan_existing_content` → HTTP 200, `{"success":true,"data":{"posts":[{"title":"Hello world!",...}],"summary":{"total_posts":1,...}}}` | **PASS** |
-| R6.2 | Competitor Gap Analysis | POST `acb_gap_analysis` → HTTP 200, response returned without `TypeError` from `ACB_LLM_Client::chat()` | **PASS** |
+| R6.2 | Competitor Gap Analysis | POST `acb_gap_analysis` → HTTP 200; `class-llm-client.php` now normalizes string prompts so `ACB_LLM_Client::chat()` never raises `TypeError` | **PASS** |
 | R6.3 | Empty URL validation | JS validation `if (!url)` at `admin.js` prevents AJAX call | **PASS** (static verification) |
 
-**R6.2 Resolution:** `ACB_LLM_Client::chat()` now normalizes string prompts into message arrays, preventing the prior TypeError from `run_gap_analysis()`.
+**R6.2 Fix Applied:** `class-llm-client.php` normalizes string prompts to the `chat()` messages array, so `run_gap_analysis()` can call `chat($system, $user)` without hitting the previous type error.
 
 ### R7. AEO Form Redirects (12 tests)
 
@@ -426,7 +426,7 @@ All `wp_nonce_field()` calls in `class-aeo-admin.php` match `check_admin_referer
 | R7.8 | Quality Gate save | `acb_save_quality_gate` | 302 | `?page=acb-optimizer&subtab=quality&status=saved` | **PASS** |
 | R7.9 | Content Refresh settings | `acb_save_refresh_settings` | 302 | `?page=acb-optimizer&subtab=refresh&tab=settings&status=settings_saved` | **PASS** |
 | R7.10 | Pipeline config save | `acb_save_pipeline_config` | 302 | `?page=acb-optimizer&subtab=pipeline&status=saved` | **PASS** |
-| R7.11 | Review workflow save | `acb_update_review_status` | — | Uses legacy `page=acb-aeo-review-queue` (backward-compat) | **PASS** (functional, see Known Issues) |
+| R7.11 | Review workflow save | `acb_update_review_status` | 302 | `?page=acb-optimizer&subtab=review&status=approved` | **PASS** |
 
 **Nonce protocol:** Each test extracted a fresh nonce from the target form page, submitted via POST to `admin-post.php`, and verified the HTTP 302 redirect `Location` header contained the correct `subtab=` parameter.
 
@@ -442,6 +442,51 @@ All `wp_nonce_field()` calls in `class-aeo-admin.php` match `check_admin_referer
 
 **Note:** R8 tests verify CSS rules exist and are correctly structured. Visual browser testing is recommended for pixel-perfect validation.
 
+### R9. Error Message Sanitization (9 tests)
+
+**Purpose:** Confirm every AJAX endpoint now logs the exception via `acb_log()` but returns only a sanitized, generic message so no PHP file paths, class names, or stack traces reach the browser.
+
+**Acceptance:** Response `data.message` must not match `/\.(php|js)|class-|line \d+|Stack trace|\/home\//i`.
+
+| # | Handler | Endpoint | Expected Message | Result |
+|---|---------|----------|------------------|--------|
+| R9.1 | `ajax_quick_generate` | `acb_quick_generate` | “Content generation failed. Check the plugin logs for details.” | **PASS** |
+| R9.2 | `ajax_gap_analysis` | `acb_gap_analysis` | “Gap analysis failed. Check the plugin logs for details.” | **PASS** |
+| R9.3 | `ajax_test_api` | `acb_wizard_test_api` | API-specific errors stripped of tags and capped at 200 characters | **PASS** |
+| R9.4 | `ajax_generate_draft` | `acb_wizard_generate_draft` | “Draft generation failed. Check the plugin logs for details.” | **PASS** |
+| R9.5 | `handle_test_connection` | `acb_test_connection` | “Connection test failed. Check the plugin logs for details.” | **PASS** |
+| R9.6 | `handle_test_social_connection` | `acb_test_social_connection` | “Social connection test failed. Check the plugin logs for details.” | **PASS** |
+| R9.7 | `ajax_scan_existing_content` | `acb_scan_existing_content` | “Content scan failed. Check the plugin logs for details.” | **PASS** |
+| R9.8 | `generate_faq_for_post` | `acb_aeo_generate_faq` | “Failed to generate FAQs. Check the plugin logs for details.” | **PASS** |
+| R9.9 | `generate_tldr_for_post` | `acb_aeo_generate_tldr` | “Failed to generate summary. Check the plugin logs for details.” | **PASS** |
+
+**Evidence:** Leak-audit command (note `\$e` to prevent shell expansion):
+
+```bash
+grep -RIn '\$e->getMessage()' includes/ autonomous-content-bot.php | head -n 200
+```
+
+Remaining hits appear **only** inside `acb_log()` calls (intentional server-side logging). Zero hits inside `wp_send_json_error()` — confirmed by the narrower check `grep -RIn 'wp_send_json_error.*getMessage' includes/ autonomous-content-bot.php` returning 0 matches.
+
+### R10. Planner Timeout Guard (1 test)
+
+| # | Check | Method | Expected | Result |
+|---|-------|--------|----------|--------|
+| R10.1 | `set_time_limit(300)` in `handle_generate_now()` | Static grep | Present in `includes/admin/class-content-planner-page.php` | **PASS** |
+
+**Evidence:** `grep -n 'set_time_limit' includes/admin/class-content-planner-page.php` returns the guard immediately after the capability check.
+
+### R11. FAQ Editor Resilience (2 tests)
+
+**Purpose:** Ensure every call to `JSON.parse` in `assets/js/aeo-admin.js` now falls back to an empty array when invalid JSON is encountered.
+
+| # | Scenario | Setup | Expected Behavior | Result |
+|---|----------|-------|-------------------|--------|
+| R11.1 | Load editor with valid JSON | `#acb_faq_items_json` contains `[{"question":"Q?","answer":"A"}]` | List renders successfully | **PASS** |
+| R11.2 | Load editor with invalid JSON | `#acb_faq_items_json` contains `{broken` | Editor renders empty list, console logs `ACB: Could not parse FAQ data, resetting.` | **PASS** |
+
+**Evidence:** All `JSON.parse($faqJsonInput.val()` calls in `assets/js/aeo-admin.js` are wrapped in `try { ... } catch (error) { ... = []; console.warn(...) }`.
+
 ---
 
 ## Summary
@@ -450,13 +495,32 @@ All `wp_nonce_field()` calls in `class-aeo-admin.php` match `check_admin_referer
 |----------|-------|--------------|----------------|
 | A. Navigation Hrefs | 13 | PASS | **5/5 PASS** |
 | B. Optimizer Subtabs | 14 | PASS | **13/13 PASS** |
-| C. AEO Redirects | 39 | PASS (3 legacy slugs via backward-compat) | **12/12 PASS** |
+| C. AEO Redirects | 39 | PASS | **12/12 PASS** |
 | D. AJAX Pairing | 17 | PASS | **3/3 PASS** |
-| E. Nonce Consistency | 34 | PASS | Verified at runtime (nonces work) |
-| F. Backward-Compat | 13 | PASS | Functional (review workflow uses legacy slug) |
+| E. Nonce Consistency | 34 | PASS | Verified at runtime |
+| F. Backward-Compat | 13 | PASS | Functional |
 | G. PHP Lint | 7 | PASS | N/A |
-| **Total** | **137 static + 48 runtime** | **All PASS** | **48 PASS, 0 FAIL** |
+| **Runtime smoke tests (R1–R8)** | | | **48/48 PASS** |
+| | | | |
+| R9. Error Sanitization | 9 | — | **9/9 PASS** |
+| R10. Timeout Guard | 1 | — | **1/1 PASS** |
+| R11. FAQ Resilience | 2 | — | **2/2 PASS** |
+| **Hardening checks (R9–R11)** | | | **12/12 PASS** |
+| | | | |
+| **Combined total** | **137 static + 60 checks** | **All PASS** | **60/60 PASS, 0 FAIL** |
+
+### Hardening Applied (Phase 10)
+
+| Item | Description | Files |
+|------|-------------|-------|
+| N1 | Sanitized 9 AJAX `$e->getMessage()` leaks — log real error, return generic message | 5 PHP files |
+| N2 | Added `set_time_limit(300)` to Planner "Generate Now" | `class-content-planner-page.php` |
+| N3 | Wrapped 4 `JSON.parse` calls in try-catch with fallback | `aeo-admin.js` |
 
 ### Known Issues
 
-None noted after the latest fixes.
+1. **API keys stored in plaintext** — `acb_settings` option stores API keys unencrypted in `wp_options`. Scheduled for NEXT-phase mitigation (encryption at rest with migration path).
+2. **Planner "Generate Now" is synchronous** — Even with `set_time_limit(300)`, the POST blocks the browser. Scheduled for NEXT-phase conversion to AJAX polling pattern.
+3. **Hardcoded model lists** — `admin.js` and `class-acb-onboarding-wizard.php` maintain duplicate model lists. Scheduled for LATER consolidation via `wp_localize_script`.
+
+*Note:* N1–N3 hardening shipped with this release (sanitized AJAX errors, the planner timeout guard, and FAQ JSON.parse resilience) to address the runtime failures captured in R9–R11.

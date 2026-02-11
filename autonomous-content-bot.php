@@ -3,7 +3,7 @@
  * Plugin Name: Autonomous Content Bot
  * Plugin URI: https://example.com/autonomous-content-bot
  * Description: An AI-powered content generation plugin that analyzes existing content, generates new articles using LLMs, creates images, and publishes drafts automatically. Now with Content Planning, Schema Markup, and Performance-Based Re-optimization.
- * Version: 1.1.0
+ * Version: 2.0.0
  * Author: Autonomous Content Bot Team
  * Author URI: https://example.com
  * License: GPL v2 or later
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants
-define( 'ACB_VERSION', '1.1.0' );
+define( 'ACB_VERSION', '2.0.0' );
 define( 'ACB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'ACB_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -168,6 +168,15 @@ final class Autonomous_Content_Bot {
         require_once ACB_PLUGIN_DIR . 'includes/class-schema-generator.php';
         error_log('ACB: Loaded includes/class-schema-generator.php');
 
+        // Load TOC Agent
+        require_once ACB_PLUGIN_DIR . 'includes/agents/class-table-of-contents-agent.php';
+
+        // Load Onboarding Wizard
+        require_once ACB_PLUGIN_DIR . 'includes/admin/class-acb-onboarding-wizard.php';
+
+        // Load Content Cockpit
+        require_once ACB_PLUGIN_DIR . 'includes/admin/class-acb-content-cockpit.php';
+
         // Load AEO Module
         error_log('ACB: Loading includes/aeo/class-aeo-module.php');
         require_once ACB_PLUGIN_DIR . 'includes/aeo/class-aeo-module.php';
@@ -204,6 +213,12 @@ final class Autonomous_Content_Bot {
         
         // Initialize AEO Module
         add_action( 'init', array( 'ACB_AEO_Module', 'instance' ) );
+
+        // Initialize Onboarding Wizard
+        add_action( 'init', array( 'ACB_Onboarding_Wizard', 'instance' ) );
+
+        // Initialize Content Cockpit
+        add_action( 'init', array( 'ACB_Content_Cockpit', 'instance' ) );
     }
 
     /**
@@ -298,20 +313,73 @@ final class Autonomous_Content_Bot {
 
     /**
      * Add admin menu
+     * Content AI is the unified top-level page with tabbed navigation
      */
     public function add_admin_menu() {
+        // Main menu page - Content AI (unified hub)
         add_menu_page(
-            __( 'Autonomous Content Bot', 'autonomous-content-bot' ),
-            __( 'Content Bot', 'autonomous-content-bot' ),
+            __( 'Content AI', 'autonomous-content-bot' ),
+            __( 'Content AI', 'autonomous-content-bot' ),
             'manage_options',
-            'autonomous-content-bot',
-            array( $this, 'render_admin_page' ),
-            'dashicons-format-aside',
+            'acb-cockpit',
+            array( 'ACB_Content_Cockpit', 'render_page' ),
+            'dashicons-robot',
             30
         );
 
+        // Submenu: Dashboard (duplicate of main for cleaner navigation)
         add_submenu_page(
-            'autonomous-content-bot',
+            'acb-cockpit',
+            __( 'Dashboard', 'autonomous-content-bot' ),
+            __( 'Dashboard', 'autonomous-content-bot' ),
+            'manage_options',
+            'acb-cockpit',
+            array( 'ACB_Content_Cockpit', 'render_page' )
+        );
+
+        // Submenu: Optimizer (AEO pages rendered via tabs)
+        add_submenu_page(
+            'acb-cockpit',
+            __( 'Optimizer', 'autonomous-content-bot' ),
+            __( 'Optimizer', 'autonomous-content-bot' ),
+            'manage_options',
+            'acb-optimizer',
+            array( 'ACB_Content_Cockpit', 'render_optimizer_page' )
+        );
+
+        // Submenu: Planner
+        add_submenu_page(
+            'acb-cockpit',
+            __( 'Planner', 'autonomous-content-bot' ),
+            __( 'Planner', 'autonomous-content-bot' ),
+            'manage_options',
+            'acb-planner',
+            array( 'ACB_Content_Cockpit', 'render_planner_page' )
+        );
+
+        // Submenu: Settings
+        add_submenu_page(
+            'acb-cockpit',
+            __( 'Settings', 'autonomous-content-bot' ),
+            __( 'Settings', 'autonomous-content-bot' ),
+            'manage_options',
+            'acb-settings',
+            array( 'ACB_Content_Cockpit', 'render_settings_page' )
+        );
+
+        // Submenu: Logs
+        add_submenu_page(
+            'acb-cockpit',
+            __( 'Logs', 'autonomous-content-bot' ),
+            __( 'Logs', 'autonomous-content-bot' ),
+            'manage_options',
+            'acb-logs',
+            array( 'ACB_Content_Cockpit', 'render_logs_page' )
+        );
+
+        // Hidden legacy route for backwards compatibility
+        add_submenu_page(
+            null,
             __( 'Settings', 'autonomous-content-bot' ),
             __( 'Settings', 'autonomous-content-bot' ),
             'manage_options',
@@ -319,17 +387,9 @@ final class Autonomous_Content_Bot {
             array( $this, 'render_admin_page' )
         );
 
+        // Hidden legacy route for old planner URL
         add_submenu_page(
-            'autonomous-content-bot',
-            __( 'Logs', 'autonomous-content-bot' ),
-            __( 'Logs', 'autonomous-content-bot' ),
-            'manage_options',
-            'acb-logs',
-            array( $this, 'render_logs_page' )
-        );
-
-        add_submenu_page(
-            'autonomous-content-bot',
+            null,
             __( 'Content Planner', 'autonomous-content-bot' ),
             __( 'Content Planner', 'autonomous-content-bot' ),
             'manage_options',
@@ -1986,15 +2046,16 @@ final class Autonomous_Content_Bot {
             if ( $result['success'] ) {
                 wp_send_json_success( $result );
             } else {
-                wp_send_json_error( $result );
+                acb_log( 'error', 'Manual run pipeline failed: ' . ( $result['message'] ?? 'unknown error' ) );
+                wp_send_json_error( array(
+                    'message' => __( 'Content generation failed. Check the plugin logs for details.', 'autonomous-content-bot' ),
+                ) );
             }
 
         } catch ( Throwable $e ) {
             acb_log( 'error', 'Manual run failed: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() );
             wp_send_json_error( array(
-                'message' => $e->getMessage(),
-                'file'    => basename( $e->getFile() ),
-                'line'    => $e->getLine(),
+                'message' => __( 'Content generation failed. Check the plugin logs for details.', 'autonomous-content-bot' ),
             ) );
         }
     }
@@ -2043,7 +2104,8 @@ final class Autonomous_Content_Bot {
             }
 
         } catch ( Exception $e ) {
-            wp_send_json_error( array( 'message' => $e->getMessage() ) );
+            acb_log( 'error', 'Connection test failed: ' . $e->getMessage() );
+            wp_send_json_error( array( 'message' => __( 'Connection test failed. Check the plugin logs for details.', 'autonomous-content-bot' ) ) );
         }
     }
 
@@ -2098,7 +2160,8 @@ final class Autonomous_Content_Bot {
             }
 
         } catch ( Exception $e ) {
-            wp_send_json_error( array( 'message' => $e->getMessage() ) );
+            acb_log( 'error', 'Social connection test failed: ' . $e->getMessage() );
+            wp_send_json_error( array( 'message' => __( 'Social connection test failed. Check the plugin logs for details.', 'autonomous-content-bot' ) ) );
         }
     }
 

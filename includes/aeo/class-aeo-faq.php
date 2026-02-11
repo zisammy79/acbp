@@ -347,7 +347,8 @@ class ACB_AEO_FAQ {
             wp_send_json_success( $faq_data );
 
         } catch ( Exception $e ) {
-            wp_send_json_error( 'Failed to generate FAQs: ' . $e->getMessage(), 500 );
+            acb_log( 'error', 'FAQ generation failed: ' . $e->getMessage() );
+            wp_send_json_error( __( 'Failed to generate FAQs. Check the plugin logs for details.', 'autonomous-content-bot' ), 500 );
         }
     }
 
@@ -490,7 +491,8 @@ class ACB_AEO_FAQ {
             ) );
 
         } catch ( Exception $e ) {
-            wp_send_json_error( 'Failed to generate TL;DR: ' . $e->getMessage(), 500 );
+            acb_log( 'error', 'TL;DR generation failed: ' . $e->getMessage() );
+            wp_send_json_error( __( 'Failed to generate summary. Check the plugin logs for details.', 'autonomous-content-bot' ), 500 );
         }
     }
 

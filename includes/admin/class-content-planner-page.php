@@ -21,22 +21,22 @@ class ACB_Content_Planner_Page {
 				<a href="#" class="page-title-action" id="acb-add-item-btn"><?php esc_html_e( 'Add New', 'autonomous-content-bot' ); ?></a>
 			</h1>
 
-			<div class="acb-planner-stats" style="margin: 20px 0; display: flex; gap: 20px;">
-				<div style="background: #fff; padding: 15px 20px; border-left: 4px solid #2271b1; box-shadow: 0 1px 1px rgba(0,0,0,.04);">
-					<h3 style="margin: 0 0 5px 0; font-size: 14px; color: #646970;"><?php esc_html_e( 'Total Items', 'autonomous-content-bot' ); ?></h3>
-					<p style="margin: 0; font-size: 24px; font-weight: 600;"><?php echo esc_html( $stats['total'] ); ?></p>
+			<div class="acb-planner-stats" style="margin: 20px 0; display: flex; gap: 20px; flex-wrap: wrap;">
+				<div class="acb-stat-card acb-stat-card--blue">
+					<h3 class="acb-stat-card__title"><?php esc_html_e( 'Total Items', 'autonomous-content-bot' ); ?></h3>
+					<p class="acb-stat-card__value"><?php echo esc_html( $stats['total'] ); ?></p>
 				</div>
-				<div style="background: #fff; padding: 15px 20px; border-left: 4px solid #00a32a; box-shadow: 0 1px 1px rgba(0,0,0,.04);">
-					<h3 style="margin: 0 0 5px 0; font-size: 14px; color: #646970;"><?php esc_html_e( 'Pending', 'autonomous-content-bot' ); ?></h3>
-					<p style="margin: 0; font-size: 24px; font-weight: 600;"><?php echo esc_html( $stats['pending'] ); ?></p>
+				<div class="acb-stat-card acb-stat-card--green">
+					<h3 class="acb-stat-card__title"><?php esc_html_e( 'Pending', 'autonomous-content-bot' ); ?></h3>
+					<p class="acb-stat-card__value"><?php echo esc_html( $stats['pending'] ); ?></p>
 				</div>
-				<div style="background: #fff; padding: 15px 20px; border-left: 4px solid #dba617; box-shadow: 0 1px 1px rgba(0,0,0,.04);">
-					<h3 style="margin: 0 0 5px 0; font-size: 14px; color: #646970;"><?php esc_html_e( 'Overdue', 'autonomous-content-bot' ); ?></h3>
-					<p style="margin: 0; font-size: 24px; font-weight: 600;"><?php echo esc_html( $stats['overdue'] ); ?></p>
+				<div class="acb-stat-card acb-stat-card--yellow">
+					<h3 class="acb-stat-card__title"><?php esc_html_e( 'Overdue', 'autonomous-content-bot' ); ?></h3>
+					<p class="acb-stat-card__value"><?php echo esc_html( $stats['overdue'] ); ?></p>
 				</div>
-				<div style="background: #fff; padding: 15px 20px; border-left: 4px solid #646970; box-shadow: 0 1px 1px rgba(0,0,0,.04);">
-					<h3 style="margin: 0 0 5px 0; font-size: 14px; color: #646970;"><?php esc_html_e( 'Generated', 'autonomous-content-bot' ); ?></h3>
-					<p style="margin: 0; font-size: 24px; font-weight: 600;"><?php echo esc_html( $stats['generated'] ); ?></p>
+				<div class="acb-stat-card acb-stat-card--gray">
+					<h3 class="acb-stat-card__title"><?php esc_html_e( 'Generated', 'autonomous-content-bot' ); ?></h3>
+					<p class="acb-stat-card__value"><?php echo esc_html( $stats['generated'] ); ?></p>
 				</div>
 			</div>
 
@@ -47,21 +47,30 @@ class ACB_Content_Planner_Page {
 					<input type="hidden" name="item_id" id="acb-item-id" value="">
 					<table class="form-table">
 						<tr>
-							<th scope="row"><label for="acb-topic"><?php esc_html_e( 'Topic', 'autonomous-content-bot' ); ?></label></th>
+							<th scope="row">
+								<label for="acb-topic"><?php esc_html_e( 'Topic', 'autonomous-content-bot' ); ?></label>
+								<span class="acb-tooltip-icon">?<span class="acb-tooltip"><?php esc_html_e( 'Enter the main topic or title for your content. This will be used to generate a targeted article.', 'autonomous-content-bot' ); ?></span></span>
+							</th>
 							<td>
-								<input type="text" id="acb-topic" name="topic" class="regular-text" required>
-								<p class="description"><?php esc_html_e( 'Content topic or title', 'autonomous-content-bot' ); ?></p>
+								<input type="text" id="acb-topic" name="topic" class="regular-text" required placeholder="<?php esc_attr_e( 'e.g., "10 Tips for Better SEO"', 'autonomous-content-bot' ); ?>">
+								<p class="description"><?php esc_html_e( 'Be specific - better topics lead to better articles.', 'autonomous-content-bot' ); ?></p>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="acb-target-date"><?php esc_html_e( 'Target Date', 'autonomous-content-bot' ); ?></label></th>
+							<th scope="row">
+								<label for="acb-target-date"><?php esc_html_e( 'Target Date', 'autonomous-content-bot' ); ?></label>
+								<span class="acb-tooltip-icon">?<span class="acb-tooltip"><?php esc_html_e( 'When should this content be generated? Items past their target date will be marked as overdue.', 'autonomous-content-bot' ); ?></span></span>
+							</th>
 							<td><input type="date" id="acb-target-date" name="target_date" required></td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="acb-notes"><?php esc_html_e( 'Notes', 'autonomous-content-bot' ); ?></label></th>
+							<th scope="row">
+								<label for="acb-notes"><?php esc_html_e( 'Notes', 'autonomous-content-bot' ); ?></label>
+								<span class="acb-tooltip-icon">?<span class="acb-tooltip"><?php esc_html_e( 'Add keywords to target, tone preferences, or specific points to cover. These notes help guide content generation.', 'autonomous-content-bot' ); ?></span></span>
+							</th>
 							<td>
-								<textarea id="acb-notes" name="notes" rows="3" class="large-text"></textarea>
-								<p class="description"><?php esc_html_e( 'Additional context or requirements', 'autonomous-content-bot' ); ?></p>
+								<textarea id="acb-notes" name="notes" rows="3" class="large-text" placeholder="<?php esc_attr_e( 'Optional: Add keywords, tone, or specific requirements...', 'autonomous-content-bot' ); ?>"></textarea>
+								<p class="description"><?php esc_html_e( 'Additional context for the AI when generating this content.', 'autonomous-content-bot' ); ?></p>
 							</td>
 						</tr>
 					</table>
@@ -75,9 +84,18 @@ class ACB_Content_Planner_Page {
 			<table class="wp-list-table widefat fixed striped">
 				<thead>
 					<tr>
-						<th style="width: 30%;"><?php esc_html_e( 'Topic', 'autonomous-content-bot' ); ?></th>
-						<th style="width: 15%;"><?php esc_html_e( 'Target Date', 'autonomous-content-bot' ); ?></th>
-						<th style="width: 10%;"><?php esc_html_e( 'Status', 'autonomous-content-bot' ); ?></th>
+						<th style="width: 30%;">
+							<?php esc_html_e( 'Topic', 'autonomous-content-bot' ); ?>
+							<span class="acb-tooltip-icon">?<span class="acb-tooltip"><?php esc_html_e( 'The main subject for the article. Click "Generate Now" to create content for any topic.', 'autonomous-content-bot' ); ?></span></span>
+						</th>
+						<th style="width: 15%;">
+							<?php esc_html_e( 'Target Date', 'autonomous-content-bot' ); ?>
+							<span class="acb-tooltip-icon">?<span class="acb-tooltip"><?php esc_html_e( 'Scheduled date for this content. Overdue items are highlighted.', 'autonomous-content-bot' ); ?></span></span>
+						</th>
+						<th style="width: 10%;">
+							<?php esc_html_e( 'Status', 'autonomous-content-bot' ); ?>
+							<span class="acb-tooltip-icon">?<span class="acb-tooltip"><?php esc_html_e( 'Pending = waiting to generate. Generated = article created (click "View Post" to see it).', 'autonomous-content-bot' ); ?></span></span>
+						</th>
 						<th style="width: 25%;"><?php esc_html_e( 'Notes', 'autonomous-content-bot' ); ?></th>
 						<th style="width: 20%;"><?php esc_html_e( 'Actions', 'autonomous-content-bot' ); ?></th>
 					</tr>
@@ -146,6 +164,11 @@ class ACB_Content_Planner_Page {
 
 			<script>
 			jQuery(document).ready(function($) {
+				// Auto-close ThickBox after a successful save (page reloaded with notice)
+				if ($('.notice-success').length && typeof tb_remove === 'function') {
+					try { tb_remove(); } catch(e) {}
+				}
+
 				$('#acb-add-item-btn').on('click', function(e) {
 					e.preventDefault();
 					$('#acb-item-id').val('');
@@ -162,6 +185,24 @@ class ACB_Content_Planner_Page {
 					$('#acb-target-date').val(item.target_date);
 					$('#acb-notes').val(item.notes);
 					$('input[name="acb_action"]').val('update_item');
+				});
+
+				// Intercept modal form submit — do it via AJAX to close modal smoothly
+				$('#acb-item-modal form').on('submit', function(e) {
+					e.preventDefault();
+					var $form = $(this);
+					var $submitBtn = $form.find('button[type="submit"]');
+					$submitBtn.prop('disabled', true).text('<?php esc_html_e( 'Saving...', 'autonomous-content-bot' ); ?>');
+
+					$.post(window.location.href, $form.serialize(), function() {
+						if (typeof tb_remove === 'function') {
+							try { tb_remove(); } catch(ex) {}
+						}
+						window.location.reload();
+					}).fail(function() {
+						$submitBtn.prop('disabled', false).text('<?php esc_html_e( 'Save Item', 'autonomous-content-bot' ); ?>');
+						alert('<?php esc_html_e( 'Save failed. Please try again.', 'autonomous-content-bot' ); ?>');
+					});
 				});
 			});
 			</script>
@@ -202,6 +243,14 @@ class ACB_Content_Planner_Page {
 	}
 
 	private static function handle_generate_now( $item_id ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Unauthorized', 'autonomous-content-bot' ) );
+		}
+
+		if ( function_exists( 'set_time_limit' ) ) {
+			set_time_limit( 300 );
+		}
+
 		$item = ACB_Content_Planner::get_item( $item_id );
 		if ( ! $item ) {
 			self::show_notice( __( 'Item not found.', 'autonomous-content-bot' ), 'error' );
@@ -238,10 +287,12 @@ class ACB_Content_Planner_Page {
 					'success'
 				);
 			} else {
-				self::show_notice( __( 'Generation failed: ', 'autonomous-content-bot' ) . $result['message'], 'error' );
+				acb_log( 'error', 'Planner Generate Now failed: ' . ( $result['message'] ?? 'unknown error' ) );
+				self::show_notice( __( 'Generation failed. Check the plugin logs for details.', 'autonomous-content-bot' ), 'error' );
 			}
 		} catch ( Exception $e ) {
-			self::show_notice( __( 'Generation error: ', 'autonomous-content-bot' ) . $e->getMessage(), 'error' );
+			acb_log( 'error', 'Planner Generate Now exception: ' . $e->getMessage() );
+			self::show_notice( __( 'Generation failed. Check the plugin logs for details.', 'autonomous-content-bot' ), 'error' );
 		}
 	}
 

@@ -66,6 +66,7 @@ class ACB_Orchestrator {
             'image_prompt'        => new ACB_Image_Prompt_Agent( $this->llm_client, $this->options ),
             'image_generation'    => new ACB_Image_Generation_Agent( $this->llm_client, $this->options ),
             'internal_linking'    => new ACB_Internal_Linking_Agent( $this->llm_client, $this->options ),
+            'table_of_contents'   => new ACB_Table_Of_Contents_Agent( $this->llm_client, $this->options ),
             'wordpress_publisher' => new ACB_WordPress_Publisher_Agent( $this->llm_client, $this->options ),
             'analytics'           => new ACB_Analytics_Agent( $this->llm_client, $this->options ),
             'content_refresh'     => new ACB_Content_Refresh_Agent( $this->llm_client, $this->options ),
@@ -156,6 +157,9 @@ class ACB_Orchestrator {
             if ( ! empty( $this->options['enable_internal_linking'] ) ) {
                 $state = $this->run_agent( 'internal_linking', $state );
             }
+
+            // Phase 7b: Table of Contents Generation
+            $state = $this->run_agent( 'table_of_contents', $state );
 
             // Phase 8: WordPress Publishing
             $state = $this->run_agent( 'wordpress_publisher', $state );
@@ -578,5 +582,117 @@ class ACB_Orchestrator {
             'timestamp' => time(),
         );
         set_transient( 'acb_run_status', $status_data, 600 ); // 10 minutes expiry
+    }
+
+    /**
+     * Run content gap analysis on a competitor URL
+     *
+     * Chains Competitor_Analysis_Agent + SEO_Analysis_Agent to identify
+     * missing keywords and topic opportunities.
+     *
+     * @param string $competitor_url URL to analyze
+     * @return array Result with 'success', 'topics', 'keywords'
+     */
+    public function run_gap_analysis( string $competitor_url ): array {
+        acb_log( 'info', 'Starting gap analysis for: ' . $competitor_url );
+
+        try {
+            // Initialize minimal state for analysis
+            $state = new ACB_Content_State();
+            $state->content_language = $this->options['content_language'] ?? 'English';
+
+            // Fetch competitor content
+            $response = wp_remote_get( $competitor_url, array(
+                'timeout'    => 30,
+                'user-agent' => 'Mozilla/5.0 (compatible; ACB Gap Analyzer)',
+            ) );
+
+            if ( is_wp_error( $response ) ) {
+                return array(
+                    'success' => false,
+                    'message' => $response->get_error_message(),
+                );
+            }
+
+            $html = wp_remote_retrieve_body( $response );
+            if ( empty( $html ) ) {
+                return array(
+                    'success' => false,
+                    'message' => __( 'Could not retrieve content from URL.', 'autonomous-content-bot' ),
+                );
+            }
+
+            // Extract text content
+            $competitor_text = wp_strip_all_tags( $html );
+            $competitor_text = preg_replace( '/\s+/', ' ', $competitor_text );
+            $competitor_text = substr( $competitor_text, 0, 10000 ); // Limit for API
+
+            // Get our existing content topics
+            $our_posts = get_posts( array(
+                'post_type'      => 'post',
+                'post_status'    => 'publish',
+                'posts_per_page' => 50,
+                'fields'         => 'ids',
+            ) );
+
+            $our_topics = array();
+            foreach ( $our_posts as $post_id ) {
+                $our_topics[] = get_the_title( $post_id );
+            }
+
+            // Use LLM to analyze gaps
+            $system_prompt = 'You are a content strategy analyst. Analyze competitor content and identify gaps.';
+
+            $user_prompt = sprintf(
+                "Analyze this competitor content and identify content opportunities we're missing.\n\n" .
+                "COMPETITOR CONTENT:\n%s\n\n" .
+                "OUR EXISTING TOPICS:\n%s\n\n" .
+                "Respond in JSON format:\n" .
+                "{\n" .
+                "  \"topics\": [\"topic 1\", \"topic 2\", ...],\n" .
+                "  \"keywords\": [\"keyword 1\", \"keyword 2\", ...]\n" .
+                "}\n\n" .
+                "Provide 5-10 specific topic ideas and 10-15 keywords they cover that we don't.",
+                $competitor_text,
+                implode( "\n", array_slice( $our_topics, 0, 20 ) )
+            );
+
+            $response = $this->llm_client->chat( $system_prompt, $user_prompt );
+
+            // Parse JSON response
+            $json_match = preg_match( '/\{[\s\S]*\}/', $response, $matches );
+            if ( ! $json_match ) {
+                return array(
+                    'success' => false,
+                    'message' => __( 'Could not parse analysis results.', 'autonomous-content-bot' ),
+                );
+            }
+
+            $result = json_decode( $matches[0], true );
+            if ( ! $result ) {
+                return array(
+                    'success' => false,
+                    'message' => __( 'Invalid analysis response.', 'autonomous-content-bot' ),
+                );
+            }
+
+            acb_log( 'info', sprintf( 'Gap analysis found %d topics and %d keywords',
+                count( $result['topics'] ?? array() ),
+                count( $result['keywords'] ?? array() )
+            ) );
+
+            return array(
+                'success'  => true,
+                'topics'   => $result['topics'] ?? array(),
+                'keywords' => $result['keywords'] ?? array(),
+            );
+
+        } catch ( Exception $e ) {
+            acb_log( 'error', 'Gap analysis failed: ' . $e->getMessage() );
+            return array(
+                'success' => false,
+                'message' => $e->getMessage(),
+            );
+        }
     }
 }

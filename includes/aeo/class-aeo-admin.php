@@ -52,66 +52,59 @@ class ACB_AEO_Admin {
         add_action( 'admin_post_acb_execute_refresh', array( $this, 'handle_execute_refresh' ) );
         add_action( 'admin_post_acb_remove_from_refresh_queue', array( $this, 'handle_remove_from_refresh_queue' ) );
         add_action( 'admin_notices', array( $this, 'show_admin_notices' ) );
+        add_action( 'wp_ajax_acb_scan_existing_content', array( $this, 'ajax_scan_existing_content' ) );
     }
 
     public function add_admin_menu() {
-        add_menu_page(
-            __( 'AEO', 'autonomous-content-bot' ),
-            __( 'AEO', 'autonomous-content-bot' ),
-            'manage_options',
-            'acb-aeo',
-            array( $this, 'render_dashboard_page' ),
-            'dashicons-superhero',
-            31
-        );
-
-        add_submenu_page( 'acb-aeo', __( 'Dashboard', 'autonomous-content-bot' ), __( 'Dashboard', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo' );
-        add_submenu_page( 'acb-aeo', __( 'Organization', 'autonomous-content-bot' ), __( 'Organization', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-organization', array( $this, 'render_organization_page' ) );
-        add_submenu_page( 'acb-aeo', __( 'Voice', 'autonomous-content-bot' ), __( 'Voice', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-voice', array( $this, 'render_voice_page' ) );
-        add_submenu_page( 'acb-aeo', __( 'Schema', 'autonomous-content-bot' ), __( 'Schema', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-schema', array( $this, 'render_schema_page' ) );
-        add_submenu_page( 'acb-aeo', __( 'FAQ Sets', 'autonomous-content-bot' ), __( 'FAQ Sets', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-faq-sets', array( $this, 'render_faq_sets_page' ) );
-        add_submenu_page( 'acb-aeo', __( 'Visibility', 'autonomous-content-bot' ), __( 'Visibility', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-visibility', array( $this, 'render_visibility_page' ) );
-        add_submenu_page( 'acb-aeo', __( 'llms.txt', 'autonomous-content-bot' ), __( 'llms.txt', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-llms-txt', array( $this, 'render_llms_txt_page' ) );
-        add_submenu_page( 'acb-aeo', __( 'humans.txt', 'autonomous-content-bot' ), __( 'humans.txt', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-humans-txt', array( $this, 'render_humans_txt_page' ) );
-        add_submenu_page( 'acb-aeo', __( 'Quality Gate', 'autonomous-content-bot' ), __( 'Quality Gate', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-quality-gate', array( $this, 'render_quality_gate_page' ) );
-        add_submenu_page( 'acb-aeo', __( 'Content Gaps', 'autonomous-content-bot' ), __( 'Content Gaps', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-content-gaps', array( $this, 'render_content_gaps_page' ) );
-
-        // Review Queue with pending count badge
-        $pending_count = 0;
-        if ( class_exists( 'ACB_Review_Workflow' ) ) {
-            $workflow = ACB_Review_Workflow::instance();
-            if ( $workflow->is_enabled() ) {
-                $pending_count = $workflow->get_pending_count();
-            }
-        }
-        $review_title = __( 'Review Queue', 'autonomous-content-bot' );
-        if ( $pending_count > 0 ) {
-            $review_title .= sprintf( ' <span class="awaiting-mod">%d</span>', $pending_count );
-        }
-        add_submenu_page( 'acb-aeo', __( 'Review Queue', 'autonomous-content-bot' ), $review_title, 'edit_others_posts', 'acb-aeo-review-queue', array( $this, 'render_review_queue_page' ) );
-        add_submenu_page( 'acb-aeo', __( 'Pipeline Config', 'autonomous-content-bot' ), __( 'Pipeline Config', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-pipeline', array( $this, 'render_pipeline_config_page' ) );
-
-        // Content Refresh with queue count badge
-        $refresh_count = 0;
-        if ( class_exists( 'ACB_Content_Refresh_Manager' ) ) {
-            $refresh_manager = ACB_Content_Refresh_Manager::instance();
-            $refresh_count = $refresh_manager->get_pending_count();
-        }
-        $refresh_title = __( 'Content Refresh', 'autonomous-content-bot' );
-        if ( $refresh_count > 0 ) {
-            $refresh_title .= sprintf( ' <span class="awaiting-mod">%d</span>', $refresh_count );
-        }
-        add_submenu_page( 'acb-aeo', __( 'Content Refresh', 'autonomous-content-bot' ), $refresh_title, 'manage_options', 'acb-aeo-content-refresh', array( $this, 'render_content_refresh_page' ) );
+        // AEO pages are now rendered inside Content AI Optimizer tab
+        // Register hidden pages to maintain URL compatibility for admin_post handlers
+        add_submenu_page( null, __( 'AEO Dashboard', 'autonomous-content-bot' ), __( 'Dashboard', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo', array( $this, 'render_dashboard_page' ) );
+        add_submenu_page( null, __( 'Organization', 'autonomous-content-bot' ), __( 'Organization', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-organization', array( $this, 'render_organization_page' ) );
+        add_submenu_page( null, __( 'Voice', 'autonomous-content-bot' ), __( 'Voice', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-voice', array( $this, 'render_voice_page' ) );
+        add_submenu_page( null, __( 'Schema', 'autonomous-content-bot' ), __( 'Schema', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-schema', array( $this, 'render_schema_page' ) );
+        add_submenu_page( null, __( 'FAQ Sets', 'autonomous-content-bot' ), __( 'FAQ Sets', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-faq-sets', array( $this, 'render_faq_sets_page' ) );
+        add_submenu_page( null, __( 'Visibility', 'autonomous-content-bot' ), __( 'Visibility', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-visibility', array( $this, 'render_visibility_page' ) );
+        add_submenu_page( null, __( 'llms.txt', 'autonomous-content-bot' ), __( 'llms.txt', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-llms-txt', array( $this, 'render_llms_txt_page' ) );
+        add_submenu_page( null, __( 'humans.txt', 'autonomous-content-bot' ), __( 'humans.txt', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-humans-txt', array( $this, 'render_humans_txt_page' ) );
+        add_submenu_page( null, __( 'Quality Gate', 'autonomous-content-bot' ), __( 'Quality Gate', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-quality-gate', array( $this, 'render_quality_gate_page' ) );
+        add_submenu_page( null, __( 'Content Gaps', 'autonomous-content-bot' ), __( 'Content Gaps', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-content-gaps', array( $this, 'render_content_gaps_page' ) );
+        add_submenu_page( null, __( 'Review Queue', 'autonomous-content-bot' ), __( 'Review Queue', 'autonomous-content-bot' ), 'edit_others_posts', 'acb-aeo-review-queue', array( $this, 'render_review_queue_page' ) );
+        add_submenu_page( null, __( 'Pipeline Config', 'autonomous-content-bot' ), __( 'Pipeline Config', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-pipeline', array( $this, 'render_pipeline_config_page' ) );
+        add_submenu_page( null, __( 'Content Refresh', 'autonomous-content-bot' ), __( 'Content Refresh', 'autonomous-content-bot' ), 'manage_options', 'acb-aeo-content-refresh', array( $this, 'render_content_refresh_page' ) );
     }
 
     public function register_settings() {
         register_setting( 'acb_aeo_settings_group', 'acb_aeo_settings' );
     }
 
+    /**
+     * Build a URL pointing to an Optimizer subtab.
+     *
+     * @param string $subtab Subtab slug.
+     * @param array  $args   Extra query args.
+     * @return string Admin URL.
+     */
+    private function optimizer_url( string $subtab, array $args = array() ): string {
+        return add_query_arg(
+            array_merge( array( 'page' => 'acb-optimizer', 'subtab' => $subtab ), $args ),
+            admin_url( 'admin.php' )
+        );
+    }
+
     public function show_admin_notices() {
         $page = $_GET['page'] ?? '';
+        $subtab = $_GET['subtab'] ?? '';
 
-        if ( 'acb-aeo-organization' === $page ) {
+        // Support both old URLs (acb-aeo-*) and new URLs (acb-optimizer&subtab=*)
+        $is_organization = ( 'acb-aeo-organization' === $page ) || ( 'acb-optimizer' === $page && 'organization' === $subtab );
+        $is_visibility = ( 'acb-aeo-visibility' === $page ) || ( 'acb-optimizer' === $page && 'visibility' === $subtab );
+        $is_schema = ( 'acb-aeo-schema' === $page ) || ( 'acb-optimizer' === $page && 'schema' === $subtab );
+        $is_voice = ( 'acb-aeo-voice' === $page ) || ( 'acb-optimizer' === $page && 'voice' === $subtab );
+        $is_quality = ( 'acb-aeo-quality-gate' === $page ) || ( 'acb-optimizer' === $page && 'quality' === $subtab );
+        $is_llms = ( 'acb-aeo-llms-txt' === $page ) || ( 'acb-optimizer' === $page && 'llms' === $subtab );
+        $is_humans = ( 'acb-aeo-humans-txt' === $page ) || ( 'acb-optimizer' === $page && 'humans' === $subtab );
+
+        if ( $is_organization ) {
             if ( isset( $_GET['status'] ) && 'updated' === $_GET['status'] ) {
                 ?>
                 <div class="notice notice-success is-dismissible">
@@ -142,7 +135,7 @@ class ACB_AEO_Admin {
             }
         }
 
-        if ( 'acb-aeo-visibility' === $page ) {
+        if ( $is_visibility ) {
             if ( isset( $_GET['status'] ) && 'cornerstone_saved' === $_GET['status'] ) {
                 ?>
                 <div class="notice notice-success is-dismissible">
@@ -158,7 +151,7 @@ class ACB_AEO_Admin {
             }
         }
 
-        if ( 'acb-aeo-schema' === $page ) {
+        if ( $is_schema ) {
             if ( isset( $_GET['status'] ) && 'saved' === $_GET['status'] ) {
                 ?>
                 <div class="notice notice-success is-dismissible">
@@ -168,7 +161,7 @@ class ACB_AEO_Admin {
             }
         }
 
-        if ( 'acb-aeo-voice' === $page ) {
+        if ( $is_voice ) {
             if ( isset( $_GET['status'] ) && 'saved' === $_GET['status'] ) {
                 ?>
                 <div class="notice notice-success is-dismissible">
@@ -178,7 +171,7 @@ class ACB_AEO_Admin {
             }
         }
 
-        if ( 'acb-aeo-quality-gate' === $page ) {
+        if ( $is_quality ) {
             if ( isset( $_GET['status'] ) && 'saved' === $_GET['status'] ) {
                 ?>
                 <div class="notice notice-success is-dismissible">
@@ -214,14 +207,14 @@ class ACB_AEO_Admin {
                             count( $failed_posts )
                         );
                         ?>
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-quality-gate' ) ); ?>"><?php esc_html_e( 'View details', 'autonomous-content-bot' ); ?></a>
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-optimizer&subtab=quality' ) ); ?>"><?php esc_html_e( 'View details', 'autonomous-content-bot' ); ?></a>
                     </p>
                 </div>
                 <?php
             }
         }
 
-        if ( 'acb-aeo-llms-txt' === $page && isset( $_GET['status'] ) ) {
+        if ( $is_llms && isset( $_GET['status'] ) ) {
             $status = sanitize_key( $_GET['status'] );
             $notices = array(
                 'generated'    => array( 'success', __( 'llms.txt content regenerated from site data.', 'autonomous-content-bot' ) ),
@@ -239,7 +232,7 @@ class ACB_AEO_Admin {
             }
         }
 
-        if ( 'acb-aeo-humans-txt' === $page && isset( $_GET['status'] ) ) {
+        if ( $is_humans && isset( $_GET['status'] ) ) {
             $status = sanitize_key( $_GET['status'] );
             $notices = array(
                 'generated'    => array( 'success', __( 'humans.txt content regenerated from site authors.', 'autonomous-content-bot' ) ),
@@ -375,7 +368,7 @@ class ACB_AEO_Admin {
                     <p style="margin-bottom: 0; color: #50575e;">
                         <?php printf( esc_html__( 'Organization: %s', 'autonomous-content-bot' ), $stats['schema']['has_org'] ? '✓' : '✗' ); ?>
                     </p>
-                    <p style="margin-top: 15px;"><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-schema' ) ); ?>" class="button button-small"><?php esc_html_e( 'Configure Schema', 'autonomous-content-bot' ); ?></a></p>
+                    <p style="margin-top: 15px;"><a href="<?php echo esc_url( $this->optimizer_url( 'schema' ) ); ?>" class="button button-small"><?php esc_html_e( 'Configure Schema', 'autonomous-content-bot' ); ?></a></p>
                 </div>
 
                 <!-- Crawl Health -->
@@ -395,7 +388,7 @@ class ACB_AEO_Admin {
                             <div style="font-size: 11px; color: #50575e;"><?php esc_html_e( 'Fail', 'autonomous-content-bot' ); ?></div>
                         </div>
                     </div>
-                    <p style="margin-top: 15px;"><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-visibility' ) ); ?>" class="button button-small"><?php esc_html_e( 'View Details', 'autonomous-content-bot' ); ?></a></p>
+                    <p style="margin-top: 15px;"><a href="<?php echo esc_url( $this->optimizer_url( 'visibility' ) ); ?>" class="button button-small"><?php esc_html_e( 'View Details', 'autonomous-content-bot' ); ?></a></p>
                 </div>
 
                 <!-- FAQ Coverage -->
@@ -408,7 +401,7 @@ class ACB_AEO_Admin {
                     <p style="margin-bottom: 0; color: #50575e;">
                         <?php printf( esc_html__( '%d FAQ sets available', 'autonomous-content-bot' ), $stats['faq']['faq_sets_count'] ); ?>
                     </p>
-                    <p style="margin-top: 15px;"><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-faq-sets' ) ); ?>" class="button button-small"><?php esc_html_e( 'Manage FAQs', 'autonomous-content-bot' ); ?></a></p>
+                    <p style="margin-top: 15px;"><a href="<?php echo esc_url( $this->optimizer_url( 'faq' ) ); ?>" class="button button-small"><?php esc_html_e( 'Manage FAQs', 'autonomous-content-bot' ); ?></a></p>
                 </div>
 
                 <!-- Quality Gate -->
@@ -442,7 +435,7 @@ class ACB_AEO_Admin {
                         </p>
                     <?php endif; ?>
                     <p style="margin-top: 10px;">
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-content-refresh' ) ); ?>" class="button button-small"><?php esc_html_e( 'Manage Refresh', 'autonomous-content-bot' ); ?></a>
+                        <a href="<?php echo esc_url( $this->optimizer_url( 'refresh' ) ); ?>" class="button button-small"><?php esc_html_e( 'Manage Refresh', 'autonomous-content-bot' ); ?></a>
                     </p>
                 </div>
 
@@ -466,8 +459,8 @@ class ACB_AEO_Admin {
                         <?php endif; ?>
                     </p>
                     <p style="margin-top: 10px;">
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-llms-txt' ) ); ?>" class="button button-small"><?php esc_html_e( 'llms.txt', 'autonomous-content-bot' ); ?></a>
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-humans-txt' ) ); ?>" class="button button-small"><?php esc_html_e( 'humans.txt', 'autonomous-content-bot' ); ?></a>
+                        <a href="<?php echo esc_url( $this->optimizer_url( 'llms' ) ); ?>" class="button button-small"><?php esc_html_e( 'llms.txt', 'autonomous-content-bot' ); ?></a>
+                        <a href="<?php echo esc_url( $this->optimizer_url( 'humans' ) ); ?>" class="button button-small"><?php esc_html_e( 'humans.txt', 'autonomous-content-bot' ); ?></a>
                     </p>
                 </div>
 
@@ -485,7 +478,7 @@ class ACB_AEO_Admin {
                     <?php else : ?>
                         <p style="color: #dba617;">✗ <?php esc_html_e( 'Not created yet', 'autonomous-content-bot' ); ?></p>
                     <?php endif; ?>
-                    <p style="margin-top: 10px;"><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-organization' ) ); ?>" class="button button-small"><?php esc_html_e( 'Configure', 'autonomous-content-bot' ); ?></a></p>
+                    <p style="margin-top: 10px;"><a href="<?php echo esc_url( $this->optimizer_url( 'organization' ) ); ?>" class="button button-small"><?php esc_html_e( 'Configure', 'autonomous-content-bot' ); ?></a></p>
                 </div>
 
                 <!-- Content Gaps -->
@@ -501,7 +494,7 @@ class ACB_AEO_Admin {
                             <?php printf( esc_html__( '%d high priority', 'autonomous-content-bot' ), count( $high_priority ) ); ?>
                         </p>
                     <?php endif; ?>
-                    <p style="margin-top: 15px;"><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-content-gaps' ) ); ?>" class="button button-small"><?php esc_html_e( 'View Gaps', 'autonomous-content-bot' ); ?></a></p>
+                    <p style="margin-top: 15px;"><a href="<?php echo esc_url( $this->optimizer_url( 'gaps' ) ); ?>" class="button button-small"><?php esc_html_e( 'View Gaps', 'autonomous-content-bot' ); ?></a></p>
                 </div>
 
                 <!-- Review Queue -->
@@ -526,7 +519,7 @@ class ACB_AEO_Admin {
                             <span style="color: #50575e;">—</span> <?php esc_html_e( 'Workflow disabled', 'autonomous-content-bot' ); ?>
                         <?php endif; ?>
                     </p>
-                    <p style="margin-top: 15px;"><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-review-queue' ) ); ?>" class="button button-small"><?php echo $pending_review_count > 0 ? esc_html__( 'Review Now', 'autonomous-content-bot' ) : esc_html__( 'Configure', 'autonomous-content-bot' ); ?></a></p>
+                    <p style="margin-top: 15px;"><a href="<?php echo esc_url( $this->optimizer_url( 'review' ) ); ?>" class="button button-small"><?php echo $pending_review_count > 0 ? esc_html__( 'Review Now', 'autonomous-content-bot' ) : esc_html__( 'Configure', 'autonomous-content-bot' ); ?></a></p>
                 </div>
 
                 <!-- Pipeline Config -->
@@ -544,7 +537,7 @@ class ACB_AEO_Admin {
                     <p style="margin-bottom: 0; color: #50575e;">
                         <?php printf( esc_html__( '%d optional enabled', 'autonomous-content-bot' ), $pipeline_summary['optional_enabled'] ?? 0 ); ?>
                     </p>
-                    <p style="margin-top: 15px;"><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-pipeline' ) ); ?>" class="button button-small"><?php esc_html_e( 'Configure', 'autonomous-content-bot' ); ?></a></p>
+                    <p style="margin-top: 15px;"><a href="<?php echo esc_url( $this->optimizer_url( 'pipeline' ) ); ?>" class="button button-small"><?php esc_html_e( 'Configure', 'autonomous-content-bot' ); ?></a></p>
                 </div>
             </div>
 
@@ -657,7 +650,7 @@ class ACB_AEO_Admin {
                         </div>
                     <?php endif; ?>
                     <p style="margin: 15px 0 0 0;">
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-schema' ) ); ?>" class="button button-small"><?php esc_html_e( 'Configure Schema', 'autonomous-content-bot' ); ?></a>
+                        <a href="<?php echo esc_url( $this->optimizer_url( 'schema' ) ); ?>" class="button button-small"><?php esc_html_e( 'Configure Schema', 'autonomous-content-bot' ); ?></a>
                     </p>
                 </div>
             </div>
@@ -669,27 +662,27 @@ class ACB_AEO_Admin {
                     <?php esc_html_e( 'Quick Actions', 'autonomous-content-bot' ); ?>
                 </h3>
                 <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-organization' ) ); ?>" class="button">
+                    <a href="<?php echo esc_url( $this->optimizer_url( 'organization' ) ); ?>" class="button">
                         <span class="dashicons dashicons-building" style="vertical-align: middle; margin-right: 5px;"></span>
                         <?php esc_html_e( 'Organization', 'autonomous-content-bot' ); ?>
                     </a>
-                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-faq-sets' ) ); ?>" class="button">
+                    <a href="<?php echo esc_url( $this->optimizer_url( 'faq' ) ); ?>" class="button">
                         <span class="dashicons dashicons-editor-help" style="vertical-align: middle; margin-right: 5px;"></span>
                         <?php esc_html_e( 'FAQ Sets', 'autonomous-content-bot' ); ?>
                     </a>
-                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-pipeline' ) ); ?>" class="button">
+                    <a href="<?php echo esc_url( $this->optimizer_url( 'pipeline' ) ); ?>" class="button">
                         <span class="dashicons dashicons-admin-tools" style="vertical-align: middle; margin-right: 5px;"></span>
                         <?php esc_html_e( 'Pipeline', 'autonomous-content-bot' ); ?>
                     </a>
-                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-visibility' ) ); ?>" class="button">
+                    <a href="<?php echo esc_url( $this->optimizer_url( 'visibility' ) ); ?>" class="button">
                         <span class="dashicons dashicons-visibility" style="vertical-align: middle; margin-right: 5px;"></span>
                         <?php esc_html_e( 'Visibility Audit', 'autonomous-content-bot' ); ?>
                     </a>
-                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-content-refresh' ) ); ?>" class="button">
+                    <a href="<?php echo esc_url( $this->optimizer_url( 'refresh' ) ); ?>" class="button">
                         <span class="dashicons dashicons-update" style="vertical-align: middle; margin-right: 5px;"></span>
                         <?php esc_html_e( 'Content Refresh', 'autonomous-content-bot' ); ?>
                     </a>
-                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-review-queue' ) ); ?>" class="button">
+                    <a href="<?php echo esc_url( $this->optimizer_url( 'review' ) ); ?>" class="button">
                         <span class="dashicons dashicons-welcome-write-blog" style="vertical-align: middle; margin-right: 5px;"></span>
                         <?php esc_html_e( 'Review Queue', 'autonomous-content-bot' ); ?>
                     </a>
@@ -1171,7 +1164,7 @@ class ACB_AEO_Admin {
                 'title'    => __( 'Complete Your Truth Pack', 'autonomous-content-bot' ),
                 'detail'   => sprintf( __( 'Missing: %s', 'autonomous-content-bot' ), implode( ', ', array_slice( $truth_pack['missing'], 0, 3 ) ) ),
                 'action'   => __( 'Add Details', 'autonomous-content-bot' ),
-                'link'     => admin_url( 'admin.php?page=acb-aeo-organization' ),
+                'link'     => $this->optimizer_url( 'organization' ),
             );
         }
 
@@ -1183,7 +1176,7 @@ class ACB_AEO_Admin {
                 'title'    => __( 'Configure llms.txt', 'autonomous-content-bot' ),
                 'detail'   => __( 'Help AI understand your site by providing structured information', 'autonomous-content-bot' ),
                 'action'   => __( 'Set Up', 'autonomous-content-bot' ),
-                'link'     => admin_url( 'admin.php?page=acb-aeo-llms-txt' ),
+                'link'     => $this->optimizer_url( 'llms' ),
             );
         }
 
@@ -1194,7 +1187,7 @@ class ACB_AEO_Admin {
                 'title'    => __( 'Add humans.txt', 'autonomous-content-bot' ),
                 'detail'   => __( 'Credit your team and establish human authorship', 'autonomous-content-bot' ),
                 'action'   => __( 'Create', 'autonomous-content-bot' ),
-                'link'     => admin_url( 'admin.php?page=acb-aeo-humans-txt' ),
+                'link'     => $this->optimizer_url( 'humans' ),
             );
         }
 
@@ -1206,7 +1199,7 @@ class ACB_AEO_Admin {
                 'title'    => __( 'Fix Crawl Health Issues', 'autonomous-content-bot' ),
                 'detail'   => sprintf( __( '%d critical issues affecting AI visibility', 'autonomous-content-bot' ), $diagnostics['summary']['fail'] ),
                 'action'   => __( 'Review', 'autonomous-content-bot' ),
-                'link'     => admin_url( 'admin.php?page=acb-aeo-visibility' ),
+                'link'     => $this->optimizer_url( 'visibility' ),
             );
         }
 
@@ -1218,7 +1211,7 @@ class ACB_AEO_Admin {
                 'title'    => __( 'Increase Schema Coverage', 'autonomous-content-bot' ),
                 'detail'   => sprintf( __( 'Only %d%% of posts have FAQ schema', 'autonomous-content-bot' ), $stats['schema']['coverage_percent'] ),
                 'action'   => __( 'Configure', 'autonomous-content-bot' ),
-                'link'     => admin_url( 'admin.php?page=acb-aeo-schema' ),
+                'link'     => $this->optimizer_url( 'schema' ),
             );
         }
 
@@ -1230,7 +1223,7 @@ class ACB_AEO_Admin {
                 'title'    => __( 'Create About Page', 'autonomous-content-bot' ),
                 'detail'   => __( 'Establish E-E-A-T signals with a comprehensive About page', 'autonomous-content-bot' ),
                 'action'   => __( 'Generate', 'autonomous-content-bot' ),
-                'link'     => admin_url( 'admin.php?page=acb-aeo-organization' ),
+                'link'     => $this->optimizer_url( 'organization' ),
             );
         }
 
@@ -1242,7 +1235,7 @@ class ACB_AEO_Admin {
                 'title'    => __( 'Improve Content Quality', 'autonomous-content-bot' ),
                 'detail'   => sprintf( __( '%d%% pass rate is below target', 'autonomous-content-bot' ), $stats['quality']['pass_rate'] ),
                 'action'   => __( 'Review Settings', 'autonomous-content-bot' ),
-                'link'     => admin_url( 'admin.php?page=acb-aeo-quality-gate' ),
+                'link'     => $this->optimizer_url( 'quality' ),
             );
         }
 
@@ -1254,7 +1247,7 @@ class ACB_AEO_Admin {
                 'title'    => __( 'Process Refresh Queue', 'autonomous-content-bot' ),
                 'detail'   => sprintf( __( '%d posts waiting for refresh', 'autonomous-content-bot' ), $stats['refresh']['queue_count'] ),
                 'action'   => __( 'Process', 'autonomous-content-bot' ),
-                'link'     => admin_url( 'admin.php?page=acb-aeo-content-refresh' ),
+                'link'     => $this->optimizer_url( 'refresh' ),
             );
         }
 
@@ -1270,7 +1263,7 @@ class ACB_AEO_Admin {
                         'title'    => __( 'Review Pending Posts', 'autonomous-content-bot' ),
                         'detail'   => sprintf( __( '%d posts awaiting review', 'autonomous-content-bot' ), $pending ),
                         'action'   => __( 'Review Now', 'autonomous-content-bot' ),
-                        'link'     => admin_url( 'admin.php?page=acb-aeo-review-queue' ),
+                        'link'     => $this->optimizer_url( 'review' ),
                     );
                 }
             }
@@ -1284,7 +1277,7 @@ class ACB_AEO_Admin {
                 'title'    => __( 'Create FAQ Sets', 'autonomous-content-bot' ),
                 'detail'   => __( 'Reusable FAQ sets improve schema coverage', 'autonomous-content-bot' ),
                 'action'   => __( 'Create', 'autonomous-content-bot' ),
-                'link'     => admin_url( 'admin.php?page=acb-aeo-faq-sets' ),
+                'link'     => $this->optimizer_url( 'faq' ),
             );
         }
 
@@ -1301,7 +1294,7 @@ class ACB_AEO_Admin {
                     'title'    => __( 'Address Content Gaps', 'autonomous-content-bot' ),
                     'detail'   => sprintf( __( '%d high-priority topics identified', 'autonomous-content-bot' ), count( $high_priority_gaps ) ),
                     'action'   => __( 'View Gaps', 'autonomous-content-bot' ),
-                    'link'     => admin_url( 'admin.php?page=acb-aeo-content-gaps' ),
+                    'link'     => $this->optimizer_url( 'gaps' ),
                 );
             }
         }
@@ -1328,46 +1321,70 @@ class ACB_AEO_Admin {
             'organization_schema' => array(
                 'label'   => __( 'Organization Schema', 'autonomous-content-bot' ),
                 'enabled' => ! empty( $options['organization_details']['name'] ),
-                'link'    => admin_url( 'admin.php?page=acb-aeo-organization' ),
+                'link'    => $this->optimizer_url( 'organization' ),
             ),
             'faq_schema' => array(
                 'label'   => __( 'FAQ Schema', 'autonomous-content-bot' ),
                 'enabled' => ! empty( $options['auto_faq_enabled'] ) || ! empty( $options['faq_sets'] ),
-                'link'    => admin_url( 'admin.php?page=acb-aeo-faq-sets' ),
+                'link'    => $this->optimizer_url( 'faq' ),
+            ),
+            'schema_coverage' => array(
+                'label'   => __( 'Schema Coverage', 'autonomous-content-bot' ),
+                'enabled' => $this->get_schema_coverage_percent() >= 50,
+                'link'    => $this->optimizer_url( 'schema' ),
             ),
             'llms_txt' => array(
                 'label'   => __( 'llms.txt', 'autonomous-content-bot' ),
                 'enabled' => class_exists( 'ACB_AEO_LLMS_TXT' ) && ! empty( ACB_AEO_LLMS_TXT::instance()->get_content() ),
-                'link'    => admin_url( 'admin.php?page=acb-aeo-llms-txt' ),
+                'link'    => $this->optimizer_url( 'llms' ),
             ),
             'humans_txt' => array(
                 'label'   => __( 'humans.txt', 'autonomous-content-bot' ),
                 'enabled' => class_exists( 'ACB_AEO_Humans_TXT' ) && ! empty( ACB_AEO_Humans_TXT::instance()->get_content() ),
-                'link'    => admin_url( 'admin.php?page=acb-aeo-humans-txt' ),
+                'link'    => $this->optimizer_url( 'humans' ),
             ),
             'virtual_robots' => array(
                 'label'   => __( 'Virtual robots.txt', 'autonomous-content-bot' ),
                 'enabled' => ! empty( $options['virtual_robots_txt']['enabled'] ),
-                'link'    => admin_url( 'admin.php?page=acb-aeo-visibility' ),
+                'link'    => $this->optimizer_url( 'visibility' ),
             ),
             'quality_gate' => array(
                 'label'   => __( 'Quality Gate', 'autonomous-content-bot' ),
                 'enabled' => ! empty( $acb_options['enable_quality_gate'] ),
-                'link'    => admin_url( 'admin.php?page=acb-aeo-quality-gate' ),
+                'link'    => $this->optimizer_url( 'quality' ),
             ),
             'review_workflow' => array(
                 'label'   => __( 'Review Workflow', 'autonomous-content-bot' ),
                 'enabled' => class_exists( 'ACB_Review_Workflow' ) && ACB_Review_Workflow::instance()->is_enabled(),
-                'link'    => admin_url( 'admin.php?page=acb-aeo-review-queue&tab=settings' ),
+                'link'    => $this->optimizer_url( 'review', array( 'tab' => 'settings' ) ),
             ),
             'content_refresh' => array(
                 'label'   => __( 'Smart Refresh', 'autonomous-content-bot' ),
                 'enabled' => ! empty( $options['content_refresh']['auto_scan_enabled'] ),
-                'link'    => admin_url( 'admin.php?page=acb-aeo-content-refresh&tab=settings' ),
+                'link'    => $this->optimizer_url( 'refresh', array( 'tab' => 'settings' ) ),
             ),
         );
 
         return $features;
+    }
+
+    /**
+     * Get schema coverage percentage.
+     *
+     * @return int Coverage percentage (0-100).
+     */
+    private function get_schema_coverage_percent(): int {
+        $total_posts = wp_count_posts( 'post' )->publish ?? 0;
+        if ( $total_posts === 0 ) {
+            return 0;
+        }
+
+        global $wpdb;
+        $posts_with_faq = (int) $wpdb->get_var(
+            "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = '_acb_faq_schema'"
+        );
+
+        return (int) round( ( $posts_with_faq / $total_posts ) * 100 );
     }
 
     /**
@@ -1518,7 +1535,7 @@ class ACB_AEO_Admin {
 
             <!-- Language Tabs -->
             <h2 class="nav-tab-wrapper" style="margin-bottom: 20px;">
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo' ) ); ?>"
+                <a href="<?php echo esc_url( $this->optimizer_url( 'dashboard' ) ); ?>"
                    class="nav-tab <?php echo empty( $current_edit_lang ) ? 'nav-tab-active' : ''; ?>">
                     <?php esc_html_e( 'Default', 'autonomous-content-bot' ); ?>
                     <?php if ( $default_lang ) : ?>
@@ -1527,7 +1544,7 @@ class ACB_AEO_Admin {
                 </a>
                 <?php foreach ( $languages as $lang ) : ?>
                     <?php if ( $lang['code'] === $default_lang ) continue; // Skip default in tabs ?>
-                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo&lang=' . $lang['code'] ) ); ?>"
+                    <a href="<?php echo esc_url( $this->optimizer_url( 'dashboard', array( 'lang' => $lang['code'] ) ) ); ?>"
                        class="nav-tab <?php echo $current_edit_lang === $lang['code'] ? 'nav-tab-active' : ''; ?>">
                         <?php if ( ! empty( $lang['flag'] ) ) : ?>
                             <img src="<?php echo esc_url( $lang['flag'] ); ?>" alt="" style="height: 12px; margin-right: 5px; vertical-align: middle;">
@@ -3161,7 +3178,7 @@ Disallow: /</textarea>
             // Only update auto_append_faq setting, preserve all organization details
             $options['auto_append_faq'] = 1;
             update_option( 'acb_aeo_settings', $options );
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-faq&status=updated' ) );
+            wp_redirect( $this->optimizer_url( 'faq', array( 'status' => 'updated' ) ) );
             exit;
         }
 
@@ -3227,11 +3244,11 @@ Disallow: /</textarea>
         update_option( 'acb_aeo_settings', $options );
 
         // Redirect back to the same language tab
-        $redirect_url = admin_url( 'admin.php?page=acb-aeo-organization&status=updated' );
+        $redirect_args = array( 'status' => 'updated' );
         if ( ! empty( $edit_language ) ) {
-            $redirect_url .= '&lang=' . $edit_language;
+            $redirect_args['lang'] = $edit_language;
         }
-        wp_redirect( $redirect_url );
+        wp_redirect( $this->optimizer_url( 'organization', $redirect_args ) );
         exit;
     }
 
@@ -3274,7 +3291,7 @@ Disallow: /</textarea>
         $options['schema_toggles'] = $sanitized_toggles;
         update_option( 'acb_aeo_settings', $options );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-schema&status=saved' ) );
+        wp_redirect( $this->optimizer_url( 'schema', array( 'status' => 'saved' ) ) );
         exit;
     }
 
@@ -3332,7 +3349,7 @@ Disallow: /</textarea>
         }
 
         if ( is_wp_error( $new_page_id ) ) {
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-organization&about_page_status=error' ) );
+            wp_redirect( $this->optimizer_url( 'organization', array( 'about_page_status' => 'error' ) ) );
             exit;
         }
 
@@ -3340,7 +3357,7 @@ Disallow: /</textarea>
         $options['about_page_id'] = $new_page_id;
         update_option( 'acb_aeo_settings', $options );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-organization&about_page_status=' . $action_type . '&about_page_id=' . $new_page_id ) );
+        wp_redirect( $this->optimizer_url( 'organization', array( 'about_page_status' => $action_type, 'about_page_id' => $new_page_id ) ) );
         exit;
     }
 
@@ -3509,7 +3526,7 @@ Disallow: /</textarea>
 
                         <?php submit_button( $editing_set ? __( 'Update FAQ Set', 'autonomous-content-bot' ) : __( 'Create FAQ Set', 'autonomous-content-bot' ) ); ?>
                         <?php if ( $editing_set ) : ?>
-                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-faq-sets' ) ); ?>" class="button"><?php esc_html_e( 'Cancel', 'autonomous-content-bot' ); ?></a>
+                            <a href="<?php echo esc_url( $this->optimizer_url( 'faq' ) ); ?>" class="button"><?php esc_html_e( 'Cancel', 'autonomous-content-bot' ); ?></a>
                         <?php endif; ?>
                     </form>
                 </div>
@@ -3534,7 +3551,7 @@ Disallow: /</textarea>
                                     <td><strong><?php echo esc_html( $set['title'] ); ?></strong></td>
                                     <td><?php echo count( $set['items'] ?? array() ); ?></td>
                                     <td>
-                                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-faq-sets&edit=' . $set_id ) ); ?>" class="button button-small"><?php esc_html_e( 'Edit', 'autonomous-content-bot' ); ?></a>
+                                        <a href="<?php echo esc_url( $this->optimizer_url( 'faq', array( 'edit' => $set_id ) ) ); ?>" class="button button-small"><?php esc_html_e( 'Edit', 'autonomous-content-bot' ); ?></a>
                                         <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline;">
                                             <input type="hidden" name="action" value="acb_delete_faq_set">
                                             <input type="hidden" name="faq_set_id" value="<?php echo esc_attr( $set_id ); ?>">
@@ -3609,7 +3626,7 @@ Disallow: /</textarea>
         $items_raw = $_POST['faq_items'] ?? array();
 
         if ( empty( $title ) ) {
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-faq-sets&error=title_required' ) );
+            wp_redirect( $this->optimizer_url( 'faq', array( 'error' => 'title_required' ) ) );
             exit;
         }
 
@@ -3632,7 +3649,7 @@ Disallow: /</textarea>
         );
 
         update_option( 'acb_aeo_settings', $options );
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-faq-sets&status=saved' ) );
+        wp_redirect( $this->optimizer_url( 'faq', array( 'status' => 'saved' ) ) );
         exit;
     }
 
@@ -3649,7 +3666,7 @@ Disallow: /</textarea>
 
         $set_id = sanitize_key( $_POST['faq_set_id'] ?? '' );
         if ( empty( $set_id ) ) {
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-faq-sets' ) );
+            wp_redirect( $this->optimizer_url( 'faq' ) );
             exit;
         }
 
@@ -3659,7 +3676,7 @@ Disallow: /</textarea>
             update_option( 'acb_aeo_settings', $options );
         }
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-faq-sets&status=deleted' ) );
+        wp_redirect( $this->optimizer_url( 'faq', array( 'status' => 'deleted' ) ) );
         exit;
     }
 
@@ -3704,7 +3721,7 @@ Disallow: /</textarea>
 
         update_option( 'acb_aeo_settings', $options );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-visibility&status=cornerstone_saved' ) );
+        wp_redirect( $this->optimizer_url( 'visibility', array( 'status' => 'cornerstone_saved' ) ) );
         exit;
     }
 
@@ -3749,7 +3766,7 @@ Disallow: /</textarea>
         $options['virtual_robots_txt'] = $virtual_robots;
         update_option( 'acb_aeo_settings', $options );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-visibility&status=virtual_robots_saved' ) );
+        wp_redirect( $this->optimizer_url( 'visibility', array( 'status' => 'virtual_robots_saved' ) ) );
         exit;
     }
 
@@ -3785,7 +3802,7 @@ Disallow: /</textarea>
         $options['voice_profile'] = $voice_profile;
         update_option( 'acb_aeo_settings', $options );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-voice&status=saved' ) );
+        wp_redirect( $this->optimizer_url( 'voice', array( 'status' => 'saved' ) ) );
         exit;
     }
 
@@ -3831,7 +3848,7 @@ Disallow: /</textarea>
         $options['originality'] = $originality;
         update_option( 'acb_aeo_settings', $options );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-quality-gate&status=saved' ) );
+        wp_redirect( $this->optimizer_url( 'quality', array( 'status' => 'saved' ) ) );
         exit;
     }
 
@@ -4071,7 +4088,7 @@ Disallow: /</textarea>
         $content = $llms_txt->generate_content();
         $llms_txt->save_content( $content );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-llms-txt&status=generated' ) );
+        wp_redirect( $this->optimizer_url( 'llms', array( 'status' => 'generated' ) ) );
         exit;
     }
 
@@ -4091,7 +4108,7 @@ Disallow: /</textarea>
         $llms_txt = ACB_AEO_LLMS_TXT::instance();
         $llms_txt->save_content( $content );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-llms-txt&status=saved' ) );
+        wp_redirect( $this->optimizer_url( 'llms', array( 'status' => 'saved' ) ) );
         exit;
     }
 
@@ -4110,20 +4127,20 @@ Disallow: /</textarea>
         $content = $llms_txt->get_content();
 
         if ( empty( $content ) ) {
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-llms-txt&status=no_content' ) );
+            wp_redirect( $this->optimizer_url( 'llms', array( 'status' => 'no_content' ) ) );
             exit;
         }
 
         $result = $llms_txt->save_to_file( $content );
 
         if ( is_wp_error( $result ) ) {
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-llms-txt&status=write_error' ) );
+            wp_redirect( $this->optimizer_url( 'llms', array( 'status' => 'write_error' ) ) );
         } elseif ( $result ) {
             // Flush rewrite rules since we now have a physical file
             ACB_AEO_LLMS_TXT::flush_rewrite_rules();
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-llms-txt&status=file_written' ) );
+            wp_redirect( $this->optimizer_url( 'llms', array( 'status' => 'file_written' ) ) );
         } else {
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-llms-txt&status=write_error' ) );
+            wp_redirect( $this->optimizer_url( 'llms', array( 'status' => 'write_error' ) ) );
         }
         exit;
     }
@@ -4281,7 +4298,7 @@ Disallow: /</textarea>
         $content = $humans_txt->generate_content();
         $humans_txt->save_content( $content );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-humans-txt&status=generated' ) );
+        wp_redirect( $this->optimizer_url( 'humans', array( 'status' => 'generated' ) ) );
         exit;
     }
 
@@ -4303,7 +4320,7 @@ Disallow: /</textarea>
             $options['humans_txt_authors'] = $authors;
             update_option( 'acb_aeo_settings', $options );
 
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-humans-txt&status=saved' ) );
+            wp_redirect( $this->optimizer_url( 'humans', array( 'status' => 'saved' ) ) );
             exit;
         }
 
@@ -4313,7 +4330,7 @@ Disallow: /</textarea>
         $humans_txt = ACB_AEO_HUMANS_TXT::instance();
         $humans_txt->save_content( $content );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-humans-txt&status=saved' ) );
+        wp_redirect( $this->optimizer_url( 'humans', array( 'status' => 'saved' ) ) );
         exit;
     }
 
@@ -4332,19 +4349,19 @@ Disallow: /</textarea>
         $content = $humans_txt->get_content();
 
         if ( empty( $content ) ) {
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-humans-txt&status=no_content' ) );
+            wp_redirect( $this->optimizer_url( 'humans', array( 'status' => 'no_content' ) ) );
             exit;
         }
 
         $result = $humans_txt->save_to_file( $content );
 
         if ( is_wp_error( $result ) ) {
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-humans-txt&status=write_error' ) );
+            wp_redirect( $this->optimizer_url( 'humans', array( 'status' => 'write_error' ) ) );
         } elseif ( $result ) {
             ACB_AEO_HUMANS_TXT::flush_rewrite_rules();
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-humans-txt&status=file_written' ) );
+            wp_redirect( $this->optimizer_url( 'humans', array( 'status' => 'file_written' ) ) );
         } else {
-            wp_redirect( admin_url( 'admin.php?page=acb-aeo-humans-txt&status=write_error' ) );
+            wp_redirect( $this->optimizer_url( 'humans', array( 'status' => 'write_error' ) ) );
         }
         exit;
     }
@@ -4506,6 +4523,36 @@ Disallow: /</textarea>
                     </div>
                 </div>
             </div>
+
+            <!-- Scan Existing Content Card -->
+            <div style="margin-top: 20px; background: #fff; border: 1px solid #c3c4c7; padding: 20px; border-radius: 4px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div>
+                        <h2 style="margin: 0;"><?php esc_html_e( 'Scan Existing Content', 'autonomous-content-bot' ); ?></h2>
+                        <p style="color: #50575e; margin: 5px 0 0 0;"><?php esc_html_e( 'Analyze your published posts to find missing SEO keywords and AEO question opportunities.', 'autonomous-content-bot' ); ?></p>
+                    </div>
+                    <button type="button" id="acb-scan-existing-btn" class="button button-primary"><?php esc_html_e( 'Scan Now', 'autonomous-content-bot' ); ?></button>
+                </div>
+                <div id="acb-scan-existing-status" style="display: none; margin-bottom: 15px;"></div>
+                <div id="acb-scan-existing-results" class="acb-scan-results"></div>
+            </div>
+
+            <!-- Competitor Gap Analysis Card -->
+            <div style="margin-top: 20px; background: #fff; border: 1px solid #c3c4c7; padding: 20px; border-radius: 4px;">
+                <h2 style="margin: 0 0 10px 0;"><?php esc_html_e( 'Competitor Gap Analysis', 'autonomous-content-bot' ); ?></h2>
+                <p style="color: #50575e; margin: 0 0 15px 0;"><?php esc_html_e( 'Enter a competitor URL to discover topics and keywords they cover that you might be missing.', 'autonomous-content-bot' ); ?></p>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="url" id="acb-gap-url" class="regular-text" placeholder="<?php esc_attr_e( 'https://competitor-site.com', 'autonomous-content-bot' ); ?>" style="flex: 1;">
+                    <button type="button" id="acb-run-gap-analysis" class="button button-primary"><?php esc_html_e( 'Analyze', 'autonomous-content-bot' ); ?></button>
+                </div>
+                <div id="acb-gap-analysis-status" style="display: none; margin-top: 15px;"></div>
+                <div id="acb-gap-analysis-results" style="margin-top: 15px;"></div>
+            </div>
+
+            <script>
+            var acbGapNonce = '<?php echo wp_create_nonce( 'acb_scan_existing_nonce' ); ?>';
+            var acbCockpitNonce = '<?php echo wp_create_nonce( 'acb_cockpit_nonce' ); ?>';
+            </script>
         </div>
         <?php
     }
@@ -4521,7 +4568,7 @@ Disallow: /</textarea>
 
         ACB_Content_Gap_Analyzer::get_suggestions( true );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-content-gaps&status=refreshed' ) );
+        wp_redirect( $this->optimizer_url( 'gaps', array( 'status' => 'refreshed' ) ) );
         exit;
     }
 
@@ -4537,7 +4584,7 @@ Disallow: /</textarea>
         $queries_text = isset( $_POST['gsc_queries'] ) ? sanitize_textarea_field( wp_unslash( $_POST['gsc_queries'] ) ) : '';
         $count = ACB_Content_Gap_Analyzer::import_gsc_queries( $queries_text );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-content-gaps&status=imported&count=' . $count ) );
+        wp_redirect( $this->optimizer_url( 'gaps', array( 'status' => 'imported', 'count' => $count ) ) );
         exit;
     }
 
@@ -4552,8 +4599,35 @@ Disallow: /</textarea>
 
         ACB_Content_Gap_Analyzer::clear_gsc_queries();
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-content-gaps&status=cleared' ) );
+        wp_redirect( $this->optimizer_url( 'gaps', array( 'status' => 'cleared' ) ) );
         exit;
+    }
+
+    /**
+     * AJAX: Scan existing content for keyword/AEO opportunities.
+     */
+    public function ajax_scan_existing_content() {
+        check_ajax_referer( 'acb_scan_existing_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        if ( function_exists( 'set_time_limit' ) ) {
+            set_time_limit( 120 );
+        }
+
+        try {
+            $results = ACB_Content_Gap_Analyzer::scan_existing_content( true );
+
+            if ( empty( $results ) ) {
+                wp_send_json_error( array( 'message' => __( 'No published posts found to scan.', 'autonomous-content-bot' ) ) );
+            }
+
+            wp_send_json_success( array( 'results' => $results ) );
+        } catch ( Exception $e ) {
+            acb_log( 'error', 'Content scan failed: ' . $e->getMessage() );
+            wp_send_json_error( array( 'message' => __( 'Content scan failed. Check the plugin logs for details.', 'autonomous-content-bot' ) ) );
+        }
     }
 
     /**
@@ -4718,7 +4792,7 @@ Disallow: /</textarea>
                                         <?php esc_html_e( 'ago', 'autonomous-content-bot' ); ?>
                                     </td>
                                     <td>
-                                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-review-queue&post_id=' . $post->ID ) ); ?>" class="button button-primary button-small">
+                                        <a href="<?php echo esc_url( $this->optimizer_url( 'review', array( 'post_id' => $post->ID ) ) ); ?>" class="button button-primary button-small">
                                             <?php esc_html_e( 'Review', 'autonomous-content-bot' ); ?>
                                         </a>
                                         <?php
@@ -4759,7 +4833,7 @@ Disallow: /</textarea>
         $status = $workflow->get_review_status( $post_id );
 
         ?>
-        <p><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-review-queue' ) ); ?>">&larr; <?php esc_html_e( 'Back to Queue', 'autonomous-content-bot' ); ?></a></p>
+        <p><a href="<?php echo esc_url( $this->optimizer_url( 'review' ) ); ?>">&larr; <?php esc_html_e( 'Back to Queue', 'autonomous-content-bot' ); ?></a></p>
 
         <div style="display: flex; gap: 30px; flex-wrap: wrap;">
             <!-- Content Preview -->
@@ -4937,7 +5011,7 @@ Disallow: /</textarea>
         $options['review_workflow'] = $review_workflow;
         update_option( 'acb_aeo_settings', $options );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-review-queue&status=settings_saved' ) );
+        wp_redirect( $this->optimizer_url( 'review', array( 'status' => 'settings_saved' ) ) );
         exit;
     }
 
@@ -5215,7 +5289,7 @@ Disallow: /</textarea>
 
         update_option( 'acb_settings', $options );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-pipeline&status=saved' ) );
+        wp_redirect( $this->optimizer_url( 'pipeline', array( 'status' => 'saved' ) ) );
         exit;
     }
 
@@ -5280,7 +5354,7 @@ Disallow: /</textarea>
 
         update_option( 'acb_settings', $options );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-pipeline&status=preset_applied&preset=' . urlencode( $preset['name'] ) ) );
+        wp_redirect( $this->optimizer_url( 'pipeline', array( 'status' => 'preset_applied', 'preset' => $preset['name'] ) ) );
         exit;
     }
 
@@ -5372,19 +5446,19 @@ Disallow: /</textarea>
 
             <!-- Tabs -->
             <nav class="nav-tab-wrapper" style="margin-bottom: 20px;">
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-content-refresh&tab=queue' ) ); ?>" class="nav-tab <?php echo 'queue' === $current_tab ? 'nav-tab-active' : ''; ?>">
+                <a href="<?php echo esc_url( $this->optimizer_url( 'refresh', array( 'tab' => 'queue' ) ) ); ?>" class="nav-tab <?php echo 'queue' === $current_tab ? 'nav-tab-active' : ''; ?>">
                     <?php esc_html_e( 'Queue', 'autonomous-content-bot' ); ?>
                     <?php if ( $stats['queue_pending'] > 0 ) : ?>
                         <span class="count">(<?php echo esc_html( $stats['queue_pending'] ); ?>)</span>
                     <?php endif; ?>
                 </a>
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-content-refresh&tab=candidates' ) ); ?>" class="nav-tab <?php echo 'candidates' === $current_tab ? 'nav-tab-active' : ''; ?>">
+                <a href="<?php echo esc_url( $this->optimizer_url( 'refresh', array( 'tab' => 'candidates' ) ) ); ?>" class="nav-tab <?php echo 'candidates' === $current_tab ? 'nav-tab-active' : ''; ?>">
                     <?php esc_html_e( 'Find Candidates', 'autonomous-content-bot' ); ?>
                 </a>
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-content-refresh&tab=history' ) ); ?>" class="nav-tab <?php echo 'history' === $current_tab ? 'nav-tab-active' : ''; ?>">
+                <a href="<?php echo esc_url( $this->optimizer_url( 'refresh', array( 'tab' => 'history' ) ) ); ?>" class="nav-tab <?php echo 'history' === $current_tab ? 'nav-tab-active' : ''; ?>">
                     <?php esc_html_e( 'History', 'autonomous-content-bot' ); ?>
                 </a>
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-content-refresh&tab=settings' ) ); ?>" class="nav-tab <?php echo 'settings' === $current_tab ? 'nav-tab-active' : ''; ?>">
+                <a href="<?php echo esc_url( $this->optimizer_url( 'refresh', array( 'tab' => 'settings' ) ) ); ?>" class="nav-tab <?php echo 'settings' === $current_tab ? 'nav-tab-active' : ''; ?>">
                     <?php esc_html_e( 'Settings', 'autonomous-content-bot' ); ?>
                 </a>
             </nav>
@@ -5402,7 +5476,7 @@ Disallow: /</textarea>
 
                     <?php if ( empty( $pending_items ) ) : ?>
                         <p style="color: #50575e;"><?php esc_html_e( 'No posts are currently queued for refresh.', 'autonomous-content-bot' ); ?></p>
-                        <p><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-aeo-content-refresh&tab=candidates' ) ); ?>" class="button"><?php esc_html_e( 'Find Candidates', 'autonomous-content-bot' ); ?></a></p>
+                        <p><a href="<?php echo esc_url( $this->optimizer_url( 'refresh', array( 'tab' => 'candidates' ) ) ); ?>" class="button"><?php esc_html_e( 'Find Candidates', 'autonomous-content-bot' ); ?></a></p>
                     <?php else : ?>
                         <table class="wp-list-table widefat fixed striped">
                             <thead>
@@ -5672,7 +5746,7 @@ Disallow: /</textarea>
 
         $manager->save_settings( $new_settings );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-content-refresh&tab=settings&status=settings_saved' ) );
+        wp_redirect( $this->optimizer_url( 'refresh', array( 'tab' => 'settings', 'status' => 'settings_saved' ) ) );
         exit;
     }
 
@@ -5690,7 +5764,7 @@ Disallow: /</textarea>
         $manager = ACB_Content_Refresh_Manager::instance();
         $results = $manager->scan_for_refresh_candidates( true );
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-content-refresh&tab=candidates&status=scan_complete&found=' . count( $results['candidates'] ) ) );
+        wp_redirect( $this->optimizer_url( 'refresh', array( 'tab' => 'candidates', 'status' => 'scan_complete', 'found' => count( $results['candidates'] ) ) ) );
         exit;
     }
 
@@ -5713,7 +5787,7 @@ Disallow: /</textarea>
             $manager->add_to_queue( $post_id, $refresh_type );
         }
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-content-refresh&tab=queue&status=queued' ) );
+        wp_redirect( $this->optimizer_url( 'refresh', array( 'tab' => 'queue', 'status' => 'queued' ) ) );
         exit;
     }
 
@@ -5740,7 +5814,7 @@ Disallow: /</textarea>
             }
         }
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-content-refresh&tab=queue&status=' . $status ) );
+        wp_redirect( $this->optimizer_url( 'refresh', array( 'tab' => 'queue', 'status' => $status ) ) );
         exit;
     }
 
@@ -5762,7 +5836,7 @@ Disallow: /</textarea>
             $manager->remove_from_queue( $post_id );
         }
 
-        wp_redirect( admin_url( 'admin.php?page=acb-aeo-content-refresh&tab=queue&status=removed' ) );
+        wp_redirect( $this->optimizer_url( 'refresh', array( 'tab' => 'queue', 'status' => 'removed' ) ) );
         exit;
     }
 }

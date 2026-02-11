@@ -1,0 +1,660 @@
+<?php
+/**
+ * Onboarding Wizard
+ *
+ * @package Autonomous_Content_Bot
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class ACB_Onboarding_Wizard {
+
+    private static $instance = null;
+    const OPTION_COMPLETED = 'acb_onboarding_completed';
+
+    public static function instance() {
+        if ( null === self::$instance ) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+
+    private function __construct() {
+        add_action( 'admin_menu', array( $this, 'add_wizard_page' ) );
+        add_action( 'admin_init', array( $this, 'maybe_redirect_to_wizard' ) );
+        add_action( 'admin_notices', array( $this, 'show_onboarding_notice' ) );
+        add_action( 'wp_ajax_acb_wizard_test_api', array( $this, 'ajax_test_api' ) );
+        add_action( 'wp_ajax_acb_wizard_save_step', array( $this, 'ajax_save_step' ) );
+        add_action( 'wp_ajax_acb_wizard_generate_draft', array( $this, 'ajax_generate_draft' ) );
+        add_action( 'wp_ajax_acb_wizard_complete', array( $this, 'ajax_complete' ) );
+        add_action( 'wp_ajax_acb_wizard_get_models', array( $this, 'ajax_get_models' ) );
+    }
+
+    /**
+     * Redirect to wizard if onboarding not complete and accessing plugin pages
+     */
+    public function maybe_redirect_to_wizard() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+
+        // Skip if wizard is complete
+        if ( get_option( self::OPTION_COMPLETED ) ) {
+            return;
+        }
+
+        // Skip if already on wizard page
+        $page = isset( $_GET['page'] ) ? sanitize_text_field( $_GET['page'] ) : '';
+        if ( $page === 'acb-onboarding' ) {
+            return;
+        }
+
+        // Skip if not on a plugin page
+        $plugin_pages = array( 'autonomous-content-bot', 'acb-cockpit', 'acb_planner', 'acb-logs' );
+        if ( ! in_array( $page, $plugin_pages, true ) ) {
+            return;
+        }
+
+        // Skip if any API key is configured
+        $settings = get_option( 'acb_settings', array() );
+        if ( ! empty( $settings['openai_api_key'] ) || ! empty( $settings['anthropic_api_key'] ) || ! empty( $settings['google_api_key'] ) ) {
+            return;
+        }
+
+        // Redirect to wizard
+        wp_safe_redirect( admin_url( 'admin.php?page=acb-onboarding' ) );
+        exit;
+    }
+
+    public function add_wizard_page() {
+        add_submenu_page(
+            null,
+            __( 'Setup Wizard', 'autonomous-content-bot' ),
+            __( 'Setup Wizard', 'autonomous-content-bot' ),
+            'manage_options',
+            'acb-onboarding',
+            array( $this, 'render_wizard' )
+        );
+    }
+
+    public function show_onboarding_notice() {
+        if ( get_option( self::OPTION_COMPLETED ) ) {
+            return;
+        }
+        $screen = get_current_screen();
+        if ( $screen && strpos( $screen->id, 'acb-onboarding' ) !== false ) {
+            return;
+        }
+        $settings = get_option( 'acb_settings', array() );
+        if ( ! empty( $settings['openai_api_key'] ) || ! empty( $settings['anthropic_api_key'] ) || ! empty( $settings['google_api_key'] ) ) {
+            return;
+        }
+        ?>
+        <div class="notice notice-info is-dismissible">
+            <p>
+                <strong><?php esc_html_e( 'Welcome to Autonomous Content Bot!', 'autonomous-content-bot' ); ?></strong>
+                <?php esc_html_e( 'Complete the quick setup wizard to start generating AI-powered content.', 'autonomous-content-bot' ); ?>
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding' ) ); ?>" class="button button-primary" style="margin-left: 10px;">
+                    <?php esc_html_e( 'Start Setup', 'autonomous-content-bot' ); ?>
+                </a>
+            </p>
+        </div>
+        <?php
+    }
+
+    public function render_wizard() {
+        $current_step = isset( $_GET['step'] ) ? absint( $_GET['step'] ) : 1;
+        $settings = get_option( 'acb_settings', array() );
+        ?>
+        <div class="wrap acb-wizard-wrap">
+            <h1><?php esc_html_e( 'Content Bot Setup Wizard', 'autonomous-content-bot' ); ?></h1>
+
+            <div class="acb-wizard-stepper" style="display: flex; gap: 10px; margin: 30px 0; justify-content: center;">
+                <?php for ( $i = 1; $i <= 4; $i++ ) :
+                    $active = $i === $current_step ? 'background: #2271b1; color: #fff;' : 'background: #f0f0f1; color: #50575e;';
+                    $completed = $i < $current_step ? 'background: #00a32a; color: #fff;' : '';
+                ?>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; <?php echo $completed ?: $active; ?>">
+                            <?php echo $i < $current_step ? '&#10003;' : $i; ?>
+                        </span>
+                        <span style="font-size: 13px; <?php echo $i === $current_step ? 'font-weight: 600;' : ''; ?>">
+                            <?php
+                            $labels = array( 1 => 'Welcome', 2 => 'API Keys', 3 => 'Models', 4 => 'First Draft' );
+                            echo esc_html( $labels[ $i ] );
+                            ?>
+                        </span>
+                        <?php if ( $i < 4 ) : ?>
+                            <span style="width: 40px; height: 2px; background: #c3c4c7; margin: 0 5px;"></span>
+                        <?php endif; ?>
+                    </div>
+                <?php endfor; ?>
+            </div>
+
+            <div class="acb-wizard-content" style="max-width: 600px; margin: 0 auto; background: #fff; padding: 30px; border: 1px solid #c3c4c7; border-radius: 4px;">
+                <?php
+                switch ( $current_step ) {
+                    case 1:
+                        $this->render_step_welcome();
+                        break;
+                    case 2:
+                        $this->render_step_api_keys( $settings );
+                        break;
+                    case 3:
+                        $this->render_step_models( $settings );
+                        break;
+                    case 4:
+                        $this->render_step_first_draft( $settings );
+                        break;
+                }
+                ?>
+            </div>
+        </div>
+        <script>
+        jQuery(document).ready(function($) {
+            $('.acb-test-api').on('click', function() {
+                var $btn = $(this);
+                var provider = $btn.data('provider');
+                var keyField = $btn.closest('tr').find('input[type="password"]');
+                var apiKey = keyField.val();
+                var $status = $btn.next('.acb-api-status');
+
+                $btn.prop('disabled', true).text('<?php esc_html_e( 'Testing...', 'autonomous-content-bot' ); ?>');
+                $status.html('');
+
+                $.post(ajaxurl, {
+                    action: 'acb_wizard_test_api',
+                    nonce: '<?php echo wp_create_nonce( 'acb_wizard_nonce' ); ?>',
+                    provider: provider,
+                    api_key: apiKey
+                }, function(response) {
+                    $btn.prop('disabled', false).text('<?php esc_html_e( 'Test', 'autonomous-content-bot' ); ?>');
+                    if (response.success) {
+                        $status.html('<span style="color: #00a32a;">&#10003; ' + response.data.message + '</span>');
+                    } else {
+                        $status.html('<span style="color: #d63638;">&#10007; ' + response.data.message + '</span>');
+                    }
+                });
+            });
+
+            $('.acb-wizard-save').on('click', function() {
+                var $btn = $(this);
+                var $form = $btn.closest('form');
+                var formData = $form.serialize();
+
+                $btn.prop('disabled', true).text('<?php esc_html_e( 'Saving...', 'autonomous-content-bot' ); ?>');
+
+                $.post(ajaxurl, formData + '&action=acb_wizard_save_step&nonce=<?php echo wp_create_nonce( 'acb_wizard_nonce' ); ?>', function(response) {
+                    if (response.success) {
+                        window.location.href = response.data.next_url;
+                    } else {
+                        $btn.prop('disabled', false).text('<?php esc_html_e( 'Continue', 'autonomous-content-bot' ); ?>');
+                        alert(response.data.message);
+                    }
+                });
+            });
+
+            $('.acb-generate-draft').on('click', function() {
+                var $btn = $(this);
+                var $status = $('#acb-draft-status');
+
+                $btn.prop('disabled', true).text('<?php esc_html_e( 'Generating...', 'autonomous-content-bot' ); ?>');
+                $status.show().html('<p><span class="spinner is-active" style="float: none; margin: 0 8px 0 0;"></span><?php esc_html_e( 'Running content generation pipeline (dry run)...', 'autonomous-content-bot' ); ?></p>');
+
+                $.post(ajaxurl, {
+                    action: 'acb_wizard_generate_draft',
+                    nonce: '<?php echo wp_create_nonce( 'acb_wizard_nonce' ); ?>'
+                }, function(response) {
+                    $btn.prop('disabled', false).text('<?php esc_html_e( 'Generate First Draft', 'autonomous-content-bot' ); ?>');
+                    if (response.success) {
+                        var html = '<p style="color: #00a32a; font-weight: 600;">&#10003; ' + response.data.message + '</p>';
+                        if (response.data.dry_run && response.data.html) {
+                            html += '<div style="background: #fff; padding: 10px; border-radius: 4px; margin-top: 10px;">';
+                            html += '<strong><?php esc_html_e( 'Suggested Topics:', 'autonomous-content-bot' ); ?></strong>';
+                            html += response.data.html;
+                            html += '</div>';
+                        } else if (response.data.edit_url) {
+                            html += '<p><a href="' + response.data.edit_url + '" class="button" target="_blank"><?php esc_html_e( 'View Draft', 'autonomous-content-bot' ); ?></a></p>';
+                        }
+                        $status.html(html);
+                    } else {
+                        $status.html('<p style="color: #d63638;">&#10007; ' + response.data.message + '</p>');
+                    }
+                }).fail(function() {
+                    $btn.prop('disabled', false).text('<?php esc_html_e( 'Generate First Draft', 'autonomous-content-bot' ); ?>');
+                    $status.html('<p style="color: #d63638;">&#10007; <?php esc_html_e( 'Request failed. Please try again.', 'autonomous-content-bot' ); ?></p>');
+                });
+            });
+
+            $('.acb-complete-wizard').on('click', function() {
+                $.post(ajaxurl, {
+                    action: 'acb_wizard_complete',
+                    nonce: '<?php echo wp_create_nonce( 'acb_wizard_nonce' ); ?>'
+                }, function() {
+                    window.location.href = '<?php echo esc_url( admin_url( 'admin.php?page=acb-cockpit' ) ); ?>';
+                });
+            });
+        });
+        </script>
+        <?php
+    }
+
+    private function render_step_welcome() {
+        ?>
+        <h2 style="margin-top: 0;"><?php esc_html_e( 'Welcome to Content Bot!', 'autonomous-content-bot' ); ?></h2>
+        <p><?php esc_html_e( 'This wizard will help you configure the plugin in just a few steps:', 'autonomous-content-bot' ); ?></p>
+        <ul style="list-style: disc; margin-left: 20px;">
+            <li><?php esc_html_e( 'Connect your AI provider (OpenAI, Anthropic, or Google)', 'autonomous-content-bot' ); ?></li>
+            <li><?php esc_html_e( 'Select your preferred models', 'autonomous-content-bot' ); ?></li>
+            <li><?php esc_html_e( 'Generate your first test article', 'autonomous-content-bot' ); ?></li>
+        </ul>
+        <p style="margin-top: 20px;">
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=2' ) ); ?>" class="button button-primary button-hero">
+                <?php esc_html_e( 'Get Started', 'autonomous-content-bot' ); ?>
+            </a>
+        </p>
+        <?php
+    }
+
+    private function render_step_api_keys( $settings ) {
+        ?>
+        <h2 style="margin-top: 0;"><?php esc_html_e( 'Connect Your AI Provider', 'autonomous-content-bot' ); ?></h2>
+        <p><?php esc_html_e( 'Enter at least one API key. You can add more later in Settings.', 'autonomous-content-bot' ); ?></p>
+
+        <form id="acb-wizard-api-form">
+            <input type="hidden" name="step" value="2">
+            <table class="form-table">
+                <tr>
+                    <th><label for="openai_api_key">OpenAI</label></th>
+                    <td>
+                        <input type="password" name="openai_api_key" id="openai_api_key" class="regular-text" value="<?php echo esc_attr( $settings['openai_api_key'] ?? '' ); ?>" placeholder="sk-...">
+                        <button type="button" class="button acb-test-api" data-provider="openai"><?php esc_html_e( 'Test', 'autonomous-content-bot' ); ?></button>
+                        <span class="acb-api-status"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="anthropic_api_key">Anthropic</label></th>
+                    <td>
+                        <input type="password" name="anthropic_api_key" id="anthropic_api_key" class="regular-text" value="<?php echo esc_attr( $settings['anthropic_api_key'] ?? '' ); ?>" placeholder="sk-ant-...">
+                        <button type="button" class="button acb-test-api" data-provider="anthropic"><?php esc_html_e( 'Test', 'autonomous-content-bot' ); ?></button>
+                        <span class="acb-api-status"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="google_api_key">Google AI</label></th>
+                    <td>
+                        <input type="password" name="google_api_key" id="google_api_key" class="regular-text" value="<?php echo esc_attr( $settings['google_api_key'] ?? '' ); ?>" placeholder="AIza...">
+                        <button type="button" class="button acb-test-api" data-provider="google"><?php esc_html_e( 'Test', 'autonomous-content-bot' ); ?></button>
+                        <span class="acb-api-status"></span>
+                    </td>
+                </tr>
+            </table>
+            <p style="margin-top: 20px;">
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=1' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
+                <button type="button" class="button button-primary acb-wizard-save"><?php esc_html_e( 'Continue', 'autonomous-content-bot' ); ?></button>
+            </p>
+        </form>
+        <?php
+    }
+
+    private function render_step_models( $settings ) {
+        $provider = $settings['llm_provider'] ?? 'openai';
+
+        // Get configured providers and their models
+        $configured_providers = $this->get_configured_providers_with_models( $settings );
+        ?>
+        <h2 style="margin-top: 0;"><?php esc_html_e( 'Select Your Models', 'autonomous-content-bot' ); ?></h2>
+        <p><?php esc_html_e( 'Choose which AI models to use for content generation.', 'autonomous-content-bot' ); ?></p>
+
+        <?php if ( empty( $configured_providers ) ) : ?>
+            <div style="background: #fff3cd; padding: 15px; border-radius: 4px; border-left: 4px solid #ffc107;">
+                <p style="margin: 0;"><strong><?php esc_html_e( 'No valid API keys configured.', 'autonomous-content-bot' ); ?></strong></p>
+                <p style="margin: 10px 0 0 0;"><?php esc_html_e( 'Please go back and add at least one valid API key.', 'autonomous-content-bot' ); ?></p>
+            </div>
+            <p style="margin-top: 20px;">
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=2' ) ); ?>" class="button button-primary"><?php esc_html_e( 'Back to API Keys', 'autonomous-content-bot' ); ?></a>
+            </p>
+        <?php else : ?>
+        <form id="acb-wizard-models-form">
+            <input type="hidden" name="step" value="3">
+            <table class="form-table">
+                <tr>
+                    <th><label for="llm_provider"><?php esc_html_e( 'Provider', 'autonomous-content-bot' ); ?></label></th>
+                    <td>
+                        <select name="llm_provider" id="llm_provider">
+                            <?php foreach ( $configured_providers as $provider_id => $provider_data ) : ?>
+                                <option value="<?php echo esc_attr( $provider_id ); ?>" <?php selected( $provider, $provider_id ); ?>>
+                                    <?php echo esc_html( $provider_data['name'] ); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="power_model"><?php esc_html_e( 'Power Model', 'autonomous-content-bot' ); ?></label></th>
+                    <td>
+                        <select name="power_model" id="power_model">
+                            <?php
+                            $first_provider = reset( $configured_providers );
+                            $current_provider_key = ! empty( $configured_providers[ $provider ] ) ? $provider : key( $configured_providers );
+                            $power_models = $configured_providers[ $current_provider_key ]['power_models'] ?? array();
+                            foreach ( $power_models as $model_id => $model_name ) : ?>
+                                <option value="<?php echo esc_attr( $model_id ); ?>" <?php selected( $settings['power_model'] ?? '', $model_id ); ?>>
+                                    <?php echo esc_html( $model_name ); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <p class="description"><?php esc_html_e( 'Used for article generation (higher quality)', 'autonomous-content-bot' ); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="speed_model"><?php esc_html_e( 'Speed Model', 'autonomous-content-bot' ); ?></label></th>
+                    <td>
+                        <select name="speed_model" id="speed_model">
+                            <?php
+                            $speed_models = $configured_providers[ $current_provider_key ]['speed_models'] ?? array();
+                            foreach ( $speed_models as $model_id => $model_name ) : ?>
+                                <option value="<?php echo esc_attr( $model_id ); ?>" <?php selected( $settings['speed_model'] ?? '', $model_id ); ?>>
+                                    <?php echo esc_html( $model_name ); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <p class="description"><?php esc_html_e( 'Used for analysis tasks (faster, lower cost)', 'autonomous-content-bot' ); ?></p>
+                    </td>
+                </tr>
+            </table>
+            <p style="margin-top: 20px;">
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=2' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
+                <button type="button" class="button button-primary acb-wizard-save"><?php esc_html_e( 'Continue', 'autonomous-content-bot' ); ?></button>
+            </p>
+        </form>
+        <script>
+        jQuery(document).ready(function($) {
+            var providerModels = <?php echo wp_json_encode( $configured_providers ); ?>;
+
+            $('#llm_provider').on('change', function() {
+                var provider = $(this).val();
+                var models = providerModels[provider] || {};
+
+                // Update power models
+                var $power = $('#power_model');
+                $power.empty();
+                $.each(models.power_models || {}, function(id, name) {
+                    $power.append($('<option></option>').attr('value', id).text(name));
+                });
+
+                // Update speed models
+                var $speed = $('#speed_model');
+                $speed.empty();
+                $.each(models.speed_models || {}, function(id, name) {
+                    $speed.append($('<option></option>').attr('value', id).text(name));
+                });
+            });
+        });
+        </script>
+        <?php endif;
+    }
+
+    /**
+     * Get configured providers with their available models
+     *
+     * @param array $settings Current settings
+     * @return array Providers with models
+     */
+    private function get_configured_providers_with_models( $settings ) {
+        $providers = array();
+
+        // OpenAI
+        if ( ! empty( $settings['openai_api_key'] ) ) {
+            $providers['openai'] = array(
+                'name' => 'OpenAI',
+                'power_models' => array(
+                    'gpt-4.1'       => 'GPT-4.1',
+                    'gpt-4o'        => 'GPT-4o',
+                    'o3'            => 'o3 (Reasoning)',
+                    'o4-mini'       => 'o4-mini (Reasoning)',
+                    'gpt-4-turbo'   => 'GPT-4 Turbo',
+                ),
+                'speed_models' => array(
+                    'gpt-4.1-mini'  => 'GPT-4.1 Mini',
+                    'gpt-4.1-nano'  => 'GPT-4.1 Nano',
+                    'gpt-4o-mini'   => 'GPT-4o Mini',
+                ),
+            );
+        }
+
+        // Anthropic
+        if ( ! empty( $settings['anthropic_api_key'] ) ) {
+            $providers['anthropic'] = array(
+                'name' => 'Anthropic',
+                'power_models' => array(
+                    'claude-opus-4-20250514'     => 'Claude Opus 4',
+                    'claude-sonnet-4-20250514'   => 'Claude Sonnet 4',
+                    'claude-3-5-sonnet-20241022' => 'Claude 3.5 Sonnet',
+                ),
+                'speed_models' => array(
+                    'claude-3-5-haiku-20241022' => 'Claude 3.5 Haiku',
+                ),
+            );
+        }
+
+        // Google
+        if ( ! empty( $settings['google_api_key'] ) ) {
+            $providers['google'] = array(
+                'name' => 'Google AI',
+                'power_models' => array(
+                    'gemini-2.5-pro'   => 'Gemini 2.5 Pro',
+                    'gemini-2.5-flash' => 'Gemini 2.5 Flash',
+                    'gemini-2.0-pro'   => 'Gemini 2.0 Pro',
+                ),
+                'speed_models' => array(
+                    'gemini-2.0-flash'      => 'Gemini 2.0 Flash',
+                    'gemini-2.0-flash-lite' => 'Gemini 2.0 Flash Lite',
+                ),
+            );
+        }
+
+        return $providers;
+    }
+
+    private function render_step_first_draft( $settings ) {
+        ?>
+        <h2 style="margin-top: 0;"><?php esc_html_e( 'Generate Your First Draft', 'autonomous-content-bot' ); ?></h2>
+        <p><?php esc_html_e( 'Test your configuration by generating a sample article. This runs in dry-run mode to preview topic generation without publishing.', 'autonomous-content-bot' ); ?></p>
+
+        <div style="background: #f0f6fc; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
+            <p style="margin: 0;"><strong><?php esc_html_e( 'Dry Run Mode:', 'autonomous-content-bot' ); ?></strong> <?php esc_html_e( 'This will analyze your content and generate topic suggestions without creating a post. It\'s a safe way to test your API connection.', 'autonomous-content-bot' ); ?></p>
+        </div>
+
+        <div style="text-align: center; padding: 20px;">
+            <button type="button" class="button button-hero acb-generate-draft">
+                <?php esc_html_e( 'Generate First Draft', 'autonomous-content-bot' ); ?>
+            </button>
+        </div>
+
+        <div id="acb-draft-status" style="margin: 20px 0; padding: 15px; background: #f0f0f1; border-radius: 4px; min-height: 50px; display: none;"></div>
+
+        <p style="margin-top: 20px; text-align: center;">
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=3' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
+            <button type="button" class="button button-primary acb-complete-wizard"><?php esc_html_e( 'Finish Setup', 'autonomous-content-bot' ); ?></button>
+        </p>
+        <?php
+    }
+
+    public function ajax_test_api() {
+        check_ajax_referer( 'acb_wizard_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $provider = sanitize_text_field( $_POST['provider'] ?? '' );
+        $api_key = sanitize_text_field( $_POST['api_key'] ?? '' );
+
+        if ( empty( $api_key ) ) {
+            wp_send_json_error( array( 'message' => __( 'API key is required.', 'autonomous-content-bot' ) ) );
+        }
+
+        $test_options = array(
+            'llm_provider'     => $provider,
+            'openai_api_key'   => $provider === 'openai' ? $api_key : '',
+            'anthropic_api_key' => $provider === 'anthropic' ? $api_key : '',
+            'google_api_key'   => $provider === 'google' ? $api_key : '',
+        );
+
+        try {
+            $client = new ACB_LLM_Client( $test_options );
+            $result = $client->test_connection();
+            if ( $result['success'] ) {
+                wp_send_json_success( array( 'message' => __( 'Connected!', 'autonomous-content-bot' ) ) );
+            } else {
+                wp_send_json_error( array( 'message' => $result['error'] ?? __( 'Connection failed.', 'autonomous-content-bot' ) ) );
+            }
+        } catch ( Exception $e ) {
+            acb_log( 'error', 'Wizard API test failed: ' . $e->getMessage() );
+            $safe_msg = wp_strip_all_tags( $e->getMessage() );
+            if ( strlen( $safe_msg ) > 200 ) {
+                $safe_msg = substr( $safe_msg, 0, 200 ) . '...';
+            }
+            wp_send_json_error( array( 'message' => $safe_msg ) );
+        }
+    }
+
+    public function ajax_save_step() {
+        check_ajax_referer( 'acb_wizard_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $step = absint( $_POST['step'] ?? 1 );
+        $settings = get_option( 'acb_settings', array() );
+
+        switch ( $step ) {
+            case 2:
+                $settings['openai_api_key'] = sanitize_text_field( $_POST['openai_api_key'] ?? '' );
+                $settings['anthropic_api_key'] = sanitize_text_field( $_POST['anthropic_api_key'] ?? '' );
+                $settings['google_api_key'] = sanitize_text_field( $_POST['google_api_key'] ?? '' );
+                if ( empty( $settings['openai_api_key'] ) && empty( $settings['anthropic_api_key'] ) && empty( $settings['google_api_key'] ) ) {
+                    wp_send_json_error( array( 'message' => __( 'Please enter at least one API key.', 'autonomous-content-bot' ) ) );
+                }
+                if ( ! empty( $settings['openai_api_key'] ) ) {
+                    $settings['llm_provider'] = 'openai';
+                } elseif ( ! empty( $settings['anthropic_api_key'] ) ) {
+                    $settings['llm_provider'] = 'anthropic';
+                } else {
+                    $settings['llm_provider'] = 'google';
+                }
+                break;
+
+            case 3:
+                $settings['llm_provider'] = sanitize_text_field( $_POST['llm_provider'] ?? 'openai' );
+                $settings['power_model'] = sanitize_text_field( $_POST['power_model'] ?? 'gpt-4' );
+                $settings['speed_model'] = sanitize_text_field( $_POST['speed_model'] ?? 'gpt-3.5-turbo' );
+                break;
+        }
+
+        update_option( 'acb_settings', $settings );
+
+        $next_step = $step + 1;
+        wp_send_json_success( array(
+            'message'  => __( 'Settings saved.', 'autonomous-content-bot' ),
+            'next_url' => admin_url( 'admin.php?page=acb-onboarding&step=' . $next_step ),
+        ) );
+    }
+
+    public function ajax_generate_draft() {
+        check_ajax_referer( 'acb_wizard_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        if ( function_exists( 'set_time_limit' ) ) {
+            set_time_limit( 300 );
+        }
+
+        try {
+            $settings = get_option( 'acb_settings', array() );
+            // Enable dry_run mode to test the pipeline without creating posts
+            $settings['dry_run'] = true;
+
+            $source_posts = get_posts( array(
+                'post_type'      => 'post',
+                'post_status'    => 'publish',
+                'posts_per_page' => 1,
+                'orderby'        => 'rand',
+            ) );
+
+            if ( empty( $source_posts ) ) {
+                $source_post = wp_insert_post( array(
+                    'post_title'   => 'Sample Source Post',
+                    'post_content' => 'This is a sample post for generating content ideas. The content bot will analyze this and create related content about technology, business strategies, and digital innovation.',
+                    'post_status'  => 'publish',
+                    'post_type'    => 'post',
+                ) );
+                $source_posts = array( get_post( $source_post ) );
+            }
+
+            $orchestrator = new ACB_Orchestrator( $settings );
+            $result = $orchestrator->run_generation_cycle( $source_posts[0] );
+
+            if ( $result['success'] ) {
+                // Dry run returns topics instead of post_id
+                if ( ! empty( $result['dry_run'] ) ) {
+                    $topics_html = '<ul style="margin: 10px 0; padding-left: 20px;">';
+                    foreach ( array_slice( $result['topics'] ?? array(), 0, 5 ) as $topic ) {
+                        $topics_html .= '<li>' . esc_html( $topic ) . '</li>';
+                    }
+                    $topics_html .= '</ul>';
+
+                    wp_send_json_success( array(
+                        'message'  => __( 'API connection successful! Topic suggestions generated:', 'autonomous-content-bot' ),
+                        'topics'   => $result['topics'] ?? array(),
+                        'chosen'   => $result['chosen'] ?? '',
+                        'html'     => $topics_html,
+                        'dry_run'  => true,
+                    ) );
+                } elseif ( ! empty( $result['post_id'] ) ) {
+                    wp_send_json_success( array(
+                        'message'  => sprintf( __( 'Draft created: %s', 'autonomous-content-bot' ), get_the_title( $result['post_id'] ) ),
+                        'edit_url' => get_edit_post_link( $result['post_id'], 'raw' ),
+                        'post_id'  => $result['post_id'],
+                    ) );
+                } else {
+                    wp_send_json_success( array(
+                        'message' => $result['message'] ?? __( 'Generation completed.', 'autonomous-content-bot' ),
+                    ) );
+                }
+            } else {
+                wp_send_json_error( array( 'message' => $result['message'] ?? __( 'Generation failed.', 'autonomous-content-bot' ) ) );
+            }
+        } catch ( Exception $e ) {
+            acb_log( 'error', 'Wizard draft generation failed: ' . $e->getMessage() );
+            wp_send_json_error( array( 'message' => __( 'Draft generation failed. Check the plugin logs for details.', 'autonomous-content-bot' ) ) );
+        }
+    }
+
+    /**
+     * AJAX handler to get models for a provider
+     */
+    public function ajax_get_models() {
+        check_ajax_referer( 'acb_wizard_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $settings = get_option( 'acb_settings', array() );
+        $providers = $this->get_configured_providers_with_models( $settings );
+
+        wp_send_json_success( array( 'providers' => $providers ) );
+    }
+
+    public function ajax_complete() {
+        check_ajax_referer( 'acb_wizard_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+        update_option( self::OPTION_COMPLETED, true );
+        wp_send_json_success();
+    }
+}

@@ -221,3 +221,404 @@ h2.title:first-of-type {
     padding-top: 0;
     border-top: none;
 }
+
+/* Tooltip Styles */
+.acb-tooltip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-left: 6px;
+    background: #2271b1;
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    border-radius: 50%;
+    cursor: help;
+    position: relative;
+    vertical-align: middle;
+}
+
+.acb-tooltip-icon:hover {
+    background: #135e96;
+}
+
+.acb-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 12px;
+    background: #1d2327;
+    color: #fff;
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 1.4;
+    border-radius: 4px;
+    white-space: normal;
+    width: 220px;
+    text-align: left;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.acb-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #1d2327;
+}
+
+.acb-tooltip-icon:hover .acb-tooltip {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Cockpit Styles */
+.acb-cockpit-wrap .acb-widget {
+    transition: box-shadow 0.2s;
+}
+
+.acb-cockpit-wrap .acb-widget:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* Wizard Styles */
+.acb-wizard-wrap {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* TOC Container */
+.acb-toc-container {
+    background: #f8f9fa !important;
+    margin: 20px 0;
+}
+
+.acb-toc-list {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.acb-toc-list li {
+    margin-bottom: 6px;
+}
+
+.acb-toc-list a {
+    text-decoration: none;
+    color: #2271b1;
+}
+
+.acb-toc-list a:hover {
+    text-decoration: underline;
+}
+
+/* Content AI Dashboard Styles */
+.acb-cockpit-wrap h1 {
+    font-size: 23px;
+}
+
+/* Workflow Banner */
+.acb-workflow-banner {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    padding: 15px 25px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.acb-workflow-banner__steps {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.acb-workflow-banner__label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.acb-workflow-banner__nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.acb-workflow-banner__step {
+    color: #fff;
+    text-decoration: none;
+    padding: 5px 12px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.acb-workflow-banner__step:hover,
+.acb-workflow-banner__step:focus {
+    color: #fff;
+    background: rgba(255,255,255,0.35);
+}
+
+.acb-workflow-banner__step.is-active {
+    background: rgba(255,255,255,0.35);
+    font-weight: 600;
+}
+
+.acb-workflow-banner__step .dashicons {
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.acb-workflow-banner__arrow {
+    opacity: 0.6;
+}
+
+.acb-workflow-banner__cta {
+    background: #fff;
+    color: #667eea;
+    border: none;
+    font-weight: 600;
+}
+
+/* Card */
+.acb-card {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 6px;
+    padding: 20px;
+    position: relative;
+}
+
+/* Grid Layout */
+.acb-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+/* Widget */
+.acb-widget {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    padding: 20px;
+    transition: box-shadow 0.2s;
+}
+
+.acb-cockpit-wrap .acb-widget:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* Heading with icon */
+.acb-heading-icon {
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Big stat number */
+.acb-stat-number {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+/* Stat label */
+.acb-stat-label {
+    font-size: 12px;
+    color: #50575e;
+}
+
+/* Card CTA link */
+.acb-card-cta {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #2271b1;
+    text-decoration: none;
+}
+
+.acb-card-cta:hover {
+    text-decoration: underline;
+}
+
+/* Impact card */
+.acb-impact-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.acb-impact-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Stat card (planner) */
+.acb-stat-card {
+    background: #fff;
+    padding: 15px 20px;
+    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+}
+
+.acb-stat-card--blue { border-left: 4px solid #2271b1; }
+.acb-stat-card--green { border-left: 4px solid #00a32a; }
+.acb-stat-card--yellow { border-left: 4px solid #dba617; }
+.acb-stat-card--gray { border-left: 4px solid #646970; }
+
+.acb-stat-card__title {
+    margin: 0 0 5px 0;
+    font-size: 14px;
+    color: #646970;
+}
+
+.acb-stat-card__value {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+/* Impact panel label */
+.acb-impact-label {
+    margin: 0 0 5px 0;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #646970;
+}
+
+/* Subtab group label */
+.acb-subtab-group-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #646970;
+    letter-spacing: 0.5px;
+}
+
+/* Cockpit grid */
+.acb-cockpit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 20px;
+}
+
+/* Responsive: Impact Panels */
+@media screen and (max-width: 1400px) {
+    .acb-grid-4,
+    .acb-impact-panels {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+@media screen and (max-width: 782px) {
+    .acb-grid-4,
+    .acb-impact-panels {
+        grid-template-columns: 1fr !important;
+    }
+
+    .acb-workflow-banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .acb-workflow-banner__steps {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .acb-workflow-banner__nav {
+        flex-wrap: wrap;
+    }
+
+    .acb-cockpit-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .acb-cockpit-grid .acb-widget {
+        grid-column: span 1 !important;
+    }
+
+    .acb-subtab-group-label {
+        width: 100%;
+        margin-top: 5px;
+    }
+
+    .acb-stat-card {
+        flex: 1 1 100%;
+    }
+}
+
+/* Optimizer Subtabs */
+.acb-optimizer-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.acb-optimizer-subtabs a.button {
+    transition: all 0.2s;
+    font-size: 12px;
+}
+
+.acb-optimizer-subtabs a.button:hover {
+    transform: translateY(-1px);
+}
+
+/* Discover CTA Widget */
+.acb-discover-cta {
+    background: linear-gradient(135deg, #f0f6fc 0%, #f6f0ff 100%);
+    border: 1px solid #c3c4c7;
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.acb-discover-cta__content {
+    flex: 1;
+}
+
+.acb-discover-cta__content h3 {
+    margin: 0 0 8px 0;
+}
+
+.acb-discover-cta__content p {
+    margin: 0 0 12px 0;
+    color: #50575e;
+}
+
+/* Scan existing content results */
+.acb-scan-results {
+    margin-top: 15px;
+}
+
+.acb-priority-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    color: #fff;
+}
+
+.acb-priority-badge--high { background: #d63638; }
+.acb-priority-badge--medium { background: #dba617; }
+.acb-priority-badge--low { background: #50575e; }

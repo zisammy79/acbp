@@ -493,6 +493,212 @@ PROMPT;
     }
 
     /**
+     * Cache key for existing content scan.
+     */
+    const SCAN_CACHE_KEY = 'acb_existing_content_scan';
+
+    /**
+     * Scan existing published content for keyword and AEO opportunities.
+     *
+     * @param bool $force_refresh Force rescan.
+     * @return array Scan results per post.
+     */
+    public static function scan_existing_content( bool $force_refresh = false ): array {
+        if ( ! $force_refresh ) {
+            $cached = get_transient( self::SCAN_CACHE_KEY );
+            if ( false !== $cached ) {
+                return $cached;
+            }
+        }
+
+        $posts = get_posts( array(
+            'post_type'      => 'post',
+            'post_status'    => 'publish',
+            'posts_per_page' => 20,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+        ) );
+
+        if ( empty( $posts ) ) {
+            return array();
+        }
+
+        // Try LLM analysis first
+        $llm_results = self::scan_with_llm( $posts );
+        if ( ! empty( $llm_results ) ) {
+            set_transient( self::SCAN_CACHE_KEY, $llm_results, 12 * HOUR_IN_SECONDS );
+            return $llm_results;
+        }
+
+        // Rule-based fallback
+        $results = self::scan_rule_based( $posts );
+        set_transient( self::SCAN_CACHE_KEY, $results, 12 * HOUR_IN_SECONDS );
+        return $results;
+    }
+
+    /**
+     * LLM-based scan of existing content.
+     *
+     * @param array $posts Posts to scan.
+     * @return array|null Results or null on failure.
+     */
+    private static function scan_with_llm( array $posts ): ?array {
+        $acb_options = get_option( 'acb_settings', array() );
+        if ( empty( $acb_options['primary_llm'] ) ) {
+            return null;
+        }
+
+        try {
+            $llm_client = new ACB_LLM_Client( $acb_options );
+            $llm_client->use_model( 'speed' );
+
+            $post_data = array();
+            foreach ( $posts as $post ) {
+                $cats = wp_get_post_categories( $post->ID, array( 'fields' => 'names' ) );
+                $tags = wp_get_post_tags( $post->ID, array( 'fields' => 'names' ) );
+                $post_data[] = array(
+                    'id'         => $post->ID,
+                    'title'      => $post->post_title,
+                    'content'    => wp_trim_words( wp_strip_all_tags( $post->post_content ), 500 ),
+                    'categories' => is_array( $cats ) ? $cats : array(),
+                    'tags'       => is_array( $tags ) ? $tags : array(),
+                );
+            }
+
+            $system = <<<'PROMPT'
+You are an SEO analyst. Analyze each blog post and suggest improvements.
+For each post, return:
+- suggested_keywords: 3-5 SEO keywords the post should target but likely doesn't
+- suggested_aeo_questions: 2-3 questions the content could answer (for featured snippets/AEO)
+- priority: high/medium/low based on improvement potential
+
+Return JSON array:
+[{"post_id": 123, "post_title": "...", "suggested_keywords": [...], "suggested_aeo_questions": [...], "priority": "high|medium|low"}]
+
+Return ONLY valid JSON array.
+PROMPT;
+
+            $user = "Analyze these posts:\n\n";
+            foreach ( array_slice( $post_data, 0, 15 ) as $pd ) {
+                $user .= sprintf(
+                    "## Post %d: %s\nCategories: %s | Tags: %s\n%s\n\n",
+                    $pd['id'],
+                    $pd['title'],
+                    implode( ', ', $pd['categories'] ) ?: 'none',
+                    implode( ', ', $pd['tags'] ) ?: 'none',
+                    wp_trim_words( $pd['content'], 200 )
+                );
+            }
+
+            $response = $llm_client->call( $system, $user );
+            $content = $response['content'] ?? '';
+
+            if ( preg_match( '/```(?:json)?\s*([\s\S]*?)\s*```/', $content, $matches ) ) {
+                $content = $matches[1];
+            }
+            if ( preg_match( '/\[[\s\S]*\]/', $content, $matches ) ) {
+                $content = $matches[0];
+            }
+
+            $parsed = json_decode( $content, true );
+            if ( json_last_error() !== JSON_ERROR_NONE || ! is_array( $parsed ) ) {
+                return null;
+            }
+
+            $results = array();
+            foreach ( $parsed as $item ) {
+                if ( empty( $item['post_id'] ) ) {
+                    continue;
+                }
+                $results[] = array(
+                    'post_id'                => (int) $item['post_id'],
+                    'post_title'             => sanitize_text_field( $item['post_title'] ?? '' ),
+                    'suggested_keywords'     => array_map( 'sanitize_text_field', (array) ( $item['suggested_keywords'] ?? array() ) ),
+                    'suggested_aeo_questions' => array_map( 'sanitize_text_field', (array) ( $item['suggested_aeo_questions'] ?? array() ) ),
+                    'priority'               => in_array( $item['priority'] ?? '', array( 'high', 'medium', 'low' ), true ) ? $item['priority'] : 'medium',
+                );
+            }
+
+            return $results;
+
+        } catch ( Exception $e ) {
+            acb_log( 'warning', 'Existing content scan LLM failed: ' . $e->getMessage() );
+            return null;
+        }
+    }
+
+    /**
+     * Rule-based scan of existing content (fallback).
+     *
+     * @param array $posts Posts to scan.
+     * @return array Results.
+     */
+    private static function scan_rule_based( array $posts ): array {
+        $results = array();
+
+        foreach ( $posts as $post ) {
+            $title = strtolower( $post->post_title );
+            $content = wp_strip_all_tags( $post->post_content );
+            $tags = wp_get_post_tags( $post->ID, array( 'fields' => 'names' ) );
+            $cats = wp_get_post_categories( $post->ID, array( 'fields' => 'names' ) );
+
+            $issues = array();
+            $keywords = array();
+            $questions = array();
+            $priority = 'low';
+
+            // Check: Does the title contain a keyword-like pattern?
+            if ( strlen( $title ) < 30 ) {
+                $issues[] = 'short_title';
+                $priority = 'medium';
+            }
+
+            // Check: Low tag coverage
+            if ( empty( $tags ) || ! is_array( $tags ) ) {
+                $issues[] = 'no_tags';
+                $keywords[] = 'Add relevant tags for SEO';
+                $priority = 'medium';
+            }
+
+            // Check: Low heading density
+            $heading_count = preg_match_all( '/<h[2-4][^>]*>/i', $post->post_content );
+            $word_count = str_word_count( $content );
+            if ( $word_count > 300 && $heading_count < 2 ) {
+                $issues[] = 'low_heading_density';
+                $questions[] = 'Add subheadings to improve scannability';
+                $priority = 'high';
+            }
+
+            // Check: No FAQ-style content
+            $has_questions = preg_match( '/\b(what|how|why|when|where|can|do|does|is|are|should)\b.*\?/i', $content );
+            if ( ! $has_questions ) {
+                $questions[] = 'Add FAQ section for AEO visibility';
+            }
+
+            // Suggest keywords from categories
+            if ( is_array( $cats ) ) {
+                foreach ( $cats as $cat ) {
+                    if ( stripos( $title, $cat ) === false ) {
+                        $keywords[] = $cat;
+                    }
+                }
+            }
+
+            if ( ! empty( $issues ) || ! empty( $keywords ) || ! empty( $questions ) ) {
+                $results[] = array(
+                    'post_id'                => $post->ID,
+                    'post_title'             => $post->post_title,
+                    'suggested_keywords'     => array_slice( $keywords, 0, 5 ),
+                    'suggested_aeo_questions' => array_slice( $questions, 0, 3 ),
+                    'priority'               => $priority,
+                );
+            }
+        }
+
+        return $results;
+    }
+
+    /**
      * Clear cached suggestions.
      */
     public static function clear_cache(): void {

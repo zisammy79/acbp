@@ -45,12 +45,26 @@ class ACB_Article_Generation_Agent extends ACB_Base_Agent {
         // Use Power Model for high-quality content
         $this->llm_client->use_model( 'power' );
 
-        // Generate the article (with native language title included)
-        $article = $this->generate_article( $state );
+        // Check if structured JSON output is enabled
+        $use_structured = $this->options['enable_structured_content'] ?? true;
 
-        // Extract title from article - the LLM generates it natively in the target language
-        $state->article_title = $this->extract_title( $article, $state->chosen_topic );
-        $state->generated_article_html = $this->extract_content( $article );
+        if ( $use_structured ) {
+            // Generate article as structured JSON
+            $article_json = $this->generate_structured_article( $state );
+            $state->article_structure = $article_json;
+
+            // Extract title from structure
+            $state->article_title = $article_json['title'] ?? $this->extract_title( '', $state->chosen_topic );
+
+            // Convert structure to Gutenberg HTML for compatibility
+            $state->generated_article_html = $this->structure_to_gutenberg( $article_json );
+        } else {
+            // Legacy: Generate as HTML directly
+            $article = $this->generate_article( $state );
+            $state->article_title = $this->extract_title( $article, $state->chosen_topic );
+            $state->generated_article_html = $this->extract_content( $article );
+        }
+
         $state->article_excerpt = $this->generate_excerpt( $state->generated_article_html );
 
         $this->info( sprintf(
@@ -62,6 +76,307 @@ class ACB_Article_Generation_Agent extends ACB_Base_Agent {
         $state->status = 'article_generated';
 
         return $state;
+    }
+
+    /**
+     * Generate article as structured JSON
+     *
+     * @param ACB_Content_State $state Content state
+     * @return array Article structure
+     */
+    private function generate_structured_article( ACB_Content_State $state ): array {
+        $min_words = $this->options['min_word_count'] ?? 800;
+        $max_words = $this->options['max_word_count'] ?? 1500;
+
+        $system_prompt = $this->get_structured_system_prompt( $min_words, $max_words, $state );
+        $user_prompt = $this->get_structured_user_prompt( $state );
+
+        $max_tokens = (int) ( $max_words * 2.5 ); // More tokens for JSON overhead
+        $max_tokens = max( 3000, min( 10000, $max_tokens ) );
+
+        $response = $this->llm_call( $state, $system_prompt, $user_prompt, array(
+            'max_tokens'  => $max_tokens,
+            'temperature' => 0.7,
+        ) );
+
+        // Parse JSON from response
+        $json_match = preg_match( '/\{[\s\S]*\}/m', $response, $matches );
+        if ( $json_match ) {
+            $parsed = json_decode( $matches[0], true );
+            if ( $parsed && isset( $parsed['article'] ) ) {
+                return $parsed;
+            }
+        }
+
+        // Fallback: try to parse the entire response as JSON
+        $parsed = json_decode( $response, true );
+        if ( $parsed && isset( $parsed['article'] ) ) {
+            return $parsed;
+        }
+
+        // Last resort: convert HTML response to structure
+        $this->warning( 'Could not parse structured JSON, falling back to HTML parsing' );
+        return $this->html_to_structure( $response, $state->chosen_topic );
+    }
+
+    /**
+     * Get system prompt for structured JSON output
+     *
+     * @param int               $min_words Minimum word count
+     * @param int               $max_words Maximum word count
+     * @param ACB_Content_State $state     Content state
+     * @return string System prompt
+     */
+    private function get_structured_system_prompt( int $min_words, int $max_words, ACB_Content_State $state ): string {
+        $content_language = $state->content_language ?? 'English';
+        $is_non_english = strcasecmp( $content_language, 'English' ) !== 0;
+        $is_rtl = in_array( strtolower( $content_language ), array( 'hebrew', 'arabic', 'persian', 'urdu' ), true );
+
+        $language_note = '';
+        if ( $is_non_english ) {
+            $language_note = "\n\n**LANGUAGE**: Write ALL content natively in {$content_language}. Do not translate from English.";
+        }
+
+        $rtl_note = '';
+        if ( $is_rtl ) {
+            $rtl_note = "\n**RTL**: Content is right-to-left. Include `\"dir\": \"rtl\"` in text blocks.";
+        }
+
+        $voice_block = $this->get_voice_profile_block();
+
+        return <<<PROMPT
+You are an expert SEO content writer. Generate a structured article in JSON format.
+{$language_note}{$rtl_note}
+{$voice_block}
+
+## Requirements:
+- Length: {$min_words} to {$max_words} words total
+- Include actionable insights and practical value
+- Use engaging headings that convey value
+- Include a TL;DR summary near the top (40-70 words)
+- Use question-style headings where appropriate
+
+## JSON Output Format:
+Return a JSON object with this exact structure:
+
+```json
+{
+  "title": "Article Title Here",
+  "article": [
+    { "type": "paragraph", "content": "Introduction paragraph text..." },
+    { "type": "callout", "style": "tldr", "content": "TL;DR: Summary of key points..." },
+    { "type": "image_placeholder", "id": 1, "caption": "Description for image" },
+    { "type": "heading", "level": 2, "content": "First Section Heading" },
+    { "type": "paragraph", "content": "Section content..." },
+    { "type": "list", "ordered": false, "items": ["Item 1", "Item 2", "Item 3"] },
+    { "type": "heading", "level": 3, "content": "Subsection Heading" },
+    { "type": "paragraph", "content": "More content..." },
+    { "type": "quote", "content": "Important quote or insight" },
+    { "type": "callout", "style": "tip", "content": "Pro Tip: Helpful suggestion..." },
+    { "type": "callout", "style": "warning", "content": "Warning: Important caution..." },
+    { "type": "image_placeholder", "id": 2, "caption": "Mid-article image description" },
+    { "type": "heading", "level": 2, "content": "Another Section" },
+    { "type": "list", "ordered": true, "items": ["Step 1", "Step 2", "Step 3"] },
+    { "type": "image_placeholder", "id": 3, "caption": "Final image description" },
+    { "type": "heading", "level": 2, "content": "Conclusion" },
+    { "type": "paragraph", "content": "Conclusion text..." },
+    { "type": "list", "ordered": false, "items": ["Key takeaway 1", "Key takeaway 2"] }
+  ]
+}
+```
+
+## Block Types:
+- `paragraph`: Regular text `{ "type": "paragraph", "content": "..." }`
+- `heading`: Section headers `{ "type": "heading", "level": 2|3, "content": "..." }`
+- `list`: Bullet/numbered lists `{ "type": "list", "ordered": true|false, "items": [...] }`
+- `quote`: Blockquotes `{ "type": "quote", "content": "..." }`
+- `callout`: Highlighted boxes `{ "type": "callout", "style": "tldr|tip|warning|info|answer", "content": "..." }`
+- `image_placeholder`: Image slots `{ "type": "image_placeholder", "id": 1|2|3, "caption": "..." }`
+
+## Structure Requirements:
+1. Start with 2-3 intro paragraphs
+2. Add TL;DR callout after intro
+3. Include image_placeholder with id:1 after TL;DR
+4. Use 3-5 H2 sections with H3 subsections as needed
+5. Include at least 3 lists total (mix of ordered/unordered)
+6. Include at least 2 callouts (tips, warnings, or key takeaways)
+7. Include at least 1 quote
+8. Place image_placeholder id:2 in middle, id:3 before conclusion
+9. End with conclusion and key takeaways list
+
+Return ONLY valid JSON. No markdown code blocks, no explanation text.
+PROMPT;
+    }
+
+    /**
+     * Get user prompt for structured JSON output
+     *
+     * @param ACB_Content_State $state Content state
+     * @return string User prompt
+     */
+    private function get_structured_user_prompt( ACB_Content_State $state ): string {
+        $content_language = $state->content_language ?? 'English';
+        $is_non_english = strcasecmp( $content_language, 'English' ) !== 0;
+
+        $prompt = sprintf( "Write a comprehensive article on: **%s**\n\n", $state->chosen_topic );
+
+        if ( $is_non_english ) {
+            $prompt .= "**IMPORTANT**: Write entirely in {$content_language}. Include title in {$content_language}.\n\n";
+        }
+
+        // Add targeted LLM keywords
+        if ( ! empty( $state->targeted_llm_keywords ) ) {
+            $prompt .= "## Priority Keywords (incorporate naturally):\n";
+            $prompt .= implode( ', ', array_slice( $state->targeted_llm_keywords, 0, 10 ) );
+            $prompt .= "\n\n";
+        }
+
+        // Add SEO keywords
+        if ( ! empty( $state->seo_keywords ) ) {
+            $prompt .= "## SEO Keywords:\n";
+            $prompt .= implode( ', ', array_slice( $state->seo_keywords, 0, 15 ) );
+            $prompt .= "\n\n";
+        }
+
+        // Add related questions
+        if ( ! empty( $state->related_questions ) ) {
+            $prompt .= "## Questions to Answer:\n";
+            foreach ( array_slice( $state->related_questions, 0, 5 ) as $q ) {
+                $prompt .= "- {$q}\n";
+            }
+            $prompt .= "\n";
+        }
+
+        // Add content brief if available
+        if ( ! empty( $state->content_brief ) ) {
+            $prompt .= $this->format_brief_for_prompt( $state->content_brief );
+        }
+
+        $prompt .= "Generate the article now as valid JSON:";
+
+        return $prompt;
+    }
+
+    /**
+     * Convert article structure to Gutenberg blocks
+     *
+     * @param array $structure Article structure
+     * @return string Gutenberg HTML
+     */
+    private function structure_to_gutenberg( array $structure ): string {
+        if ( empty( $structure['article'] ) || ! is_array( $structure['article'] ) ) {
+            return '';
+        }
+
+        $output = array();
+        $is_rtl = in_array( strtolower( $structure['language'] ?? 'english' ), array( 'hebrew', 'arabic', 'persian', 'urdu' ), true );
+        $dir_attr = $is_rtl ? ' dir="rtl"' : '';
+
+        foreach ( $structure['article'] as $block ) {
+            $type = $block['type'] ?? '';
+
+            switch ( $type ) {
+                case 'paragraph':
+                    $content = esc_html( $block['content'] ?? '' );
+                    $output[] = "<!-- wp:paragraph -->\n<p{$dir_attr}>{$content}</p>\n<!-- /wp:paragraph -->";
+                    break;
+
+                case 'heading':
+                    $level = (int) ( $block['level'] ?? 2 );
+                    $level = max( 2, min( 4, $level ) );
+                    $content = esc_html( $block['content'] ?? '' );
+                    $output[] = "<!-- wp:heading {\"level\":{$level}} -->\n<h{$level}{$dir_attr}>{$content}</h{$level}>\n<!-- /wp:heading -->";
+                    break;
+
+                case 'list':
+                    $ordered = ! empty( $block['ordered'] );
+                    $tag = $ordered ? 'ol' : 'ul';
+                    $attr = $ordered ? ' {"ordered":true}' : '';
+                    $items_html = '';
+                    foreach ( $block['items'] ?? array() as $item ) {
+                        $items_html .= "<li{$dir_attr}>" . esc_html( $item ) . "</li>\n";
+                    }
+                    $output[] = "<!-- wp:list{$attr} -->\n<{$tag}>\n{$items_html}</{$tag}>\n<!-- /wp:list -->";
+                    break;
+
+                case 'quote':
+                    $content = esc_html( $block['content'] ?? '' );
+                    $output[] = "<!-- wp:quote -->\n<blockquote class=\"wp-block-quote\"><p{$dir_attr}>{$content}</p></blockquote>\n<!-- /wp:quote -->";
+                    break;
+
+                case 'callout':
+                    $style = sanitize_html_class( $block['style'] ?? 'info' );
+                    $content = esc_html( $block['content'] ?? '' );
+                    $label = ucfirst( $style );
+                    if ( $style === 'tldr' ) {
+                        $label = 'TL;DR';
+                    } elseif ( $style === 'tip' ) {
+                        $label = 'Pro Tip';
+                    } elseif ( $style === 'answer' ) {
+                        $label = 'Quick Answer';
+                    }
+                    $output[] = "<!-- wp:group {\"className\":\"acb-callout acb-callout-{$style}\",\"layout\":{\"type\":\"constrained\"}} -->\n" .
+                        "<div class=\"wp-block-group acb-callout acb-callout-{$style}\">\n" .
+                        "<!-- wp:paragraph -->\n<p{$dir_attr}><strong>{$label}:</strong> {$content}</p>\n<!-- /wp:paragraph -->\n" .
+                        "</div>\n<!-- /wp:group -->";
+                    break;
+
+                case 'image_placeholder':
+                    $id = (int) ( $block['id'] ?? 1 );
+                    $caption = esc_html( $block['caption'] ?? '' );
+                    $output[] = "<!-- wp:image {\"className\":\"acb-image-placeholder\"} -->\n" .
+                        "<figure class=\"wp-block-image acb-image-placeholder\">" .
+                        "<img src=\"PLACEHOLDER_IMAGE_{$id}\" alt=\"{$caption}\"/>" .
+                        "<figcaption>{$caption}</figcaption></figure>\n" .
+                        "<!-- /wp:image -->";
+                    break;
+            }
+        }
+
+        return implode( "\n\n", $output );
+    }
+
+    /**
+     * Convert HTML content to structure (fallback)
+     *
+     * @param string $html  HTML content
+     * @param string $topic Original topic for title
+     * @return array Article structure
+     */
+    private function html_to_structure( string $html, string $topic ): array {
+        $structure = array(
+            'title'   => $this->extract_title( $html, $topic ),
+            'article' => array(),
+        );
+
+        // Simple parsing - extract paragraphs and headings
+        $content = $this->extract_content( $html );
+
+        // Split by Gutenberg blocks or HTML tags
+        if ( preg_match_all( '/<(h[23]|p)[^>]*>(.*?)<\/\1>/is', wp_strip_all_tags( $content ), $matches, PREG_SET_ORDER ) ) {
+            foreach ( $matches as $match ) {
+                $tag = strtolower( $match[1] );
+                $text = trim( $match[2] );
+
+                if ( $tag === 'h2' ) {
+                    $structure['article'][] = array( 'type' => 'heading', 'level' => 2, 'content' => $text );
+                } elseif ( $tag === 'h3' ) {
+                    $structure['article'][] = array( 'type' => 'heading', 'level' => 3, 'content' => $text );
+                } elseif ( $tag === 'p' && ! empty( $text ) ) {
+                    $structure['article'][] = array( 'type' => 'paragraph', 'content' => $text );
+                }
+            }
+        }
+
+        // If no blocks parsed, create one paragraph with all content
+        if ( empty( $structure['article'] ) ) {
+            $structure['article'][] = array(
+                'type'    => 'paragraph',
+                'content' => wp_strip_all_tags( $content ),
+            );
+        }
+
+        return $structure;
     }
 
     /**
