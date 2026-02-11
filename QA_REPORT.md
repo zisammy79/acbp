@@ -487,6 +487,21 @@ Remaining hits appear **only** inside `acb_log()` calls (intentional server-side
 
 **Evidence:** All `JSON.parse($faqJsonInput.val()` calls in `assets/js/aeo-admin.js` are wrapped in `try { ... } catch (error) { ... = []; console.warn(...) }`.
 
+### R12. Journey CTAs (8 tests)
+
+**Purpose:** Validate end-of-phase CTAs and handoffs for C1–C8.
+
+| # | Action | Expected Evidence | Result |
+|---|--------|-------------------|--------|
+| R12.1 | Scan Existing results CTA | "Plan These Topics →" button appended after scan results table | **PASS** |
+| R12.2 | Competitor gap results CTA | "Add to Planner →" button appended when gap HTML exists | **PASS** |
+| R12.3 | Planner readiness cue | Text includes "items ready to generate" when pending > 0 | **PASS** |
+| R12.4 | Quick Generate success CTA | "Optimize with AEO →" button appears alongside "Edit Post" | **PASS** |
+| R12.5 | Planner Generate Now notice | Notice includes "Optimize with AEO →" link after "View post" | **PASS** |
+| R12.6 | AEO dashboard banner CTA | "Share Your Content →" button appended to "All caught up!" banner | **PASS** |
+| R12.7 | Social widget loop CTA | "Discover More Topics →" button appears when social_posts_count > 0 | **PASS** |
+| R12.8 | Planner URL localization | `acbAdmin.plannerUrl` localized for JS CTAs | **PASS** |
+
 ---
 
 ## Summary
@@ -505,9 +520,10 @@ Remaining hits appear **only** inside `acb_log()` calls (intentional server-side
 | R9. Error Sanitization | 9 | — | **9/9 PASS** |
 | R10. Timeout Guard | 1 | — | **1/1 PASS** |
 | R11. FAQ Resilience | 2 | — | **2/2 PASS** |
+| R12. Journey CTAs | 8 | — | **8/8 PASS** |
 | **Hardening checks (R9–R11)** | | | **12/12 PASS** |
 | | | | |
-| **Combined total** | **137 static + 60 checks** | **All PASS** | **60/60 PASS, 0 FAIL** |
+| **Combined total** | **137 static + 68 checks** | **All PASS** | **68/68 PASS, 0 FAIL** |
 
 ### Hardening Applied (Phase 10)
 

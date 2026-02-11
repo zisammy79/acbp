@@ -95,6 +95,10 @@
 4. Enter competitor URL → click "Analyze" → topics and keyword tags displayed
 5. → User identifies gaps and proceeds to Plan step
 
+### Completion + Next CTA
+- **Completion:** Scan results table and/or competitor gap results are rendered.
+- **Next CTA:** "Plan These Topics →" (scan results) and "Add to Planner →" (competitor gaps).
+
 ### Failure Paths
 | Condition | Error Message | Source |
 |-----------|--------------|--------|
@@ -139,6 +143,10 @@
 5. Modal closes (AJAX + `tb_remove()`), page reloads, item appears in table
 6. Repeat to build content calendar
 7. → Click "Generate Now" on a pending item to proceed to Generate step
+
+### Completion + Next CTA
+- **Completion:** Pending count shows items ready to generate ("items ready to generate").
+- **Next CTA:** Use existing "Generate Now" action per item.
 
 ### Failure Paths
 | Condition | Error Message | Source |
@@ -190,6 +198,10 @@
 3. 16-agent pipeline runs (may take 30-120 seconds)
 4. Success → green checkmark + "Edit Post" link
 5. Click "Edit Post" → opens WordPress post editor with generated content
+
+### Completion + Next CTA
+- **Completion:** Post created and success message displayed.
+- **Next CTA:** "Optimize with AEO →" (available on Quick Generate success and Planner success notice).
 
 ### Failure Paths
 | Condition | Error Message | Source |
@@ -255,6 +267,10 @@
 4. Configure settings per subtab → save → redirect to same subtab with success notice
 5. → Proceed to Promote step
 
+### Completion + Next CTA
+- **Completion:** AEO dashboard shows "All caught up!" banner.
+- **Next CTA:** "Share Your Content →".
+
 ### Failure Paths
 | Condition | Error Message | Source |
 |-----------|--------------|--------|
@@ -293,6 +309,10 @@
 1. Click "Promote" in workflow banner → page scrolls to Social Promotion widget
 2. Widget shows: "Twitter/X connected ✓", "LinkedIn connected ✓", "{N} social posts sent"
 3. Click "Configure Social" → Settings page to adjust
+
+### Completion + Next CTA
+- **Completion:** Social configured and `{N} social posts sent` > 0.
+- **Next CTA:** "Discover More Topics →" (loop back to Content Gaps).
 
 ### Happy Path (not configured)
 1. Widget shows: "Automatically share new articles to social media after publishing."

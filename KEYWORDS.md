@@ -109,6 +109,22 @@
 
 ---
 
+## Keyword-to-Action Bridge
+
+**Purpose:** Connect keyword/AEO outputs directly to the Planning step.
+
+**Existing outputs (no new features):**
+- Scan Existing Content → Suggested Keywords + AEO Questions (table output)
+- Competitor Gap Analysis → Topics + Keywords (list/tag output)
+
+**CTA bridge to Planner:**
+- After scan results: "Plan These Topics →"
+- After competitor results: "Add to Planner →"
+
+These CTAs move identified gaps into the Content Planner for scheduling and generation.
+
+---
+
 ## Cluster 4: Schema & Structured Data
 
 ### Grounding
