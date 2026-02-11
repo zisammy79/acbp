@@ -277,12 +277,40 @@ class ACB_LLM_Client {
     /**
      * Make a conversation-style chat call.
      *
-     * @param array $messages Array of messages with ['role' => 'system'|'user', 'content' => '...'].
+     * @param mixed $messages Array of messages with ['role' => 'system'|'user', 'content' => '...'] or a raw prompt string.
      * @param array $params   Extra API parameters.
      * @return string Chat response content.
      * @throws Exception On failure.
      */
-    public function chat( array $messages, array $params = array() ) {
+    public function chat( $messages, $params = array() ) {
+        if ( is_string( $messages ) ) {
+            if ( is_string( $params ) ) {
+                $messages = array(
+                    array(
+                        'role'    => 'system',
+                        'content' => $messages,
+                    ),
+                    array(
+                        'role'    => 'user',
+                        'content' => $params,
+                    ),
+                );
+                $params = array();
+            } else {
+                $messages = array(
+                    array(
+                        'role'    => 'user',
+                        'content' => $messages,
+                    ),
+                );
+            }
+        } elseif ( ! is_array( $messages ) ) {
+            throw new Exception( 'Invalid chat messages: expected string or array.' );
+        }
+        if ( ! is_array( $params ) ) {
+            throw new Exception( 'Invalid chat params: expected array.' );
+        }
+
         $system_chunks = array();
         $user_chunks   = array();
 

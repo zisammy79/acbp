@@ -418,7 +418,7 @@ class ACB_Review_Workflow {
         $quality_score = $quality_result['score_percent'] ?? 'N/A';
 
         $edit_link = admin_url( 'post.php?post=' . $post_id . '&action=edit' );
-        $review_link = admin_url( 'admin.php?page=acb-aeo-review-queue&post_id=' . $post_id );
+        $review_link = add_query_arg( array( 'page' => 'acb-optimizer', 'subtab' => 'review', 'post_id' => $post_id ), admin_url( 'admin.php' ) );
 
         $body = sprintf(
             "A new AI-generated article is pending your review.\n\n" .
@@ -510,7 +510,8 @@ class ACB_Review_Workflow {
         $this->approve_post( $post_id, get_current_user_id(), $notes, $publish );
 
         wp_redirect( add_query_arg( array(
-            'page'   => 'acb-aeo-review-queue',
+            'page'   => 'acb-optimizer',
+            'subtab' => 'review',
             'status' => 'approved',
         ), admin_url( 'admin.php' ) ) );
         exit;
@@ -537,7 +538,8 @@ class ACB_Review_Workflow {
         $this->reject_post( $post_id, get_current_user_id(), $reason, $trash );
 
         wp_redirect( add_query_arg( array(
-            'page'   => 'acb-aeo-review-queue',
+            'page'   => 'acb-optimizer',
+            'subtab' => 'review',
             'status' => 'rejected',
         ), admin_url( 'admin.php' ) ) );
         exit;
@@ -563,7 +565,8 @@ class ACB_Review_Workflow {
         $this->request_revision( $post_id, get_current_user_id(), $feedback );
 
         wp_redirect( add_query_arg( array(
-            'page'   => 'acb-aeo-review-queue',
+            'page'   => 'acb-optimizer',
+            'subtab' => 'review',
             'status' => 'revision_requested',
         ), admin_url( 'admin.php' ) ) );
         exit;
@@ -689,7 +692,7 @@ class ACB_Review_Workflow {
         $status = $this->get_review_status( $post->ID );
 
         if ( $is_generated && self::STATUS_PENDING === $status && current_user_can( $this->settings['review_capability'] ) ) {
-            $review_url = admin_url( 'admin.php?page=acb-aeo-review-queue&post_id=' . $post->ID );
+            $review_url = add_query_arg( array( 'page' => 'acb-optimizer', 'subtab' => 'review', 'post_id' => $post->ID ), admin_url( 'admin.php' ) );
             $actions['acb_review'] = sprintf(
                 '<a href="%s" style="color: #2271b1; font-weight: 500;">%s</a>',
                 esc_url( $review_url ),
