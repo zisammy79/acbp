@@ -353,6 +353,7 @@ class ACB_AEO_Admin {
                 <span class="dashicons dashicons-yes-alt" style="margin-right: 10px;"></span>
                 <strong><?php esc_html_e( 'All caught up!', 'autonomous-content-bot' ); ?></strong>
                 <?php esc_html_e( 'Your AEO setup is complete. Keep monitoring for new opportunities.', 'autonomous-content-bot' ); ?>
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-settings' ) ); ?>" class="button button-small" style="margin-left: 10px;"><?php esc_html_e( 'Share Your Content →', 'autonomous-content-bot' ); ?></a>
             </div>
             <?php endif; ?>
 
@@ -5840,5 +5841,3 @@ Disallow: /</textarea>
         exit;
     }
 }
-
-

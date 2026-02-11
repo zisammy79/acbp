@@ -39,6 +39,9 @@ class ACB_Content_Planner_Page {
 					<p class="acb-stat-card__value"><?php echo esc_html( $stats['generated'] ); ?></p>
 				</div>
 			</div>
+			<?php if ( $stats['pending'] > 0 ) : ?>
+				<p style="margin: 0 0 20px 0;"><strong><?php echo esc_html( $stats['pending'] ); ?></strong> <?php esc_html_e( 'items ready to generate', 'autonomous-content-bot' ); ?></p>
+			<?php endif; ?>
 
 			<div id="acb-item-modal" style="display: none;">
 				<form method="post" action="">
@@ -283,7 +286,11 @@ class ACB_Content_Planner_Page {
 			if ( $result['success'] ) {
 				ACB_Content_Planner::mark_generated( $item_id, $result['post_id'] );
 				self::show_notice(
-					sprintf( __( 'Content generated successfully! <a href="%s">View post</a>', 'autonomous-content-bot' ), get_edit_post_link( $result['post_id'] ) ),
+					sprintf(
+						__( 'Content generated successfully! <a href="%s">View post</a> | <a href="%s">Optimize with AEO →</a>', 'autonomous-content-bot' ),
+						esc_url( get_edit_post_link( $result['post_id'] ) ),
+						esc_url( admin_url( 'admin.php?page=acb-optimizer' ) )
+					),
 					'success'
 				);
 			} else {

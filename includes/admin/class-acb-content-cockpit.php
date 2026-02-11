@@ -451,6 +451,9 @@ class ACB_Content_Cockpit {
                         <?php printf( esc_html__( '%d social posts sent', 'autonomous-content-bot' ), $social_posts_count ); ?>
                     </p>
                     <p><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-settings' ) ); ?>" class="button button-small"><?php esc_html_e( 'Configure Social', 'autonomous-content-bot' ); ?></a></p>
+                    <?php if ( $social_posts_count > 0 ) : ?>
+                        <p><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-optimizer&subtab=gaps' ) ); ?>" class="button button-small"><?php esc_html_e( 'Discover More Topics →', 'autonomous-content-bot' ); ?></a></p>
+                    <?php endif; ?>
                 <?php else : ?>
                     <p style="color: #50575e;"><?php esc_html_e( 'Automatically share new articles to social media after publishing.', 'autonomous-content-bot' ); ?></p>
                     <p>
@@ -487,7 +490,7 @@ class ACB_Content_Cockpit {
                     $btn.prop('disabled', false).text('<?php esc_html_e( 'Generate Now', 'autonomous-content-bot' ); ?>');
                     if (response.success) {
                         $status.html('<p style="color: #00a32a;">&#10003; ' + response.data.message + '</p>' +
-                            '<p><a href="' + response.data.edit_url + '" class="button button-small" target="_blank"><?php esc_html_e( 'Edit Post', 'autonomous-content-bot' ); ?></a></p>');
+                            '<p><a href="' + response.data.edit_url + '" class="button button-small" target="_blank"><?php esc_html_e( 'Edit Post', 'autonomous-content-bot' ); ?></a> <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-optimizer' ) ); ?>" class="button button-small"><?php esc_html_e( 'Optimize with AEO →', 'autonomous-content-bot' ); ?></a></p>');
                         $('#acb-quick-topic').val('');
                     } else {
                         $status.html('<p style="color: #d63638;">&#10007; ' + response.data.message + '</p>');

@@ -337,6 +337,7 @@
                             '<thead><tr><th>Post</th><th>Suggested Keywords</th><th>AEO Questions</th><th>Priority</th></tr></thead>' +
                             '<tbody>' + rows + '</tbody></table>'
                         );
+                        $results.append('<p style="margin-top:12px;"><a href="' + acbAdmin.plannerUrl + '" class="button button-primary">Plan These Topics →</a></p>');
                     } else {
                         $results.html('<p>No improvement opportunities found.</p>');
                     }
@@ -385,6 +386,9 @@
                         html += '<h4>Keywords</h4><p>' + $.map(response.data.keywords, function(kw) {
                             return '<span style="background:#f0f0f1;padding:2px 8px;border-radius:3px;font-size:12px;margin:2px;display:inline-block;">' + $('<span>').text(kw).html() + '</span>';
                         }).join(' ') + '</p>';
+                    }
+                    if (html) {
+                        html += '<p style="margin-top:12px;"><a href="' + acbAdmin.plannerUrl + '" class="button button-primary">Add to Planner →</a></p>';
                     }
                     $results.html(html || '<p>No gaps identified.</p>');
                 } else {

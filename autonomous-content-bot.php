@@ -1274,6 +1274,7 @@ final class Autonomous_Content_Bot {
         wp_localize_script( 'acb-admin-scripts', 'acbAdmin', array(
             'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
             'adminUrl' => admin_url(),
+            'plannerUrl' => admin_url( 'admin.php?page=acb-planner' ),
             'nonce'    => wp_create_nonce( 'acb_admin_nonce' ),
             'strings'  => array(
                 'running'  => __( 'Starting generation...', 'autonomous-content-bot' ),
