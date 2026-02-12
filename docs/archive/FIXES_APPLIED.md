@@ -1,3 +1,6 @@
+# Archived - canonical: docs/dev/ENGINEERING_HISTORY.md
+# This file is kept for history only.
+
 # Plugin Fixes Applied - Autonomous Content Bot
 
 ## 🔧 All Errors Corrected

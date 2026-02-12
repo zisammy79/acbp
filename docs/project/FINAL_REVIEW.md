@@ -1,4 +1,4 @@
-# FINAL_REVIEW.md — Phase 12: Integration Expansion (A–D)
+# docs/project/FINAL_REVIEW.md — Phase 12: Integration Expansion (A–D)
 
 **Reviewer:** Claude (final gate)
 **Date:** 2026-02-11
@@ -32,10 +32,10 @@
 | `includes/agents/class-analytics-agent.php` | +200 | `get_post_performance()` + `get_acb_content_performance_summary()` |
 | `includes/agents/class-social-promotion-agent.php` | +90/-8 | FB/IG provider init, snippet guidelines, image handling |
 | `includes/agents/class-wordpress-publisher-agent.php` | +2 | `_acb_generated_at` + `_acb_generated_by` meta |
-| `QA_REPORT.md` | +18/-2 | R13 section (8 tests) |
-| `USER_JOURNEY.md` | +11 | Phase 12 additions per journey step |
-| `KEYWORDS.md` | +4 | Keyword intelligence note |
-| `PLAN.md` | +674/-28 | Phase 12 plan (already reviewed) |
+| `docs/project/QA_REPORT.md` | +18/-2 | R13 section (8 tests) |
+| `docs/project/USER_JOURNEY.md` | +11 | Phase 12 additions per journey step |
+| `docs/project/KEYWORDS.md` | +4 | Keyword intelligence note |
+| `docs/project/PLAN.md` | +674/-28 | Phase 12 plan (already reviewed) |
 
 ### Unexpected files touched: **NONE** (verified via `git diff --name-only`)
 
@@ -184,7 +184,7 @@ All 16 acceptance criteria PASS. One minor cosmetic deviation (2 leftover `butto
 
 ---
 
-## 6. QA_REPORT.md Coverage
+## 6. docs/project/QA_REPORT.md Coverage
 
 | Check | Result | Evidence |
 |-------|--------|----------|
@@ -210,9 +210,9 @@ All 16 acceptance criteria PASS. One minor cosmetic deviation (2 leftover `butto
 | 10 | Instagram handles image requirement with fallback chain | **DONE** |
 | 11 | Both new AJAX handlers have nonce + capability checks | **DONE** |
 | 12 | All output properly escaped | **DONE** |
-| 13 | QA_REPORT.md updated with R13 (8/8 PASS) | **DONE** |
-| 14 | USER_JOURNEY.md updated with Phase 12 additions | **DONE** |
-| 15 | KEYWORDS.md updated with keyword intelligence note | **DONE** |
+| 13 | docs/project/QA_REPORT.md updated with R13 (8/8 PASS) | **DONE** |
+| 14 | docs/project/USER_JOURNEY.md updated with Phase 12 additions | **DONE** |
+| 15 | docs/project/KEYWORDS.md updated with keyword intelligence note | **DONE** |
 | 16 | No unplanned files modified | **DONE** |
 | 17 | New files match planned count (3 new PHP classes) | **DONE** |
 

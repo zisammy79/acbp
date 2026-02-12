@@ -1,3 +1,6 @@
+# Archived - canonical: docs/dev/ENGINEERING_HISTORY.md
+# This file is kept for history only.
+
 # Test Updates — QA_REPORT.md Part B Extensions
 
 **Purpose:** Define new/updated runtime smoke tests to verify NOW-bucket mitigations.

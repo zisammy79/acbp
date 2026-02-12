@@ -151,7 +151,7 @@ Avoid:
 Prefer file-based handoffs so the three tools stay aligned:
 
 - `SPEC.md` (optional): requirements + non-goals + acceptance criteria
-- `PLAN.md` (optional): approved implementation plan + validation commands
+- `docs/project/PLAN.md` (optional): approved implementation plan + validation commands
 - `NOTES.md` (optional): decisions, tradeoffs, risks, follow-ups
 
 Tools should reference these files rather than re-deriving context each time.

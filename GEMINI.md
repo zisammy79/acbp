@@ -1,7 +1,7 @@
 # GEMINI.md
 Project context for **Gemini CLI**.
 
-Gemini CLI loads context from `GEMINI.md` files hierarchically (global + repo + subfolders). Keep this file concise and stable; prefer linking to in-repo handoff artifacts like `SPEC.md` / `PLAN.md` when they exist. Also follow **AI_CONSTITUTION.md**.
+Gemini CLI loads context from `GEMINI.md` files hierarchically (global + repo + subfolders). Keep this file concise and stable; prefer linking to in-repo handoff artifacts like `SPEC.md` / `docs/project/PLAN.md` when they exist. Also follow **AI_CONSTITUTION.md**.
 
 ---
 

@@ -1,3 +1,6 @@
+# Archived - canonical: docs/dev/ENGINEERING_HISTORY.md
+# This file is kept for history only.
+
 # Copy Tweaks — ACB Plugin Phase 9
 
 **Date:** 2026-02-10

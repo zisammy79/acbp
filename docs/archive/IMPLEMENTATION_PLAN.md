@@ -1,3 +1,6 @@
+# Archived - canonical: docs/dev/ENGINEERING_HISTORY.md
+# This file is kept for history only.
+
 # Implementation Plan — NOW Items
 
 **Scope:** N1–N4 from RISK_MITIGATION_PLAN.md

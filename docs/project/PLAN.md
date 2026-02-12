@@ -1,4 +1,4 @@
-# PLAN.md — Phase 12: Integration Expansion Cycle
+# docs/project/PLAN.md — Phase 12: Integration Expansion Cycle
 
 **Mission:** Add 4 improvements — (A) UI button consistency, (B) Google Ads keyword intelligence, (C) GA4 before/after performance dashboard, (D) Facebook + Instagram social posting via Meta Graph API.
 
@@ -639,8 +639,8 @@ php -l autonomous-content-bot.php
 - [ ] All PHP files pass `php -l`
 - [ ] No inline style overrides remain on review/action buttons
 - [ ] No secrets appear in logging calls
-- [ ] QA_REPORT.md updated with Phase 12 test results
-- [ ] PATCH_PLAN.md documents each change with exact search strings + rollback instructions
+- [ ] docs/project/QA_REPORT.md updated with Phase 12 test results
+- [ ] docs/project/PATCH_PLAN.md documents each change with exact search strings + rollback instructions
 
 ---
 
@@ -679,7 +679,7 @@ php -l autonomous-content-bot.php
 |---|-------------|------|
 | 1 | 3 new PHP class files | Code |
 | 2 | 10 modified existing files | Code |
-| 3 | PLAN.md (this file) | Docs |
-| 4 | PATCH_PLAN.md (change-by-change register) | Docs |
-| 5 | QA_REPORT.md update (Phase 12 section) | Docs |
-| 6 | USER_JOURNEY.md update (new integrations) | Docs |
+| 3 | docs/project/PLAN.md (this file) | Docs |
+| 4 | docs/project/PATCH_PLAN.md (change-by-change register) | Docs |
+| 5 | docs/project/QA_REPORT.md update (Phase 12 section) | Docs |
+| 6 | docs/project/USER_JOURNEY.md update (new integrations) | Docs |

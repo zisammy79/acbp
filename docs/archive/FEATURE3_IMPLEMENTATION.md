@@ -1,3 +1,6 @@
+# Archived - canonical: docs/dev/ENGINEERING_HISTORY.md
+# This file is kept for history only.
+
 # Feature 3 Implementation: Advanced Strategy & Distribution
 
 ## Overview

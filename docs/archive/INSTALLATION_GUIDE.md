@@ -1,3 +1,6 @@
+# Archived - canonical: docs/guides/OPERATIONS_GUIDE.md
+# This file is kept for history only.
+
 # Autonomous Content Bot - Installation Guide
 
 ## 📦 Plugin Package Information

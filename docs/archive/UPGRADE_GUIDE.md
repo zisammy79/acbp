@@ -1,3 +1,6 @@
+# Archived - canonical: docs/guides/OPERATIONS_GUIDE.md
+# This file is kept for history only.
+
 # Upgrade Guide - Autonomous Content Bot v1.1.0
 
 ## 🚀 Quick Upgrade Steps

@@ -224,7 +224,7 @@
 ### Evidence
 - **File:** `includes/aeo/class-aeo-admin.php` — 13 render methods, 25+ form handlers
 - **Subtab groups:** `class-acb-content-cockpit.php:512-534`
-- **All redirects:** `$this->optimizer_url('subtab')` — 36 calls (see QA_REPORT.md Part A, Section C)
+- **All redirects:** `$this->optimizer_url('subtab')` — 36 calls (see docs/project/QA_REPORT.md Part A, Section C)
 
 ### URL
 `admin.php?page=acb-optimizer` (with `&subtab=X` for each feature)

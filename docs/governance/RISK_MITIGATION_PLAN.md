@@ -1,6 +1,6 @@
 # Risk Mitigation Plan
 
-**Source:** DISCOVERY_ACTION_MAP_v2.md, COPY_AUDIT_v2.md, RISK_LIST_v2.md (Gemini audit)
+**Source:** docs/governance/DISCOVERY_ACTION_MAP_v2.md, docs/governance/COPY_AUDIT_v2.md, docs/governance/RISK_LIST_v2.md (Gemini audit)
 **Validated against:** Actual codebase on 2026-02-11
 **Scope:** Minimal-diff hardening; no new features
 
@@ -12,7 +12,7 @@
 |------|--------|-------|
 | LLM Client `chat()` TypeError | **ALREADY FIXED** | `class-llm-client.php:285` — string normalization implemented |
 | Review workflow legacy redirects | **ALREADY FIXED** | `class-review-workflow.php:512,540,567` — all 3 now use `page=acb-optimizer&subtab=review` |
-| QA_REPORT.md reflects fixes | **STALE** | Still shows 47/48 PASS; needs update to 48/48 |
+| docs/project/QA_REPORT.md reflects fixes | **STALE** | Still shows 47/48 PASS; needs update to 48/48 |
 
 ---
 
@@ -117,11 +117,11 @@ try {
 
 ---
 
-### N4. Update QA_REPORT.md to reflect already-applied fixes
+### N4. Update docs/project/QA_REPORT.md to reflect already-applied fixes
 
 **Risk:** Report is stale — shows 47/48 PASS but both fixes (chat() normalization, review redirects) are already in the code.
 
-**File:** `QA_REPORT.md`
+**File:** `docs/project/QA_REPORT.md`
 
 **Patch approach:**
 - R6.2: Change from FAIL to PASS, note the chat() boundary fix
@@ -181,6 +181,6 @@ try {
 
 ### L3. Internationalize hardcoded JS strings
 
-**Risk:** Multiple English strings in `admin.js` are not translatable (from COPY_AUDIT_v2.md).
+**Risk:** Multiple English strings in `admin.js` are not translatable (from docs/governance/COPY_AUDIT_v2.md).
 
 **Approach:** Move strings into `acbAdmin.strings` via `wp_localize_script`, matching the `aeo-admin.js` pattern.

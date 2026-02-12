@@ -1,3 +1,6 @@
+# Archived - canonical: docs/dev/ENGINEERING_HISTORY.md
+# This file is kept for history only.
+
 # Autonomous Content Bot - Feature Status Report
 ## Generated: 2026-02-03
 

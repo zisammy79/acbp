@@ -1,3 +1,6 @@
+# Archived - canonical: docs/dev/ENGINEERING_HISTORY.md
+# This file is kept for history only.
+
 # Critical Error Fix - v1.1.0 Hotfix
 
 ## Problem

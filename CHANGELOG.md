@@ -409,7 +409,7 @@ Modified Files:
   with canonical `page=acb-optimizer&subtab=review`
 
 **QA:** 137 static checks PASS, 48 runtime smoke tests PASS, 12 hardening checks PASS
-(60/60, 0 FAIL). Full report in QA_REPORT.md.
+(60/60, 0 FAIL). Full report in docs/project/QA_REPORT.md.
 
 ---
 # Changelog - Autonomous Content Bot
@@ -628,8 +628,8 @@ Modified Files:
 ### 📚 Documentation
 
 For detailed documentation on new features:
-- See `INSTALLATION_GUIDE.md` for setup instructions
-- See `FEATURE_STATUS_REPORT.md` for technical details
+- See `docs/guides/OPERATIONS_GUIDE.md` for setup instructions
+- See `docs/dev/ENGINEERING_HISTORY.md` for technical details
 - See inline code comments for developer documentation
 
 ---

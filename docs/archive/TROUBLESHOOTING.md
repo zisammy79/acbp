@@ -1,3 +1,6 @@
+# Archived - canonical: docs/guides/OPERATIONS_GUIDE.md
+# This file is kept for history only.
+
 # Critical Error Troubleshooting Guide
 
 ## 🚨 Immediate Recovery Steps
