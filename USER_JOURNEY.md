@@ -88,6 +88,9 @@
 | Import GSC queries | Form submit | `handle_import_gsc_queries()` | `acb_import_gsc_queries` (line 4488/4582) |
 | Clear GSC queries | Form submit | `handle_clear_gsc_queries()` | `acb_clear_gsc_queries` (line 4508/4598) |
 
+### Phase 12 Additions
+- Optional Google Ads Keyword Intelligence enriches gap outputs with volume/competition when enabled.
+
 ### Happy Path
 1. Click "Find Keyword Gaps" on Dashboard (or workflow banner "Discover")
 2. Content Gaps page loads with existing gap suggestions
@@ -134,6 +137,9 @@
 | Edit item | "Edit" button → ThickBox modal pre-filled → AJAX submit | `handle_actions()` case `update_item` (line 231) |
 | Delete item | "Delete" button → confirm dialog → form submit | `handle_actions()` case `delete_item` (line 235) |
 | Generate Now | "Generate Now" button → form submit | `handle_generate_now()` (line 245) |
+
+### Phase 12 Additions
+- Trend column (↑/→/↓ + volume) appears when keyword intelligence is enabled.
 
 ### Happy Path
 1. Click "Planner" tab or workflow banner "Plan"
@@ -254,6 +260,7 @@
 | `visibility` | Save cornerstone pages, virtual robots settings |
 | `llms` | Generate/edit/write llms.txt file |
 | `humans` | Generate/edit/write humans.txt file |
+| `performance` | Compare before/after GA4 performance for ACB content |
 
 **Maintain:**
 | Subtab | Key Actions |
@@ -304,6 +311,10 @@
 | View social status | Load Dashboard | Widget renders automatically |
 | Configure social | "Configure Social" / "Set Up Social Sharing" button | Links to `?page=acb-settings` |
 | Test social connection | Settings page button | AJAX `acb_test_social_connection` |
+
+### Phase 12 Additions
+- Facebook Page and Instagram Business posting available via Meta Graph API.
+- Instagram requires an image (featured image preferred; falls back to site icon).
 
 ### Happy Path (configured)
 1. Click "Promote" in workflow banner → page scrolls to Social Promotion widget

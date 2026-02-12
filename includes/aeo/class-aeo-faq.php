@@ -147,16 +147,20 @@ class ACB_AEO_FAQ {
             return;
         }
 
+        $updated = false;
+
         // Save TL;DR
         if ( isset( $_POST['acb_tldr'] ) ) {
             $tldr = sanitize_textarea_field( $_POST['acb_tldr'] );
             update_post_meta( $post_id, '_acb_tldr', $tldr );
+            $updated = true;
         }
 
         // Save FAQ set selection
         if ( isset( $_POST['acb_faq_set_id'] ) ) {
             $set_id = sanitize_key( $_POST['acb_faq_set_id'] );
             update_post_meta( $post_id, '_acb_faq_set_id', $set_id );
+            $updated = true;
         }
 
         if ( isset( $_POST['acb_faq_items_json'] ) ) {
@@ -173,6 +177,11 @@ class ACB_AEO_FAQ {
                 }
             }
             update_post_meta( $post_id, '_acb_faq_items', $sanitized_data );
+            $updated = true;
+        }
+
+        if ( $updated ) {
+            update_post_meta( $post_id, '_acb_optimized_at', current_time( 'mysql' ) );
         }
     }
 
@@ -484,6 +493,7 @@ class ACB_AEO_FAQ {
 
             // Save to post meta
             update_post_meta( $post_id, '_acb_tldr', sanitize_textarea_field( $tldr ) );
+            update_post_meta( $post_id, '_acb_optimized_at', current_time( 'mysql' ) );
 
             wp_send_json_success( array(
                 'tldr'       => $tldr,
@@ -528,4 +538,3 @@ class ACB_AEO_FAQ {
         return $output;
     }
 }
-

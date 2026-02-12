@@ -53,6 +53,7 @@ class ACB_AEO_Admin {
         add_action( 'admin_post_acb_remove_from_refresh_queue', array( $this, 'handle_remove_from_refresh_queue' ) );
         add_action( 'admin_notices', array( $this, 'show_admin_notices' ) );
         add_action( 'wp_ajax_acb_scan_existing_content', array( $this, 'ajax_scan_existing_content' ) );
+        add_action( 'wp_ajax_acb_refresh_performance', array( $this, 'ajax_refresh_performance' ) );
     }
 
     public function add_admin_menu() {
@@ -2172,7 +2173,7 @@ class ACB_AEO_Admin {
 
                 <h2><?php esc_html_e( 'Scoring Summary', 'autonomous-content-bot' ); ?></h2>
                 <div style="background: #f0f6fc; padding: 15px 20px; border-radius: 4px; max-width: 500px;">
-                    <table style="width: 100%;">
+                    <table class="widefat">
                         <tr><td><?php esc_html_e( 'Word Count', 'autonomous-content-bot' ); ?></td><td style="text-align: right;"><strong>30 points</strong></td></tr>
                         <tr><td><?php esc_html_e( 'Low Duplication', 'autonomous-content-bot' ); ?></td><td style="text-align: right;"><strong>20 points</strong></td></tr>
                         <tr><td><?php esc_html_e( 'TL;DR Present', 'autonomous-content-bot' ); ?></td><td style="text-align: right;"><strong>15 points</strong></td></tr>
@@ -2654,7 +2655,7 @@ Disallow: /</textarea>
                     <tr>
                         <th scope="row"><label for="cornerstone_pages"><?php esc_html_e( 'Cornerstone Pages', 'autonomous-content-bot' ); ?></label></th>
                         <td>
-                            <select name="cornerstone_pages[]" id="cornerstone_pages" multiple style="width: 100%; min-height: 150px;">
+                            <select name="cornerstone_pages[]" id="cornerstone_pages" multiple class="large-text" style="min-height: 150px;">
                                 <?php
                                 $pages = get_posts( array(
                                     'post_type'      => array( 'page', 'post' ),
@@ -4232,7 +4233,7 @@ Disallow: /</textarea>
                         <input type="hidden" name="save_authors_only" value="1">
                         <?php wp_nonce_field( 'acb_save_humans_txt_nonce' ); ?>
 
-                        <select name="humans_txt_authors[]" multiple style="width: 100%; min-height: 150px;">
+                        <select name="humans_txt_authors[]" multiple class="large-text" style="min-height: 150px;">
                             <?php foreach ( $all_users as $user ) : ?>
                             <option value="<?php echo esc_attr( $user->ID ); ?>" <?php selected( in_array( $user->ID, (array) $selected_authors, false ) ); ?>>
                                 <?php echo esc_html( $user->display_name ); ?> (<?php echo esc_html( implode( ', ', $user->roles ) ); ?>)
@@ -4487,7 +4488,7 @@ Disallow: /</textarea>
                         <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
                             <input type="hidden" name="action" value="acb_import_gsc_queries">
                             <?php wp_nonce_field( 'acb_import_gsc_queries' ); ?>
-                            <textarea name="gsc_queries" rows="8" style="width: 100%;" placeholder="<?php esc_attr_e( "how to optimize content\nwhat is AEO\nbest SEO practices, 150, 2000", 'autonomous-content-bot' ); ?>"></textarea>
+                            <textarea name="gsc_queries" rows="8" class="large-text" placeholder="<?php esc_attr_e( "how to optimize content\nwhat is AEO\nbest SEO practices, 150, 2000", 'autonomous-content-bot' ); ?>"></textarea>
                             <p>
                                 <button type="submit" class="button button-primary"><?php esc_html_e( 'Import Queries', 'autonomous-content-bot' ); ?></button>
                             </p>
@@ -4629,6 +4630,171 @@ Disallow: /</textarea>
             acb_log( 'error', 'Content scan failed: ' . $e->getMessage() );
             wp_send_json_error( array( 'message' => __( 'Content scan failed. Check the plugin logs for details.', 'autonomous-content-bot' ) ) );
         }
+    }
+
+    /**
+     * Get cached performance data.
+     *
+     * @param bool $force_refresh Force refresh.
+     * @return array Performance data.
+     */
+    private function get_performance_data( bool $force_refresh = false ): array {
+        $options = get_option( 'acb_settings', array() );
+        $configured = ! empty( $options['enable_analytics'] )
+            && ! empty( $options['ga_property_id'] )
+            && ! empty( $options['ga_credentials_json'] );
+
+        if ( ! $configured ) {
+            return array(
+                'configured' => false,
+                'summary'    => array(),
+                'posts'      => array(),
+            );
+        }
+
+        if ( ! $force_refresh ) {
+            $cached = get_transient( 'acb_perf_summary' );
+            if ( is_array( $cached ) ) {
+                $cached['configured'] = true;
+                return $cached;
+            }
+        }
+
+        $llm_client = new ACB_LLM_Client( $options );
+        $agent = new ACB_Analytics_Agent( $llm_client, $options );
+        $data = $agent->get_acb_content_performance_summary();
+        $data['configured'] = true;
+
+        set_transient( 'acb_perf_summary', $data, HOUR_IN_SECONDS );
+
+        return $data;
+    }
+
+    /**
+     * AJAX: Refresh performance data.
+     */
+    public function ajax_refresh_performance() {
+        check_ajax_referer( 'acb_admin_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $data = $this->get_performance_data( true );
+        if ( empty( $data['configured'] ) ) {
+            wp_send_json_error( array( 'message' => __( 'Analytics not configured.', 'autonomous-content-bot' ) ) );
+        }
+
+        wp_send_json_success( $data );
+    }
+
+    /**
+     * Render performance dashboard subtab.
+     */
+    public function render_performance_page() {
+        $data = $this->get_performance_data();
+        $subtab = 'performance';
+        ?>
+        <div class="wrap">
+            <h1><?php esc_html_e( 'Performance', 'autonomous-content-bot' ); ?></h1>
+
+            <?php if ( empty( $data['configured'] ) ) : ?>
+                <div class="notice notice-warning"><p><?php esc_html_e( 'Connect Google Analytics in Settings → Analytics & Optimization to view performance data.', 'autonomous-content-bot' ); ?></p></div>
+                <?php return; ?>
+            <?php endif; ?>
+
+            <?php $summary = $data['summary'] ?? array(); ?>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0;">
+                <div class="acb-stat-card acb-stat-card--blue">
+                    <h3 class="acb-stat-card__title"><?php esc_html_e( 'Total ACB Posts', 'autonomous-content-bot' ); ?></h3>
+                    <p class="acb-stat-card__value"><?php echo esc_html( $summary['total_posts'] ?? 0 ); ?></p>
+                </div>
+                <div class="acb-stat-card acb-stat-card--green">
+                    <h3 class="acb-stat-card__title"><?php esc_html_e( 'Avg. Engagement Change', 'autonomous-content-bot' ); ?></h3>
+                    <p class="acb-stat-card__value"><?php echo esc_html( $summary['avg_engagement_change'] ?? 0 ); ?>%</p>
+                </div>
+                <div class="acb-stat-card acb-stat-card--yellow">
+                    <h3 class="acb-stat-card__title"><?php esc_html_e( 'Avg. Pageview Change', 'autonomous-content-bot' ); ?></h3>
+                    <p class="acb-stat-card__value"><?php echo esc_html( $summary['avg_pageview_change'] ?? 0 ); ?>%</p>
+                </div>
+                <div class="acb-stat-card acb-stat-card--gray">
+                    <h3 class="acb-stat-card__title"><?php esc_html_e( 'Best Performer', 'autonomous-content-bot' ); ?></h3>
+                    <p class="acb-stat-card__value"><?php echo esc_html( $summary['best_post_title'] ?? __( 'N/A', 'autonomous-content-bot' ) ); ?></p>
+                </div>
+            </div>
+
+            <div class="acb-btn-group">
+                <button type="button" class="button button-secondary" id="acb-refresh-performance" data-nonce="<?php echo esc_attr( wp_create_nonce( 'acb_admin_nonce' ) ); ?>">
+                    <?php esc_html_e( 'Refresh Data', 'autonomous-content-bot' ); ?>
+                </button>
+                <span id="acb-refresh-performance-status" style="color: #50575e;"></span>
+            </div>
+
+            <?php if ( empty( $data['posts'] ) ) : ?>
+                <p style="margin-top: 20px;"><?php esc_html_e( 'Insufficient data to display performance comparisons yet.', 'autonomous-content-bot' ); ?></p>
+            <?php else : ?>
+                <table class="widefat striped acb-perf-table" style="margin-top: 20px;">
+                    <thead>
+                        <tr>
+                            <th><?php esc_html_e( 'Post', 'autonomous-content-bot' ); ?></th>
+                            <th><?php esc_html_e( 'Generated', 'autonomous-content-bot' ); ?></th>
+                            <th><?php esc_html_e( 'Optimized', 'autonomous-content-bot' ); ?></th>
+                            <th><?php esc_html_e( 'Views (Before/After)', 'autonomous-content-bot' ); ?></th>
+                            <th><?php esc_html_e( 'Bounce (Before/After)', 'autonomous-content-bot' ); ?></th>
+                            <th><?php esc_html_e( 'Engagement (Before/After)', 'autonomous-content-bot' ); ?></th>
+                            <th><?php esc_html_e( 'Change %', 'autonomous-content-bot' ); ?></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ( $data['posts'] as $row ) :
+                            $change = (float) ( $row['change']['pageviews'] ?? 0 );
+                            $change_class = $change > 0 ? 'acb-perf-change--positive' : ( $change < 0 ? 'acb-perf-change--negative' : 'acb-perf-change--neutral' );
+                        ?>
+                            <tr>
+                                <td>
+                                    <a href="<?php echo esc_url( get_edit_post_link( $row['post_id'] ) ); ?>">
+                                        <?php echo esc_html( $row['title'] ); ?>
+                                    </a>
+                                </td>
+                                <td><?php echo esc_html( $row['generated_at'] ? wp_date( 'M j, Y', strtotime( $row['generated_at'] ) ) : '-' ); ?></td>
+                                <td><?php echo esc_html( $row['optimized_at'] ? wp_date( 'M j, Y', strtotime( $row['optimized_at'] ) ) : '-' ); ?></td>
+                                <td><?php echo esc_html( number_format_i18n( $row['before']['pageviews'] ?? 0 ) ); ?> / <?php echo esc_html( number_format_i18n( $row['after']['pageviews'] ?? 0 ) ); ?></td>
+                                <td><?php echo esc_html( number_format_i18n( $row['before']['bounce_rate'] ?? 0, 2 ) ); ?>% / <?php echo esc_html( number_format_i18n( $row['after']['bounce_rate'] ?? 0, 2 ) ); ?>%</td>
+                                <td><?php echo esc_html( number_format_i18n( $row['before']['engagement_rate'] ?? 0, 2 ) ); ?>% / <?php echo esc_html( number_format_i18n( $row['after']['engagement_rate'] ?? 0, 2 ) ); ?>%</td>
+                                <td><span class="<?php echo esc_attr( $change_class ); ?>"><?php echo esc_html( number_format_i18n( $change, 2 ) ); ?>%</span></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+        </div>
+
+        <script>
+        jQuery(document).ready(function($) {
+            $('#acb-refresh-performance').on('click', function() {
+                var $btn = $(this);
+                var $status = $('#acb-refresh-performance-status');
+                $btn.prop('disabled', true);
+                $status.text('<?php echo esc_js( __( 'Refreshing...', 'autonomous-content-bot' ) ); ?>');
+
+                $.post(ajaxurl, {
+                    action: 'acb_refresh_performance',
+                    nonce: $btn.data('nonce')
+                }, function(response) {
+                    $btn.prop('disabled', false);
+                    if (response.success) {
+                        $status.text('<?php echo esc_js( __( 'Updated.', 'autonomous-content-bot' ) ); ?>');
+                        window.location.reload();
+                    } else {
+                        $status.text(response.data && response.data.message ? response.data.message : '<?php echo esc_js( __( 'Refresh failed.', 'autonomous-content-bot' ) ); ?>');
+                    }
+                }).fail(function() {
+                    $btn.prop('disabled', false);
+                    $status.text('<?php echo esc_js( __( 'Refresh failed.', 'autonomous-content-bot' ) ); ?>');
+                });
+            });
+        });
+        </script>
+        <?php
     }
 
     /**
@@ -4802,7 +4968,7 @@ Disallow: /</textarea>
                                             'acb_approve_post'
                                         );
                                         ?>
-                                        <a href="<?php echo esc_url( $quick_approve_url ); ?>" class="button button-small" style="color: #00a32a;">
+                                        <a href="<?php echo esc_url( $quick_approve_url ); ?>" class="button button-small acb-btn-success">
                                             <?php esc_html_e( 'Quick Approve', 'autonomous-content-bot' ); ?>
                                         </a>
                                     </td>
@@ -4915,7 +5081,7 @@ Disallow: /</textarea>
                             <?php esc_html_e( 'Publish immediately', 'autonomous-content-bot' ); ?>
                         </label>
 
-                        <button type="submit" class="button button-primary button-large" style="width: 100%; background: #00a32a; border-color: #00a32a;">
+                        <button type="submit" class="button button-large acb-btn-full-width acb-btn-success">
                             <?php esc_html_e( 'Approve', 'autonomous-content-bot' ); ?>
                         </button>
                     </form>
@@ -4929,7 +5095,7 @@ Disallow: /</textarea>
                         <label for="revision_feedback"><strong><?php esc_html_e( 'Revision Feedback', 'autonomous-content-bot' ); ?></strong></label>
                         <textarea name="revision_feedback" id="revision_feedback" rows="3" class="large-text" placeholder="<?php esc_attr_e( 'Describe what changes are needed...', 'autonomous-content-bot' ); ?>"></textarea>
 
-                        <button type="submit" class="button button-large" style="width: 100%; margin-top: 10px;">
+                        <button type="submit" class="button button-large acb-btn-full-width">
                             <?php esc_html_e( 'Request Revision', 'autonomous-content-bot' ); ?>
                         </button>
                     </form>
@@ -4948,7 +5114,7 @@ Disallow: /</textarea>
                             <?php esc_html_e( 'Move to trash', 'autonomous-content-bot' ); ?>
                         </label>
 
-                        <button type="submit" class="button button-large" style="width: 100%; color: #d63638;">
+                        <button type="submit" class="button button-large acb-btn-full-width acb-btn-danger">
                             <?php esc_html_e( 'Reject', 'autonomous-content-bot' ); ?>
                         </button>
                     </form>

@@ -15,6 +15,26 @@ class ACB_Content_Planner_Page {
 		self::handle_actions();
 		$items = ACB_Content_Planner::get_all_items();
 		$stats = ACB_Content_Planner::get_stats();
+		$options = get_option( 'acb_settings', array() );
+		$show_trend = false;
+		$keyword_metrics = array();
+
+		if ( ! empty( $items ) && ! empty( $options['enable_keyword_intelligence'] ) ) {
+			$client = new ACB_Google_Ads_Client( $options );
+			if ( $client->is_configured() ) {
+				$topics = array();
+				foreach ( $items as $item ) {
+					if ( ! empty( $item['topic'] ) ) {
+						$topics[] = $item['topic'];
+					}
+				}
+				$topics = array_values( array_unique( array_filter( $topics ) ) );
+				if ( ! empty( $topics ) ) {
+					$keyword_metrics = $client->get_keyword_metrics( $topics );
+					$show_trend = ! empty( $keyword_metrics );
+				}
+			}
+		}
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Content Planner', 'autonomous-content-bot' ); ?>
@@ -95,6 +115,11 @@ class ACB_Content_Planner_Page {
 							<?php esc_html_e( 'Target Date', 'autonomous-content-bot' ); ?>
 							<span class="acb-tooltip-icon">?<span class="acb-tooltip"><?php esc_html_e( 'Scheduled date for this content. Overdue items are highlighted.', 'autonomous-content-bot' ); ?></span></span>
 						</th>
+						<?php if ( $show_trend ) : ?>
+							<th style="width: 10%;">
+								<?php esc_html_e( 'Trend', 'autonomous-content-bot' ); ?>
+							</th>
+						<?php endif; ?>
 						<th style="width: 10%;">
 							<?php esc_html_e( 'Status', 'autonomous-content-bot' ); ?>
 							<span class="acb-tooltip-icon">?<span class="acb-tooltip"><?php esc_html_e( 'Pending = waiting to generate. Generated = article created (click "View Post" to see it).', 'autonomous-content-bot' ); ?></span></span>
@@ -105,7 +130,7 @@ class ACB_Content_Planner_Page {
 				</thead>
 				<tbody>
 					<?php if ( empty( $items ) ) : ?>
-						<tr><td colspan="5" style="text-align: center; padding: 40px;">
+						<tr><td colspan="<?php echo $show_trend ? 6 : 5; ?>" style="text-align: center; padding: 40px;">
 							<?php esc_html_e( 'No planned content items. Click "Add New" to create one.', 'autonomous-content-bot' ); ?>
 						</td></tr>
 					<?php else : ?>
@@ -128,6 +153,30 @@ class ACB_Content_Planner_Page {
 										<br><span style="color: #d63638; font-weight: 600;"><?php esc_html_e( 'Overdue', 'autonomous-content-bot' ); ?></span>
 									<?php endif; ?>
 								</td>
+								<?php if ( $show_trend ) : ?>
+									<?php
+									$metric = $keyword_metrics[ strtolower( $item['topic'] ) ] ?? null;
+									$trend_direction = $metric['trend_direction'] ?? 'stable';
+									$volume = isset( $metric['avg_monthly_searches'] ) ? (int) $metric['avg_monthly_searches'] : 0;
+									$trend_class = 'acb-perf-change--neutral';
+									$trend_icon = '→';
+									if ( 'rising' === $trend_direction ) {
+										$trend_class = 'acb-perf-change--positive';
+										$trend_icon = '↑';
+									} elseif ( 'declining' === $trend_direction ) {
+										$trend_class = 'acb-perf-change--negative';
+										$trend_icon = '↓';
+									}
+									?>
+									<td>
+										<?php if ( $metric ) : ?>
+											<span class="<?php echo esc_attr( $trend_class ); ?>"><?php echo esc_html( $trend_icon ); ?></span>
+											<?php echo esc_html( number_format_i18n( $volume ) ); ?>
+										<?php else : ?>
+											<span style="color: #50575e;">-</span>
+										<?php endif; ?>
+									</td>
+								<?php endif; ?>
 								<td>
 									<?php
 									$status_labels = array(

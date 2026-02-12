@@ -84,6 +84,10 @@
 - **Competitor Gap Analysis UI:** `includes/aeo/class-aeo-admin.php:4540-4550` — `#acb-run-gap-analysis`
 - **JS handlers:** `assets/js/admin.js:306-397`
 - **GSC import:** `handle_import_gsc_queries()` at `class-aeo-admin.php:4578`
+- **Keyword intelligence (optional):** `includes/class-google-ads-client.php` — Keyword Planner metrics enrichment
+
+### Phase 12: Keyword Intelligence
+When enabled, Google Ads Keyword Planner metrics enrich gap suggestions with search volume, competition, and trend direction. This is used to surface higher-value keywords in Discover and adds optional volume/trend cues in Planner and scan results.
 
 ### Keywords
 | Keyword | Intent | Search Volume Est. |

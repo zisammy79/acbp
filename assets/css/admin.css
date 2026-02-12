@@ -622,3 +622,20 @@ h2.title:first-of-type {
 .acb-priority-badge--high { background: #d63638; }
 .acb-priority-badge--medium { background: #dba617; }
 .acb-priority-badge--low { background: #50575e; }
+
+/* Button utilities */
+.acb-btn-full-width { width: 100%; }
+.acb-btn-success { background: #00a32a; border-color: #00a32a; color: #fff; }
+.acb-btn-success:hover { background: #008a20; border-color: #008a20; color: #fff; }
+.acb-btn-danger { color: #d63638; }
+.acb-btn-danger:hover { color: #a02020; }
+.acb-btn-group { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.acb-btn-group--stack { flex-direction: column; }
+.acb-card .acb-card-cta { margin-top: auto; }
+
+/* Performance utilities */
+.acb-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.acb-perf-table { width: 100%; border-collapse: collapse; }
+.acb-perf-change--positive { color: #00a32a; }
+.acb-perf-change--negative { color: #d63638; }
+.acb-perf-change--neutral { color: #50575e; }

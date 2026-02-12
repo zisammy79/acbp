@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+require_once ACB_PLUGIN_DIR . 'includes/class-google-ads-client.php';
+
 /**
  * Class ACB_Content_Gap_Analyzer
  */
@@ -65,6 +67,7 @@ class ACB_Content_Gap_Analyzer {
         $llm_suggestions = self::generate_llm_suggestions( $site_data, $gsc_queries );
 
         if ( ! empty( $llm_suggestions ) ) {
+            $llm_suggestions = self::maybe_enrich_suggestions_with_metrics( $llm_suggestions );
             return array(
                 'method'      => 'llm',
                 'generated'   => current_time( 'mysql' ),
@@ -75,6 +78,7 @@ class ACB_Content_Gap_Analyzer {
 
         // Fallback to rule-based analysis
         $rule_suggestions = self::generate_rule_based_suggestions( $site_data, $gsc_queries );
+        $rule_suggestions = self::maybe_enrich_suggestions_with_metrics( $rule_suggestions );
 
         return array(
             'method'      => 'rule_based',
@@ -82,6 +86,72 @@ class ACB_Content_Gap_Analyzer {
             'suggestions' => $rule_suggestions,
             'site_stats'  => $site_data['stats'],
         );
+    }
+
+    /**
+     * Enrich suggestions with Google Ads keyword metrics and rank them.
+     *
+     * @param array $suggestions Suggestions array.
+     * @return array Enriched suggestions.
+     */
+    private static function maybe_enrich_suggestions_with_metrics( array $suggestions ): array {
+        $options = get_option( 'acb_settings', array() );
+        if ( empty( $options['enable_keyword_intelligence'] ) ) {
+            return $suggestions;
+        }
+
+        $client = new ACB_Google_Ads_Client( $options );
+        if ( ! $client->is_configured() ) {
+            return $suggestions;
+        }
+
+        $keywords = array();
+        foreach ( $suggestions as $suggestion ) {
+            if ( ! empty( $suggestion['topic'] ) ) {
+                $keywords[] = $suggestion['topic'];
+            }
+        }
+        $keywords = array_values( array_unique( array_filter( $keywords ) ) );
+        if ( empty( $keywords ) ) {
+            return $suggestions;
+        }
+
+        $metrics = $client->get_keyword_metrics( $keywords );
+        return self::rank_keywords_by_metrics( $suggestions, $metrics );
+    }
+
+    /**
+     * Rank suggestions by keyword metrics.
+     *
+     * @param array $suggestions Suggestions array.
+     * @param array $metrics Keyword metrics keyed by lowercase keyword.
+     * @return array Ranked suggestions.
+     */
+    private static function rank_keywords_by_metrics( array $suggestions, array $metrics ): array {
+        foreach ( $suggestions as $index => $suggestion ) {
+            $key = strtolower( $suggestion['topic'] ?? '' );
+            $metric = $metrics[ $key ] ?? null;
+
+            if ( $metric ) {
+                $volume = (int) ( $metric['avg_monthly_searches'] ?? 0 );
+                $competition = (int) ( $metric['competition_index'] ?? 0 );
+                $score = $volume * ( 1 + ( ( 100 - $competition ) / 100 ) );
+
+                $suggestions[ $index ]['keyword_metrics'] = $metric;
+                $suggestions[ $index ]['keyword_score'] = round( $score, 2 );
+            }
+        }
+
+        usort( $suggestions, function( $a, $b ) {
+            $score_a = $a['keyword_score'] ?? 0;
+            $score_b = $b['keyword_score'] ?? 0;
+            if ( $score_a === $score_b ) {
+                return 0;
+            }
+            return ( $score_a < $score_b ) ? 1 : -1;
+        } );
+
+        return $suggestions;
     }
 
     /**
@@ -526,13 +596,72 @@ PROMPT;
         // Try LLM analysis first
         $llm_results = self::scan_with_llm( $posts );
         if ( ! empty( $llm_results ) ) {
+            $llm_results = self::maybe_enrich_scan_results( $llm_results );
             set_transient( self::SCAN_CACHE_KEY, $llm_results, 12 * HOUR_IN_SECONDS );
             return $llm_results;
         }
 
         // Rule-based fallback
         $results = self::scan_rule_based( $posts );
+        $results = self::maybe_enrich_scan_results( $results );
         set_transient( self::SCAN_CACHE_KEY, $results, 12 * HOUR_IN_SECONDS );
+        return $results;
+    }
+
+    /**
+     * Enrich scan results with keyword metrics.
+     *
+     * @param array $results Scan results.
+     * @return array Enriched results.
+     */
+    private static function maybe_enrich_scan_results( array $results ): array {
+        $options = get_option( 'acb_settings', array() );
+        if ( empty( $options['enable_keyword_intelligence'] ) ) {
+            return $results;
+        }
+
+        $client = new ACB_Google_Ads_Client( $options );
+        if ( ! $client->is_configured() ) {
+            return $results;
+        }
+
+        $keywords = array();
+        foreach ( $results as $item ) {
+            foreach ( (array) ( $item['suggested_keywords'] ?? array() ) as $keyword ) {
+                $keywords[] = $keyword;
+            }
+        }
+
+        $keywords = array_values( array_unique( array_filter( $keywords ) ) );
+        if ( empty( $keywords ) ) {
+            return $results;
+        }
+
+        $metrics = $client->get_keyword_metrics( $keywords );
+        foreach ( $results as $index => $item ) {
+            $keyword_metrics = array();
+            $max_volume = 0;
+            $trend = 'stable';
+
+            foreach ( (array) ( $item['suggested_keywords'] ?? array() ) as $keyword ) {
+                $metric = $metrics[ strtolower( $keyword ) ] ?? null;
+                if ( $metric ) {
+                    $keyword_metrics[ $keyword ] = $metric;
+                    $volume = (int) ( $metric['avg_monthly_searches'] ?? 0 );
+                    if ( $volume > $max_volume ) {
+                        $max_volume = $volume;
+                        $trend = $metric['trend_direction'] ?? 'stable';
+                    }
+                }
+            }
+
+            if ( ! empty( $keyword_metrics ) ) {
+                $results[ $index ]['keyword_metrics'] = $keyword_metrics;
+                $results[ $index ]['keyword_volume'] = $max_volume;
+                $results[ $index ]['trend_direction'] = $trend;
+            }
+        }
+
         return $results;
     }
 

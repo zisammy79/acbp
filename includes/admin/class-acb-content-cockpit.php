@@ -149,6 +149,7 @@ class ACB_Content_Cockpit {
         $run_status = get_transient( 'acb_run_status' );
         $recent_posts = $this->get_generated_posts( 5 );
         $performance = $this->get_performance_summary();
+        $ga_performance = $this->get_ga_performance_summary();
         $impact_data = $this->get_impact_data();
         ?>
 
@@ -205,7 +206,7 @@ class ACB_Content_Cockpit {
                     <span class="dashicons dashicons-code-standards" style="font-size: 24px; color: #2271b1; opacity: 0.5;"></span>
                 </div>
                 <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-optimizer&subtab=schema' ) ); ?>" class="acb-card-cta">
-                    <?php echo esc_html( __( 'Add schema markup', 'autonomous-content-bot' ) . ' →' ); ?>
+                    <?php echo esc_html( __( 'Add Schema Markup', 'autonomous-content-bot' ) . ' →' ); ?>
                 </a>
             </div>
 
@@ -347,26 +348,33 @@ class ACB_Content_Cockpit {
                 <p><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-planner' ) ); ?>" class="button button-small"><?php esc_html_e( 'View Planner', 'autonomous-content-bot' ); ?></a></p>
             </div>
 
-            <!-- Performance Widget -->
+            <!-- Content Performance Widget -->
             <div class="acb-widget">
                 <h2 class="acb-heading-icon">
-                    <span class="dashicons dashicons-chart-area" style="color: #00a32a;"></span>
-                    <?php esc_html_e( 'Article Performance', 'autonomous-content-bot' ); ?>
+                    <span class="dashicons dashicons-chart-bar" style="color: #2271b1;"></span>
+                    <?php esc_html_e( 'Content Performance', 'autonomous-content-bot' ); ?>
                 </h2>
-                <div style="display: flex; gap: 15px; margin: 15px 0; flex-wrap: wrap;">
-                    <div style="text-align: center; min-width: 70px;">
-                        <div style="font-size: 28px; font-weight: bold;"><?php echo (int) $performance['total_generated']; ?></div>
-                        <div class="acb-stat-label"><?php esc_html_e( 'Generated', 'autonomous-content-bot' ); ?></div>
+                <?php if ( ! empty( $ga_performance['configured'] ) ) : ?>
+                    <?php $summary = $ga_performance['summary'] ?? array(); ?>
+                    <div class="acb-grid-2" style="margin: 15px 0;">
+                        <div class="acb-stat-card acb-stat-card--green">
+                            <div class="acb-stat-number"><?php echo esc_html( $summary['avg_engagement_change'] ?? 0 ); ?>%</div>
+                            <div class="acb-stat-label"><?php esc_html_e( 'Avg. Engagement Change', 'autonomous-content-bot' ); ?></div>
+                        </div>
+                        <div class="acb-stat-card acb-stat-card--blue">
+                            <div class="acb-stat-number"><?php echo esc_html( $summary['avg_pageview_change'] ?? 0 ); ?>%</div>
+                            <div class="acb-stat-label"><?php esc_html_e( 'Avg. Pageview Change', 'autonomous-content-bot' ); ?></div>
+                        </div>
                     </div>
-                    <div style="text-align: center; min-width: 70px;">
-                        <div style="font-size: 28px; font-weight: bold;"><?php echo (int) $performance['published']; ?></div>
-                        <div class="acb-stat-label"><?php esc_html_e( 'Published', 'autonomous-content-bot' ); ?></div>
-                    </div>
-                    <div style="text-align: center; min-width: 70px;">
-                        <div style="font-size: 28px; font-weight: bold;"><?php echo esc_html( $performance['avg_quality'] ); ?>%</div>
-                        <div class="acb-stat-label"><?php esc_html_e( 'Avg Quality', 'autonomous-content-bot' ); ?></div>
-                    </div>
-                </div>
+                    <p class="acb-card-cta">
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-optimizer&subtab=performance' ) ); ?>">
+                            <?php esc_html_e( 'View Details →', 'autonomous-content-bot' ); ?>
+                        </a>
+                    </p>
+                <?php else : ?>
+                    <p><?php esc_html_e( 'Connect Google Analytics to track content performance.', 'autonomous-content-bot' ); ?></p>
+                    <p><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-settings' ) ); ?>" class="button button-small"><?php esc_html_e( 'Configure Analytics', 'autonomous-content-bot' ); ?></a></p>
+                <?php endif; ?>
             </div>
 
             <!-- Recent Articles Widget -->
@@ -430,9 +438,11 @@ class ACB_Content_Cockpit {
                 $social_enabled = ! empty( $acb_options['enable_social_promotion'] );
                 $twitter_configured = ! empty( $acb_options['twitter_api_key'] );
                 $linkedin_configured = ! empty( $acb_options['linkedin_access_token'] );
+                $facebook_configured = ! empty( $acb_options['facebook_page_id'] ) && ! empty( $acb_options['facebook_page_access_token'] );
+                $instagram_configured = ! empty( $acb_options['instagram_business_id'] ) && ! empty( $acb_options['facebook_page_access_token'] );
                 $social_posts_count = (int) get_option( 'acb_social_posts_sent', 0 );
                 ?>
-                <?php if ( $social_enabled && ( $twitter_configured || $linkedin_configured ) ) : ?>
+                <?php if ( $social_enabled && ( $twitter_configured || $linkedin_configured || $facebook_configured || $instagram_configured ) ) : ?>
                     <div style="margin: 10px 0;">
                         <?php if ( $twitter_configured ) : ?>
                             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
@@ -446,6 +456,18 @@ class ACB_Content_Cockpit {
                                 <span><?php esc_html_e( 'LinkedIn connected', 'autonomous-content-bot' ); ?></span>
                             </div>
                         <?php endif; ?>
+                        <?php if ( $facebook_configured ) : ?>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                <span style="color: #00a32a;">&#10003;</span>
+                                <span><?php esc_html_e( 'Facebook connected', 'autonomous-content-bot' ); ?></span>
+                            </div>
+                        <?php endif; ?>
+                        <?php if ( $instagram_configured ) : ?>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                <span style="color: #00a32a;">&#10003;</span>
+                                <span><?php esc_html_e( 'Instagram connected', 'autonomous-content-bot' ); ?></span>
+                            </div>
+                        <?php endif; ?>
                     </div>
                     <p class="acb-stat-label">
                         <?php printf( esc_html__( '%d social posts sent', 'autonomous-content-bot' ), $social_posts_count ); ?>
@@ -457,7 +479,7 @@ class ACB_Content_Cockpit {
                 <?php else : ?>
                     <p style="color: #50575e;"><?php esc_html_e( 'Automatically share new articles to social media after publishing.', 'autonomous-content-bot' ); ?></p>
                     <p>
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-settings' ) ); ?>" class="button button-primary button-small">
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-settings' ) ); ?>" class="button button-small">
                             <?php esc_html_e( 'Set Up Social Sharing', 'autonomous-content-bot' ); ?>
                         </a>
                     </p>
@@ -530,6 +552,7 @@ class ACB_Content_Cockpit {
                 'visibility'   => __( 'Visibility', 'autonomous-content-bot' ),
                 'llms'         => __( 'llms.txt', 'autonomous-content-bot' ),
                 'humans'       => __( 'humans.txt', 'autonomous-content-bot' ),
+                'performance'  => __( 'Performance', 'autonomous-content-bot' ),
             ),
             'Maintain' => array(
                 'refresh' => __( 'Content Refresh', 'autonomous-content-bot' ),
@@ -590,6 +613,9 @@ class ACB_Content_Cockpit {
                 break;
             case 'humans':
                 $aeo_admin->render_humans_txt_page();
+                break;
+            case 'performance':
+                $aeo_admin->render_performance_page();
                 break;
             case 'quality':
                 $aeo_admin->render_quality_gate_page();
@@ -772,6 +798,34 @@ class ACB_Content_Cockpit {
             'published'       => $published,
             'avg_quality'     => $avg_quality ?: 0,
         );
+    }
+
+    private function get_ga_performance_summary() {
+        $options = get_option( 'acb_settings', array() );
+        $configured = ! empty( $options['enable_analytics'] )
+            && ! empty( $options['ga_property_id'] )
+            && ! empty( $options['ga_credentials_json'] );
+
+        if ( ! $configured ) {
+            return array( 'configured' => false );
+        }
+
+        $cached = get_transient( 'acb_perf_summary' );
+        if ( is_array( $cached ) ) {
+            $cached['configured'] = true;
+            return $cached;
+        }
+
+        require_once ACB_PLUGIN_DIR . 'includes/class-llm-client.php';
+        require_once ACB_PLUGIN_DIR . 'includes/agents/class-analytics-agent.php';
+        $llm_client = new ACB_LLM_Client( $options );
+        $agent = new ACB_Analytics_Agent( $llm_client, $options );
+        $data = $agent->get_acb_content_performance_summary();
+
+        set_transient( 'acb_perf_summary', $data, HOUR_IN_SECONDS );
+        $data['configured'] = true;
+
+        return $data;
     }
 
     public function ajax_quick_generate() {

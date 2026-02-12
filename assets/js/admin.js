@@ -319,22 +319,35 @@
                 $btn.prop('disabled', false).text('Scan Now');
                 if (response.success && response.data.results) {
                     $status.hide();
+                    var hasVolume = false;
+                    $.each(response.data.results, function(i, item) {
+                        if (item.keyword_volume !== undefined && item.keyword_volume !== null) {
+                            hasVolume = true;
+                        }
+                    });
                     var rows = '';
                     $.each(response.data.results, function(i, item) {
                         var keywords = item.suggested_keywords.length ? item.suggested_keywords.join(', ') : '-';
                         var questions = item.suggested_aeo_questions.length ? '<ul style="margin:2px 0;padding-left:16px;">' + $.map(item.suggested_aeo_questions, function(q) { return '<li>' + $('<span>').text(q).html() + '</li>'; }).join('') + '</ul>' : '-';
+                        var volume = hasVolume ? ((item.keyword_volume !== undefined && item.keyword_volume !== null) ? item.keyword_volume.toLocaleString() : '-') : '';
                         var badgeClass = 'acb-priority-badge acb-priority-badge--' + item.priority;
                         rows += '<tr>' +
                             '<td><strong>' + $('<span>').text(item.post_title).html() + '</strong></td>' +
                             '<td>' + $('<span>').text(keywords).html() + '</td>' +
+                            (hasVolume ? '<td>' + volume + '</td>' : '') +
                             '<td>' + questions + '</td>' +
                             '<td><span class="' + badgeClass + '">' + item.priority.charAt(0).toUpperCase() + item.priority.slice(1) + '</span></td>' +
                             '</tr>';
                     });
                     if (rows) {
+                        var header = '<thead><tr><th>Post</th><th>Suggested Keywords</th>';
+                        if (hasVolume) {
+                            header += '<th>Volume</th>';
+                        }
+                        header += '<th>AEO Questions</th><th>Priority</th></tr></thead>';
                         $results.html(
                             '<table class="wp-list-table widefat striped">' +
-                            '<thead><tr><th>Post</th><th>Suggested Keywords</th><th>AEO Questions</th><th>Priority</th></tr></thead>' +
+                            header +
                             '<tbody>' + rows + '</tbody></table>'
                         );
                         $results.append('<p style="margin-top:12px;"><a href="' + acbAdmin.plannerUrl + '" class="button button-primary">Plan These Topics →</a></p>');

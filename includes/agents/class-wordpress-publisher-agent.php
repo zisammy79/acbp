@@ -1127,6 +1127,8 @@ class ACB_WordPress_Publisher_Agent extends ACB_Base_Agent {
                 '_acb_generated'       => true,
                 '_acb_source_post_id'  => $state->source_post_id,
                 '_acb_generation_time' => current_time( 'mysql' ),
+                '_acb_generated_at'    => current_time( 'mysql' ),
+                '_acb_generated_by'    => 'acb',
                 '_acb_token_usage'     => wp_json_encode( $state->token_usage ),
             ),
         );

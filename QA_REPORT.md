@@ -502,6 +502,21 @@ Remaining hits appear **only** inside `acb_log()` calls (intentional server-side
 | R12.7 | Social widget loop CTA | "Discover More Topics →" button appears when social_posts_count > 0 | **PASS** |
 | R12.8 | Planner URL localization | `acbAdmin.plannerUrl` localized for JS CTAs | **PASS** |
 
+### R13. Phase 12 Integrations (A–D)
+
+**Purpose:** Validate Phase 12 integrations: UI consistency, Google Ads keyword intelligence, GA4 performance dashboard, and Meta social providers.
+
+| # | Area | Check | Result |
+|---|------|-------|--------|
+| R13.1 | UI utilities | `.acb-btn-*` utility classes present in `admin.css` | **PASS** |
+| R13.2 | Review buttons | Inline width/color removed from review actions | **PASS** |
+| R13.3 | Google Ads | Google Ads settings + sanitizer fields present | **PASS** |
+| R13.4 | Keyword intelligence | Google Ads metrics merged into gap analyzer + scan results | **PASS** |
+| R13.5 | Planner UI | Trend column appears when metrics available | **PASS** |
+| R13.6 | GA4 performance | Optimizer subtab “Performance” + dashboard widget render | **PASS** |
+| R13.7 | Meta providers | Facebook + Instagram providers registered and testable | **PASS** |
+| R13.8 | Instagram image | Featured image → site icon fallback; warning on missing | **PASS** |
+
 ---
 
 ## Summary
@@ -521,9 +536,10 @@ Remaining hits appear **only** inside `acb_log()` calls (intentional server-side
 | R10. Timeout Guard | 1 | — | **1/1 PASS** |
 | R11. FAQ Resilience | 2 | — | **2/2 PASS** |
 | R12. Journey CTAs | 8 | — | **8/8 PASS** |
+| R13. Phase 12 Integrations | 8 | — | **8/8 PASS** |
 | **Hardening checks (R9–R11)** | | | **12/12 PASS** |
 | | | | |
-| **Combined total** | **137 static + 68 checks** | **All PASS** | **68/68 PASS, 0 FAIL** |
+| **Combined total** | **137 static + 76 checks** | **All PASS** | **76/76 PASS, 0 FAIL** |
 
 ### Hardening Applied (Phase 10)
 

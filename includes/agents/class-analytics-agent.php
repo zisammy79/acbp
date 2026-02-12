@@ -236,6 +236,206 @@ class ACB_Analytics_Agent extends ACB_Base_Agent {
 	}
 
 	/**
+	 * Get before/after performance for a specific post.
+	 *
+	 * @param int    $post_id     Post ID.
+	 * @param string $before_date Start date for the before window (YYYY-MM-DD).
+	 * @param string $after_date  Start date for the after window (YYYY-MM-DD).
+	 * @return array Performance data.
+	 */
+	public function get_post_performance( int $post_id, string $before_date, string $after_date ): array {
+		$page_path = wp_parse_url( get_permalink( $post_id ), PHP_URL_PATH );
+		if ( empty( $page_path ) ) {
+			return array();
+		}
+
+		$before_start = $before_date;
+		$before_end = date( 'Y-m-d', strtotime( $before_date . ' +29 days' ) );
+		$after_start = $after_date;
+		$after_end = date( 'Y-m-d', strtotime( $after_date . ' +29 days' ) );
+
+		$before = $this->fetch_ga_metrics_for_path( $page_path, $before_start, $before_end );
+		$after = $this->fetch_ga_metrics_for_path( $page_path, $after_start, $after_end );
+
+		return array(
+			'before' => $before,
+			'after'  => $after,
+			'change' => array(
+				'pageviews'   => $this->percent_change( $before['pageviews'] ?? 0, $after['pageviews'] ?? 0 ),
+				'engagement'  => $this->percent_change( $before['engagement_rate'] ?? 0, $after['engagement_rate'] ?? 0 ),
+				'bounce_rate' => $this->percent_change( $before['bounce_rate'] ?? 0, $after['bounce_rate'] ?? 0 ),
+			),
+		);
+	}
+
+	/**
+	 * Get aggregate performance summary for ACB-generated content.
+	 *
+	 * @return array Summary data.
+	 */
+	public function get_acb_content_performance_summary(): array {
+		if ( ! $this->is_configured() ) {
+			return array(
+				'configured' => false,
+				'posts'      => array(),
+				'summary'    => array(),
+			);
+		}
+
+		$posts = get_posts( array(
+			'post_type'      => 'post',
+			'post_status'    => array( 'publish', 'draft', 'pending' ),
+			'posts_per_page' => 50,
+			'meta_key'       => '_acb_generated_by',
+			'meta_value'     => 'acb',
+			'fields'         => 'ids',
+		) );
+
+		if ( empty( $posts ) ) {
+			return array(
+				'configured' => true,
+				'posts'      => array(),
+				'summary'    => array(
+					'total_posts' => 0,
+				),
+			);
+		}
+
+		$summary = array(
+			'total_posts'            => count( $posts ),
+			'optimized_posts'        => 0,
+			'avg_pageview_change'    => 0,
+			'avg_engagement_change'  => 0,
+			'best_post_id'           => 0,
+			'best_post_title'        => '',
+			'best_pageview_change'   => 0,
+		);
+
+		$posts_data = array();
+		$pageview_changes = array();
+		$engagement_changes = array();
+
+		foreach ( $posts as $post_id ) {
+			$optimized_at = get_post_meta( $post_id, '_acb_optimized_at', true );
+			if ( empty( $optimized_at ) ) {
+				continue;
+			}
+
+			$summary['optimized_posts']++;
+
+			$before_start = date( 'Y-m-d', strtotime( $optimized_at . ' -30 days' ) );
+			$after_start = date( 'Y-m-d', strtotime( $optimized_at ) );
+
+			$performance = $this->get_post_performance( $post_id, $before_start, $after_start );
+			if ( empty( $performance ) ) {
+				continue;
+			}
+
+			$pageview_change = $performance['change']['pageviews'] ?? 0;
+			$engagement_change = $performance['change']['engagement'] ?? 0;
+
+			$pageview_changes[] = $pageview_change;
+			$engagement_changes[] = $engagement_change;
+
+			if ( $pageview_change > $summary['best_pageview_change'] ) {
+				$summary['best_pageview_change'] = $pageview_change;
+				$summary['best_post_id'] = $post_id;
+				$summary['best_post_title'] = get_the_title( $post_id );
+			}
+
+			$posts_data[] = array(
+				'post_id'           => $post_id,
+				'title'             => get_the_title( $post_id ),
+				'generated_at'      => get_post_meta( $post_id, '_acb_generated_at', true ),
+				'optimized_at'      => $optimized_at,
+				'before'            => $performance['before'] ?? array(),
+				'after'             => $performance['after'] ?? array(),
+				'change'            => $performance['change'] ?? array(),
+			);
+		}
+
+		if ( ! empty( $pageview_changes ) ) {
+			$summary['avg_pageview_change'] = round( array_sum( $pageview_changes ) / count( $pageview_changes ), 2 );
+		}
+		if ( ! empty( $engagement_changes ) ) {
+			$summary['avg_engagement_change'] = round( array_sum( $engagement_changes ) / count( $engagement_changes ), 2 );
+		}
+
+		return array(
+			'configured' => true,
+			'posts'      => $posts_data,
+			'summary'    => $summary,
+		);
+	}
+
+	/**
+	 * Fetch GA metrics for a page path and date range.
+	 *
+	 * @param string $page_path Page path.
+	 * @param string $start_date Start date (YYYY-MM-DD).
+	 * @param string $end_date End date (YYYY-MM-DD).
+	 * @return array Metrics array.
+	 */
+	private function fetch_ga_metrics_for_path( string $page_path, string $start_date, string $end_date ): array {
+		try {
+			$response = $this->make_ga_request( array(
+				'dimensions' => array(
+					array( 'name' => 'pagePath' ),
+				),
+				'metrics'    => array(
+					array( 'name' => 'screenPageViews' ),
+					array( 'name' => 'engagementRate' ),
+					array( 'name' => 'bounceRate' ),
+				),
+				'dateRanges' => array(
+					array(
+						'startDate' => $start_date,
+						'endDate'   => $end_date,
+					),
+				),
+				'dimensionFilter' => array(
+					'filter' => array(
+						'fieldName' => 'pagePath',
+						'stringFilter' => array(
+							'matchType' => 'EXACT',
+							'value'     => $page_path,
+						),
+					),
+				),
+				'limit' => 1,
+			) );
+
+			$rows = $response['rows'] ?? array();
+			$row = $rows[0] ?? array();
+			$metrics = $row['metricValues'] ?? array();
+
+			return array(
+				'pageviews'       => (float) ( $metrics[0]['value'] ?? 0 ),
+				'engagement_rate' => (float) ( $metrics[1]['value'] ?? 0 ),
+				'bounce_rate'     => (float) ( $metrics[2]['value'] ?? 0 ),
+			);
+		} catch ( Exception $e ) {
+			$this->error( 'Performance fetch failed: ' . $e->getMessage() );
+			return array();
+		}
+	}
+
+	/**
+	 * Calculate percent change from before to after.
+	 *
+	 * @param float $before Before value.
+	 * @param float $after After value.
+	 * @return float Percent change.
+	 */
+	private function percent_change( float $before, float $after ): float {
+		if ( $before == 0.0 ) {
+			return $after > 0 ? 100.0 : 0.0;
+		}
+
+		return round( ( ( $after - $before ) / $before ) * 100, 2 );
+	}
+
+	/**
 	 * Make a Google Analytics Data API request.
 	 *
 	 * @param array $request_data Request parameters.
