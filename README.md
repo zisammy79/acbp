@@ -123,6 +123,30 @@ Typical configuration:
 
 ---
 
+---
+
+## Documentation Index
+
+- `FINAL_REVIEW.md` - Phase 12 review summary
+- `QA_REPORT.md` - QA evidence (includes Phase 12 Functional QA)
+- `PLAN.md` - Phase 12 implementation plan
+- `PATCH_PLAN.md` - Release patch plan + rollback notes
+- `USER_JOURNEY.md` - Journey flows and CTAs
+- `KEYWORDS.md` - Keyword intelligence notes
+- `DISCOVERY_ACTION_MAP_v2.md` - UI action map (canonical)
+- `COPY_AUDIT_v2.md` - Copy audit (canonical)
+- `RISK_LIST_v2.md` - Risk list (canonical)
+- `RISK_MITIGATION_PLAN.md` - Mitigations and follow-ups
+
+Archived legacy docs live in `docs/archive/`.
+
+---
+
+## How To Release
+
+See `PATCH_PLAN.md` for the release checklist and rollback notes, and `QA_REPORT.md` for the latest functional QA evidence.
+
+
 ## Output Format (Gutenberg Blocks)
 
 ACB generates content as Gutenberg block HTML. Example:

@@ -1,6 +1,6 @@
 # Risk Mitigation Plan
 
-**Source:** DISCOVERY_ACTION_MAP.md, COPY_AUDIT.md, RISK_LIST.md (Gemini audit)
+**Source:** DISCOVERY_ACTION_MAP_v2.md, COPY_AUDIT_v2.md, RISK_LIST_v2.md (Gemini audit)
 **Validated against:** Actual codebase on 2026-02-11
 **Scope:** Minimal-diff hardening; no new features
 
@@ -181,6 +181,6 @@ try {
 
 ### L3. Internationalize hardcoded JS strings
 
-**Risk:** Multiple English strings in `admin.js` are not translatable (from COPY_AUDIT.md).
+**Risk:** Multiple English strings in `admin.js` are not translatable (from COPY_AUDIT_v2.md).
 
 **Approach:** Move strings into `acbAdmin.strings` via `wp_localize_script`, matching the `aeo-admin.js` pattern.

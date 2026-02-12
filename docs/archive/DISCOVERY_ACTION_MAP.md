@@ -1,3 +1,6 @@
+# Archived - canonical: DISCOVERY_ACTION_MAP_v2.md
+# This file is kept for history only.
+
 # Action Map
 
 This document maps user interface controls to their corresponding handlers and security checks.

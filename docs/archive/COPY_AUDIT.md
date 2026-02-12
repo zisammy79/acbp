@@ -1,3 +1,6 @@
+# Archived - canonical: COPY_AUDIT_v2.md
+# This file is kept for history only.
+
 # Copy Audit
 
 This document audits user-facing strings for typos, clarity, and consistency.

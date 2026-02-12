@@ -1,3 +1,6 @@
+# Archived - canonical: RISK_LIST_v2.md
+# This file is kept for history only.
+
 # Risk List
 
 This document identifies the highest-risk runtime areas in the plugin, focusing on potential for errors, data loss, security vulnerabilities, and performance bottlenecks.

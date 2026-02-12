@@ -63,7 +63,7 @@
 
 ## Appendix: Stage D Audit (2026-02-12)
 
-**Source:** Merged from `FINAL_REVIEW_PHASE12.md` to avoid duplicate review files.
+**Source:** Merged from prior Phase 12 audit notes to avoid duplicate review files.
 
 **Reviewer:** Claude Opus 4.6 (automated)  
 **Date:** 2026-02-12  

@@ -1,4 +1,9 @@
 .tmp/
-/releases/
-/dist/
+releases/
+release-artifacts/
+dist/
 *.zip
+*.sha256
+*.patch
+.DS_Store
+Thumbs.db
