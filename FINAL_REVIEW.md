@@ -59,6 +59,63 @@
 | AC5 | Gap analyzer enriches keywords with volume data when Google Ads configured | **PASS** | `class-content-gap-analyzer.php`: `maybe_enrich_suggestions_with_metrics()` called at lines 70, 81. `maybe_enrich_scan_results()` called at lines 599, 605. Both check `enable_keyword_intelligence` + `is_configured()`. |
 | AC6 | Planner table shows trend column when data available | **PASS** | `class-content-planner-page.php`: lines 20-34 fetch metrics. Lines 118-122 render `<th>Trend</th>`. Lines 156-180 render `↑`/`→`/`↓` + volume per row. `$show_trend` guards all column HTML. colspan adjusts dynamically (line 133). |
 
+---
+
+## Appendix: Stage D Audit (2026-02-12)
+
+**Source:** Merged from `FINAL_REVIEW_PHASE12.md` to avoid duplicate review files.
+
+**Reviewer:** Claude Opus 4.6 (automated)  
+**Date:** 2026-02-12  
+**Branch:** `release/v2.0.0-prep`  
+**Commit:** `e6e6080` Phase 12: integration expansion
+
+### Ship Decision
+
+**READY TO SHIP -- CONDITIONAL**
+
+All 16 acceptance criteria PASS. One minor cosmetic deviation (2 leftover `button-primary button-small` combos) flagged for optional fix. No security blockers. No secrets leaked.
+
+### Phase Verdict Summary
+
+| Phase | Scope | Verdict | Blockers |
+|-------|-------|---------|----------|
+| A -- UI Consistency | CSS + markup only | **PASS** | 0 |
+| B -- Google Ads Keywords | New class + settings + wiring | **PASS** | 0 |
+| C -- GA4 Performance | Subtab + widget + analytics methods | **PASS** | 0 |
+| D -- Meta Social | FB + IG providers + settings | **PASS** | 0 |
+| Security | Cross-cutting | **PASS** | 0 |
+
+### Acceptance Criteria Checklist
+
+| # | Criterion | Status | Evidence |
+|---|-----------|--------|----------|
+| AC1 | All inline `style="width:100%"` removed from review buttons | **PASS** | `grep` returns 0 matches in `class-aeo-admin.php` |
+| AC2 | `.acb-btn-full-width`, `.acb-btn-success`, `.acb-btn-danger` in CSS | **PASS** | `admin.css` lines 627-633 |
+| AC3 | Google Ads client instantiable, `is_configured()` returns bool | **PASS** | `class-google-ads-client.php` lines 14-254, `php -l` clean |
+| AC4 | Settings page shows Google Ads fields | **PASS** | `autonomous-content-bot.php` lines 271-277 (defaults), 798-869 (render), 1349-1355 (sanitize); secrets as `type="password"` |
+| AC5 | Gap analyzer enriches keywords with volume data | **PASS** | `class-content-gap-analyzer.php` lines 97-155 (`maybe_enrich_suggestions_with_metrics`) + lines 617-659 (`maybe_enrich_scan_results`) |
+| AC6 | Planner table shows trend column | **PASS** | `class-content-planner-page.php` lines 118-179 (conditional column with direction icons + volume) |
+| AC7 | `_acb_optimized_at` and `_acb_generated_at` post meta set | **PASS** | Publisher agent lines 1130-1131; AEO FAQ + AEO Sources stamp `_acb_optimized_at` |
+| AC8 | Performance subtab renders with summary cards + table | **PASS** | `class-aeo-admin.php` lines 4693-4798 (4 stat cards, 7-column table, refresh button) |
+| AC9 | Dashboard shows "Content Performance" widget | **PASS** | `class-acb-content-cockpit.php` lines 351-378 (2-column grid with engagement + pageview stats) |
+| AC10 | `acb_refresh_performance` AJAX with nonce + cap | **PASS** | `class-aeo-admin.php` line 56 (hook), lines 4676-4688 (handler: `check_ajax_referer` + `current_user_can`) |
+| AC11 | Facebook provider implements `ACB_Social_Provider` | **PASS** | `class-facebook-provider.php` line 16; `GRAPH_API_VERSION = 'v23.0'`; `POST /{page_id}/feed` + `/photos` |
+| AC12 | Instagram provider handles two-step publish | **PASS** | `class-instagram-provider.php` lines 64-73 (create container) + 92-100 (publish); image requirement check lines 48-54 |
+| AC13 | Social promotion agent initializes FB + IG | **PASS** | `class-social-promotion-agent.php` lines 64-65 (requires), 96-117 (init with credentials) |
+| AC14 | All new settings sanitized properly | **PASS** | `autonomous-content-bot.php` lines 1349-1390; `sanitize_text_field` on all strings, `absint` + `min/max` on delays |
+| AC15 | No secrets in logs/LLM prompts | **PASS** | Zero `error_log` calls in new files; zero token references in prompts; LLM receives only article title/excerpt |
+| AC16 | All files pass `php -l` | **PASS** | All 12 files lint clean (verified via bash agent) |
+
+### Verification Commands (V-A through V-D)
+
+| ID | Command | Expected | Actual |
+|----|---------|----------|--------|
+| V-A1 | `grep 'style="width: 100%' class-aeo-admin.php` | 0 matches | **0 matches** |
+| V-A2 | `grep 'acb-btn-full-width' admin.css` | 1+ | **1 match (line 627)** |
+| V-A3 | `grep 'Add schema markup' cockpit.php` | 0 | **0 matches** |
+| V-A4 | `php -l` on 2 files | clean | **clean** |
+
 ### Phase C: GA4 Performance Dashboard
 
 | # | Criterion | Result | Evidence |

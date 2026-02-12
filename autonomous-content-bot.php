@@ -3,7 +3,7 @@
  * Plugin Name: Autonomous Content Bot
  * Plugin URI: https://example.com/autonomous-content-bot
  * Description: An AI-powered content generation plugin that analyzes existing content, generates new articles using LLMs, creates images, and publishes drafts automatically. Now with Content Planning, Schema Markup, and Performance-Based Re-optimization.
- * Version: 2.0.0
+ * Version: 2.0.1
  * Author: Autonomous Content Bot Team
  * Author URI: https://example.com
  * License: GPL v2 or later
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants
-define( 'ACB_VERSION', '2.0.0' );
+define( 'ACB_VERSION', '2.0.1' );
 define( 'ACB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'ACB_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );

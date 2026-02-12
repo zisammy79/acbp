@@ -556,3 +556,52 @@ Remaining hits appear **only** inside `acb_log()` calls (intentional server-side
 3. **Hardcoded model lists** — `admin.js` and `class-acb-onboarding-wizard.php` maintain duplicate model lists. Scheduled for LATER consolidation via `wp_localize_script`.
 
 *Note:* N1–N3 hardening shipped with this release (sanitized AJAX errors, the planner timeout guard, and FAQ JSON.parse resilience) to address the runtime failures captured in R9–R11.
+
+---
+
+## Phase 12 Functional QA (2026-02-12)
+
+**Scope:** Release engineering functional QA for Phase 12 (lint + bootstrap + Docker WP smoke test).
+
+### Commands + Results
+
+| # | Command | Result | Evidence |
+|---|---------|--------|----------|
+| F12.1 | `find . -path './.tmp' -prune -o -name '*.php' -print0 \| xargs -0 -n 1 php -l` | **PASS** | No syntax errors detected in plugin PHP files (full output omitted; all files reported clean). |
+| F12.2 | `php autonomous-content-bot-minimal.php` | **PASS** | Exit 0 (no output). |
+| F12.3 | `git archive --format=zip --prefix=autonomous-content-bot/ -o /tmp/acb-release/autonomous-content-bot-HEAD.zip HEAD` | **PASS** | ZIP built for Docker smoke test. |
+| F12.4 | `docker compose -f /tmp/acb-wp-qa/docker-compose.yml up -d` | **PASS** | Containers started successfully. |
+| F12.5 | `php -d memory_limit=512M /usr/local/bin/wp core download --allow-root` (in CLI container) | **PASS** | `Success: WordPress downloaded.` |
+| F12.6 | `php -d memory_limit=512M /usr/local/bin/wp config create --allow-root --dbname=wordpress --dbuser=wordpress --dbpass=wordpress --dbhost=db:3306` | **PASS** | `Success: Generated 'wp-config.php' file.` |
+| F12.7 | `php -d memory_limit=512M /usr/local/bin/wp core install --allow-root --url=http://localhost:8088 --title="ACB QA" --admin_user=admin --admin_password=admin --admin_email=admin@example.com --skip-email` | **PASS** | `Success: WordPress installed successfully.` |
+| F12.8 | `php -d memory_limit=512M /usr/local/bin/wp plugin install /tmp/acb-release/autonomous-content-bot-HEAD.zip --activate --allow-root` | **PASS** | `Plugin installed successfully.` + `Plugin 'autonomous-content-bot' activated.` |
+| F12.9 | `php -d memory_limit=512M /usr/local/bin/wp plugin status --allow-root` | **PASS** | `autonomous-content-bot` listed as **Active**. |
+| F12.10 | `php -d memory_limit=512M /usr/local/bin/wp option get acb_settings --format=json --allow-root \|\| true` | **INFO** | `Error: Could not get 'acb_settings' option. Does it exist?` (fresh install; option not yet stored). |
+| F12.11 | `docker compose -f /tmp/acb-wp-qa/docker-compose.yml down -v` | **PASS** | Containers and volumes removed. |
+
+### Key Outputs (Smoke Test)
+
+```
+Success: WordPress downloaded.
+Success: Generated 'wp-config.php' file.
+Success: WordPress installed successfully.
+Plugin installed successfully.
+Plugin 'autonomous-content-bot' activated.
+```
+
+`wp plugin status` excerpt:
+
+```
+5 installed plugins:
+  I akismet                                               5.6
+  A autonomous-content-bot/autonomous-content-bot         2.0.0
+  I autonomous-content-bot/autonomous-content-bot-debug   1.0.0-debug
+  I autonomous-content-bot/autonomous-content-bot-minimal 1.0.0-minimal
+  I hello                                                 1.7.2
+```
+
+### Verdict
+
+**PASS** — Phase 12 functional QA completed (lint, bootstrap, and Docker WP smoke test). One informational note: `acb_settings` option does not exist on a fresh install until saved.
+
+**Note:** The Docker smoke test was run against the pre-release HEAD that reported version **2.0.0** at the time; the release bump to **2.0.1** was applied afterward for packaging/tagging.
