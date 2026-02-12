@@ -1,0 +1,54 @@
+# .geminiignore
+# Exclude sensitive, generated, or high-churn files from Gemini CLI tool access.
+# Follows .gitignore-style patterns.
+
+# Dependencies / build artifacts
+/node_modules/
+/vendor/
+/dist/
+/build/
+/coverage/
+/.cache/
+/.next/
+/.turbo/
+
+# Logs / temp
+*.log
+/tmp/
+/temp/
+/cache/
+/wp-content/acb-logs/
+
+# Local env / secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.crt
+*.cer
+*.der
+*_secret*
+*secret*
+*token*
+*apikey*
+*api_key*
+
+# Backups / archives
+/backups/
+/backup/
+*.bak
+*.old
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.gz
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

@@ -259,6 +259,7 @@ JS;
         // Save schema option
         $enable_schema = ! empty( $_POST['acb_sources_schema'] ) ? '1' : '';
         update_post_meta( $post_id, '_acb_sources_schema', $enable_schema );
+        update_post_meta( $post_id, '_acb_optimized_at', current_time( 'mysql' ) );
     }
 
     /**

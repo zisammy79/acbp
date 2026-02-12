@@ -61,6 +61,8 @@ class ACB_Social_Promotion_Agent extends ACB_Base_Agent {
 		require_once __DIR__ . '/../social-providers/interface-social-provider.php';
 		require_once __DIR__ . '/../social-providers/class-twitter-provider.php';
 		require_once __DIR__ . '/../social-providers/class-linkedin-provider.php';
+		require_once __DIR__ . '/../social-providers/class-facebook-provider.php';
+		require_once __DIR__ . '/../social-providers/class-instagram-provider.php';
 
 		// Initialize Twitter provider
 		if ( ! empty( $this->options['enable_twitter_promotion'] ) ) {
@@ -89,6 +91,34 @@ class ACB_Social_Promotion_Agent extends ACB_Base_Agent {
 				$this->providers['linkedin'] = $linkedin;
 			}
 		}
+
+		// Initialize Facebook provider
+		if ( ! empty( $this->options['enable_facebook_promotion'] ) ) {
+			$facebook = new ACB_Facebook_Provider();
+			$facebook->set_credentials( array(
+				'page_id'           => $this->options['facebook_page_id'] ?? '',
+				'page_access_token' => $this->options['facebook_page_access_token'] ?? '',
+			) );
+
+			if ( $facebook->is_configured() ) {
+				$this->providers['facebook'] = $facebook;
+			}
+		}
+
+		// Initialize Instagram provider
+		if ( ! empty( $this->options['enable_instagram_promotion'] ) ) {
+			$instagram = new ACB_Instagram_Provider();
+			$instagram->set_credentials( array(
+				'ig_business_id'    => $this->options['instagram_business_id'] ?? '',
+				'page_access_token' => $this->options['facebook_page_access_token'] ?? '',
+			) );
+
+			if ( $instagram->is_configured() ) {
+				$this->providers['instagram'] = $instagram;
+			}
+		}
+
+		$this->snippets_count = max( 1, count( $this->providers ) );
 	}
 
 	/**
@@ -172,10 +202,12 @@ Guidelines for social media snippets:
 2. Include a hook that creates curiosity or addresses a pain point
 3. Use conversational, engaging tone
 4. Each snippet should be unique with a different angle
-5. Don't use hashtags unless specifically requested
+5. Don't use hashtags unless specifically requested (except for Instagram)
 6. End with a clear call-to-action (implied or explicit)
 7. For Twitter: Max 260 characters (leaving room for URL)
 8. For LinkedIn: Can be longer (up to 300 characters), more professional tone
+9. For Facebook: Can be longer (up to 500 characters), conversational, include a question or CTA
+10. For Instagram: Up to 2200 characters, include line breaks, add 3-5 relevant hashtags at the end
 
 Return a JSON array of {$this->snippets_count} unique snippets with this format:
 [
@@ -240,6 +272,25 @@ Generate {$this->snippets_count} unique, engaging social media snippets to promo
 			// Append URL to snippet
 			$post_text = $this->format_post_text( $snippet['text'], $post_url, $provider );
 
+			$options = array();
+			if ( $platform_id === 'linkedin' || $platform_id === 'facebook' ) {
+				$options['link_url'] = $post_url;
+			}
+			if ( $platform_id === 'instagram' ) {
+				$image_url = $this->get_instagram_image_url( $state->published_post_id );
+				if ( empty( $image_url ) ) {
+					$this->warning( 'Instagram post skipped: missing image. Add a featured image or site icon.' );
+					$results[ $platform_id ] = array(
+						'success'   => false,
+						'error'     => 'Instagram requires an image. Add a featured image or site icon.',
+						'platform'  => $platform_id,
+						'scheduled' => false,
+					);
+					continue;
+				}
+				$options['image_url'] = $image_url;
+			}
+
 			// Check if we should schedule or post immediately
 			$schedule_delay = $this->get_schedule_delay( $platform_id );
 
@@ -249,7 +300,8 @@ Generate {$this->snippets_count} unique, engaging social media snippets to promo
 					$platform_id,
 					$post_text,
 					$state->published_post_id,
-					$schedule_delay
+					$schedule_delay,
+					$options
 				);
 			} else {
 				// Post immediately
@@ -257,7 +309,8 @@ Generate {$this->snippets_count} unique, engaging social media snippets to promo
 					$provider,
 					$platform_id,
 					$post_text,
-					$post_url
+					$post_url,
+					$options
 				);
 			}
 		}
@@ -322,6 +375,23 @@ Generate {$this->snippets_count} unique, engaging social media snippets to promo
 	}
 
 	/**
+	 * Get an image URL for Instagram posts.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return string Image URL or empty string.
+	 */
+	private function get_instagram_image_url( int $post_id ): string {
+		$image_id = get_post_thumbnail_id( $post_id );
+		$image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'full' ) : '';
+
+		if ( empty( $image_url ) ) {
+			$image_url = get_site_icon_url();
+		}
+
+		return $image_url ?: '';
+	}
+
+	/**
 	 * Post immediately to platform.
 	 *
 	 * @param ACB_Social_Provider $provider    Social provider.
@@ -330,9 +400,7 @@ Generate {$this->snippets_count} unique, engaging social media snippets to promo
 	 * @param string              $post_url    Article URL.
 	 * @return array Result.
 	 */
-	private function post_immediately( $provider, $platform_id, $post_text, $post_url ) {
-		$options = array();
-
+	private function post_immediately( $provider, $platform_id, $post_text, $post_url, $options = array() ) {
 		// LinkedIn-specific options
 		if ( $platform_id === 'linkedin' ) {
 			$options['link_url'] = $post_url;
@@ -362,7 +430,7 @@ Generate {$this->snippets_count} unique, engaging social media snippets to promo
 	 * @param int    $delay       Delay in seconds.
 	 * @return array Result.
 	 */
-	private function schedule_post( $platform_id, $post_text, $post_id, $delay ) {
+	private function schedule_post( $platform_id, $post_text, $post_id, $delay, $options = array() ) {
 		$schedule_time = time() + $delay;
 
 		// Store scheduled post
@@ -372,6 +440,7 @@ Generate {$this->snippets_count} unique, engaging social media snippets to promo
 			'platform'      => $platform_id,
 			'post_text'     => $post_text,
 			'post_id'       => $post_id,
+			'options'       => $options,
 			'scheduled_for' => $schedule_time,
 			'status'        => 'pending',
 			'created_at'    => time(),
@@ -477,11 +546,16 @@ Generate {$this->snippets_count} unique, engaging social media snippets to promo
 
 		// Post to platform
 		$post_url = get_permalink( $scheduled_post['post_id'] );
+		$options = $scheduled_post['options'] ?? array();
+		if ( $platform_id === 'instagram' && empty( $options['image_url'] ) ) {
+			$options['image_url'] = $agent->get_instagram_image_url( $scheduled_post['post_id'] );
+		}
 		$result = $agent->post_immediately(
 			$provider,
 			$platform_id,
 			$scheduled_post['post_text'],
-			$post_url
+			$post_url,
+			$options
 		);
 
 		// Update status

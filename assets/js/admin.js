@@ -7,6 +7,39 @@
 
     $(document).ready(function() {
 
+        // Initialize tooltips for settings
+        initTooltips();
+
+        function initTooltips() {
+            var tooltipData = {
+                'enable_fact_checking': 'Verifies claims in generated content against reliable sources. Adds citation markers and improves accuracy.',
+                'enable_internal_linking': 'Automatically adds relevant internal links to other posts on your site. Improves SEO and user navigation.',
+                'enable_content_brief': 'Generates a structured outline before writing. Results in more organized, comprehensive articles.',
+                'enable_competitor_analysis': 'Analyzes competitor content to identify gaps and opportunities. Helps create more competitive content.',
+                'enable_serp_strategy': 'Optimizes content structure for featured snippets and rich results. Improves search visibility.',
+                'enable_social_promotion': 'Automatically shares new articles to connected social media accounts after publishing.',
+                'enable_analytics': 'Tracks content performance using Google Analytics. Enables data-driven content optimization.',
+                'enable_content_refresh': 'Identifies underperforming content and suggests updates. Keeps your content fresh and relevant.',
+                'prefer_stock_photos': 'Uses royalty-free photos from Pexels/Unsplash instead of AI-generated images. Faster and more realistic.',
+                'dry_run': 'Test mode that runs the pipeline without publishing. Useful for previewing results before going live.',
+                'enable_quality_gate': 'Checks content quality before publishing. Articles below threshold are held as drafts for review.'
+            };
+
+            $.each(tooltipData, function(fieldId, tooltipText) {
+                var $field = $('input[name="acb_settings[' + fieldId + ']"], select[name="acb_settings[' + fieldId + ']"]');
+                if ($field.length) {
+                    var $label = $field.closest('tr').find('th label, th');
+                    if ($label.length && !$label.find('.acb-tooltip-icon').length) {
+                        $label.append(
+                            '<span class="acb-tooltip-icon">?' +
+                            '<span class="acb-tooltip">' + tooltipText + '</span>' +
+                            '</span>'
+                        );
+                    }
+                }
+            });
+        }
+
         // Tab navigation
         $('.acb-tab-link').on('click', function(e) {
             e.preventDefault();
@@ -268,6 +301,117 @@
                 $speedSelect.append($('<option></option>').attr('value', value).text(label));
             });
         }
+
+        // Scan Existing Content button
+        $('#acb-scan-existing-btn').on('click', function() {
+            var $btn = $(this);
+            var $status = $('#acb-scan-existing-status');
+            var $results = $('#acb-scan-existing-results');
+
+            $btn.prop('disabled', true).text('Scanning...');
+            $status.show().html('<span class="spinner is-active" style="float: none; margin: 0 5px 0 0;"></span> Analyzing published posts...');
+            $results.empty();
+
+            $.post(ajaxurl, {
+                action: 'acb_scan_existing_content',
+                nonce: window.acbGapNonce || ''
+            }, function(response) {
+                $btn.prop('disabled', false).text('Scan Now');
+                if (response.success && response.data.results) {
+                    $status.hide();
+                    var hasVolume = false;
+                    $.each(response.data.results, function(i, item) {
+                        if (item.keyword_volume !== undefined && item.keyword_volume !== null) {
+                            hasVolume = true;
+                        }
+                    });
+                    var rows = '';
+                    $.each(response.data.results, function(i, item) {
+                        var keywords = item.suggested_keywords.length ? item.suggested_keywords.join(', ') : '-';
+                        var questions = item.suggested_aeo_questions.length ? '<ul style="margin:2px 0;padding-left:16px;">' + $.map(item.suggested_aeo_questions, function(q) { return '<li>' + $('<span>').text(q).html() + '</li>'; }).join('') + '</ul>' : '-';
+                        var volume = hasVolume ? ((item.keyword_volume !== undefined && item.keyword_volume !== null) ? item.keyword_volume.toLocaleString() : '-') : '';
+                        var badgeClass = 'acb-priority-badge acb-priority-badge--' + item.priority;
+                        rows += '<tr>' +
+                            '<td><strong>' + $('<span>').text(item.post_title).html() + '</strong></td>' +
+                            '<td>' + $('<span>').text(keywords).html() + '</td>' +
+                            (hasVolume ? '<td>' + volume + '</td>' : '') +
+                            '<td>' + questions + '</td>' +
+                            '<td><span class="' + badgeClass + '">' + item.priority.charAt(0).toUpperCase() + item.priority.slice(1) + '</span></td>' +
+                            '</tr>';
+                    });
+                    if (rows) {
+                        var header = '<thead><tr><th>Post</th><th>Suggested Keywords</th>';
+                        if (hasVolume) {
+                            header += '<th>Volume</th>';
+                        }
+                        header += '<th>AEO Questions</th><th>Priority</th></tr></thead>';
+                        $results.html(
+                            '<table class="wp-list-table widefat striped">' +
+                            header +
+                            '<tbody>' + rows + '</tbody></table>'
+                        );
+                        $results.append('<p style="margin-top:12px;"><a href="' + acbAdmin.plannerUrl + '" class="button button-primary">Plan These Topics →</a></p>');
+                    } else {
+                        $results.html('<p>No improvement opportunities found.</p>');
+                    }
+                } else {
+                    $status.html('<span style="color:#d63638;">' + (response.data && response.data.message ? response.data.message : 'Scan failed.') + '</span>');
+                }
+            }).fail(function() {
+                $btn.prop('disabled', false).text('Scan Now');
+                $status.html('<span style="color:#d63638;">Request failed. Please try again.</span>');
+            });
+        });
+
+        // Competitor Gap Analysis button
+        $('#acb-run-gap-analysis').on('click', function() {
+            var $btn = $(this);
+            var url = $('#acb-gap-url').val().trim();
+            var $status = $('#acb-gap-analysis-status');
+            var $results = $('#acb-gap-analysis-results');
+
+            if (!url) {
+                alert('Please enter a competitor URL.');
+                return;
+            }
+
+            $btn.prop('disabled', true).text('Analyzing...');
+            $status.show().html('<span class="spinner is-active" style="float: none; margin: 0 5px 0 0;"></span> Analyzing competitor content...');
+            $results.empty();
+
+            $.post(ajaxurl, {
+                action: 'acb_gap_analysis',
+                nonce: window.acbCockpitNonce || '',
+                url: url
+            }, function(response) {
+                $btn.prop('disabled', false).text('Analyze');
+                if (response.success) {
+                    $status.hide();
+                    var html = '';
+                    if (response.data.topics && response.data.topics.length) {
+                        html += '<h4>Topics Found</h4><ul>';
+                        $.each(response.data.topics, function(i, topic) {
+                            html += '<li>' + $('<span>').text(topic).html() + '</li>';
+                        });
+                        html += '</ul>';
+                    }
+                    if (response.data.keywords && response.data.keywords.length) {
+                        html += '<h4>Keywords</h4><p>' + $.map(response.data.keywords, function(kw) {
+                            return '<span style="background:#f0f0f1;padding:2px 8px;border-radius:3px;font-size:12px;margin:2px;display:inline-block;">' + $('<span>').text(kw).html() + '</span>';
+                        }).join(' ') + '</p>';
+                    }
+                    if (html) {
+                        html += '<p style="margin-top:12px;"><a href="' + acbAdmin.plannerUrl + '" class="button button-primary">Add to Planner →</a></p>';
+                    }
+                    $results.html(html || '<p>No gaps identified.</p>');
+                } else {
+                    $status.html('<span style="color:#d63638;">' + (response.data && response.data.message ? response.data.message : 'Analysis failed.') + '</span>');
+                }
+            }).fail(function() {
+                $btn.prop('disabled', false).text('Analyze');
+                $status.html('<span style="color:#d63638;">Request failed. Please try again.</span>');
+            });
+        });
 
     });
 

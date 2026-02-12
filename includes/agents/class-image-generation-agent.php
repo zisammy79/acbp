@@ -201,16 +201,52 @@ class ACB_Image_Generation_Agent extends ACB_Base_Agent {
             case 'gemini':
                 return $this->generate_image_gemini( $prompt );
             case 'stability':
-                return $this->llm_client->generate_image( $prompt, array(
+                $result = $this->llm_client->generate_image( $prompt, array(
                     'size' => '1024x1024',
                 ) );
+                // Track generated image to prevent reuse
+                $image_id = $this->extract_image_id_from_result( $result, 'stability' );
+                if ( $image_id ) {
+                    $this->mark_image_used( $image_id, 'stability' );
+                    $this->debug( sprintf( 'Marked Stability image as used: %s', $image_id ) );
+                }
+                $result['source'] = 'stability';
+                return $result;
             case 'openai':
             default:
-                return $this->llm_client->generate_image( $prompt, array(
+                $result = $this->llm_client->generate_image( $prompt, array(
                     'size'    => '1024x1024',
                     'quality' => 'standard',
                 ) );
+                // Track generated image to prevent reuse
+                $image_id = $this->extract_image_id_from_result( $result, 'openai' );
+                if ( $image_id ) {
+                    $this->mark_image_used( $image_id, 'openai' );
+                    $this->debug( sprintf( 'Marked OpenAI image as used: %s', $image_id ) );
+                }
+                $result['source'] = 'openai';
+                return $result;
         }
+    }
+
+    /**
+     * Extract unique image identifier from generation result
+     *
+     * @param array  $result   Generation result with url/filepath
+     * @param string $provider Provider name
+     * @return string|null Image identifier or null
+     */
+    private function extract_image_id_from_result( array $result, string $provider ): ?string {
+        // Use filepath basename if available (most unique)
+        if ( ! empty( $result['filepath'] ) ) {
+            return basename( $result['filepath'] );
+        }
+        // Fall back to URL hash for uniqueness
+        if ( ! empty( $result['url'] ) ) {
+            return md5( $result['url'] );
+        }
+        // Generate unique ID as last resort
+        return uniqid( $provider . '_', true );
     }
 
     /**

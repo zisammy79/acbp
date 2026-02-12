@@ -122,7 +122,13 @@
                     $spinner.removeClass('is-active');
                     if (response.success) {
                         $faqStatus.addClass('notice notice-success').text('FAQs generated successfully!');
-                        var currentFaqs = JSON.parse($faqJsonInput.val() || '[]');
+                        var currentFaqs;
+                        try {
+                            currentFaqs = JSON.parse( $faqJsonInput.val() || '[]' );
+                        } catch ( error ) {
+                            currentFaqs = [];
+                            console.warn( 'ACB: Could not parse FAQ data, resetting.' );
+                        }
                         var newFaqs = response.data;
                         $faqJsonInput.val(JSON.stringify(newFaqs)); // Overwrite with new FAQs
                         renderFaqList();
@@ -141,7 +147,13 @@
 
         // Handle Add Manually button click
         $addFaqBtn.on('click', function() {
-            var currentFaqs = JSON.parse($faqJsonInput.val() || '[]');
+            var currentFaqs;
+            try {
+                currentFaqs = JSON.parse( $faqJsonInput.val() || '[]' );
+            } catch ( error ) {
+                currentFaqs = [];
+                console.warn( 'ACB: Could not parse FAQ data, resetting.' );
+            }
             currentFaqs.push({ question: '', answer: '' });
             $faqJsonInput.val(JSON.stringify(currentFaqs));
             renderFaqList();
@@ -163,7 +175,13 @@
 
         // Render the list of FAQs
         function renderFaqList() {
-            var faqs = JSON.parse($faqJsonInput.val() || '[]');
+            var faqs;
+            try {
+                faqs = JSON.parse( $faqJsonInput.val() || '[]' );
+            } catch ( error ) {
+                faqs = [];
+                console.warn( 'ACB: Could not parse FAQ data, resetting.' );
+            }
             var html = '';
             if (faqs.length === 0) {
                 html = '<p>No FAQs found. Generate with AI or add manually.</p>';

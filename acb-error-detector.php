@@ -17,25 +17,50 @@ function read_last_lines($filepath, $lines = 100, $buffer = 4096) {
         return [];
     }
 
+    // Get file size
+    fseek($f, 0, SEEK_END);
+    $file_size = ftell($f);
+
+    if ($file_size === 0) {
+        fclose($f);
+        return [];
+    }
+
+    // Check if file ends with newline
     fseek($f, -1, SEEK_END);
-    if (fread($f, 1) != "\n") $lines -= 1;
-    fseek($f, 0, SEEK_SET);
+    if (fread($f, 1) != "\n") {
+        $lines -= 1;
+    }
 
+    // Start reading from the end
     $output = '';
-    $chunk = '';
+    $pos = $file_size;
 
-    while (ftell($f) > 0 && $lines >= 0) {
-        $seek = min(ftell($f), $buffer);
-        fseek($f, -$seek, SEEK_CUR);
-        $output = ($chunk = fread($f, $seek)) . $output;
-        fseek($f, -mb_strlen($chunk, '8bit'), SEEK_CUR);
+    while ($pos > 0 && $lines >= 0) {
+        $seek = min($pos, $buffer);
+        $pos -= $seek;
+        fseek($f, $pos, SEEK_SET);
+        $chunk = fread($f, $seek);
+        $output = $chunk . $output;
         $lines -= substr_count($chunk, "\n");
     }
 
+    // Trim excess lines from the beginning
     while ($lines++ < 0) {
-        $output = substr($output, strpos($output, "\n") + 1);
+        $newline_pos = strpos($output, "\n");
+        if ($newline_pos === false) {
+            break;
+        }
+        $output = substr($output, $newline_pos + 1);
     }
 
     fclose($f);
-    return explode("\n", $output);
+
+    // Filter out empty lines at the end
+    $result = explode("\n", $output);
+    while (!empty($result) && trim(end($result)) === '') {
+        array_pop($result);
+    }
+
+    return $result;
 }

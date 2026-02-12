@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+require_once ACB_PLUGIN_DIR . 'includes/class-google-ads-client.php';
+
 /**
  * Class ACB_Content_Gap_Analyzer
  */
@@ -65,6 +67,7 @@ class ACB_Content_Gap_Analyzer {
         $llm_suggestions = self::generate_llm_suggestions( $site_data, $gsc_queries );
 
         if ( ! empty( $llm_suggestions ) ) {
+            $llm_suggestions = self::maybe_enrich_suggestions_with_metrics( $llm_suggestions );
             return array(
                 'method'      => 'llm',
                 'generated'   => current_time( 'mysql' ),
@@ -75,6 +78,7 @@ class ACB_Content_Gap_Analyzer {
 
         // Fallback to rule-based analysis
         $rule_suggestions = self::generate_rule_based_suggestions( $site_data, $gsc_queries );
+        $rule_suggestions = self::maybe_enrich_suggestions_with_metrics( $rule_suggestions );
 
         return array(
             'method'      => 'rule_based',
@@ -82,6 +86,72 @@ class ACB_Content_Gap_Analyzer {
             'suggestions' => $rule_suggestions,
             'site_stats'  => $site_data['stats'],
         );
+    }
+
+    /**
+     * Enrich suggestions with Google Ads keyword metrics and rank them.
+     *
+     * @param array $suggestions Suggestions array.
+     * @return array Enriched suggestions.
+     */
+    private static function maybe_enrich_suggestions_with_metrics( array $suggestions ): array {
+        $options = get_option( 'acb_settings', array() );
+        if ( empty( $options['enable_keyword_intelligence'] ) ) {
+            return $suggestions;
+        }
+
+        $client = new ACB_Google_Ads_Client( $options );
+        if ( ! $client->is_configured() ) {
+            return $suggestions;
+        }
+
+        $keywords = array();
+        foreach ( $suggestions as $suggestion ) {
+            if ( ! empty( $suggestion['topic'] ) ) {
+                $keywords[] = $suggestion['topic'];
+            }
+        }
+        $keywords = array_values( array_unique( array_filter( $keywords ) ) );
+        if ( empty( $keywords ) ) {
+            return $suggestions;
+        }
+
+        $metrics = $client->get_keyword_metrics( $keywords );
+        return self::rank_keywords_by_metrics( $suggestions, $metrics );
+    }
+
+    /**
+     * Rank suggestions by keyword metrics.
+     *
+     * @param array $suggestions Suggestions array.
+     * @param array $metrics Keyword metrics keyed by lowercase keyword.
+     * @return array Ranked suggestions.
+     */
+    private static function rank_keywords_by_metrics( array $suggestions, array $metrics ): array {
+        foreach ( $suggestions as $index => $suggestion ) {
+            $key = strtolower( $suggestion['topic'] ?? '' );
+            $metric = $metrics[ $key ] ?? null;
+
+            if ( $metric ) {
+                $volume = (int) ( $metric['avg_monthly_searches'] ?? 0 );
+                $competition = (int) ( $metric['competition_index'] ?? 0 );
+                $score = $volume * ( 1 + ( ( 100 - $competition ) / 100 ) );
+
+                $suggestions[ $index ]['keyword_metrics'] = $metric;
+                $suggestions[ $index ]['keyword_score'] = round( $score, 2 );
+            }
+        }
+
+        usort( $suggestions, function( $a, $b ) {
+            $score_a = $a['keyword_score'] ?? 0;
+            $score_b = $b['keyword_score'] ?? 0;
+            if ( $score_a === $score_b ) {
+                return 0;
+            }
+            return ( $score_a < $score_b ) ? 1 : -1;
+        } );
+
+        return $suggestions;
     }
 
     /**
@@ -490,6 +560,271 @@ PROMPT;
 
         // Limit to 8 suggestions
         return array_slice( $suggestions, 0, 8 );
+    }
+
+    /**
+     * Cache key for existing content scan.
+     */
+    const SCAN_CACHE_KEY = 'acb_existing_content_scan';
+
+    /**
+     * Scan existing published content for keyword and AEO opportunities.
+     *
+     * @param bool $force_refresh Force rescan.
+     * @return array Scan results per post.
+     */
+    public static function scan_existing_content( bool $force_refresh = false ): array {
+        if ( ! $force_refresh ) {
+            $cached = get_transient( self::SCAN_CACHE_KEY );
+            if ( false !== $cached ) {
+                return $cached;
+            }
+        }
+
+        $posts = get_posts( array(
+            'post_type'      => 'post',
+            'post_status'    => 'publish',
+            'posts_per_page' => 20,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+        ) );
+
+        if ( empty( $posts ) ) {
+            return array();
+        }
+
+        // Try LLM analysis first
+        $llm_results = self::scan_with_llm( $posts );
+        if ( ! empty( $llm_results ) ) {
+            $llm_results = self::maybe_enrich_scan_results( $llm_results );
+            set_transient( self::SCAN_CACHE_KEY, $llm_results, 12 * HOUR_IN_SECONDS );
+            return $llm_results;
+        }
+
+        // Rule-based fallback
+        $results = self::scan_rule_based( $posts );
+        $results = self::maybe_enrich_scan_results( $results );
+        set_transient( self::SCAN_CACHE_KEY, $results, 12 * HOUR_IN_SECONDS );
+        return $results;
+    }
+
+    /**
+     * Enrich scan results with keyword metrics.
+     *
+     * @param array $results Scan results.
+     * @return array Enriched results.
+     */
+    private static function maybe_enrich_scan_results( array $results ): array {
+        $options = get_option( 'acb_settings', array() );
+        if ( empty( $options['enable_keyword_intelligence'] ) ) {
+            return $results;
+        }
+
+        $client = new ACB_Google_Ads_Client( $options );
+        if ( ! $client->is_configured() ) {
+            return $results;
+        }
+
+        $keywords = array();
+        foreach ( $results as $item ) {
+            foreach ( (array) ( $item['suggested_keywords'] ?? array() ) as $keyword ) {
+                $keywords[] = $keyword;
+            }
+        }
+
+        $keywords = array_values( array_unique( array_filter( $keywords ) ) );
+        if ( empty( $keywords ) ) {
+            return $results;
+        }
+
+        $metrics = $client->get_keyword_metrics( $keywords );
+        foreach ( $results as $index => $item ) {
+            $keyword_metrics = array();
+            $max_volume = 0;
+            $trend = 'stable';
+
+            foreach ( (array) ( $item['suggested_keywords'] ?? array() ) as $keyword ) {
+                $metric = $metrics[ strtolower( $keyword ) ] ?? null;
+                if ( $metric ) {
+                    $keyword_metrics[ $keyword ] = $metric;
+                    $volume = (int) ( $metric['avg_monthly_searches'] ?? 0 );
+                    if ( $volume > $max_volume ) {
+                        $max_volume = $volume;
+                        $trend = $metric['trend_direction'] ?? 'stable';
+                    }
+                }
+            }
+
+            if ( ! empty( $keyword_metrics ) ) {
+                $results[ $index ]['keyword_metrics'] = $keyword_metrics;
+                $results[ $index ]['keyword_volume'] = $max_volume;
+                $results[ $index ]['trend_direction'] = $trend;
+            }
+        }
+
+        return $results;
+    }
+
+    /**
+     * LLM-based scan of existing content.
+     *
+     * @param array $posts Posts to scan.
+     * @return array|null Results or null on failure.
+     */
+    private static function scan_with_llm( array $posts ): ?array {
+        $acb_options = get_option( 'acb_settings', array() );
+        if ( empty( $acb_options['primary_llm'] ) ) {
+            return null;
+        }
+
+        try {
+            $llm_client = new ACB_LLM_Client( $acb_options );
+            $llm_client->use_model( 'speed' );
+
+            $post_data = array();
+            foreach ( $posts as $post ) {
+                $cats = wp_get_post_categories( $post->ID, array( 'fields' => 'names' ) );
+                $tags = wp_get_post_tags( $post->ID, array( 'fields' => 'names' ) );
+                $post_data[] = array(
+                    'id'         => $post->ID,
+                    'title'      => $post->post_title,
+                    'content'    => wp_trim_words( wp_strip_all_tags( $post->post_content ), 500 ),
+                    'categories' => is_array( $cats ) ? $cats : array(),
+                    'tags'       => is_array( $tags ) ? $tags : array(),
+                );
+            }
+
+            $system = <<<'PROMPT'
+You are an SEO analyst. Analyze each blog post and suggest improvements.
+For each post, return:
+- suggested_keywords: 3-5 SEO keywords the post should target but likely doesn't
+- suggested_aeo_questions: 2-3 questions the content could answer (for featured snippets/AEO)
+- priority: high/medium/low based on improvement potential
+
+Return JSON array:
+[{"post_id": 123, "post_title": "...", "suggested_keywords": [...], "suggested_aeo_questions": [...], "priority": "high|medium|low"}]
+
+Return ONLY valid JSON array.
+PROMPT;
+
+            $user = "Analyze these posts:\n\n";
+            foreach ( array_slice( $post_data, 0, 15 ) as $pd ) {
+                $user .= sprintf(
+                    "## Post %d: %s\nCategories: %s | Tags: %s\n%s\n\n",
+                    $pd['id'],
+                    $pd['title'],
+                    implode( ', ', $pd['categories'] ) ?: 'none',
+                    implode( ', ', $pd['tags'] ) ?: 'none',
+                    wp_trim_words( $pd['content'], 200 )
+                );
+            }
+
+            $response = $llm_client->call( $system, $user );
+            $content = $response['content'] ?? '';
+
+            if ( preg_match( '/```(?:json)?\s*([\s\S]*?)\s*```/', $content, $matches ) ) {
+                $content = $matches[1];
+            }
+            if ( preg_match( '/\[[\s\S]*\]/', $content, $matches ) ) {
+                $content = $matches[0];
+            }
+
+            $parsed = json_decode( $content, true );
+            if ( json_last_error() !== JSON_ERROR_NONE || ! is_array( $parsed ) ) {
+                return null;
+            }
+
+            $results = array();
+            foreach ( $parsed as $item ) {
+                if ( empty( $item['post_id'] ) ) {
+                    continue;
+                }
+                $results[] = array(
+                    'post_id'                => (int) $item['post_id'],
+                    'post_title'             => sanitize_text_field( $item['post_title'] ?? '' ),
+                    'suggested_keywords'     => array_map( 'sanitize_text_field', (array) ( $item['suggested_keywords'] ?? array() ) ),
+                    'suggested_aeo_questions' => array_map( 'sanitize_text_field', (array) ( $item['suggested_aeo_questions'] ?? array() ) ),
+                    'priority'               => in_array( $item['priority'] ?? '', array( 'high', 'medium', 'low' ), true ) ? $item['priority'] : 'medium',
+                );
+            }
+
+            return $results;
+
+        } catch ( Exception $e ) {
+            acb_log( 'warning', 'Existing content scan LLM failed: ' . $e->getMessage() );
+            return null;
+        }
+    }
+
+    /**
+     * Rule-based scan of existing content (fallback).
+     *
+     * @param array $posts Posts to scan.
+     * @return array Results.
+     */
+    private static function scan_rule_based( array $posts ): array {
+        $results = array();
+
+        foreach ( $posts as $post ) {
+            $title = strtolower( $post->post_title );
+            $content = wp_strip_all_tags( $post->post_content );
+            $tags = wp_get_post_tags( $post->ID, array( 'fields' => 'names' ) );
+            $cats = wp_get_post_categories( $post->ID, array( 'fields' => 'names' ) );
+
+            $issues = array();
+            $keywords = array();
+            $questions = array();
+            $priority = 'low';
+
+            // Check: Does the title contain a keyword-like pattern?
+            if ( strlen( $title ) < 30 ) {
+                $issues[] = 'short_title';
+                $priority = 'medium';
+            }
+
+            // Check: Low tag coverage
+            if ( empty( $tags ) || ! is_array( $tags ) ) {
+                $issues[] = 'no_tags';
+                $keywords[] = 'Add relevant tags for SEO';
+                $priority = 'medium';
+            }
+
+            // Check: Low heading density
+            $heading_count = preg_match_all( '/<h[2-4][^>]*>/i', $post->post_content );
+            $word_count = str_word_count( $content );
+            if ( $word_count > 300 && $heading_count < 2 ) {
+                $issues[] = 'low_heading_density';
+                $questions[] = 'Add subheadings to improve scannability';
+                $priority = 'high';
+            }
+
+            // Check: No FAQ-style content
+            $has_questions = preg_match( '/\b(what|how|why|when|where|can|do|does|is|are|should)\b.*\?/i', $content );
+            if ( ! $has_questions ) {
+                $questions[] = 'Add FAQ section for AEO visibility';
+            }
+
+            // Suggest keywords from categories
+            if ( is_array( $cats ) ) {
+                foreach ( $cats as $cat ) {
+                    if ( stripos( $title, $cat ) === false ) {
+                        $keywords[] = $cat;
+                    }
+                }
+            }
+
+            if ( ! empty( $issues ) || ! empty( $keywords ) || ! empty( $questions ) ) {
+                $results[] = array(
+                    'post_id'                => $post->ID,
+                    'post_title'             => $post->post_title,
+                    'suggested_keywords'     => array_slice( $keywords, 0, 5 ),
+                    'suggested_aeo_questions' => array_slice( $questions, 0, 3 ),
+                    'priority'               => $priority,
+                );
+            }
+        }
+
+        return $results;
     }
 
     /**

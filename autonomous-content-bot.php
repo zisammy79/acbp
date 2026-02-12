@@ -3,7 +3,7 @@
  * Plugin Name: Autonomous Content Bot
  * Plugin URI: https://example.com/autonomous-content-bot
  * Description: An AI-powered content generation plugin that analyzes existing content, generates new articles using LLMs, creates images, and publishes drafts automatically. Now with Content Planning, Schema Markup, and Performance-Based Re-optimization.
- * Version: 1.1.0
+ * Version: 2.0.1
  * Author: Autonomous Content Bot Team
  * Author URI: https://example.com
  * License: GPL v2 or later
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants
-define( 'ACB_VERSION', '1.1.0' );
+define( 'ACB_VERSION', '2.0.1' );
 define( 'ACB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'ACB_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -161,12 +161,24 @@ final class Autonomous_Content_Bot {
         error_log('ACB: Loading includes/class-content-planner.php');
         require_once ACB_PLUGIN_DIR . 'includes/class-content-planner.php';
         error_log('ACB: Loaded includes/class-content-planner.php');
+        error_log('ACB: Loading includes/class-google-ads-client.php');
+        require_once ACB_PLUGIN_DIR . 'includes/class-google-ads-client.php';
+        error_log('ACB: Loaded includes/class-google-ads-client.php');
         error_log('ACB: Loading includes/admin/class-content-planner-page.php');
         require_once ACB_PLUGIN_DIR . 'includes/admin/class-content-planner-page.php';
         error_log('ACB: Loaded includes/admin/class-content-planner-page.php');
         error_log('ACB: Loading includes/class-schema-generator.php');
         require_once ACB_PLUGIN_DIR . 'includes/class-schema-generator.php';
         error_log('ACB: Loaded includes/class-schema-generator.php');
+
+        // Load TOC Agent
+        require_once ACB_PLUGIN_DIR . 'includes/agents/class-table-of-contents-agent.php';
+
+        // Load Onboarding Wizard
+        require_once ACB_PLUGIN_DIR . 'includes/admin/class-acb-onboarding-wizard.php';
+
+        // Load Content Cockpit
+        require_once ACB_PLUGIN_DIR . 'includes/admin/class-acb-content-cockpit.php';
 
         // Load AEO Module
         error_log('ACB: Loading includes/aeo/class-aeo-module.php');
@@ -200,10 +212,17 @@ final class Autonomous_Content_Bot {
         add_action( 'wp_ajax_acb_get_run_status', array( $this, 'handle_get_run_status' ) );
         add_action( 'wp_ajax_acb_test_connection', array( $this, 'handle_test_connection' ) );
         add_action( 'wp_ajax_acb_test_social_connection', array( $this, 'handle_test_social_connection' ) );
+        add_action( 'wp_ajax_acb_keyword_metrics', array( $this, 'ajax_keyword_metrics' ) );
         add_action( 'wp_ajax_acb_debug_test', array( $this, 'handle_debug_test' ) );
         
         // Initialize AEO Module
         add_action( 'init', array( 'ACB_AEO_Module', 'instance' ) );
+
+        // Initialize Onboarding Wizard
+        add_action( 'init', array( 'ACB_Onboarding_Wizard', 'instance' ) );
+
+        // Initialize Content Cockpit
+        add_action( 'init', array( 'ACB_Content_Cockpit', 'instance' ) );
     }
 
     /**
@@ -249,6 +268,13 @@ final class Autonomous_Content_Bot {
             'ga_property_id'             => '',
             'ga_credentials_json'        => '',
             'gsc_site_url'               => get_site_url(),
+            'google_ads_developer_token'   => '',
+            'google_ads_customer_id'       => '',
+            'google_ads_login_customer_id' => '',
+            'google_ads_client_id'         => '',
+            'google_ads_client_secret'     => '',
+            'google_ads_refresh_token'     => '',
+            'enable_keyword_intelligence'  => false,
             'enable_content_refresh'     => false,
             'enable_internal_linking'    => false,
             'enable_fact_checking'       => false,
@@ -271,6 +297,15 @@ final class Autonomous_Content_Bot {
             'linkedin_access_token'      => '',
             'linkedin_person_urn'        => '',
             'social_promotion_linkedin_delay' => 0,
+
+            'enable_facebook_promotion'      => false,
+            'facebook_page_id'               => '',
+            'facebook_page_access_token'     => '',
+            'social_promotion_facebook_delay' => 0,
+
+            'enable_instagram_promotion'     => false,
+            'instagram_business_id'          => '',
+            'social_promotion_instagram_delay' => 0,
 
             // Schema Markup Settings
             'enable_schema_markup'      => true,
@@ -298,20 +333,73 @@ final class Autonomous_Content_Bot {
 
     /**
      * Add admin menu
+     * Content AI is the unified top-level page with tabbed navigation
      */
     public function add_admin_menu() {
+        // Main menu page - Content AI (unified hub)
         add_menu_page(
-            __( 'Autonomous Content Bot', 'autonomous-content-bot' ),
-            __( 'Content Bot', 'autonomous-content-bot' ),
+            __( 'Content AI', 'autonomous-content-bot' ),
+            __( 'Content AI', 'autonomous-content-bot' ),
             'manage_options',
-            'autonomous-content-bot',
-            array( $this, 'render_admin_page' ),
-            'dashicons-format-aside',
+            'acb-cockpit',
+            array( 'ACB_Content_Cockpit', 'render_page' ),
+            'dashicons-robot',
             30
         );
 
+        // Submenu: Dashboard (duplicate of main for cleaner navigation)
         add_submenu_page(
-            'autonomous-content-bot',
+            'acb-cockpit',
+            __( 'Dashboard', 'autonomous-content-bot' ),
+            __( 'Dashboard', 'autonomous-content-bot' ),
+            'manage_options',
+            'acb-cockpit',
+            array( 'ACB_Content_Cockpit', 'render_page' )
+        );
+
+        // Submenu: Optimizer (AEO pages rendered via tabs)
+        add_submenu_page(
+            'acb-cockpit',
+            __( 'Optimizer', 'autonomous-content-bot' ),
+            __( 'Optimizer', 'autonomous-content-bot' ),
+            'manage_options',
+            'acb-optimizer',
+            array( 'ACB_Content_Cockpit', 'render_optimizer_page' )
+        );
+
+        // Submenu: Planner
+        add_submenu_page(
+            'acb-cockpit',
+            __( 'Planner', 'autonomous-content-bot' ),
+            __( 'Planner', 'autonomous-content-bot' ),
+            'manage_options',
+            'acb-planner',
+            array( 'ACB_Content_Cockpit', 'render_planner_page' )
+        );
+
+        // Submenu: Settings
+        add_submenu_page(
+            'acb-cockpit',
+            __( 'Settings', 'autonomous-content-bot' ),
+            __( 'Settings', 'autonomous-content-bot' ),
+            'manage_options',
+            'acb-settings',
+            array( 'ACB_Content_Cockpit', 'render_settings_page' )
+        );
+
+        // Submenu: Logs
+        add_submenu_page(
+            'acb-cockpit',
+            __( 'Logs', 'autonomous-content-bot' ),
+            __( 'Logs', 'autonomous-content-bot' ),
+            'manage_options',
+            'acb-logs',
+            array( 'ACB_Content_Cockpit', 'render_logs_page' )
+        );
+
+        // Hidden legacy route for backwards compatibility
+        add_submenu_page(
+            null,
             __( 'Settings', 'autonomous-content-bot' ),
             __( 'Settings', 'autonomous-content-bot' ),
             'manage_options',
@@ -319,17 +407,9 @@ final class Autonomous_Content_Bot {
             array( $this, 'render_admin_page' )
         );
 
+        // Hidden legacy route for old planner URL
         add_submenu_page(
-            'autonomous-content-bot',
-            __( 'Logs', 'autonomous-content-bot' ),
-            __( 'Logs', 'autonomous-content-bot' ),
-            'manage_options',
-            'acb-logs',
-            array( $this, 'render_logs_page' )
-        );
-
-        add_submenu_page(
-            'autonomous-content-bot',
+            null,
             __( 'Content Planner', 'autonomous-content-bot' ),
             __( 'Content Planner', 'autonomous-content-bot' ),
             'manage_options',
@@ -703,6 +783,92 @@ final class Autonomous_Content_Bot {
         );
 
         add_settings_field(
+            'enable_keyword_intelligence',
+            __( 'Enable Keyword Intelligence', 'autonomous-content-bot' ),
+            array( $this, 'render_checkbox_field' ),
+            'acb_analytics_section',
+            'acb_analytics_section',
+            array(
+                'key' => 'enable_keyword_intelligence',
+                'description' => __( 'Enrich keyword suggestions with Google Ads Keyword Planner metrics.', 'autonomous-content-bot' )
+            )
+        );
+
+        add_settings_field(
+            'google_ads_developer_token',
+            __( 'Google Ads Developer Token', 'autonomous-content-bot' ),
+            array( $this, 'render_password_field' ),
+            'acb_analytics_section',
+            'acb_analytics_section',
+            array(
+                'key' => 'google_ads_developer_token',
+                'description' => __( 'Developer token from your Google Ads API Center account.', 'autonomous-content-bot' )
+            )
+        );
+
+        add_settings_field(
+            'google_ads_customer_id',
+            __( 'Google Ads Customer ID', 'autonomous-content-bot' ),
+            array( $this, 'render_text_field' ),
+            'acb_analytics_section',
+            'acb_analytics_section',
+            array(
+                'key' => 'google_ads_customer_id',
+                'placeholder' => '1234567890',
+                'description' => __( 'Your Google Ads Customer ID (numeric, no dashes).', 'autonomous-content-bot' )
+            )
+        );
+
+        add_settings_field(
+            'google_ads_login_customer_id',
+            __( 'Google Ads Login Customer ID (MCC)', 'autonomous-content-bot' ),
+            array( $this, 'render_text_field' ),
+            'acb_analytics_section',
+            'acb_analytics_section',
+            array(
+                'key' => 'google_ads_login_customer_id',
+                'placeholder' => '1234567890',
+                'description' => __( 'Optional manager account ID for MCC setups.', 'autonomous-content-bot' )
+            )
+        );
+
+        add_settings_field(
+            'google_ads_client_id',
+            __( 'Google Ads OAuth Client ID', 'autonomous-content-bot' ),
+            array( $this, 'render_text_field' ),
+            'acb_analytics_section',
+            'acb_analytics_section',
+            array(
+                'key' => 'google_ads_client_id',
+                'description' => __( 'OAuth client ID for Google Ads API.', 'autonomous-content-bot' )
+            )
+        );
+
+        add_settings_field(
+            'google_ads_client_secret',
+            __( 'Google Ads OAuth Client Secret', 'autonomous-content-bot' ),
+            array( $this, 'render_password_field' ),
+            'acb_analytics_section',
+            'acb_analytics_section',
+            array(
+                'key' => 'google_ads_client_secret',
+                'description' => __( 'OAuth client secret for Google Ads API.', 'autonomous-content-bot' )
+            )
+        );
+
+        add_settings_field(
+            'google_ads_refresh_token',
+            __( 'Google Ads Refresh Token', 'autonomous-content-bot' ),
+            array( $this, 'render_password_field' ),
+            'acb_analytics_section',
+            'acb_analytics_section',
+            array(
+                'key' => 'google_ads_refresh_token',
+                'description' => __( 'Refresh token for Google Ads API access.', 'autonomous-content-bot' )
+            )
+        );
+
+        add_settings_field(
             'enable_content_refresh',
             __( 'Enable Content Refresh Queue', 'autonomous-content-bot' ),
             array( $this, 'render_checkbox_field' ),
@@ -926,6 +1092,90 @@ final class Autonomous_Content_Bot {
             )
         );
 
+        // Facebook Settings
+        add_settings_field(
+            'enable_facebook_promotion',
+            __( 'Enable Facebook Promotion', 'autonomous-content-bot' ),
+            array( $this, 'render_checkbox_field' ),
+            'acb_social_section',
+            'acb_social_section',
+            array( 'key' => 'enable_facebook_promotion' )
+        );
+
+        add_settings_field(
+            'facebook_page_id',
+            __( 'Facebook Page ID', 'autonomous-content-bot' ),
+            array( $this, 'render_text_field' ),
+            'acb_social_section',
+            'acb_social_section',
+            array(
+                'key' => 'facebook_page_id',
+                'description' => __( 'Your Facebook Page ID for posting.', 'autonomous-content-bot' )
+            )
+        );
+
+        add_settings_field(
+            'facebook_page_access_token',
+            __( 'Facebook Page Access Token', 'autonomous-content-bot' ),
+            array( $this, 'render_password_field' ),
+            'acb_social_section',
+            'acb_social_section',
+            array(
+                'key' => 'facebook_page_access_token',
+                'description' => __( 'Long-lived Page Access Token from Meta.', 'autonomous-content-bot' )
+            )
+        );
+
+        add_settings_field(
+            'social_promotion_facebook_delay',
+            __( 'Facebook Post Delay (minutes)', 'autonomous-content-bot' ),
+            array( $this, 'render_number_field' ),
+            'acb_social_section',
+            'acb_social_section',
+            array(
+                'key' => 'social_promotion_facebook_delay',
+                'min' => 0,
+                'max' => 1440,
+                'description' => __( 'Delay posting to Facebook (0 = immediate).', 'autonomous-content-bot' )
+            )
+        );
+
+        // Instagram Settings
+        add_settings_field(
+            'enable_instagram_promotion',
+            __( 'Enable Instagram Promotion', 'autonomous-content-bot' ),
+            array( $this, 'render_checkbox_field' ),
+            'acb_social_section',
+            'acb_social_section',
+            array( 'key' => 'enable_instagram_promotion' )
+        );
+
+        add_settings_field(
+            'instagram_business_id',
+            __( 'Instagram Business ID', 'autonomous-content-bot' ),
+            array( $this, 'render_text_field' ),
+            'acb_social_section',
+            'acb_social_section',
+            array(
+                'key' => 'instagram_business_id',
+                'description' => __( 'Instagram Business Account ID linked to your Facebook Page.', 'autonomous-content-bot' )
+            )
+        );
+
+        add_settings_field(
+            'social_promotion_instagram_delay',
+            __( 'Instagram Post Delay (minutes)', 'autonomous-content-bot' ),
+            array( $this, 'render_number_field' ),
+            'acb_social_section',
+            'acb_social_section',
+            array(
+                'key' => 'social_promotion_instagram_delay',
+                'min' => 0,
+                'max' => 1440,
+                'description' => __( 'Delay posting to Instagram (0 = immediate).', 'autonomous-content-bot' )
+            )
+        );
+
         // Schema Markup Section
         add_settings_section(
             'acb_schema_section',
@@ -1096,6 +1346,13 @@ final class Autonomous_Content_Bot {
         $sanitized['ga_property_id'] = sanitize_text_field( $input['ga_property_id'] ?? '' );
         $sanitized['ga_credentials_json'] = sanitize_textarea_field( $input['ga_credentials_json'] ?? '' );
         $sanitized['gsc_site_url'] = esc_url_raw( $input['gsc_site_url'] ?? get_site_url() );
+        $sanitized['google_ads_developer_token'] = sanitize_text_field( $input['google_ads_developer_token'] ?? '' );
+        $sanitized['google_ads_customer_id'] = sanitize_text_field( $input['google_ads_customer_id'] ?? '' );
+        $sanitized['google_ads_login_customer_id'] = sanitize_text_field( $input['google_ads_login_customer_id'] ?? '' );
+        $sanitized['google_ads_client_id'] = sanitize_text_field( $input['google_ads_client_id'] ?? '' );
+        $sanitized['google_ads_client_secret'] = sanitize_text_field( $input['google_ads_client_secret'] ?? '' );
+        $sanitized['google_ads_refresh_token'] = sanitize_text_field( $input['google_ads_refresh_token'] ?? '' );
+        $sanitized['enable_keyword_intelligence'] = ! empty( $input['enable_keyword_intelligence'] );
         $sanitized['enable_content_refresh'] = ! empty( $input['enable_content_refresh'] );
         $sanitized['enable_internal_linking'] = ! empty( $input['enable_internal_linking'] );
         $sanitized['enable_fact_checking'] = ! empty( $input['enable_fact_checking'] );
@@ -1120,6 +1377,17 @@ final class Autonomous_Content_Bot {
         $sanitized['linkedin_person_urn'] = sanitize_text_field( $input['linkedin_person_urn'] ?? '' );
         $sanitized['social_promotion_linkedin_delay'] = absint( $input['social_promotion_linkedin_delay'] ?? 0 );
         $sanitized['social_promotion_linkedin_delay'] = max( 0, min( 1440, $sanitized['social_promotion_linkedin_delay'] ) );
+
+        $sanitized['enable_facebook_promotion'] = ! empty( $input['enable_facebook_promotion'] );
+        $sanitized['facebook_page_id'] = sanitize_text_field( $input['facebook_page_id'] ?? '' );
+        $sanitized['facebook_page_access_token'] = sanitize_text_field( $input['facebook_page_access_token'] ?? '' );
+        $sanitized['social_promotion_facebook_delay'] = absint( $input['social_promotion_facebook_delay'] ?? 0 );
+        $sanitized['social_promotion_facebook_delay'] = max( 0, min( 1440, $sanitized['social_promotion_facebook_delay'] ) );
+
+        $sanitized['enable_instagram_promotion'] = ! empty( $input['enable_instagram_promotion'] );
+        $sanitized['instagram_business_id'] = sanitize_text_field( $input['instagram_business_id'] ?? '' );
+        $sanitized['social_promotion_instagram_delay'] = absint( $input['social_promotion_instagram_delay'] ?? 0 );
+        $sanitized['social_promotion_instagram_delay'] = max( 0, min( 1440, $sanitized['social_promotion_instagram_delay'] ) );
 
         // Schema Markup Settings
         $sanitized['enable_schema_markup'] = ! empty( $input['enable_schema_markup'] );
@@ -1214,6 +1482,7 @@ final class Autonomous_Content_Bot {
         wp_localize_script( 'acb-admin-scripts', 'acbAdmin', array(
             'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
             'adminUrl' => admin_url(),
+            'plannerUrl' => admin_url( 'admin.php?page=acb-planner' ),
             'nonce'    => wp_create_nonce( 'acb_admin_nonce' ),
             'strings'  => array(
                 'running'  => __( 'Starting generation...', 'autonomous-content-bot' ),
@@ -1986,15 +2255,16 @@ final class Autonomous_Content_Bot {
             if ( $result['success'] ) {
                 wp_send_json_success( $result );
             } else {
-                wp_send_json_error( $result );
+                acb_log( 'error', 'Manual run pipeline failed: ' . ( $result['message'] ?? 'unknown error' ) );
+                wp_send_json_error( array(
+                    'message' => __( 'Content generation failed. Check the plugin logs for details.', 'autonomous-content-bot' ),
+                ) );
             }
 
         } catch ( Throwable $e ) {
             acb_log( 'error', 'Manual run failed: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() );
             wp_send_json_error( array(
-                'message' => $e->getMessage(),
-                'file'    => basename( $e->getFile() ),
-                'line'    => $e->getLine(),
+                'message' => __( 'Content generation failed. Check the plugin logs for details.', 'autonomous-content-bot' ),
             ) );
         }
     }
@@ -2043,7 +2313,8 @@ final class Autonomous_Content_Bot {
             }
 
         } catch ( Exception $e ) {
-            wp_send_json_error( array( 'message' => $e->getMessage() ) );
+            acb_log( 'error', 'Connection test failed: ' . $e->getMessage() );
+            wp_send_json_error( array( 'message' => __( 'Connection test failed. Check the plugin logs for details.', 'autonomous-content-bot' ) ) );
         }
     }
 
@@ -2085,6 +2356,20 @@ final class Autonomous_Content_Bot {
                     'access_token' => $this->options['linkedin_access_token'] ?? '',
                     'person_urn'   => $this->options['linkedin_person_urn'] ?? '',
                 ) );
+            } elseif ( $platform === 'facebook' ) {
+                require_once ACB_PLUGIN_DIR . 'includes/social-providers/class-facebook-provider.php';
+                $provider = new ACB_Facebook_Provider();
+                $provider->set_credentials( array(
+                    'page_id'           => $this->options['facebook_page_id'] ?? '',
+                    'page_access_token' => $this->options['facebook_page_access_token'] ?? '',
+                ) );
+            } elseif ( $platform === 'instagram' ) {
+                require_once ACB_PLUGIN_DIR . 'includes/social-providers/class-instagram-provider.php';
+                $provider = new ACB_Instagram_Provider();
+                $provider->set_credentials( array(
+                    'ig_business_id'    => $this->options['instagram_business_id'] ?? '',
+                    'page_access_token' => $this->options['facebook_page_access_token'] ?? '',
+                ) );
             } else {
                 wp_send_json_error( array( 'message' => __( 'Unknown platform.', 'autonomous-content-bot' ) ) );
             }
@@ -2098,8 +2383,43 @@ final class Autonomous_Content_Bot {
             }
 
         } catch ( Exception $e ) {
-            wp_send_json_error( array( 'message' => $e->getMessage() ) );
+            acb_log( 'error', 'Social connection test failed: ' . $e->getMessage() );
+            wp_send_json_error( array( 'message' => __( 'Social connection test failed. Check the plugin logs for details.', 'autonomous-content-bot' ) ) );
         }
+    }
+
+    /**
+     * AJAX: Fetch keyword metrics from Google Ads Keyword Planner.
+     */
+    public function ajax_keyword_metrics() {
+        check_ajax_referer( 'acb_admin_nonce', 'nonce' );
+
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $keywords = $_POST['keywords'] ?? array();
+        if ( is_string( $keywords ) ) {
+            $keywords = array_map( 'trim', explode( ',', $keywords ) );
+        }
+
+        $keywords = array_filter( array_map( 'sanitize_text_field', (array) $keywords ) );
+        if ( empty( $keywords ) ) {
+            wp_send_json_error( array( 'message' => __( 'No keywords provided.', 'autonomous-content-bot' ) ) );
+        }
+
+        $options = get_option( 'acb_settings', array() );
+        if ( empty( $options['enable_keyword_intelligence'] ) ) {
+            wp_send_json_error( array( 'message' => __( 'Keyword intelligence is disabled.', 'autonomous-content-bot' ) ) );
+        }
+
+        $client = new ACB_Google_Ads_Client( $options );
+        if ( ! $client->is_configured() ) {
+            wp_send_json_error( array( 'message' => __( 'Google Ads is not configured.', 'autonomous-content-bot' ) ) );
+        }
+
+        $metrics = $client->get_keyword_metrics( $keywords );
+        wp_send_json_success( array( 'metrics' => $metrics ) );
     }
 
     /**

@@ -147,16 +147,20 @@ class ACB_AEO_FAQ {
             return;
         }
 
+        $updated = false;
+
         // Save TL;DR
         if ( isset( $_POST['acb_tldr'] ) ) {
             $tldr = sanitize_textarea_field( $_POST['acb_tldr'] );
             update_post_meta( $post_id, '_acb_tldr', $tldr );
+            $updated = true;
         }
 
         // Save FAQ set selection
         if ( isset( $_POST['acb_faq_set_id'] ) ) {
             $set_id = sanitize_key( $_POST['acb_faq_set_id'] );
             update_post_meta( $post_id, '_acb_faq_set_id', $set_id );
+            $updated = true;
         }
 
         if ( isset( $_POST['acb_faq_items_json'] ) ) {
@@ -173,6 +177,11 @@ class ACB_AEO_FAQ {
                 }
             }
             update_post_meta( $post_id, '_acb_faq_items', $sanitized_data );
+            $updated = true;
+        }
+
+        if ( $updated ) {
+            update_post_meta( $post_id, '_acb_optimized_at', current_time( 'mysql' ) );
         }
     }
 
@@ -347,7 +356,8 @@ class ACB_AEO_FAQ {
             wp_send_json_success( $faq_data );
 
         } catch ( Exception $e ) {
-            wp_send_json_error( 'Failed to generate FAQs: ' . $e->getMessage(), 500 );
+            acb_log( 'error', 'FAQ generation failed: ' . $e->getMessage() );
+            wp_send_json_error( __( 'Failed to generate FAQs. Check the plugin logs for details.', 'autonomous-content-bot' ), 500 );
         }
     }
 
@@ -483,6 +493,7 @@ class ACB_AEO_FAQ {
 
             // Save to post meta
             update_post_meta( $post_id, '_acb_tldr', sanitize_textarea_field( $tldr ) );
+            update_post_meta( $post_id, '_acb_optimized_at', current_time( 'mysql' ) );
 
             wp_send_json_success( array(
                 'tldr'       => $tldr,
@@ -490,7 +501,8 @@ class ACB_AEO_FAQ {
             ) );
 
         } catch ( Exception $e ) {
-            wp_send_json_error( 'Failed to generate TL;DR: ' . $e->getMessage(), 500 );
+            acb_log( 'error', 'TL;DR generation failed: ' . $e->getMessage() );
+            wp_send_json_error( __( 'Failed to generate summary. Check the plugin logs for details.', 'autonomous-content-bot' ), 500 );
         }
     }
 
@@ -526,4 +538,3 @@ class ACB_AEO_FAQ {
         return $output;
     }
 }
-

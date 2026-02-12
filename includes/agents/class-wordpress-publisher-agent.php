@@ -52,8 +52,17 @@ class ACB_WordPress_Publisher_Agent extends ACB_Base_Agent {
             $state = $this->process_images( $state );
         }
 
+        // Check if we have structured content (JSON) - convert to Gutenberg blocks
+        if ( ! empty( $state->article_structure ) && is_array( $state->article_structure ) ) {
+            $this->info( 'Processing structured article content' );
+            $content = $this->structure_to_gutenberg_blocks( $state->article_structure, $state );
+        } else {
+            // Legacy HTML content
+            $content = $state->generated_article_html;
+        }
+
         // Replace image placeholders in content
-        $content = $this->replace_image_placeholders( $state );
+        $content = $this->replace_image_placeholders_in_content( $content, $state );
 
         // Apply RTL wrapper for Hebrew and other RTL languages
         $content = $this->apply_rtl_wrapper( $content, $state );
@@ -93,6 +102,11 @@ class ACB_WordPress_Publisher_Agent extends ACB_Base_Agent {
             update_post_meta( $post_id, '_acb_faq_items', $faq_items );
         }
 
+        // Save structured content to post meta for reference
+        if ( ! empty( $state->article_structure ) ) {
+            update_post_meta( $post_id, '_acb_article_structure', $state->article_structure );
+        }
+
         // Save quality gate results to post meta
         if ( isset( $state->quality_gate_result ) ) {
             update_post_meta( $post_id, '_acb_quality_score', $state->quality_gate_result['score_percent'] ?? 0 );
@@ -111,6 +125,186 @@ class ACB_WordPress_Publisher_Agent extends ACB_Base_Agent {
         $state->status = 'published';
 
         return $state;
+    }
+
+    /**
+     * Convert structured article JSON to Gutenberg blocks
+     *
+     * @param array             $structure Article structure from JSON
+     * @param ACB_Content_State $state     Content state
+     * @return string Gutenberg block HTML
+     */
+    private function structure_to_gutenberg_blocks( array $structure, ACB_Content_State $state ): string {
+        if ( empty( $structure['article'] ) || ! is_array( $structure['article'] ) ) {
+            $this->warning( 'Invalid article structure, falling back to HTML' );
+            return $state->generated_article_html ?? '';
+        }
+
+        $output = array();
+        $is_rtl = $this->is_rtl_language( $state->content_language ?? 'English' );
+        $dir_attr = $is_rtl ? ' dir="rtl"' : '';
+
+        foreach ( $structure['article'] as $block ) {
+            if ( ! is_array( $block ) ) {
+                continue;
+            }
+
+            $type = $block['type'] ?? '';
+
+            switch ( $type ) {
+                case 'paragraph':
+                    $content = wp_kses_post( $block['content'] ?? '' );
+                    $output[] = "<!-- wp:paragraph -->\n<p{$dir_attr}>{$content}</p>\n<!-- /wp:paragraph -->";
+                    break;
+
+                case 'heading':
+                    $level = (int) ( $block['level'] ?? 2 );
+                    $level = max( 2, min( 4, $level ) );
+                    $content = esc_html( $block['content'] ?? '' );
+                    // Generate anchor ID for TOC linking
+                    $anchor = sanitize_title( $content );
+                    $output[] = "<!-- wp:heading {\"level\":{$level}} -->\n<h{$level}{$dir_attr} id=\"{$anchor}\">{$content}</h{$level}>\n<!-- /wp:heading -->";
+                    break;
+
+                case 'list':
+                    $ordered = ! empty( $block['ordered'] );
+                    $tag = $ordered ? 'ol' : 'ul';
+                    $block_attr = $ordered ? ' {"ordered":true}' : '';
+                    $items_html = '';
+                    foreach ( $block['items'] ?? array() as $item ) {
+                        $items_html .= "<li{$dir_attr}>" . wp_kses_post( $item ) . "</li>\n";
+                    }
+                    $output[] = "<!-- wp:list{$block_attr} -->\n<{$tag}>\n{$items_html}</{$tag}>\n<!-- /wp:list -->";
+                    break;
+
+                case 'quote':
+                    $content = wp_kses_post( $block['content'] ?? '' );
+                    $output[] = "<!-- wp:quote -->\n<blockquote class=\"wp-block-quote\"><p{$dir_attr}>{$content}</p></blockquote>\n<!-- /wp:quote -->";
+                    break;
+
+                case 'callout':
+                    $style = sanitize_html_class( $block['style'] ?? 'info' );
+                    $content = wp_kses_post( $block['content'] ?? '' );
+                    $labels = array(
+                        'tldr'    => 'TL;DR',
+                        'tip'     => 'Pro Tip',
+                        'warning' => 'Warning',
+                        'info'    => 'Key Takeaway',
+                        'answer'  => 'Quick Answer',
+                    );
+                    $label = $labels[ $style ] ?? ucfirst( $style );
+                    $output[] = "<!-- wp:group {\"className\":\"acb-callout acb-callout-{$style}\",\"layout\":{\"type\":\"constrained\"}} -->\n" .
+                        "<div class=\"wp-block-group acb-callout acb-callout-{$style}\">\n" .
+                        "<!-- wp:paragraph -->\n<p{$dir_attr}><strong>{$label}:</strong> {$content}</p>\n<!-- /wp:paragraph -->\n" .
+                        "</div>\n<!-- /wp:group -->";
+                    break;
+
+                case 'image_placeholder':
+                    $id = (int) ( $block['id'] ?? 1 );
+                    $caption = esc_html( $block['caption'] ?? '' );
+                    $output[] = "<!-- wp:image {\"className\":\"acb-image-placeholder\"} -->\n" .
+                        "<figure class=\"wp-block-image acb-image-placeholder\">" .
+                        "<img src=\"PLACEHOLDER_IMAGE_{$id}\" alt=\"{$caption}\"/>" .
+                        "<figcaption>{$caption}</figcaption></figure>\n" .
+                        "<!-- /wp:image -->";
+                    break;
+
+                case 'table':
+                    // Handle table blocks if present
+                    $headers = $block['headers'] ?? array();
+                    $rows = $block['rows'] ?? array();
+                    if ( ! empty( $headers ) || ! empty( $rows ) ) {
+                        $table_html = "<figure class=\"wp-block-table\"><table><thead><tr>";
+                        foreach ( $headers as $header ) {
+                            $table_html .= "<th>" . esc_html( $header ) . "</th>";
+                        }
+                        $table_html .= "</tr></thead><tbody>";
+                        foreach ( $rows as $row ) {
+                            $table_html .= "<tr>";
+                            foreach ( $row as $cell ) {
+                                $table_html .= "<td>" . esc_html( $cell ) . "</td>";
+                            }
+                            $table_html .= "</tr>";
+                        }
+                        $table_html .= "</tbody></table></figure>";
+                        $output[] = "<!-- wp:table -->\n{$table_html}\n<!-- /wp:table -->";
+                    }
+                    break;
+            }
+        }
+
+        return implode( "\n\n", $output );
+    }
+
+    /**
+     * Check if language is RTL
+     *
+     * @param string $language Language name
+     * @return bool True if RTL
+     */
+    private function is_rtl_language( string $language ): bool {
+        $rtl_languages = array( 'hebrew', 'arabic', 'persian', 'urdu', 'he_il', 'ar', 'fa', 'ur' );
+        $language_lower = strtolower( $language );
+
+        foreach ( $rtl_languages as $rtl ) {
+            if ( strpos( $language_lower, $rtl ) !== false ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Replace image placeholders in content with actual uploaded images
+     *
+     * @param string            $content Content HTML
+     * @param ACB_Content_State $state   Content state
+     * @return string Updated content
+     */
+    private function replace_image_placeholders_in_content( string $content, ACB_Content_State $state ): string {
+        if ( empty( $state->attachment_ids ) ) {
+            // Remove placeholder image blocks entirely
+            $content = preg_replace(
+                '/<!-- wp:image[^>]*acb-image-placeholder[^>]*-->.*?<!-- \/wp:image -->/s',
+                '',
+                $content
+            );
+            return $content;
+        }
+
+        // Replace each placeholder with actual image
+        foreach ( $state->attachment_ids as $attachment ) {
+            $placeholder = $attachment['placeholder'] ?? '';
+            if ( empty( $placeholder ) ) {
+                continue;
+            }
+
+            $attachment_id = $attachment['id'];
+            $url = $attachment['url'];
+            $alt = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
+            $attribution = $attachment['attribution'] ?? null;
+
+            // Replace the placeholder in src
+            $content = str_replace( $placeholder, $url, $content );
+
+            // Remove the acb-image-placeholder class
+            $content = str_replace( 'acb-image-placeholder', '', $content );
+
+            // Add attribution as caption if this is a stock photo
+            if ( ! empty( $attribution ) ) {
+                $content = $this->add_attribution_to_image( $content, $url, $attribution );
+            }
+        }
+
+        // Remove any remaining placeholder blocks that weren't replaced
+        $content = preg_replace(
+            '/<!-- wp:image[^>]*-->.*?PLACEHOLDER_IMAGE_\d+.*?<!-- \/wp:image -->/s',
+            '',
+            $content
+        );
+
+        return $content;
     }
 
     /**
@@ -933,6 +1127,8 @@ class ACB_WordPress_Publisher_Agent extends ACB_Base_Agent {
                 '_acb_generated'       => true,
                 '_acb_source_post_id'  => $state->source_post_id,
                 '_acb_generation_time' => current_time( 'mysql' ),
+                '_acb_generated_at'    => current_time( 'mysql' ),
+                '_acb_generated_by'    => 'acb',
                 '_acb_token_usage'     => wp_json_encode( $state->token_usage ),
             ),
         );
