@@ -605,3 +605,148 @@ Plugin 'autonomous-content-bot' activated.
 **PASS** — Phase 12 functional QA completed (lint, bootstrap, and Docker WP smoke test). One informational note: `acb_settings` option does not exist on a fresh install until saved.
 
 **Note:** The Docker smoke test was run against the pre-release HEAD that reported version **2.0.0** at the time; the release bump to **2.0.1** was applied afterward for packaging/tagging.
+
+---
+
+## Phase 11.5 Hotfix — Provider/Model Correctness
+
+**Date:** 2026-02-15
+**Scope:** Fixes F1-F5 (model validation, provider failover, wizard error key, model list sync)
+
+### Static Verification
+
+| # | Check | Command | Expected |
+|---|-------|---------|----------|
+| 1 | PHP lint — main plugin | `php -l autonomous-content-bot.php` | No syntax errors |
+| 2 | PHP lint — LLM client | `php -l includes/class-llm-client.php` | No syntax errors |
+| 3 | PHP lint — wizard | `php -l includes/admin/class-acb-onboarding-wizard.php` | No syntax errors |
+| 4 | JS syntax — admin | `node -c assets/js/admin.js` | No errors |
+| 5 | Phantom model sweep | `rg 'gpt-4\.1\|o3\|o4-mini\|gemini-2\.5-flash' assets/js/ includes/admin/` | 0 matches |
+| 6 | Error key fix | `rg "result\['error'\]" includes/admin/class-acb-onboarding-wizard.php` | 0 matches |
+
+### Functional Tests
+
+| # | Test | Steps | Expected Result |
+|---|------|-------|-----------------|
+| F1 | Cross-provider model rejected | Save `power_model=gpt-4o` with `llm_provider=anthropic` | Resets to `claude-sonnet-4-20250514` |
+| F2a | Failover to configured provider | Set `llm_provider=openai`, clear OpenAI key, set Anthropic key | Falls back to Anthropic + warning log |
+| F2b | No provider configured | Clear all API keys, trigger init | `RuntimeException` with settings message |
+| F3 | Wizard shows real error | Test invalid API key in wizard | Shows provider-specific error, not generic |
+| F4 | JS dropdowns match canonical | Switch provider in Settings, inspect dropdowns | All models match `class-*-client.php` |
+| F5 | Wizard dropdowns match canonical | Reach model step in wizard | All models match `class-*-client.php` |
+
+### Verification Evidence (CLI)
+
+- `php -l autonomous-content-bot.php` — PASS
+- `php -l includes/class-llm-client.php` — PASS
+- `php -l includes/admin/class-acb-onboarding-wizard.php` — PASS
+- `node -c assets/js/admin.js` — PASS
+- `rg 'gpt-4\.1|gpt-4\.1-mini|gpt-4\.1-nano|\bo3\b|o4-mini|gemini-2\.5-flash' assets/js/ includes/admin/ autonomous-content-bot.php` — 0 matches
+- `rg "result\['error'\]" includes/admin/class-acb-onboarding-wizard.php` — 0 matches
+
+---
+
+# QA Report — Phase 11.5 Verification
+
+**Plugin:** Autonomous Content Bot v2.0.1
+**Date:** 2026-02-15
+**Scope:** Phase 11.5 Hotfix verification (F1–F6)
+
+## Evidence — Commands + Results
+
+### Syntax Checks
+
+Command:
+```
+php -l autonomous-content-bot.php
+```
+Result:
+```
+No syntax errors detected in autonomous-content-bot.php
+```
+
+Command:
+```
+php -l includes/class-llm-client.php
+```
+Result:
+```
+No syntax errors detected in includes/class-llm-client.php
+```
+
+Command:
+```
+php -l includes/admin/class-acb-onboarding-wizard.php
+```
+Result:
+```
+No syntax errors detected in includes/admin/class-acb-onboarding-wizard.php
+```
+
+Command:
+```
+node -c assets/js/admin.js 2>&1 || echo "JS SYNTAX ERROR"
+```
+Result:
+```
+(no output)
+```
+
+### Phantom Model Sweep
+
+Command:
+```
+rg 'gpt-4\.1|gpt-4\.1-mini|gpt-4\.1-nano|\bo3\b|o4-mini|gemini-2\.5-flash' \
+  assets/js/admin.js \
+  includes/admin/class-acb-onboarding-wizard.php \
+  autonomous-content-bot.php
+```
+Result:
+```
+(no matches)
+```
+
+### Canonical Model Presence (JS)
+
+Command:
+```
+rg 'gpt-4o|gpt-4-turbo|gpt-4[^.]|o1[^-]|o1-mini' assets/js/admin.js
+```
+Result:
+```
+                    'gpt-4o': 'GPT-4o',
+                    'gpt-4-turbo': 'GPT-4 Turbo',
+                    'gpt-4': 'GPT-4',
+                    'o1': 'o1 (Reasoning)',
+                    'o1-mini': 'o1-mini (Reasoning)'
+                    'gpt-4o-mini': 'GPT-4o Mini',
+```
+
+Command:
+```
+rg 'claude-opus-4|claude-sonnet-4|claude-3-opus|claude-3-5-sonnet' assets/js/admin.js
+```
+Result:
+```
+                    'claude-opus-4-20250514': 'Claude Opus 4',
+                    'claude-sonnet-4-20250514': 'Claude Sonnet 4',
+                    'claude-3-opus-20240229': 'Claude 3 Opus',
+                    'claude-3-5-sonnet-20241022': 'Claude 3.5 Sonnet'
+```
+
+Command:
+```
+rg 'gemini-2\.5-pro|gemini-2\.0-pro|gemini-1\.5-pro' assets/js/admin.js
+```
+Result:
+```
+                    'gemini-2.5-pro': 'Gemini 2.5 Pro',
+                    'gemini-2.0-pro': 'Gemini 2.0 Pro',
+                    'gemini-1.5-pro': 'Gemini 1.5 Pro',
+                    'gemini-1.5-pro-latest': 'Gemini 1.5 Pro (Latest)'
+```
+
+## Notes
+
+- `get_available_models()` is used by `render_model_field()` in `autonomous-content-bot.php` to populate Settings dropdowns; it is user-facing. Phantom model sweep passed with zero matches.
+- No failures encountered in Phase 11.5 automated verification commands.

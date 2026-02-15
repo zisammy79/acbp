@@ -3,7 +3,7 @@
  * Plugin Name: Autonomous Content Bot
  * Plugin URI: https://example.com/autonomous-content-bot
  * Description: An AI-powered content generation plugin that analyzes existing content, generates new articles using LLMs, creates images, and publishes drafts automatically. Now with Content Planning, Schema Markup, and Performance-Based Re-optimization.
- * Version: 2.0.1
+ * Version: 2.0.2
  * Author: Autonomous Content Bot Team
  * Author URI: https://example.com
  * License: GPL v2 or later
@@ -1299,9 +1299,24 @@ final class Autonomous_Content_Bot {
             ? $input['image_provider']
             : 'openai';
 
-        // Model selections
-        $sanitized['power_model'] = sanitize_text_field( $input['power_model'] ?? 'gpt-4' );
-        $sanitized['speed_model'] = sanitize_text_field( $input['speed_model'] ?? 'gpt-3.5-turbo' );
+        // Model selections — validate against chosen provider's canonical list.
+        $valid_power = ACB_LLM_Client::get_models_for_provider( $sanitized['llm_provider'], 'power' );
+        $valid_speed = ACB_LLM_Client::get_models_for_provider( $sanitized['llm_provider'], 'speed' );
+
+        $pm_input = sanitize_text_field( $input['power_model'] ?? '' );
+        $sm_input = sanitize_text_field( $input['speed_model'] ?? '' );
+
+        // Resolve provider defaults for fallback.
+        $provider_defaults = array(
+            'openai'    => array( 'power' => 'gpt-4o',                    'speed' => 'gpt-4o-mini' ),
+            'anthropic' => array( 'power' => 'claude-sonnet-4-20250514',  'speed' => 'claude-3-5-haiku-20241022' ),
+            'google'    => array( 'power' => 'gemini-2.5-pro',            'speed' => 'gemini-2.0-flash' ),
+        );
+        $defaults = $provider_defaults[ $sanitized['llm_provider'] ] ?? $provider_defaults['openai'];
+
+        $sanitized['power_model'] = isset( $valid_power[ $pm_input ] ) ? $pm_input : $defaults['power'];
+        $sanitized['speed_model'] = isset( $valid_speed[ $sm_input ] ) ? $sm_input : $defaults['speed'];
+
         $sanitized['image_model'] = sanitize_text_field( $input['image_model'] ?? 'dall-e-3' );
 
         // Cron settings
@@ -2097,37 +2112,40 @@ final class Autonomous_Content_Bot {
         $models = array(
             'openai' => array(
                 'power' => array(
-                    'gpt-4.1'           => 'GPT-4.1',
-                    'gpt-4o'            => 'GPT-4o',
-                    'o3'                => 'o3 (Reasoning)',
-                    'o4-mini'           => 'o4-mini (Reasoning)',
-                    'gpt-4-turbo'       => 'GPT-4 Turbo',
+                    'gpt-4o'      => 'GPT-4o',
+                    'gpt-4-turbo' => 'GPT-4 Turbo',
+                    'gpt-4'       => 'GPT-4',
+                    'o1'          => 'o1 (Reasoning)',
+                    'o1-mini'     => 'o1-mini (Reasoning)',
                 ),
                 'speed' => array(
-                    'gpt-4.1-mini'      => 'GPT-4.1 Mini',
-                    'gpt-4.1-nano'      => 'GPT-4.1 Nano',
-                    'gpt-4o-mini'       => 'GPT-4o Mini',
+                    'gpt-4o-mini'   => 'GPT-4o Mini',
+                    'gpt-3.5-turbo' => 'GPT-3.5 Turbo',
                 ),
             ),
             'anthropic' => array(
                 'power' => array(
                     'claude-opus-4-20250514'     => 'Claude Opus 4',
                     'claude-sonnet-4-20250514'   => 'Claude Sonnet 4',
+                    'claude-3-opus-20240229'     => 'Claude 3 Opus',
                     'claude-3-5-sonnet-20241022' => 'Claude 3.5 Sonnet',
                 ),
                 'speed' => array(
                     'claude-3-5-haiku-20241022' => 'Claude 3.5 Haiku',
+                    'claude-3-haiku-20240307'   => 'Claude 3 Haiku',
                 ),
             ),
             'google' => array(
                 'power' => array(
-                    'gemini-2.5-pro'    => 'Gemini 2.5 Pro',
-                    'gemini-2.5-flash'  => 'Gemini 2.5 Flash',
-                    'gemini-2.0-pro'    => 'Gemini 2.0 Pro',
+                    'gemini-2.5-pro'        => 'Gemini 2.5 Pro',
+                    'gemini-2.0-pro'        => 'Gemini 2.0 Pro',
+                    'gemini-1.5-pro'        => 'Gemini 1.5 Pro',
+                    'gemini-1.5-pro-latest' => 'Gemini 1.5 Pro (Latest)',
                 ),
                 'speed' => array(
-                    'gemini-2.0-flash'       => 'Gemini 2.0 Flash',
-                    'gemini-2.0-flash-lite'  => 'Gemini 2.0 Flash Lite',
+                    'gemini-2.0-flash'      => 'Gemini 2.0 Flash',
+                    'gemini-2.0-flash-lite' => 'Gemini 2.0 Flash Lite',
+                    'gemini-1.5-flash'      => 'Gemini 1.5 Flash',
                 ),
             ),
         );

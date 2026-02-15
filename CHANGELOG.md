@@ -1,5 +1,13 @@
 # Changelog - Autonomous Content Bot
 
+## Version 2.0.2 - 2026-02-15
+
+### Hotfix 11.5
+- Validate model selections against provider lists
+- Provider failover for unconfigured primary
+- Wizard connection error message key fix
+- Sync model lists across settings UI and wizard
+
 ## Version 2.0.0 - 2026-02-03
 
 ### 🎉 Major Release: Complete AEO Evolution (F16-F21)
@@ -413,6 +421,14 @@ Modified Files:
 
 ---
 # Changelog - Autonomous Content Bot
+
+## Version 2.0.2 - 2026-02-15
+
+### Hotfix 11.5
+- Validate model selections against provider lists
+- Provider failover for unconfigured primary
+- Wizard connection error message key fix
+- Sync model lists across settings UI and wizard
 
 ## Version 1.1.0 - 2026-01-28
 

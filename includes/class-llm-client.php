@@ -105,17 +105,29 @@ class ACB_LLM_Client {
     private function initialize_provider() {
         $provider_id = $this->options['llm_provider'] ?? 'openai';
 
-        if ( isset( $this->providers[ $provider_id ] ) ) {
+        // Use selected provider only if it has a valid API key.
+        if ( isset( $this->providers[ $provider_id ] ) && $this->providers[ $provider_id ]->is_configured() ) {
             $this->current_provider = $this->providers[ $provider_id ];
-        } else {
-            // Fallback to first configured provider
-            foreach ( $this->providers as $provider ) {
-                if ( $provider->is_configured() ) {
-                    $this->current_provider = $provider;
-                    break;
-                }
+            return;
+        }
+
+        // Failover: try any provider that has a valid API key.
+        foreach ( $this->providers as $id => $provider ) {
+            if ( $provider->is_configured() ) {
+                $this->current_provider = $provider;
+                acb_log( 'warning', sprintf(
+                    'Primary provider "%s" not configured. Falling back to "%s".',
+                    $provider_id,
+                    $id
+                ) );
+                return;
             }
         }
+
+        // No providers configured — fail explicitly.
+        throw new \RuntimeException(
+            'No LLM provider is configured. Please add an API key in Settings → ACB Settings.'
+        );
     }
 
     /**
