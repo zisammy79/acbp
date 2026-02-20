@@ -214,6 +214,8 @@ class ACB_Content_Planner_Page {
 				</tbody>
 			</table>
 
+			<?php self::render_recommended_topics(); ?>
+
 			<script>
 			jQuery(document).ready(function($) {
 				// Auto-close ThickBox after a successful save (page reloaded with notice)
@@ -350,6 +352,106 @@ class ACB_Content_Planner_Page {
 			acb_log( 'error', 'Planner Generate Now exception: ' . $e->getMessage() );
 			self::show_notice( __( 'Generation failed. Check the plugin logs for details.', 'autonomous-content-bot' ), 'error' );
 		}
+	}
+
+	/**
+	 * Render recommended topics from the gap analyzer.
+	 */
+	private static function render_recommended_topics() {
+		if ( ! class_exists( 'ACB_Content_Gap_Analyzer' ) ) {
+			return;
+		}
+
+		$gap_data   = ACB_Content_Gap_Analyzer::get_suggestions();
+		$suggestions = $gap_data['suggestions'] ?? array();
+
+		if ( empty( $suggestions ) ) {
+			return;
+		}
+
+		$suggestions = array_slice( $suggestions, 0, 6 );
+
+		// Check whether Google Ads data is available.
+		$options       = get_option( 'acb_settings', array() );
+		$has_ads_data  = false;
+		if ( ! empty( $options['enable_keyword_intelligence'] ) && class_exists( 'ACB_Google_Ads_Client' ) ) {
+			$ads_client   = new ACB_Google_Ads_Client( $options );
+			$has_ads_data = $ads_client->is_configured();
+		}
+
+		$target_date = wp_date( 'Y-m-d', strtotime( '+7 days' ) );
+		?>
+		<div style="margin-top: 30px;">
+			<h2><?php esc_html_e( 'Recommended Topics', 'autonomous-content-bot' ); ?></h2>
+			<p style="color: #50575e; margin-bottom: 15px;">
+				<?php esc_html_e( 'Suggested topics based on content gap analysis. Add any to your planner with one click.', 'autonomous-content-bot' ); ?>
+			</p>
+
+			<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 15px;">
+				<?php foreach ( $suggestions as $s ) :
+					$topic     = $s['topic'] ?? '';
+					$rationale = $s['rationale'] ?? '';
+					$priority  = $s['priority'] ?? 'medium';
+					$metrics   = $s['keyword_metrics'] ?? array();
+
+					// Impact estimate.
+					if ( ! empty( $s['keyword_score'] ) ) {
+						$impact = min( 100, round( $s['keyword_score'] / 50 ) );
+					} else {
+						$impact_map = array( 'high' => 80, 'medium' => 50, 'low' => 20 );
+						$impact     = $impact_map[ $priority ] ?? 30;
+					}
+					$impact_color = $impact >= 70 ? '#00a32a' : ( $impact >= 40 ? '#dba617' : '#d63638' );
+
+					// Determine confidence and inputs label.
+					$first_metric = ! empty( $metrics ) ? reset( $metrics ) : null;
+					if ( $first_metric && ! empty( $first_metric['avg_monthly_searches'] ) ) {
+						$volume      = (int) $first_metric['avg_monthly_searches'];
+						$competition = $first_metric['competition_index'] ?? '–';
+						$inputs      = sprintf(
+							__( 'Based on: volume %s, competition %s', 'autonomous-content-bot' ),
+							number_format_i18n( $volume ),
+							esc_html( $competition )
+						);
+						$confidence  = __( 'High confidence', 'autonomous-content-bot' );
+						$conf_color  = '#00a32a';
+					} else {
+						$inputs     = __( 'Based on: content analysis', 'autonomous-content-bot' );
+						$confidence = $has_ads_data
+							? __( 'Estimate', 'autonomous-content-bot' )
+							: __( 'Estimate (no external data)', 'autonomous-content-bot' );
+						$conf_color = '#996800';
+					}
+				?>
+				<div style="background: #fff; border: 1px solid #c3c4c7; padding: 15px; border-radius: 4px;">
+					<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+						<strong style="font-size: 14px;"><?php echo esc_html( $topic ); ?></strong>
+						<span style="color: <?php echo esc_attr( $impact_color ); ?>; font-weight: 600; font-size: 18px; margin-left: 10px; white-space: nowrap;"
+						      title="<?php esc_attr_e( 'Impact Estimate', 'autonomous-content-bot' ); ?>">
+							<?php echo esc_html( $impact ); ?>
+						</span>
+					</div>
+					<p style="color: #50575e; font-size: 13px; margin: 0 0 8px 0;"><?php echo esc_html( $rationale ); ?></p>
+					<div style="font-size: 11px; color: #646970; margin-bottom: 10px;">
+						<?php echo esc_html( $inputs ); ?>
+						&middot;
+						<span style="color: <?php echo esc_attr( $conf_color ); ?>;"><?php echo esc_html( $confidence ); ?></span>
+					</div>
+					<form method="post" style="margin: 0;">
+						<?php wp_nonce_field( 'acb_planner_action', 'acb_planner_nonce' ); ?>
+						<input type="hidden" name="acb_action" value="add_item">
+						<input type="hidden" name="topic" value="<?php echo esc_attr( $topic ); ?>">
+						<input type="hidden" name="target_date" value="<?php echo esc_attr( $target_date ); ?>">
+						<input type="hidden" name="notes" value="<?php echo esc_attr( $rationale ); ?>">
+						<button type="submit" class="button button-small">
+							<?php esc_html_e( 'Add to Planner', 'autonomous-content-bot' ); ?>
+						</button>
+					</form>
+				</div>
+				<?php endforeach; ?>
+			</div>
+		</div>
+		<?php
 	}
 
 	private static function show_notice( $message, $type = 'info' ) {

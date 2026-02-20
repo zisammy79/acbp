@@ -104,13 +104,12 @@ This is the canonical hub for content intelligence. It combines AEO readiness sc
 | Workflow banner "Discover" | Dashboard (`class-acb-content-cockpit.php`) |
 | "Find Keyword Gaps" CTA card | Dashboard |
 | Optimizer subtab "Content Gaps" | Optimizer page |
-| "Edit in Discovery Hub" link | Settings > Targeted LLM Keywords field (links to `?subtab=gaps`) |
 
 ### Page Layout (top to bottom)
 
-1. **AEO Readiness Score card** — letter grade + percentage, with "View Dashboard" button
-2. **Content Suggestions table** — existing gap suggestions with columns: Topic, Keywords, Volume, AEO Questions, Priority badge, **Impact score**
-3. **Scan Existing Content** — AJAX scan of published posts
+1. **AEO Readiness Score card** — letter grade + percentage, with "View Dashboard" button, plus **Top Issues** list showing breakdown components scoring below 50%
+2. **Content Suggestions table** — existing gap suggestions with columns: Topic, Keywords, Volume, AEO Questions, Priority badge, **Impact score**, **AEO Score** (per-page, color-coded)
+3. **Scan Existing Content** — AJAX scan of published posts and pages, with per-page AEO score (0-100)
 4. **Competitor Gap Analysis** — enter competitor URL, AJAX analysis
 5. **Branching CTA** — "Choose Your Next Step" (see below)
 6. **Sidebar: GSC Import** — import/clear Google Search Console queries
@@ -128,6 +127,14 @@ Impact scores appear in two places with slightly different input signals:
 - `keyword_score` (PHP) = `volume * (1 + (100 - competition) / 100)` — factors in competition
 - `keyword_volume` (JS) = raw search volume from scan results — no competition factor
 - Color: green (#00a32a) at >= 70, yellow (#dba617) at >= 40, red (#d63638) below 40
+
+### Scan Details
+
+- Queries both **posts and pages** (`post_type => array('post', 'page')`)
+- Batched: 50 items per query, max 200 total (4 batches)
+- Each scanned item includes a **per-page AEO score** (0-100) computed from 7 components:
+  - Word count (20), Headings H2/H3 (15), Quality score from meta (20), FAQ schema (15), Freshness (10), TL;DR presence (10), Internal links (10)
+- Score column in JS results: green >= 70, yellow >= 40, red < 40
 
 ### Auto-Scan Trigger
 
@@ -174,11 +181,22 @@ Both are static anchor links — no conditional logic.
 | Workflow banner "Plan" | Dashboard |
 | "Planner" nav tab | Top nav |
 
+### Recommended Topics
+
+Below the planner items table, a **Recommended Topics** section shows up to 6 gap suggestions from `ACB_Content_Gap_Analyzer::get_suggestions()`. Each card displays:
+
+- **Topic** (bold) + rationale text
+- **Impact estimate**: uses `keyword_score` when available, else priority-based fallback (high=80, medium=50, low=20)
+- **Inputs shown**: "Based on: volume X, competition Y" when Google Ads data available, or "Based on: content analysis" when not
+- **Confidence label**: "High confidence" when keyword metrics present, "Estimate (no external data)" when absent
+- **"Add to Planner" button**: submits a form POST reusing existing `handle_actions()` case `add_item` with topic as subject, rationale as notes, and target date = today + 7 days
+
 ### User Actions
 
 | Action | Trigger | Handler |
 |--------|---------|---------|
 | Add item | "Add New" → ThickBox modal → AJAX submit | `handle_actions()` case `add_item` |
+| Add recommended topic | "Add to Planner" on recommendation card | `handle_actions()` case `add_item` |
 | Edit item | "Edit" → ThickBox modal → AJAX submit | `handle_actions()` case `update_item` |
 | Delete item | "Delete" → confirm → form submit | `handle_actions()` case `delete_item` |
 | Generate Now | "Generate Now" per row → form submit | `handle_generate_now()` |
@@ -293,9 +311,11 @@ Appears after the approve/reject actions. Contains:
 
 | Action | Trigger | Handler | Pre-conditions |
 |--------|---------|---------|----------------|
-| Generate snippets | `#acb-generate-snippets-btn` | AJAX `acb_preview_promotion_snippets` | Social promotion enabled in settings |
+| Generate snippets | `#acb-generate-snippets-btn` | AJAX `acb_preview_promotion_snippets` | Post exists (social not required) |
 | Copy snippet | Per-platform "Copy" button | JS clipboard API | Snippets generated |
 | Send to social | "Send to Social Media" button (`#acb-manual-promote-btn`) | AJAX `acb_manual_promote` | Post published + social enabled |
+
+**Snippet storage:** After generation, snippets are stored in post meta `_acb_promotion_snippets`.
 
 ### Manual Promote Safety Checks (in order)
 
@@ -314,7 +334,9 @@ Each platform renders a card with:
 - Character count
 - Copy button
 
-After all cards, a "Send to Social Media" button for actual promotion.
+After all cards:
+- **Social enabled** (`acbAdmin.socialEnabled` truthy): "Send to Social Media" button for actual promotion
+- **Social disabled** (Promotion Pack mode): "Promotion Pack" heading + "Copy these snippets for manual posting" instructions — no Send button
 
 ### Social Promotion Widget (Dashboard)
 
@@ -339,9 +361,10 @@ Snippets generated and promotion sent (success message displayed).
 
 | Source | Link Text | Target |
 |--------|-----------|--------|
-| Settings > Targeted LLM Keywords field | "Edit in Discovery Hub" with arrow | `admin.php?page=acb-optimizer&subtab=gaps` |
 | Dashboard > Discover CTA card | "Find Keyword Gaps" | `admin.php?page=acb-optimizer&subtab=gaps` |
 | Social Promotion widget | "Configure Social" / "Set Up Social Sharing" | `admin.php?page=acb-settings` |
+
+**Note:** The Settings > LLM Keywords tab has been removed. Keywords are managed exclusively on the Discovery Hub page. The `acb_settings['targeted_llm_keywords']` option key is shared — Discovery's `handle_save_discovery_keywords()` writes to it.
 
 ---
 

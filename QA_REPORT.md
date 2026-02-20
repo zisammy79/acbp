@@ -684,3 +684,151 @@ Plugin 'autonomous-content-bot' activated.
 **PASS** — Phase 12 functional QA completed (lint, bootstrap, and Docker WP smoke test). One informational note: `acb_settings` option does not exist on a fresh install until saved.
 
 **Note:** The Docker smoke test was run against the pre-release HEAD that reported version **2.0.0** at the time; the release bump to **2.0.1** was applied afterward for packaging/tagging.
+
+---
+
+## Phase v2.1.0-qa-ready — Gap Closure (2026-02-20)
+
+**Scope:** Close remaining gaps in the 5-stage admin journey: Discovery scan improvements, Settings keywords tab removal, Planner topic recommendations, promotion handler fixes, Promotion Pack fallback.
+
+### Pre-QA CLI Verification
+
+#### G1. PHP Lint (all modified files)
+
+```
+php -l includes/aeo/class-content-gap-analyzer.php    → No syntax errors detected
+php -l includes/aeo/class-aeo-admin.php                → No syntax errors detected
+php -l includes/admin/class-content-planner-page.php   → No syntax errors detected
+php -l includes/agents/class-social-promotion-agent.php → No syntax errors detected
+php -l autonomous-content-bot.php                       → No syntax errors detected
+```
+
+**Result: PASS** — All 5 modified files pass `php -l`.
+
+#### G2. Discovery Scan Includes Pages
+
+```
+grep -n "post_type" includes/aeo/class-content-gap-analyzer.php
+# Line 592: 'post_type' => array( 'post', 'page' ),
+```
+
+**Result: PASS** — Scan queries both posts and pages.
+
+#### G3. Per-Page AEO Score Method
+
+```
+grep -n "compute_page_score" includes/aeo/class-content-gap-analyzer.php
+# Line 631: $results[ $i ]['aeo_score'] = self::compute_page_score( $post_map[ $pid ] );
+# Line 702: public static function compute_page_score( WP_Post $post ): int {
+```
+
+**Result: PASS** — Static method exists and is called in scan results.
+
+#### G4. Keywords Tab Removed from Settings
+
+```
+grep -n "llm_keywords" autonomous-content-bot.php
+# Line 330: 'targeted_llm_keywords' => '',    (default value — retained)
+# Line 1326: sanitize_textarea_field(...)       (sanitizer — retained)
+```
+
+**Result: PASS** — Tab, section, field registration, and render methods removed. Only default value and sanitizer remain (needed by Discovery keywords editor).
+
+#### G5. Recommended Topics on Planner
+
+```
+grep -n "get_suggestions\|Recommended Topics" includes/admin/class-content-planner-page.php
+# Line 365: $gap_data = ACB_Content_Gap_Analyzer::get_suggestions();
+# Line 385: <h2>Recommended Topics</h2>
+```
+
+**Result: PASS** — Planner renders recommended topics from gap suggestions.
+
+#### G6. Promotion Handler Fix (correct constructor)
+
+```
+grep -n "ACB_LLM_Client" includes/aeo/class-aeo-admin.php
+# Line 4714: $llm_client = new ACB_LLM_Client( $options );  (snippet preview)
+# Line 4743: $llm_client = new ACB_LLM_Client( $options );  (manual promote)
+# Line 4851: $llm_client = new ACB_LLM_Client( $options );  (existing)
+```
+
+**Result: PASS** — Both `ajax_preview_promotion_snippets()` and `ajax_manual_promote()` use correct 2-arg constructor.
+
+#### G7. Public Wrapper Methods
+
+```
+grep -n "function generate_preview_for_post\|function promote_post" includes/agents/class-social-promotion-agent.php
+# Line 256: public function generate_preview_for_post( WP_Post $post ): array {
+# Line 271: public function promote_post( WP_Post $post ): array {
+```
+
+**Result: PASS** — Public wrappers bridge WP_Post to ACB_Content_State for AJAX callers.
+
+#### G8. Snippet Storage in Post Meta
+
+```
+grep -n "_acb_promotion_snippets" includes/aeo/class-aeo-admin.php
+# Line 4718: update_post_meta( $post_id, '_acb_promotion_snippets', $snippets );
+```
+
+**Result: PASS** — Snippets stored in post meta after generation.
+
+#### G9. socialEnabled Localization
+
+```
+grep -n "socialEnabled" autonomous-content-bot.php
+# Line 1471: 'socialEnabled' => ! empty( $this->options['enable_social_promotion'] ),
+```
+
+**Result: PASS** — Flag exposed to JS via `acbAdmin.socialEnabled`.
+
+#### G10. Promotion Pack Fallback in JS
+
+```
+grep -n "Promotion Pack" assets/js/admin.js
+# Line 470: html += '<strong>Promotion Pack</strong>';
+```
+
+**Result: PASS** — When `acbAdmin.socialEnabled` is falsy, "Promotion Pack" label + copy instructions shown instead of "Send to Social Media" button.
+
+#### G11. No Debug Output
+
+```
+grep -rn "var_dump\|print_r\|error_log.*debug" \
+  includes/aeo/class-content-gap-analyzer.php \
+  includes/admin/class-content-planner-page.php \
+  includes/agents/class-social-promotion-agent.php
+# 0 matches
+```
+
+**Result: PASS** — No debug output in modified files.
+
+### Gap Closure Feature Summary
+
+| # | Feature | File(s) | Status |
+|---|---------|---------|--------|
+| 1 | Scan includes pages + posts | `class-content-gap-analyzer.php` | PASS |
+| 2 | Batched scan (50/page, 200 cap) | `class-content-gap-analyzer.php` | PASS |
+| 3 | Per-page AEO score (7 components, 0-100) | `class-content-gap-analyzer.php` | PASS |
+| 4 | Score column in JS scan results | `admin.js` | PASS |
+| 5 | Top Issues list below AEO Readiness card | `class-aeo-admin.php` | PASS |
+| 6 | Keywords tab removed from Settings | `autonomous-content-bot.php` | PASS |
+| 7 | Recommended Topics on Planner (up to 6) | `class-content-planner-page.php` | PASS |
+| 8 | "Add to Planner" action (reuses existing handler) | `class-content-planner-page.php` | PASS |
+| 9 | Promotion constructor fix (ACB_LLM_Client) | `class-aeo-admin.php` | PASS |
+| 10 | Public wrapper methods on agent | `class-social-promotion-agent.php` | PASS |
+| 11 | Snippet storage in post meta | `class-aeo-admin.php` | PASS |
+| 12 | Promotion Pack fallback (social disabled) | `admin.js` | PASS |
+| 13 | socialEnabled flag localized | `autonomous-content-bot.php` | PASS |
+
+### Manual QA Steps
+
+1. Navigate to Discovery (`?page=acb-optimizer&subtab=gaps`) — verify AEO readiness card + keywords editor + branch CTA
+2. Click "Scan Now" — verify results include pages and show per-page score column
+3. Navigate to Settings — verify LLM Keywords tab is gone entirely
+4. Navigate to Planner (`?page=acb-planner`) — verify "Recommended Topics" section appears
+5. Click "Add to Planner" on a recommendation — verify item added
+6. Navigate to Review page for a post — click "Generate Promotion Snippets" — verify snippets render without fatal error
+7. Verify snippets stored in post meta (`wp post meta get {id} _acb_promotion_snippets`)
+8. With social disabled: verify "Promotion Pack" label appears instead of "Send to Social Media"

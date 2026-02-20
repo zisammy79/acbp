@@ -3,7 +3,7 @@
  * Plugin Name: Autonomous Content Bot
  * Plugin URI: https://example.com/autonomous-content-bot
  * Description: An AI-powered content generation plugin that analyzes existing content, generates new articles using LLMs, creates images, and publishes drafts automatically. Now with Content Planning, Schema Markup, and Performance-Based Re-optimization.
- * Version: 2.0.1
+ * Version: 2.1.0
  * Author: Autonomous Content Bot Team
  * Author URI: https://example.com
  * License: GPL v2 or later
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants
-define( 'ACB_VERSION', '2.0.1' );
+define( 'ACB_VERSION', '2.1.0' );
 define( 'ACB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'ACB_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -668,22 +668,6 @@ final class Autonomous_Content_Bot {
             array( $this, 'render_content_language_field' ),
             'acb_generation_section',
             'acb_generation_section'
-        );
-
-        // Targeted LLM Keywords Section
-        add_settings_section(
-            'acb_llm_keywords_section',
-            __( 'Targeted LLM Keywords', 'autonomous-content-bot' ),
-            array( $this, 'render_llm_keywords_section' ),
-            'acb_llm_keywords_section'
-        );
-
-        add_settings_field(
-            'targeted_llm_keywords',
-            __( 'Targeted LLM Keywords', 'autonomous-content-bot' ),
-            array( $this, 'render_llm_keywords_field' ),
-            'acb_llm_keywords_section',
-            'acb_llm_keywords_section'
         );
 
         // Logging Section
@@ -1484,6 +1468,7 @@ final class Autonomous_Content_Bot {
             'adminUrl' => admin_url(),
             'plannerUrl' => admin_url( 'admin.php?page=acb-planner' ),
             'nonce'    => wp_create_nonce( 'acb_admin_nonce' ),
+            'socialEnabled' => ! empty( $this->options['enable_social_promotion'] ),
             'strings'  => array(
                 'running'  => __( 'Starting generation...', 'autonomous-content-bot' ),
                 'success'  => __( 'Success!', 'autonomous-content-bot' ),
@@ -1535,7 +1520,6 @@ final class Autonomous_Content_Bot {
             'analytics'     => __( 'Analytics & Optimization', 'autonomous-content-bot' ),
             'social'        => __( 'Social Media Promotion', 'autonomous-content-bot' ),
             'logging'       => __( 'Logging', 'autonomous-content-bot' ),
-            'llm_keywords'  => __( 'Targeted LLM Keywords', 'autonomous-content-bot' ),
         );
 
         // Map tabs to settings sections
@@ -1547,7 +1531,6 @@ final class Autonomous_Content_Bot {
             'analytics'     => array( 'acb_analytics_section', 'acb_reopt_section' ),
             'social'        => array( 'acb_social_section' ),
             'logging'       => array( 'acb_logging_section' ),
-            'llm_keywords'  => array( 'acb_llm_keywords_section' ),
         );
 
         ?>
@@ -1792,40 +1775,6 @@ final class Autonomous_Content_Bot {
 
     public function render_logging_section() {
         echo '<p>' . esc_html__( 'Configure logging for debugging and monitoring.', 'autonomous-content-bot' ) . '</p>';
-    }
-
-    public function render_llm_keywords_section() {
-        echo '<p>' . esc_html__( 'Configure keywords and phrases to optimize content for LLM understanding and AI search engines (ChatGPT, Gemini, Claude). These keywords help AI systems accurately summarize and surface your content in AI-powered search results.', 'autonomous-content-bot' ) . '</p>';
-        echo '<p><strong>' . esc_html__( 'Note:', 'autonomous-content-bot' ) . '</strong> ' . esc_html__( 'This optimizes for LLM comprehension and AI summarization, NOT traditional search engines like Google.', 'autonomous-content-bot' ) . '</p>';
-    }
-
-    public function render_llm_keywords_field() {
-        $value = $this->options['targeted_llm_keywords'] ?? '';
-        ?>
-        <textarea name="acb_settings[targeted_llm_keywords]"
-                  id="targeted_llm_keywords"
-                  rows="5"
-                  class="large-text"
-                  placeholder="<?php esc_attr_e( 'it services for businesses in tel aviv, best cloud solutions, managed IT support', 'autonomous-content-bot' ); ?>"><?php echo esc_textarea( $value ); ?></textarea>
-        <p class="description">
-            <?php esc_html_e( 'Enter comma-separated keywords or phrases the AI should optimize for LLM understanding and summarization.', 'autonomous-content-bot' ); ?>
-            <br>
-            <?php esc_html_e( 'Examples: "it services for businesses in tel aviv", "best cloud solutions", "managed IT support for small business"', 'autonomous-content-bot' ); ?>
-            <br><br>
-            <strong><?php esc_html_e( 'How this works:', 'autonomous-content-bot' ); ?></strong>
-            <br>
-            <?php esc_html_e( '1. Keywords are incorporated into content structure for easy LLM extraction', 'autonomous-content-bot' ); ?>
-            <br>
-            <?php esc_html_e( '2. Content is structured with clear definitions and explanations for AI comprehension', 'autonomous-content-bot' ); ?>
-            <br>
-            <?php esc_html_e( '3. Key information is presented in summarizable, direct-answer format', 'autonomous-content-bot' ); ?>
-        </p>
-        <p class="description">
-            <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-optimizer&subtab=gaps' ) ); ?>">
-                <?php esc_html_e( 'Edit in Discovery Hub', 'autonomous-content-bot' ); ?> &rarr;
-            </a>
-        </p>
-        <?php
     }
 
     public function render_analytics_section() {

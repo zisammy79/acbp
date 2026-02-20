@@ -340,6 +340,9 @@
                             impact = impactMap[item.priority] || 30;
                         }
                         var impactColor = impact >= 70 ? '#00a32a' : (impact >= 40 ? '#dba617' : '#d63638');
+                        // Per-page AEO score
+                        var aeoScore = (item.aeo_score !== undefined && item.aeo_score !== null) ? item.aeo_score : '';
+                        var scoreColor = aeoScore !== '' ? (aeoScore >= 70 ? '#00a32a' : (aeoScore >= 40 ? '#dba617' : '#d63638')) : '#50575e';
                         rows += '<tr>' +
                             '<td><strong>' + $('<span>').text(item.post_title).html() + '</strong></td>' +
                             '<td>' + $('<span>').text(keywords).html() + '</td>' +
@@ -347,6 +350,7 @@
                             '<td>' + questions + '</td>' +
                             '<td><span class="' + badgeClass + '">' + item.priority.charAt(0).toUpperCase() + item.priority.slice(1) + '</span></td>' +
                             '<td><span style="color:' + impactColor + ';font-weight:500;" title="Based on search volume, competition, and priority.">' + impact + '</span></td>' +
+                            '<td><span style="color:' + scoreColor + ';font-weight:500;" title="Per-page AEO readiness score.">' + (aeoScore !== '' ? aeoScore : '-') + '</span></td>' +
                             '</tr>';
                     });
                     if (rows) {
@@ -354,7 +358,7 @@
                         if (hasVolume) {
                             header += '<th>Volume</th>';
                         }
-                        header += '<th>AEO Questions</th><th>Priority</th><th>Impact</th></tr></thead>';
+                        header += '<th>AEO Questions</th><th>Priority</th><th>Impact</th><th>Score</th></tr></thead>';
                         $results.html(
                             '<table class="wp-list-table widefat striped">' +
                             header +
@@ -459,7 +463,14 @@
                         html += '<button type="button" class="button button-small acb-copy-snippet" data-snippet="' + $('<span>').text(text || '').html() + '">Copy</button>';
                         html += '</div>';
                     });
-                    html += '<button type="button" class="button button-primary" id="acb-manual-promote-btn">Send to Social Media</button>';
+                    if (acbAdmin.socialEnabled) {
+                        html += '<button type="button" class="button button-primary" id="acb-manual-promote-btn">Send to Social Media</button>';
+                    } else {
+                        html += '<div style="margin-top:12px; padding:10px; background:#f0f6fc; border:1px solid #c3c4c7; border-radius:4px;">';
+                        html += '<strong>Promotion Pack</strong>';
+                        html += '<p style="margin:4px 0 0; color:#50575e;">Copy these snippets for manual posting. Enable social promotion in Settings to send directly.</p>';
+                        html += '</div>';
+                    }
                     $results.html(html);
                 } else {
                     $results.html('<span style="color:#d63638;">' + (response.data && response.data.message ? response.data.message : 'Snippet generation failed.') + '</span>');

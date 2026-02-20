@@ -350,7 +350,7 @@ class ACB_Onboarding_Wizard {
                 <tr>
                     <th><label for="google_api_key">Google AI</label></th>
                     <td>
-                        <input type="password" name="google_api_key" id="google_api_key" class="regular-text" value="<?php echo esc_attr( $settings['google_api_key'] ?? '' ); ?>" placeholder="AIza...">
+                        <input type="password" name="google_api_key" id="google_api_key" class="regular-text" value="<?php echo esc_attr( $settings['google_api_key'] ?? '' ); ?>" placeholder="AIza... (e.g., AIzaSyC-...)">
                         <button type="button" class="button acb-test-api" data-provider="google"><?php esc_html_e( 'Test', 'autonomous-content-bot' ); ?></button>
                         <span class="acb-api-status"></span>
                     </td>

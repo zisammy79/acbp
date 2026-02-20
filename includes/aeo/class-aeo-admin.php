@@ -3579,7 +3579,7 @@ Disallow: /</textarea>
                         <input type="hidden" name="org_details[name]" value="<?php echo esc_attr( $options['organization_details']['name'] ?? '' ); ?>">
                         <label>
                             <input type="checkbox" name="auto_append_faq" value="1" <?php checked( ! empty( $options['auto_append_faq'] ) ); ?>>
-                            <?php esc_html_e( 'Auto-append FAQ to generated posts (uses first available FAQ set)', 'autonomous-content-bot' ); ?>
+                            <?php esc_html_e( 'Auto-append FAQ to generated posts (uses an available FAQ set)', 'autonomous-content-bot' ); ?>
                         </label>
                         <p class="description"><?php esc_html_e( 'When enabled, the article generator will append a FAQ section using an FAQ set.', 'autonomous-content-bot' ); ?></p>
                         <?php submit_button( __( 'Save Setting', 'autonomous-content-bot' ), 'secondary' ); ?>
@@ -4416,6 +4416,28 @@ Disallow: /</textarea>
                         <?php echo esc_html( $readiness['score'] ?? 0 ); ?>%
                     </div>
                 </div>
+                <?php
+                // Top issues: components scoring below 50%.
+                $top_issues = array();
+                if ( ! empty( $readiness['breakdown'] ) ) {
+                    foreach ( $readiness['breakdown'] as $comp ) {
+                        if ( isset( $comp['score'] ) && $comp['score'] < 50 ) {
+                            $top_issues[] = $comp;
+                        }
+                    }
+                }
+                if ( ! empty( $top_issues ) ) : ?>
+                <div style="margin-top: 10px; padding: 10px 15px; background: #fcf0f1; border-left: 4px solid #d63638; border-radius: 2px;">
+                    <strong style="font-size: 12px; text-transform: uppercase; color: #50575e;"><?php esc_html_e( 'Top Issues', 'autonomous-content-bot' ); ?></strong>
+                    <ul style="margin: 6px 0 0 16px; padding: 0;">
+                        <?php foreach ( $top_issues as $issue ) : ?>
+                            <li style="margin-bottom: 2px; font-size: 13px;">
+                                <?php echo esc_html( $issue['label'] ?? '' ); ?> &mdash; <?php echo esc_html( $issue['score'] ?? 0 ); ?>%
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+                <?php endif; ?>
             </div>
 
             <div style="display: flex; gap: 20px; flex-wrap: wrap;">
@@ -4688,13 +4710,13 @@ Disallow: /</textarea>
             wp_send_json_error( array( 'message' => __( 'Post not found.', 'autonomous-content-bot' ) ) );
         }
 
-        $options = get_option( 'acb_settings', array() );
-        if ( empty( $options['enable_social_promotion'] ) ) {
-            wp_send_json_error( array( 'message' => __( 'Social promotion is not enabled. Configure it in Settings.', 'autonomous-content-bot' ) ) );
-        }
+        $options    = get_option( 'acb_settings', array() );
+        $llm_client = new ACB_LLM_Client( $options );
+        $agent      = new ACB_Social_Promotion_Agent( $llm_client, $options );
+        $snippets   = $agent->generate_preview_for_post( $post );
 
-        $agent = new ACB_Social_Promotion_Agent( $options );
-        $snippets = $agent->generate_snippets( $post );
+        update_post_meta( $post_id, '_acb_promotion_snippets', $snippets );
+
         wp_send_json_success( array( 'snippets' => $snippets ) );
     }
 
@@ -4718,9 +4740,9 @@ Disallow: /</textarea>
             wp_send_json_error( array( 'message' => __( 'Social promotion is not enabled. Configure it in Settings.', 'autonomous-content-bot' ) ) );
         }
 
-        $agent = new ACB_Social_Promotion_Agent( $options );
-        $snippets = $agent->generate_snippets( $post );
-        $results = $agent->promote_to_platforms( $post, $snippets );
+        $llm_client = new ACB_LLM_Client( $options );
+        $agent      = new ACB_Social_Promotion_Agent( $llm_client, $options );
+        $results    = $agent->promote_post( $post );
 
         wp_send_json_success( array( 'results' => $results ) );
     }
@@ -5011,7 +5033,7 @@ Disallow: /</textarea>
 
             <?php if ( ! $settings['enable_review_workflow'] ) : ?>
                 <div class="notice notice-warning">
-                    <p><?php esc_html_e( 'Human review workflow is currently disabled. Enable it below to require approval for AI-generated content.', 'autonomous-content-bot' ); ?></p>
+                    <p><?php esc_html_e( 'Human review workflow is currently disabled. Enable it below to require approval for AI-generated content before publishing.', 'autonomous-content-bot' ); ?></p>
                 </div>
             <?php endif; ?>
 

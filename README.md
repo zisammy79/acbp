@@ -1,6 +1,6 @@
-# Autonomous Content Bot (ACB) — WordPress Plugin
+# Autonomous Content Bot (ACB) ï¿½ WordPress Plugin
 
-Autonomous Content Bot (ACB) is a WordPress plugin that automates the content lifecycle using LLMs. It generates **Gutenberg block–based** articles from selected topics, optionally produces images, enriches posts with internal links and table-of-contents, and can publish drafts or scheduled posts through a configurable, **agent-based pipeline**.
+Autonomous Content Bot (ACB) is a WordPress plugin that automates the content lifecycle using LLMs. It generates **Gutenberg blockï¿½based** articles from selected topics, optionally produces images, enriches posts with internal links and table-of-contents, and can publish drafts or scheduled posts through a configurable, **agent-based pipeline**.
 
 ---
 
@@ -24,7 +24,7 @@ Autonomous Content Bot (ACB) is a WordPress plugin that automates the content li
 
 ## Architecture Overview
 
-ACB is structured as a “pipeline orchestrator” plus specialized agents.
+ACB is structured as a ï¿½pipeline orchestratorï¿½ plus specialized agents.
 
 ### Core Design Patterns
 
@@ -52,18 +52,18 @@ Image Prompt ? Image Generation ? Internal Linking ? TOC ? WordPress Publishing 
 
 ## Directory Structure (Quick Map)
 
-- `autonomous-content-bot.php` — plugin entry point, hooks, menus
+- `autonomous-content-bot.php` ï¿½ plugin entry point, hooks, menus
 - `includes/`
-  - `class-orchestrator.php` — pipeline coordinator
-  - `class-content-state.php` — pipeline state container
-  - `class-llm-client.php` — provider factory + retries/backoff
-  - `class-base-agent.php` — base agent contract
-  - `agents/` — pipeline agents (article generation, image generation, publisher, etc.)
-  - `llm-providers/` — provider adapters (OpenAI/Anthropic/Google)
-  - `aeo/` — AEO modules (schema, llms.txt, quality gate, review workflow, etc.)
-  - `admin/` — admin UI components (cockpit, wizard, planner)
+  - `class-orchestrator.php` ï¿½ pipeline coordinator
+  - `class-content-state.php` ï¿½ pipeline state container
+  - `class-llm-client.php` ï¿½ provider factory + retries/backoff
+  - `class-base-agent.php` ï¿½ base agent contract
+  - `agents/` ï¿½ pipeline agents (article generation, image generation, publisher, etc.)
+  - `llm-providers/` ï¿½ provider adapters (OpenAI/Anthropic/Google)
+  - `aeo/` ï¿½ AEO modules (schema, llms.txt, quality gate, review workflow, etc.)
+  - `admin/` ï¿½ admin UI components (cockpit, wizard, planner)
 - `assets/`
-  - `css/`, `js/` — admin and frontend assets
+  - `css/`, `js/` ï¿½ admin and frontend assets
 
 ---
 
@@ -81,13 +81,13 @@ Image Prompt ? Image Generation ? Internal Linking ? TOC ? WordPress Publishing 
 
 ## Installation
 
-### Option A — Install as a plugin folder
+### Option A ï¿½ Install as a plugin folder
 1. Copy this repository into `wp-content/plugins/autonomous-content-bot/`
 2. Ensure the plugin folder is readable by the web server
 3. In WordPress Admin ? **Plugins**, activate **Autonomous Content Bot**
 
-### Option B — Install from a ZIP release
-1. Build a ZIP (see “Development Commands” below)
+### Option B ï¿½ Install from a ZIP release
+1. Build a ZIP (see ï¿½Development Commandsï¿½ below)
 2. WordPress Admin ? **Plugins** ? **Add New** ? **Upload Plugin**
 3. Upload and activate
 
@@ -100,7 +100,7 @@ In WordPress Admin, open ACB settings (menu name may vary depending on your admi
 Typical configuration:
 - Select LLM provider (OpenAI / Anthropic / Google)
 - Add API keys
-- Choose “power” vs “speed” model tier (where supported)
+- Choose ï¿½powerï¿½ vs ï¿½speedï¿½ model tier (where supported)
 - Enable/disable optional pipeline phases (AEO modules, analytics, review workflow, etc.)
 
 ### Settings Storage
@@ -120,6 +120,20 @@ Typical configuration:
    - Gutenberg blocks render correctly
    - Images attached and featured image set (if enabled)
 5. Review and publish according to your editorial workflow.
+
+---
+
+## Admin Journey (v2.1.0)
+
+The plugin guides administrators through a 5-stage content lifecycle:
+
+1. **Discover** â€” Scan existing posts and pages for content gaps, view per-page AEO scores, manage targeted keywords, and branch into optimization or generation.
+2. **Plan** â€” Review recommended topics (with impact estimates) on the Content Planner, add items, and schedule generation.
+3. **Generate** â€” Run the agent pipeline via Quick Generate, Planner "Generate Now", or Manual Run.
+4. **Review** â€” Inspect quality gate results, view improvement suggestions, and approve/reject/request revision with explicit confirmation.
+5. **Promote** â€” Generate platform-specific social snippets. When social integrations are configured, send directly. Otherwise, use the **Promotion Pack** (copy-and-paste snippets for manual posting).
+
+An 8-step onboarding wizard runs on first activation to configure API keys, models, brand identity, and publishing preferences.
 
 ---
 
