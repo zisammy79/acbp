@@ -680,7 +680,7 @@ final class Autonomous_Content_Bot {
 
         add_settings_field(
             'targeted_llm_keywords',
-            __( 'LLM Priority Keywords', 'autonomous-content-bot' ),
+            __( 'Targeted LLM Keywords', 'autonomous-content-bot' ),
             array( $this, 'render_llm_keywords_field' ),
             'acb_llm_keywords_section',
             'acb_llm_keywords_section'
@@ -771,7 +771,7 @@ final class Autonomous_Content_Bot {
 
         add_settings_field(
             'gsc_site_url',
-            __( 'Search Console Site URL', 'autonomous-content-bot' ),
+            __( 'Google Search Console Site URL', 'autonomous-content-bot' ),
             array( $this, 'render_text_field' ),
             'acb_analytics_section',
             'acb_analytics_section',
@@ -1819,6 +1819,11 @@ final class Autonomous_Content_Bot {
             <?php esc_html_e( '2. Content is structured with clear definitions and explanations for AI comprehension', 'autonomous-content-bot' ); ?>
             <br>
             <?php esc_html_e( '3. Key information is presented in summarizable, direct-answer format', 'autonomous-content-bot' ); ?>
+        </p>
+        <p class="description">
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-optimizer&subtab=gaps' ) ); ?>">
+                <?php esc_html_e( 'Edit in Discovery Hub', 'autonomous-content-bot' ); ?> &rarr;
+            </a>
         </p>
         <?php
     }

@@ -1,685 +1,585 @@
-# PLAN.md — Phase 12: Integration Expansion Cycle
+# PLAN.md — v2.1.0 User Journey Implementation
 
-**Mission:** Add 4 improvements — (A) UI button consistency, (B) Google Ads keyword intelligence, (C) GA4 before/after performance dashboard, (D) Facebook + Instagram social posting via Meta Graph API.
-
-**Approach:** Correctness > speed. Security first for all OAuth/token handling. Minimal diffs where feasible; new integrations get new files.
-
----
-
-## Architecture Overview
-
-```
-Phase A: UI Consistency        → CSS + markup only (no new files)
-Phase B: Google Ads Keywords   → new class-google-ads-client.php + settings + UI wiring
-Phase C: GA4 Performance       → new optimizer subtab + dashboard widget (reuses existing analytics agent)
-Phase D: Meta Social           → new class-facebook-provider.php + class-instagram-provider.php + settings
-```
+**Branch:** `release/v2.1.0-readme`
+**Date:** 2026-02-20
+**Inputs:** `UI_ACTION_MAP.md`, `COPY_STRING_REPORT.md`, `WIZARD_FEASIBILITY.md`, `GAP_REPORT.md`
+**Estimated new lines:** ~555
+**Files touched:** 4 (no new files, no deletions)
 
 ---
 
-## Phase A — UI Button Consistency Pass
+## Guiding Principles
 
-**Goal:** Normalize button classes, sizes, spacing, and text conventions across all journey CTAs.
-
-**Principle:** Copy + class changes only. No layout refactors.
-
-### A.1 — Define standard CSS utility classes
-
-**File:** `assets/css/admin.css`
-
-Add:
-```css
-/* Button utilities */
-.acb-btn-full-width     { width: 100%; }
-.acb-btn-success        { background: #00a32a; border-color: #00a32a; color: #fff; }
-.acb-btn-success:hover  { background: #008a20; border-color: #008a20; color: #fff; }
-.acb-btn-danger         { color: #d63638; }
-.acb-btn-danger:hover   { color: #a02020; }
-.acb-btn-group          { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-.acb-btn-group--stack   { flex-direction: column; }
-.acb-card .acb-card-cta { margin-top: auto; }  /* push CTAs to bottom of flex cards */
-```
-
-**Est:** ~20 lines CSS
-
-### A.2 — Replace inline style overrides with utility classes
-
-**File:** `includes/aeo/class-aeo-admin.php`
-
-| Location | Before | After |
-|----------|--------|-------|
-| Review Approve button (~line 4918) | `style="width: 100%; background: #00a32a; ..."` | `class="button button-large acb-btn-full-width acb-btn-success"` |
-| Review Request Revision (~line 4932) | `style="width: 100%; margin-top: 10px;"` | `class="button button-large acb-btn-full-width"` |
-| Review Reject (~line 4951) | `style="width: 100%; color: #d63638;"` | `class="button button-large acb-btn-full-width acb-btn-danger"` |
-| Quick Approve (~line 4805) | `style="color: #00a32a;"` | `class="button button-small acb-btn-success"` (text-color variant) |
-| Various dashboard card buttons | `style="margin-top: 15px;"` / `10px` / `15px 0 0 0` | Wrap in `<div class="acb-btn-group">` or use consistent `style="margin-top: 12px;"` |
-
-**Est:** ~15 targeted line edits in aeo-admin, ~5 in cockpit
-
-### A.3 — Standardize CTA text conventions
-
-**Rules:**
-- Navigation CTAs: Title Case + arrow → (e.g., "Plan These Topics →")
-- Action buttons: Title Case, no arrow (e.g., "Generate Now", "Save Settings")
-- Destructive: same casing, use `.acb-btn-danger` class
-
-**File:** `includes/admin/class-acb-content-cockpit.php`
-
-| Line | Before | After |
-|------|--------|-------|
-| ~207 | "Add schema markup →" | "Add Schema Markup →" (match line 188) |
-| ~460 | `button button-primary button-small` | `button button-small` (don't combine primary+small) |
-
-**Est:** ~5 text/class corrections
-
-### A.4 — Verification
-
-```bash
-# V-A1: No inline width/color overrides on review buttons
-grep -n 'style="width: 100%' includes/aeo/class-aeo-admin.php  # expect 0 matches
-# V-A2: Utility classes exist
-grep -n 'acb-btn-full-width' assets/css/admin.css  # expect 1+ matches
-# V-A3: Consistent casing
-grep -n 'Add schema markup' includes/admin/class-acb-content-cockpit.php  # expect 0 (lowercase gone)
-# V-A4: PHP lint
-php -l assets/css/admin.css  # N/A (CSS)
-php -l includes/aeo/class-aeo-admin.php
-php -l includes/admin/class-acb-content-cockpit.php
-```
+1. **Smallest diff** — additive inserts only; no refactors, no deletions.
+2. **Existing option keys only** — `acb_settings`, `acb_aeo_settings`. No new DB tables/options.
+3. **Existing security patterns** — `check_admin_referer()` + `current_user_can('manage_options')` for `admin_post` handlers; `check_ajax_referer()` + `current_user_can('manage_options')` for `wp_ajax` handlers (matching `UI_ACTION_MAP.md` conventions).
+4. **Existing render patterns** — inline-style HTML with `esc_html_e()` / `esc_attr()` / `esc_url()`. No new CSS classes beyond those already in `admin.css`.
+5. **Soft gate** — wizard redirects only when no API key AND `acb_onboarding_completed` is false (existing pattern at `class-acb-onboarding-wizard.php:38-68`).
+6. **i18n-safe** — all new user-facing strings wrapped in `__()` / `esc_html_e()` with `'autonomous-content-bot'` text domain.
+7. **No new files** — all changes inside 4 existing files.
 
 ---
 
-## Phase B — Google Ads Keyword Intelligence
+## 1. Setup Wizard Expansion
 
-**Goal:** Connect to Google Ads API (Keyword Planner) to fetch search volume, competition, and trend data for keywords. Use this to rank "ideal words" in the planner and optimizer.
+**File:** `includes/admin/class-acb-onboarding-wizard.php` (660 lines)
 
-### B.1 — New class: `includes/class-google-ads-client.php`
+### 1.1 Fix redirect gate
 
-**Responsibilities:**
-- Authenticate via OAuth 2.0 refresh-token flow (client_id, client_secret, refresh_token)
-- Send `developer-token` header on every request
-- Support optional `login-customer-id` header for MCC (manager account) setups
-- Call `KeywordPlanIdeaService.GenerateKeywordIdeas` endpoint
-- Return structured keyword data: search volume, competition (LOW/MEDIUM/HIGH), trend (monthly searches array), CPC
+**Location:** Line 55, `$plugin_pages` array.
 
-**API:** `https://googleads.googleapis.com/v23/customers/{customer_id}:generateKeywordIdeas`
-
-**Auth:** OAuth 2.0 refresh-token flow + developer token header:
-```
-Authorization: Bearer {access_token}       ← exchanged from refresh_token via https://oauth2.googleapis.com/token
-developer-token: {developer_token}
-login-customer-id: {login_customer_id}     ← optional, for MCC accounts
-```
-
-**Token exchange:** `POST https://oauth2.googleapis.com/token` with `grant_type=refresh_token`, `client_id`, `client_secret`, `refresh_token`. Cache access token in transient (`acb_gads_access_token`, expires 5 min before actual expiry).
-
-**Security (MANDATORY):**
-- Never log tokens (`developer_token`, `refresh_token`, `client_secret`, `access_token`) via `$this->info()`, `$this->debug()`, `error_log()`, or any logging call
-- Never include tokens in LLM prompts or state objects
-- All token fields sanitized with `sanitize_text_field()` on save
-- All rendered values escaped with `esc_attr()` / `esc_html()`
-
-**Methods:**
+**Current:**
 ```php
-class ACB_Google_Ads_Client {
-    private const API_VERSION = 'v23';
+$plugin_pages = array( 'autonomous-content-bot', 'acb-cockpit', 'acb_planner', 'acb-logs' );
+```
 
-    public function __construct( array $options );
-    public function is_configured(): bool;
-    public function get_keyword_ideas( array $keywords, string $language_code = 'en', string $geo_target = '2840' ): array;
-    public function get_keyword_metrics( array $keywords ): array;
-    public function test_connection(): array;
-    private function get_access_token(): string;  // refresh-token exchange + transient cache
-    private function make_request( string $endpoint, array $data ): array;
+**After:**
+```php
+$plugin_pages = array( 'autonomous-content-bot', 'acb-cockpit', 'acb_planner', 'acb-planner', 'acb-optimizer', 'acb-settings', 'acb-logs' );
+```
+
+**Why:** Gate misses `acb-planner` (hyphen variant), `acb-optimizer`, and `acb-settings` — users can bypass wizard via those URLs. Confirmed from `UI_ACTION_MAP.md`: all five submenu pages (`acb-cockpit`, `acb-optimizer`, `acb-planner`, `acb-settings`, `acb-logs`) must be gated.
+
+### 1.2 Expand from 4 steps to 8 steps
+
+**Reuse strategy** (per `WIZARD_FEASIBILITY.md`): extend existing `ACB_Onboarding_Wizard` rather than creating new pages. Pull field definitions from existing settings render methods.
+
+**New step mapping:**
+
+| Step | Method | Content | Data Source | Saves To |
+|------|--------|---------|-------------|----------|
+| 1 | `render_step_welcome()` | Unchanged welcome text | — | — |
+| 2 | `render_step_prerequisites()` | PHP/WP/memory/extensions/permalinks | `phpversion()`, `get_bloginfo()`, `ini_get()`, `extension_loaded()`, `get_option('permalink_structure')` | Read-only |
+| 3 | `render_step_api_keys($settings)` | Renumbered from old step 2 | `acb_settings` | `acb_settings` |
+| 4 | `render_step_google_integrations($settings)` | GA4 property ID, GSC site URL | `acb_settings` field names from `autonomous-content-bot.php:942` | `acb_settings` |
+| 5 | `render_step_brand_keywords($settings)` | Org name, description, industry + LLM keywords | `acb_aeo_settings[organization_details]` + `acb_settings[targeted_llm_keywords]` (field at `autonomous-content-bot.php:1805`) | `acb_aeo_settings` + `acb_settings` |
+| 6 | `render_step_models($settings)` | Renumbered from old step 3 | `acb_settings` | `acb_settings` |
+| 7 | `render_step_publishing_social($settings)` | post_type, dry_run, social promotion toggle | `acb_settings` defaults at `autonomous-content-bot.php:233-331` | `acb_settings` |
+| 8 | `render_step_first_draft($settings)` | Renumbered from old step 4 | — | — |
+
+**New render methods (~195 lines total):**
+
+- **`render_step_prerequisites()`** (~60 lines): Read-only environment checks. Green check / red X for each. "Continue" always enabled — purely informational.
+  - PHP version: `version_compare(PHP_VERSION, '7.4', '>=')`
+  - WordPress version: `version_compare(get_bloginfo('version'), '5.8', '>=')`
+  - Memory: `ini_get('memory_limit')` ≥ 256M
+  - Extensions: `extension_loaded()` for openssl, curl, json, mbstring
+  - Permalinks: `get_option('permalink_structure')` non-empty
+
+- **`render_step_google_integrations($settings)`** (~50 lines): Optional step.
+  - `enable_analytics` checkbox
+  - `ga_property_id` text input (label: "Google Analytics 4 Property ID")
+  - `gsc_site_url` text input (label: "Google Search Console Site URL" — per `COPY_STRING_REPORT.md` fix)
+  - "Skip this step" link → step 5
+
+- **`render_step_brand_keywords($settings)`** (~45 lines): Combined org + keywords.
+  - Organization name, description, industry from `acb_aeo_settings[organization_details]`
+  - Targeted LLM Keywords textarea from `acb_settings[targeted_llm_keywords]` — reuses same placeholder and description as `render_llm_keywords_field()` at `autonomous-content-bot.php:1805-1809`
+
+- **`render_step_publishing_social($settings)`** (~40 lines): Publishing defaults.
+  - `post_type` select: post, page
+  - `dry_run` checkbox with explanation
+  - `enable_social_promotion` master toggle
+  - Per-platform enables: `enable_twitter_promotion`, `enable_linkedin_promotion` (API keys deferred to Settings page)
+
+**Modify `ajax_save_step()`** (line 524): Add cases in switch for steps 4, 5, 7.
+- Step 2 (prerequisites): No save needed — skip straight to `next_url`.
+- Step 4 (Google): Save `enable_analytics`, `ga_property_id`, `gsc_site_url` to `acb_settings`.
+- Step 5 (Brand/Keywords): Save org fields to `acb_aeo_settings[organization_details]`, keywords to `acb_settings[targeted_llm_keywords]`.
+- Step 7 (Publishing): Save `post_type`, `dry_run`, `enable_social_promotion`, per-platform toggles to `acb_settings`.
+
+**Modify `render_wizard()` (line 107):**
+- Update step count: `$i <= 8` in progress indicator loop.
+- Update labels array: `array(1 => 'Welcome', 2 => 'Prerequisites', 3 => 'API Keys', 4 => 'Google', 5 => 'Brand', 6 => 'Models', 7 => 'Publishing', 8 => 'First Draft')`.
+- Update switch/case to route steps 1-8 to correct methods.
+
+**Modify all Back/Continue links:** Renumber all `step=N` references for 8-step flow.
+
+### 1.3 Wizard completion → Discovery redirect
+
+**Location:** `ajax_complete()` (line 652) and JS completion handler (line 231-238).
+
+**PHP change:**
+```php
+update_option( self::OPTION_COMPLETED, true );
+wp_send_json_success( array(
+    'redirect' => admin_url( 'admin.php?page=acb-optimizer&subtab=gaps&first_scan=1' ),
+) );
+```
+
+**JS change** (line 236):
+```javascript
+// Before: window.location.href = '...acb-cockpit...';
+// After:
+window.location.href = response.data.redirect || '<?php echo esc_url( admin_url( "admin.php?page=acb-cockpit" ) ); ?>';
+```
+
+---
+
+## 2. Discovery Hub Consolidation
+
+**File:** `includes/aeo/class-aeo-admin.php` (6009 lines)
+
+### 2.1 Register new handler in constructor
+
+**Location:** Constructor, after line 53 (`admin_post_acb_remove_from_refresh_queue`).
+
+```php
+add_action( 'admin_post_acb_save_discovery_keywords', array( $this, 'handle_save_discovery_keywords' ) );
+```
+
+### 2.2 AEO Readiness Score card
+
+**Location:** `render_content_gaps_page()` — insert after line 4391 (after status notices block, before the flex container).
+
+**Logic:** Call existing methods:
+```php
+$stats = $this->gather_dashboard_stats();
+$diagnostics = $this->run_crawlability_diagnostics();
+$readiness = $this->calculate_aeo_readiness_score( $stats, $diagnostics );
+```
+
+**Render:** Compact card with grade letter (A-F), score %, color coding, and link to Optimizer Overview (`?subtab=dashboard`). Uses existing `$readiness['grade']`, `$readiness['grade_color']`, `$readiness['score']`. (~30 lines)
+
+### 2.3 Keywords saved status notice
+
+**Location:** `render_content_gaps_page()` — in status notice block, after line 4388 (`'cleared' === $_GET['status']`).
+
+```php
+<?php elseif ( 'keywords_saved' === $_GET['status'] ) : ?>
+    <div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Keywords saved.', 'autonomous-content-bot' ); ?></p></div>
+```
+
+### 2.4 Targeted LLM Keywords editor
+
+**Location:** `render_content_gaps_page()` — insert after line 4525 (after the "How to Export from GSC" card, still within the sidebar column).
+
+**Render:** New card with:
+- Heading: "Targeted LLM Keywords"
+- Textarea with `acb_settings[targeted_llm_keywords]` current value (loaded via `get_option('acb_settings')`)
+- Form posting to `admin-post.php` with `action=acb_save_discovery_keywords`
+- Nonce: `wp_nonce_field('acb_save_discovery_keywords_nonce')`
+- Save button
+
+(~50 lines)
+
+### 2.5 Deterministic branch choice CTA
+
+**Location:** `render_content_gaps_page()` — insert after line 4552 (after Competitor Gap Analysis `</div>`, before `<script>`).
+
+**Render:** Two-button CTA section:
+- "Optimize Existing Content" → `$this->optimizer_url('quality')` (existing Quality Gate page)
+- "Generate New Content" → `admin_url('admin.php?page=acb-planner')` (existing Planner page)
+
+(~15 lines)
+
+### 2.6 Keywords save handler
+
+**Location:** New method after existing handler methods.
+
+```php
+public function handle_save_discovery_keywords() {
+    if ( ! current_user_can( 'manage_options' ) ) {
+        wp_die( esc_html__( 'Unauthorized', 'autonomous-content-bot' ) );
+    }
+    check_admin_referer( 'acb_save_discovery_keywords_nonce' );
+
+    $settings = get_option( 'acb_settings', array() );
+    $settings['targeted_llm_keywords'] = sanitize_textarea_field( $_POST['targeted_llm_keywords'] ?? '' );
+    update_option( 'acb_settings', $settings );
+
+    wp_redirect( $this->optimizer_url( 'gaps', array( 'status' => 'keywords_saved' ) ) );
+    exit;
 }
 ```
 
-> **Future adapter note:** Google Trends now has an official "Google Trends API (Alpha)" program. If access is granted, a `ACB_Trends_Client` adapter could supplement Keyword Planner data with real-time trending signals. Keep Keyword Planner as the primary source; Trends Alpha is optional/future.
+(~20 lines)
 
-**Return format for `get_keyword_ideas()`:**
-```php
-[
-    [
-        'keyword'           => 'content marketing strategy',
-        'avg_monthly_searches' => 12100,
-        'competition'       => 'MEDIUM',
-        'competition_index' => 54,
-        'low_top_of_page_bid'  => 2.50,
-        'high_top_of_page_bid' => 8.75,
-        'monthly_search_volumes' => [ /* last 12 months */ ],
-        'trend_direction'   => 'rising',  // computed: rising/stable/declining
-    ],
-    // ...
-]
-```
-
-**Est:** ~250 lines new file
-
-### B.2 — Settings fields for Google Ads
+### 2.7 Settings page link-back
 
 **File:** `autonomous-content-bot.php`
 
-Add to settings defaults:
+**Location:** `render_llm_keywords_field()` (line 1822, after the last `</p>` of the description).
+
+**Add:**
 ```php
-'google_ads_developer_token'   => '',
-'google_ads_customer_id'       => '',
-'google_ads_login_customer_id' => '',  // optional — MCC manager account ID
-'google_ads_client_id'         => '',
-'google_ads_client_secret'     => '',
-'google_ads_refresh_token'     => '',
-'enable_keyword_intelligence'  => false,
+<p class="description">
+    <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-optimizer&subtab=gaps' ) ); ?>">
+        <?php esc_html_e( 'Edit in Discovery Hub', 'autonomous-content-bot' ); ?> &rarr;
+    </a>
+</p>
 ```
 
-Add to sanitizer:
+**Keywords relocation strategy:**
+- **Discovery Hub** (`?subtab=gaps`) becomes the canonical editing location for `acb_settings[targeted_llm_keywords]`.
+- **Settings page** retains the existing field (no removal) but adds a link to Discovery Hub below it.
+- Both locations save to the same option key — last-write-wins is acceptable for a single-user admin flow.
+
+(~5 lines)
+
+---
+
+## 3. Estimated Impact Score
+
+### 3.1 Impact column in suggestions table (PHP)
+
+**File:** `includes/aeo/class-aeo-admin.php`
+
+**Location:** `render_content_gaps_page()` — in the suggestions `<table>`:
+- After Priority `<th>` at line 4423: add `<th>Impact</th>`
+- After Priority `<td>` at line 4437: add impact score `<td>`
+
+**Formula (deterministic, grounded in existing signals):**
+
 ```php
-$sanitized['google_ads_developer_token']   = sanitize_text_field( $input['google_ads_developer_token'] ?? '' );
-$sanitized['google_ads_customer_id']       = sanitize_text_field( $input['google_ads_customer_id'] ?? '' );
-$sanitized['google_ads_login_customer_id'] = sanitize_text_field( $input['google_ads_login_customer_id'] ?? '' );
-$sanitized['google_ads_client_id']         = sanitize_text_field( $input['google_ads_client_id'] ?? '' );
-$sanitized['google_ads_client_secret']     = sanitize_text_field( $input['google_ads_client_secret'] ?? '' );
-$sanitized['google_ads_refresh_token']     = sanitize_text_field( $input['google_ads_refresh_token'] ?? '' );
-$sanitized['enable_keyword_intelligence']  = ! empty( $input['enable_keyword_intelligence'] );
-```
-
-Add to settings page render (in the existing Analytics/API section). Render `client_secret`, `refresh_token`, and `developer_token` as `type="password"` fields.
-
-**Est:** ~50 lines (defaults + sanitizer + settings render)
-
-### B.3 — Wire into Content Gap Analyzer
-
-**File:** `includes/aeo/class-content-gap-analyzer.php`
-
-After gap analysis produces keyword suggestions, optionally enrich with Google Ads data:
-
-```php
-if ( $this->google_ads_client && $this->google_ads_client->is_configured() ) {
-    $keywords_to_score = array_column( $suggestions, 'keyword' );
-    $metrics = $this->google_ads_client->get_keyword_metrics( $keywords_to_score );
-    // Merge metrics into suggestions, sort by score
-    $suggestions = $this->rank_keywords_by_metrics( $suggestions, $metrics );
+// keyword_score comes from ACB_Content_Gap_Analyzer::rank_keywords_by_metrics()
+// Formula: volume * (1 + (100 - competition) / 100)  [class-content-gap-analyzer.php:138]
+if ( ! empty( $s['keyword_score'] ) ) {
+    // Normalize to 0-100 scale (divide by 50, cap at 100)
+    $impact = min( 100, round( $s['keyword_score'] / 50 ) );
+} else {
+    // Fallback: map priority to numeric score
+    $priority_map = array( 'high' => 80, 'medium' => 50, 'low' => 20 );
+    $impact = $priority_map[ $s['priority'] ] ?? 30;
 }
 ```
 
-**Est:** ~40 lines
+**Rendering:** Color-coded badge: green (≥70), yellow (≥40), red (<40). Tooltip: "Based on search volume, competition, and content priority."
 
-### B.4 — Wire into Planner UI
+(~16 lines)
 
-**File:** `includes/admin/class-content-planner-page.php`
-
-When displaying planned items, show keyword intelligence data if available:
-- Add a "Trend" column to the planner table showing ↑/→/↓ + monthly volume
-- Color-code: green (rising), gray (stable), red (declining)
-
-**Est:** ~25 lines (conditional column)
-
-### B.5 — Wire into Scan Results (JS)
+### 3.2 Impact column in scan results (JS)
 
 **File:** `assets/js/admin.js`
 
-In the scan results table, add a "Volume" column if keyword metrics are returned:
+**Location:** Scan results table builder (~line 329-351).
 
-**Est:** ~15 lines JS
+**Change:**
+- Add `<th>Impact</th>` to header after Priority column (line 347).
+- Add impact cell computation in row builder (line 334-339):
 
-### B.6 — AJAX endpoint for on-demand keyword lookup
-
-**File:** `autonomous-content-bot.php` (or cockpit)
-
-```php
-add_action( 'wp_ajax_acb_keyword_metrics', array( $this, 'ajax_keyword_metrics' ) );
+```javascript
+var impact = 0;
+if (item.keyword_volume !== undefined && item.keyword_volume !== null && item.keyword_volume > 0) {
+    impact = Math.min(100, Math.round(item.keyword_volume / 50));
+} else {
+    var impactMap = { 'high': 80, 'medium': 50, 'low': 20 };
+    impact = impactMap[item.priority] || 30;
+}
+var impactColor = impact >= 70 ? '#00a32a' : (impact >= 40 ? '#dba617' : '#d63638');
+rows += '<td><span style="color:' + impactColor + ';font-weight:500;">' + impact + '</span></td>';
 ```
 
-Handler: accepts `keywords[]` POST param, returns metrics JSON.
-Security: `check_ajax_referer('acb_admin_nonce')` + `current_user_can('manage_options')`.
-
-**Est:** ~30 lines
-
-### B.7 — Verification
-
-```bash
-# V-B1: New class exists and parses
-php -l includes/class-google-ads-client.php
-# V-B2: Settings registered (7 keys: developer_token, customer_id, login_customer_id, client_id, client_secret, refresh_token, enable)
-grep -n 'google_ads_developer_token' autonomous-content-bot.php  # 3+ matches (default, sanitize, render)
-grep -n 'google_ads_refresh_token' autonomous-content-bot.php    # 3+ matches
-# V-B3: AJAX endpoint registered
-grep -n 'acb_keyword_metrics' autonomous-content-bot.php  # 1 match
-# V-B4: Gap analyzer integration
-grep -n 'google_ads_client' includes/aeo/class-content-gap-analyzer.php  # 1+ matches
-# V-B5: Planner integration
-grep -n 'trend_direction\|monthly_searches' includes/admin/class-content-planner-page.php  # 1+ matches
-```
+(~9 lines)
 
 ---
 
-## Phase C — GA4 Performance Dashboard
-
-**Goal:** Show before/after content performance for ACB-generated and ACB-optimized posts. New optimizer subtab + summary widget on main dashboard.
-
-### C.1 — Post meta tracking: `_acb_optimized_at`
+## 4. Review Loop Enhancements
 
 **File:** `includes/aeo/class-aeo-admin.php`
 
-When AEO optimization actions are taken (FAQ added, schema updated, TL;DR generated), stamp the post:
-```php
-update_post_meta( $post_id, '_acb_optimized_at', current_time( 'mysql' ) );
-```
+### 4.1 Register re-check handler in constructor
 
-Also stamp on initial generation:
-**File:** `includes/agents/class-publisher-agent.php` (or wherever post is created)
-```php
-update_post_meta( $post_id, '_acb_generated_at', current_time( 'mysql' ) );
-update_post_meta( $post_id, '_acb_generated_by', 'acb' );
-```
-
-**Est:** ~10 lines across 2 files
-
-### C.2 — New method in Analytics Agent: `get_post_performance()`
-
-**File:** `includes/agents/class-analytics-agent.php`
+**Location:** After `acb_save_discovery_keywords` registration (from 2.1).
 
 ```php
-public function get_post_performance( int $post_id, string $before_date, string $after_date ): array {
-    // Fetch GA4 metrics for specific page path in two date ranges
-    // Returns: [ 'before' => [...metrics], 'after' => [...metrics], 'change' => [...deltas] ]
-}
-
-public function get_acb_content_performance_summary(): array {
-    // Query all posts with _acb_generated_by = 'acb'
-    // For each, compare 30 days before optimization vs 30 days after
-    // Return aggregate stats
-}
+add_action( 'admin_post_acb_recheck_quality', array( $this, 'handle_recheck_quality' ) );
 ```
 
-**Est:** ~80 lines
+### 4.2 Improvement suggestions
 
-### C.3 — New optimizer subtab: "Performance"
+**Location:** `render_single_post_review()` — after quality analysis table (after line 5056, the `<?php endif; ?>` closing the `$quality_result` block).
+
+**Logic:** Read errors from `$quality_result['errors']` (array of strings). Map error substrings to actionable suggestions:
+
+```php
+$suggestion_map = array(
+    'Word count'   => __( 'Add more content to reach the minimum word count.', 'autonomous-content-bot' ),
+    'duplication'  => __( 'Rewrite duplicated sections to improve originality.', 'autonomous-content-bot' ),
+    'headings'     => __( 'Add more H2/H3 headings to improve structure.', 'autonomous-content-bot' ),
+    'lists'        => __( 'Include bullet or numbered lists for readability.', 'autonomous-content-bot' ),
+    'TL;DR'        => __( 'Add a TL;DR summary near the top of the article.', 'autonomous-content-bot' ),
+    'Reading ease' => __( 'Simplify sentences and use shorter paragraphs.', 'autonomous-content-bot' ),
+    'similar'      => __( 'Differentiate this content from existing posts.', 'autonomous-content-bot' ),
+);
+```
+
+Render as checklist. If no errors: "All quality checks passed."
+
+(~30 lines)
+
+### 4.3 Re-check Quality button and handler
+
+**Location (button):** `render_single_post_review()` — after improvement suggestions section. Visible only when `$status === 'revision_requested'`.
+
+```php
+<?php if ( 'revision_requested' === $status ) : ?>
+    <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top: 15px;">
+        <input type="hidden" name="action" value="acb_recheck_quality">
+        <input type="hidden" name="post_id" value="<?php echo esc_attr( $post_id ); ?>">
+        <?php wp_nonce_field( 'acb_recheck_quality_nonce' ); ?>
+        <button type="submit" class="button button-primary"><?php esc_html_e( 'Re-check Quality Score', 'autonomous-content-bot' ); ?></button>
+    </form>
+<?php endif; ?>
+```
+
+**Handler `handle_recheck_quality()`** (~25 lines):
+1. `check_admin_referer( 'acb_recheck_quality_nonce' )`
+2. `current_user_can( 'manage_options' )`
+3. Get post: `$post = get_post( absint( $_POST['post_id'] ) )`
+4. Build minimal state: `$state = new ACB_Content_State(); $state->generated_article_html = $post->post_content;`
+5. Evaluate: `$gate = new ACB_Value_Gate(); $result = $gate->evaluate( $state );`
+6. Update metas: `_acb_quality_score` → `$result['score_percent']`, `_acb_review_quality_result` → `$result`
+7. Redirect: `wp_redirect( $this->optimizer_url( 'review', array( 'post_id' => $post_id, 'status' => 'rechecked' ) ) )`
+
+**Note:** `ACB_Value_Gate::evaluate()` accepts `ACB_Content_State` (line 76 of `class-value-gate.php`). It only reads `$state->generated_article_html` for core checks — no pipeline context required.
+
+### 4.4 Revision Requested badge in queue table
+
+**Location:** `render_review_queue_page()` — in pending posts table rows (after line 4937).
+
+**Logic:** Check `get_post_meta( $post->ID, '_acb_review_status', true )`. If `'revision_requested'`:
+- Show orange badge: `<span style="background:#dba617;color:#fff;padding:2px 6px;border-radius:3px;font-size:11px;">Revision Requested</span>`
+- Show last revision note from `_acb_review_history` (last entry with action=request_revision).
+
+(~10 lines)
+
+---
+
+## 5. Publish & Promote Enhancements
 
 **File:** `includes/aeo/class-aeo-admin.php`
 
-Add subtab in the "Optimize" group (after existing subtabs):
-- Register: `'performance' => 'Performance'` in subtab definitions
-- Render method: `render_performance_page()`
+### 5.1 Register AJAX handlers in constructor
 
-**UI:**
-- Summary cards: Total ACB posts, Avg. engagement change, Avg. pageview change, Best performer
-- Table: Post title | Generated | Optimized | Views (before/after) | Bounce (before/after) | Engagement (before/after) | Change %
-- "Refresh Data" button (AJAX)
+**Location:** After `acb_recheck_quality` registration (from 4.1).
 
-**AJAX:** `wp_ajax_acb_refresh_performance` → fetches fresh GA4 data, caches in transient (1 hour)
-
-**Est:** ~200 lines (render + AJAX + caching)
-
-### C.4 — Dashboard widget: "Content Performance"
-
-**File:** `includes/admin/class-acb-content-cockpit.php`
-
-Add a new widget card in the dashboard grid:
 ```php
-<!-- Content Performance Widget -->
-<div class="acb-card">
-    <h3><span class="dashicons dashicons-chart-bar acb-heading-icon"></span> Content Performance</h3>
-    <?php if ( $analytics_configured ) : ?>
-        <div class="acb-grid-2">
-            <div class="acb-stat-card--green">
-                <span class="acb-stat-number"><?php echo esc_html( $perf['avg_engagement_change'] ); ?>%</span>
-                <span class="acb-stat-label">Avg. Engagement Change</span>
-            </div>
-            <div class="acb-stat-card--blue">
-                <span class="acb-stat-number"><?php echo esc_html( $perf['avg_pageview_change'] ); ?>%</span>
-                <span class="acb-stat-label">Avg. Pageview Change</span>
-            </div>
-        </div>
-        <p class="acb-card-cta"><a href="...subtab=performance">View Details →</a></p>
-    <?php else : ?>
-        <p>Connect Google Analytics to track content performance.</p>
-        <p><a href="...page=acb-settings" class="button button-small">Configure Analytics</a></p>
-    <?php endif; ?>
+add_action( 'wp_ajax_acb_preview_promotion_snippets', array( $this, 'ajax_preview_promotion_snippets' ) );
+add_action( 'wp_ajax_acb_manual_promote', array( $this, 'ajax_manual_promote' ) );
+```
+
+### 5.2 Preview before approve
+
+**Location:** `render_single_post_review()` — directly above the "Review Actions" heading (before line 5068).
+
+```php
+<div style="background: #f0f6fc; padding: 12px; border-radius: 4px; margin-bottom: 15px; text-align: center;">
+    <a href="<?php echo esc_url( get_preview_post_link( $post_id ) ); ?>" target="_blank" class="button button-large">
+        <?php esc_html_e( 'Preview Post Before Approving', 'autonomous-content-bot' ); ?> &rarr;
+    </a>
 </div>
 ```
 
-**Est:** ~40 lines
+(~8 lines)
 
-### C.5 — CSS additions
+### 5.3 Publish confirmation dialog
 
-**File:** `assets/css/admin.css`
+**Location:** Approve form submit button (line 5084).
 
-```css
-.acb-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.acb-perf-table { width: 100%; border-collapse: collapse; }
-.acb-perf-change--positive { color: #00a32a; }
-.acb-perf-change--negative { color: #d63638; }
-.acb-perf-change--neutral  { color: #50575e; }
-```
-
-**Est:** ~15 lines
-
-### C.6 — Verification
-
-```bash
-# V-C1: Post meta stamps exist
-grep -rn '_acb_optimized_at\|_acb_generated_at' includes/  # 2+ matches
-# V-C2: Performance methods exist
-grep -n 'get_post_performance\|get_acb_content_performance' includes/agents/class-analytics-agent.php  # 2 matches
-# V-C3: Subtab registered
-grep -n "'performance'" includes/aeo/class-aeo-admin.php  # 1+ matches
-# V-C4: Dashboard widget
-grep -n 'Content Performance' includes/admin/class-acb-content-cockpit.php  # 1 match
-# V-C5: AJAX endpoint
-grep -n 'acb_refresh_performance' includes/aeo/class-aeo-admin.php  # 1 match
-# V-C6: PHP lint all modified files
-php -l includes/agents/class-analytics-agent.php
-php -l includes/aeo/class-aeo-admin.php
-php -l includes/admin/class-acb-content-cockpit.php
-```
-
----
-
-## Phase D — Meta Social Integration (Facebook + Instagram)
-
-**Goal:** Add Facebook Page posting and Instagram Business posting via Meta Graph API. Developer-mode tokens initially. Integrate with existing `ACB_Social_Promotion_Agent`.
-
-**API version convention:** Both providers define a single class constant `const GRAPH_API_VERSION = 'v23.0';` — version is never scattered across methods.
-
-### D.1 — New provider: `includes/social-providers/class-facebook-provider.php`
-
-Implements `ACB_Social_Provider`. Uses Meta Graph API v23.0.
-
-**API Endpoints:**
-- Post: `POST https://graph.facebook.com/v23.0/{page_id}/feed`
-- Test: `GET https://graph.facebook.com/v23.0/me?access_token={token}`
-- Photo post: `POST https://graph.facebook.com/v23.0/{page_id}/photos`
-
-**Credentials:**
-- `facebook_page_id` — Facebook Page ID
-- `facebook_page_access_token` — Long-lived Page Access Token
-
-**Methods:**
+**Change:** Add `onclick` to the submit button:
 ```php
-class ACB_Facebook_Provider implements ACB_Social_Provider {
-    public function get_provider_id(): string;       // 'facebook'
-    public function get_display_name(): string;      // 'Facebook'
-    public function set_credentials( array $creds ); // page_id, page_access_token
-    public function is_configured(): bool;
-    public function post( $text, $options = [] );    // Post to page feed
-    public function test_connection(): array;         // GET /me
-    public function get_character_limit(): int;      // 63206
-    public function get_credential_fields(): array;
-}
+<button type="submit" class="button button-large acb-btn-full-width acb-btn-success"
+        onclick="return confirm('<?php esc_attr_e( 'Publish this post now?', 'autonomous-content-bot' ); ?>');">
 ```
 
-**Security:**
-- Token stored in `acb_settings` (same pattern as Twitter/LinkedIn)
-- Never logged or included in LLM prompts
-- `sanitize_text_field()` on save
+(~1 line change)
 
-**Est:** ~180 lines
+### 5.4 Promotion snippet preview section
 
-### D.2 — New provider: `includes/social-providers/class-instagram-provider.php`
+**Location:** `render_single_post_review()` — after the Review History section (after line 5148), within the action panel column.
 
-Implements `ACB_Social_Provider`. Uses Instagram Graph API (requires FB Page + linked IG Business account).
+**UI:**
+- "Promotion Preview" card with "Generate Promotion Snippets" button
+- Container div `#acb-promotion-preview-results` for AJAX results
+- Hidden input with post_id and nonce for JS
 
-**API Endpoints:** (uses `self::GRAPH_API_VERSION` constant, shared with Facebook provider)
-- Create container: `POST https://graph.facebook.com/v23.0/{ig_user_id}/media`
-- Publish: `POST https://graph.facebook.com/v23.0/{ig_user_id}/media_publish`
-- Test: `GET https://graph.facebook.com/v23.0/{ig_user_id}?fields=username`
+(~20 lines PHP)
 
-**Credentials:**
-- `instagram_business_id` — Instagram Business Account ID
-- `facebook_page_access_token` — Reuses same Page Access Token (IG API requires it)
+### 5.5 AJAX handler: `ajax_preview_promotion_snippets()`
 
-**Key difference from other providers:** Instagram requires a two-step publish flow (create media container → publish). Also requires an image for feed posts (carousel/image posts mandatory for feed; text-only not supported).
+**Location:** New method after handler methods.
 
-**Handling image requirement:**
-- Use featured image from the WordPress post
-- Fall back to a branded default image if no featured image
-- Store `image_url` in post options
-
-**Methods:**
 ```php
-class ACB_Instagram_Provider implements ACB_Social_Provider {
-    public function get_provider_id(): string;       // 'instagram'
-    public function get_display_name(): string;      // 'Instagram'
-    public function set_credentials( array $creds ); // ig_business_id, page_access_token
-    public function is_configured(): bool;
-    public function post( $text, $options = [] );    // Two-step: container → publish
-    public function test_connection(): array;         // GET /{ig_user_id}
-    public function get_character_limit(): int;      // 2200
-    public function get_credential_fields(): array;
-}
-```
-
-**Est:** ~220 lines
-
-### D.3 — Register providers in Social Promotion Agent
-
-**File:** `includes/agents/class-social-promotion-agent.php`
-
-Add to `init_providers()`:
-```php
-require_once __DIR__ . '/../social-providers/class-facebook-provider.php';
-require_once __DIR__ . '/../social-providers/class-instagram-provider.php';
-
-// Initialize Facebook provider
-if ( ! empty( $this->options['enable_facebook_promotion'] ) ) {
-    $facebook = new ACB_Facebook_Provider();
-    $facebook->set_credentials( array(
-        'page_id'           => $this->options['facebook_page_id'] ?? '',
-        'page_access_token' => $this->options['facebook_page_access_token'] ?? '',
-    ) );
-    if ( $facebook->is_configured() ) {
-        $this->providers['facebook'] = $facebook;
+public function ajax_preview_promotion_snippets() {
+    check_ajax_referer( 'acb_promotion_preview_nonce', 'nonce' );
+    if ( ! current_user_can( 'manage_options' ) ) {
+        wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
     }
-}
 
-// Initialize Instagram provider
-if ( ! empty( $this->options['enable_instagram_promotion'] ) ) {
-    $instagram = new ACB_Instagram_Provider();
-    $instagram->set_credentials( array(
-        'ig_business_id'    => $this->options['instagram_business_id'] ?? '',
-        'page_access_token' => $this->options['facebook_page_access_token'] ?? '',
-    ) );
-    if ( $instagram->is_configured() ) {
-        $this->providers['instagram'] = $instagram;
+    $post_id = absint( $_POST['post_id'] ?? 0 );
+    $post = get_post( $post_id );
+    if ( ! $post ) {
+        wp_send_json_error( array( 'message' => __( 'Post not found.', 'autonomous-content-bot' ) ) );
     }
+
+    $options = get_option( 'acb_settings', array() );
+    if ( empty( $options['enable_social_promotion'] ) ) {
+        wp_send_json_error( array( 'message' => __( 'Social promotion is not enabled. Configure it in Settings.', 'autonomous-content-bot' ) ) );
+    }
+
+    $agent = new ACB_Social_Promotion_Agent( $options );
+    $snippets = $agent->generate_snippets( $post );
+    wp_send_json_success( array( 'snippets' => $snippets ) );
 }
 ```
 
-**Est:** ~25 lines
+(~20 lines)
 
-### D.4 — Update snippet generation for FB/IG
+### 5.6 AJAX handler: `ajax_manual_promote()`
 
-**File:** `includes/agents/class-social-promotion-agent.php`
+**Location:** New method after `ajax_preview_promotion_snippets()`.
 
-Update the `generate_snippets()` system prompt to include Facebook and Instagram guidelines:
-```
-8. For Facebook: Can be longer (up to 500 characters), conversational, include a question or call-to-action
-9. For Instagram: Include line breaks for readability, up to 2200 chars, add 3-5 relevant hashtags at the end
-```
-
-Update `$this->snippets_count` from 3 to dynamically match active provider count.
-
-**Est:** ~15 lines
-
-### D.5 — Settings fields for Meta platforms
-
-**File:** `autonomous-content-bot.php`
-
-Add to settings defaults:
 ```php
-'enable_facebook_promotion'      => false,
-'facebook_page_id'               => '',
-'facebook_page_access_token'     => '',
-'social_promotion_facebook_delay' => 0,
-'enable_instagram_promotion'     => false,
-'instagram_business_id'          => '',
-'social_promotion_instagram_delay' => 0,
+public function ajax_manual_promote() {
+    check_ajax_referer( 'acb_promotion_preview_nonce', 'nonce' );
+    if ( ! current_user_can( 'manage_options' ) ) {
+        wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+    }
+
+    $post_id = absint( $_POST['post_id'] ?? 0 );
+    $post = get_post( $post_id );
+    if ( ! $post || 'publish' !== $post->post_status ) {
+        wp_send_json_error( array( 'message' => __( 'Post must be published first.', 'autonomous-content-bot' ) ) );
+    }
+
+    $options = get_option( 'acb_settings', array() );
+    $agent = new ACB_Social_Promotion_Agent( $options );
+    $snippets = $agent->generate_snippets( $post );
+    $results = $agent->promote_to_platforms( $post, $snippets );
+
+    wp_send_json_success( array( 'results' => $results ) );
+}
 ```
 
-Add to sanitizer (7 fields).
-Add to settings page render (Social section, after LinkedIn).
+(~35 lines)
 
-**Est:** ~50 lines
+---
 
-### D.6 — Connection test handler update
+## 6. JS Updates
 
-**File:** `autonomous-content-bot.php`
+**File:** `assets/js/admin.js` (418 lines)
 
-The existing `handle_test_social_connection()` AJAX handler needs to support `platform=facebook` and `platform=instagram`.
+### 6.1 Auto-trigger scan on first Discovery visit
 
-**Est:** ~20 lines
+**Location:** End of `$(document).ready()` block (before line 416, the closing `});`).
 
-### D.7 — Update social promotion widget on dashboard
-
-**File:** `includes/admin/class-acb-content-cockpit.php`
-
-Show Facebook/Instagram status alongside Twitter/LinkedIn in the social promotion widget.
-
-**Est:** ~10 lines
-
-### D.8 — Verification
-
-```bash
-# V-D1: New provider files exist and parse
-php -l includes/social-providers/class-facebook-provider.php
-php -l includes/social-providers/class-instagram-provider.php
-# V-D2: Providers implement interface
-grep -n 'implements ACB_Social_Provider' includes/social-providers/class-facebook-provider.php  # 1 match
-grep -n 'implements ACB_Social_Provider' includes/social-providers/class-instagram-provider.php  # 1 match
-# V-D3: Registered in agent
-grep -n 'facebook\|instagram' includes/agents/class-social-promotion-agent.php  # 4+ matches
-# V-D4: Settings registered
-grep -n 'facebook_page_id\|instagram_business_id' autonomous-content-bot.php  # 3+ matches each
-# V-D5: Connection test handles new platforms
-grep -n 'facebook\|instagram' autonomous-content-bot.php  # in test handler
-# V-D6: All PHP files lint clean
-php -l includes/agents/class-social-promotion-agent.php
-php -l autonomous-content-bot.php
+```javascript
+// Auto-trigger scan when arriving from wizard (first_scan=1)
+if (window.location.search.indexOf('first_scan=1') !== -1) {
+    setTimeout(function() {
+        var $scanBtn = $('#acb-scan-existing-btn');
+        if ($scanBtn.length && !$scanBtn.prop('disabled')) {
+            $scanBtn.trigger('click');
+        }
+    }, 500);
+}
 ```
 
----
+(~8 lines)
 
-## Implementation Sequence
+### 6.2 Promotion snippet preview handler
 
-| Step | Phase | Description | Files | New Files | Est. Lines |
-|------|-------|-------------|-------|-----------|------------|
-| 1 | A.1 | CSS utility classes | admin.css | — | +20 |
-| 2 | A.2-A.3 | Replace inline styles + text fixes | aeo-admin.php, cockpit.php | — | +20/-20 |
-| 3 | B.1 | Google Ads client class | — | class-google-ads-client.php | +250 |
-| 4 | B.2 | Google Ads settings | autonomous-content-bot.php | — | +30 |
-| 5 | B.3-B.5 | Wire into gap analyzer + planner + JS | gap-analyzer.php, planner.php, admin.js | — | +80 |
-| 6 | B.6 | Keyword metrics AJAX | autonomous-content-bot.php | — | +30 |
-| 7 | C.1 | Post meta tracking | aeo-admin.php, publisher-agent.php | — | +10 |
-| 8 | C.2 | Analytics agent performance methods | analytics-agent.php | — | +80 |
-| 9 | C.3 | Performance subtab | aeo-admin.php | — | +200 |
-| 10 | C.4 | Dashboard performance widget | cockpit.php | — | +40 |
-| 11 | C.5 | Performance CSS | admin.css | — | +15 |
-| 12 | D.1 | Facebook provider | — | class-facebook-provider.php | +180 |
-| 13 | D.2 | Instagram provider | — | class-instagram-provider.php | +220 |
-| 14 | D.3-D.4 | Register + snippet update | social-promotion-agent.php | — | +40 |
-| 15 | D.5-D.6 | Meta settings + connection test | autonomous-content-bot.php | — | +70 |
-| 16 | D.7 | Dashboard social widget update | cockpit.php | — | +10 |
+**Location:** New block after scan/gap handlers (after line 414).
 
-**Total: ~1,295 lines across 10 existing files + 3 new files**
+**Logic:**
+- Click handler for `#acb-generate-snippets-btn`
+- AJAX POST to `acb_preview_promotion_snippets` with post_id and nonce
+- Render snippet cards in `#acb-promotion-preview-results`
+- Each card: platform name, snippet text, character count, "Copy" button
+- "Send to Social Media" button triggers `acb_manual_promote`
+
+(~25 lines)
 
 ---
 
-## New Files Created
+## Backward Compatibility
 
-| File | Purpose | Lines |
-|------|---------|-------|
-| `includes/class-google-ads-client.php` | Google Ads Keyword Planner API client | ~250 |
-| `includes/social-providers/class-facebook-provider.php` | Facebook Page posting via Graph API | ~180 |
-| `includes/social-providers/class-instagram-provider.php` | Instagram Business posting via Graph API | ~220 |
-
----
-
-## Existing Files Modified
-
-| File | Changes |
-|------|---------|
-| `assets/css/admin.css` | +utility button classes, +grid-2, +perf styles |
-| `assets/js/admin.js` | +keyword volume column in scan results |
-| `autonomous-content-bot.php` | +settings defaults/sanitizer/render for Google Ads + Meta |
-| `includes/admin/class-acb-content-cockpit.php` | +performance widget, +social widget update, +button fixes |
-| `includes/admin/class-content-planner-page.php` | +trend column |
-| `includes/aeo/class-aeo-admin.php` | +performance subtab, +button class fixes, +post meta stamp |
-| `includes/aeo/class-content-gap-analyzer.php` | +keyword enrichment from Google Ads |
-| `includes/agents/class-analytics-agent.php` | +performance comparison methods |
-| `includes/agents/class-social-promotion-agent.php` | +Facebook/Instagram provider init, +snippet update |
+| Concern | Resolution |
+|---------|-----------|
+| Old wizard URLs (`?page=acb-onboarding&step=2`) | Step 2 now renders prerequisites instead of API keys. Deep links to old step numbers will hit the new content — acceptable since wizard is only used once. |
+| Hidden AEO pages (`acb-aeo-content-gaps`, `acb-aeo-review-queue`, etc.) | No changes to `add_admin_menu()` — all 13 hidden pages remain registered at lines 62-74. |
+| Optimizer subtab routing | No changes to `ACB_Content_Cockpit` subtab switch (lines 595-639). All existing subtabs continue to work. |
+| `acb_settings[targeted_llm_keywords]` | Both Settings page and Discovery Hub write to same key. No migration needed. |
+| Wizard `acb_onboarding_completed` option | No change to option name or logic. Completed wizards remain completed. |
+| Legacy settings URL (`?page=autonomous-content-bot`) | No changes — registered at `autonomous-content-bot.php:401`. |
 
 ---
 
-## Acceptance Criteria
+## Copy String Fixes (from COPY_STRING_REPORT.md)
 
-| # | Criterion | How to verify |
-|---|-----------|---------------|
-| AC1 | All inline `style="width:100%"` and `style="color:#..."` removed from review buttons | `grep -n 'style="width: 100%' includes/aeo/class-aeo-admin.php` → 0 matches |
-| AC2 | `.acb-btn-full-width`, `.acb-btn-success`, `.acb-btn-danger` classes exist in CSS | `grep` confirms presence |
-| AC3 | Google Ads client can be instantiated and `is_configured()` returns bool | `php -l` passes; code review |
-| AC4 | Settings page shows Google Ads developer token + customer ID fields | Code review of settings render |
-| AC5 | Gap analyzer enriches keywords with volume data when Google Ads configured | Code review + `grep` |
-| AC6 | Planner table shows trend column when data available | Code review |
-| AC7 | `_acb_optimized_at` and `_acb_generated_at` post meta set on relevant actions | `grep -rn` confirms |
-| AC8 | Performance optimizer subtab renders with summary cards + table | Code review |
-| AC9 | Dashboard shows "Content Performance" widget | Code review |
-| AC10 | `acb_refresh_performance` AJAX endpoint exists with nonce + cap checks | `grep` + code review |
-| AC11 | Facebook provider implements `ACB_Social_Provider`, `post()` calls Graph API | Code review |
-| AC12 | Instagram provider handles two-step publish flow | Code review |
-| AC13 | Social promotion agent initializes FB + IG providers from settings | Code review |
-| AC14 | All new settings sanitized properly | Code review of sanitizer |
-| AC15 | No secrets in logs/LLM prompts — tokens never passed to `$this->info()` or similar | Code review |
-| AC16 | All files pass `php -l` | `php -l` on all 12 files |
+These minimal fixes are included in the relevant patches:
 
----
+| Current | Fixed | File | Line |
+|---------|-------|------|------|
+| `LLM Priority Keywords` | `Targeted LLM Keywords` | `autonomous-content-bot.php` | 1215 |
+| `Search Console Site URL` | `Google Search Console Site URL` | `autonomous-content-bot.php` | 942 |
 
-## Definition of Done
-
-- [ ] All 16 acceptance criteria verified
-- [ ] All verification commands pass (V-A through V-D)
-- [ ] All PHP files pass `php -l`
-- [ ] No inline style overrides remain on review/action buttons
-- [ ] No secrets appear in logging calls
-- [ ] QA_REPORT.md updated with Phase 12 test results
-- [ ] PATCH_PLAN.md documents each change with exact search strings + rollback instructions
+No other copy changes — remaining items from `COPY_STRING_REPORT.md` are cosmetic only (dashicon class comments, log prefixes) and are deferred to avoid unnecessary diffs.
 
 ---
 
 ## Security Checklist
 
-| Check | Rule |
-|-------|------|
-| Token storage | All API tokens stored via `sanitize_text_field()` in `acb_settings` wp_option |
-| Nonce verification | All AJAX handlers use `check_ajax_referer( 'acb_admin_nonce', 'nonce' )` |
-| Capability check | All handlers check `current_user_can( 'manage_options' )` |
-| Output escaping | All rendered values use `esc_html()`, `esc_attr()`, `esc_url()` |
-| No secrets in logs | Token values never passed to `$this->info()`, `$this->debug()`, or `error_log()` |
-| Input validation | Enum fields whitelist-validated; integers bounded with `absint()` + `min/max` |
-| API responses | External API responses validated before use; JSON decode errors caught |
+| Pattern | Check | New handlers using it |
+|---------|-------|-----------------------|
+| `check_admin_referer($nonce_action)` | Nonce verification | `handle_save_discovery_keywords`, `handle_recheck_quality` |
+| `current_user_can('manage_options')` | Capability check | All new `admin_post` and `wp_ajax` handlers |
+| `check_ajax_referer($nonce, 'nonce')` | AJAX nonce | `ajax_preview_promotion_snippets`, `ajax_manual_promote` |
+| `sanitize_text_field()` / `sanitize_textarea_field()` | Input sanitization | All POST data |
+| `esc_html()` / `esc_attr()` / `esc_url()` | Output escaping | All rendered values |
+| `absint()` | Integer sanitization | All post_id values |
 
 ---
 
-## Risk Register
+## Implementation Order
 
-| # | Risk | Severity | Likelihood | Mitigation |
-|---|------|----------|------------|------------|
-| R1 | Google Ads API requires approved developer token | HIGH | HIGH | Document application process; test with test account token first |
-| R2 | Google Ads API has rate limits (15,000 requests/day) | LOW | LOW | Cache keyword results in transient (24h); batch requests |
-| R3 | Meta Graph API tokens expire (60-day long-lived) | MEDIUM | CERTAIN | Document token refresh process; add expiry warning in settings |
-| R4 | Instagram requires image for feed posts | MEDIUM | CERTAIN | Use featured image; fallback to site logo; show warning if no image |
-| R5 | Meta App Review required for production use | MEDIUM | CERTAIN | Build for dev mode; document review requirements in plugin docs |
-| R6 | Service account credentials stored plaintext | EXISTING | — | Flag for future; out of scope this cycle |
-| R7 | Large `class-aeo-admin.php` (337KB) hard to edit safely | LOW | LOW | Use targeted edits with unique search strings; always read with offset/limit |
-| R8 | GA4 before/after comparison needs minimum 60 days of data | LOW | MEDIUM | Show "Insufficient data" message when < 30 days since optimization |
+```
+Patch 1 (Wizard)     → standalone, class-acb-onboarding-wizard.php only
+Patch 2 (Discovery)  → standalone, class-aeo-admin.php + autonomous-content-bot.php
+Patch 3 (Impact)     → after Patch 2 (modifies same render method)
+Patch 4 (Review)     → after Patch 2 (adds constructor entry after Patch 2's handler)
+Patch 5 (Promote)    → after Patch 4 (adds constructor entries after Patch 4's handler)
+```
+
+**Safe order:** 1 → 2 → 3 → 4 → 5
+**Parallel-safe:** Patches 1 and 2 touch different files and can be developed concurrently.
 
 ---
 
-## Deliverables
+## Acceptance Criteria
 
-| # | Deliverable | Type |
-|---|-------------|------|
-| 1 | 3 new PHP class files | Code |
-| 2 | 10 modified existing files | Code |
-| 3 | PLAN.md (this file) | Docs |
-| 4 | PATCH_PLAN.md (change-by-change register) | Docs |
-| 5 | QA_REPORT.md update (Phase 12 section) | Docs |
-| 6 | USER_JOURNEY.md update (new integrations) | Docs |
+| # | Criterion | Verification Method |
+|---|-----------|-------------------|
+| AC1 | Wizard redirects from all 5 plugin pages when unconfigured | Navigate to each page URL without API key |
+| AC2 | Wizard shows 8 steps with correct progress indicator | Visit `?page=acb-onboarding` |
+| AC3 | Prerequisites step displays PHP/WP/memory/extensions/permalinks | Step 2 visual check |
+| AC4 | Google Integrations step is skippable | Click "Skip" → step 5 |
+| AC5 | Brand & Keywords saves to both `acb_aeo_settings` and `acb_settings` | Check options after save |
+| AC6 | Wizard completion redirects to `?subtab=gaps&first_scan=1` | Complete wizard, verify URL |
+| AC7 | Scan auto-triggers on first Discovery visit | Check spinner appears automatically |
+| AC8 | AEO Readiness Score card visible on Discovery page | Visit `?subtab=gaps` |
+| AC9 | Keywords editor on Discovery saves and persists | Edit, save, reload |
+| AC10 | Settings LLM Keywords links to Discovery Hub | Check "Edit in Discovery Hub" link |
+| AC11 | Branch choice CTA visible at bottom of Discovery | Scroll to bottom |
+| AC12 | Impact column in suggestions table | Check table headers |
+| AC13 | Impact column in scan results | Trigger scan, check table |
+| AC14 | Improvement suggestions on review page | View post with quality errors |
+| AC15 | Re-check Quality button for revision-requested posts | Set post to revision_requested |
+| AC16 | Revision Requested badge in queue table | Check pending posts table |
+| AC17 | Preview button above approve/reject actions | View review page |
+| AC18 | Approve button has JS confirm dialog | Click Approve |
+| AC19 | Snippet preview generates promotion text | Click Generate Snippets |
+| AC20 | All PHP files pass `php -l` | Run lint on all files |
+
+---
+
+## Definition of Done
+
+- [ ] All 20 acceptance criteria verified
+- [ ] `php -l` passes for all 4 modified files
+- [ ] All new handlers have nonce + capability checks matching existing patterns
+- [ ] No new option keys (writes to `acb_settings` and `acb_aeo_settings` only)
+- [ ] No existing admin slugs/URLs broken
+- [ ] QA_PROTOCOL.md click-paths verified
+- [ ] No `var_dump`, `print_r`, or debug `console.log` in committed code

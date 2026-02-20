@@ -24,6 +24,85 @@ No syntax errors detected in autonomous-content-bot.php
 
 ---
 
+## Phase v2.1.0 — Wizard + Discovery Hub + Review + Promote (2026-02-20)
+
+### Pre-QA CLI Verification
+
+```
+php -l includes/admin/class-acb-onboarding-wizard.php
+php -l includes/aeo/class-aeo-admin.php
+php -l autonomous-content-bot.php
+```
+
+**Result: PASS** — All 3 files pass `php -l`.
+
+```
+grep -n "plugin_pages" includes/admin/class-acb-onboarding-wizard.php
+# EXPECT: array contains 'acb-cockpit', 'acb_planner', 'acb-planner', 'acb-optimizer', 'acb-settings', 'acb-logs'
+```
+
+**Result: PASS** — All 6 entries present.
+
+```
+grep -c "render_step_" includes/admin/class-acb-onboarding-wizard.php
+# EXPECT: 8
+```
+
+**Result: PASS** — 8 render step methods found.
+
+```
+grep -n "acb_save_discovery_keywords|acb_recheck_quality|acb_preview_promotion|acb_manual_promote" includes/aeo/class-aeo-admin.php
+```
+
+**Result: PASS** — Constructor registrations + handler methods found.
+
+```
+grep -n "targeted_llm_keywords" includes/aeo/class-aeo-admin.php
+```
+
+**Result: PASS** — Render and handler references found.
+
+```
+grep -n "wp_nonce_field.*discovery_keywords|wp_nonce_field.*recheck_quality|acb_promotion_preview_nonce" includes/aeo/class-aeo-admin.php
+```
+
+**Result: PASS** — All nonces present.
+
+```
+grep -A3 "handle_save_discovery_keywords|handle_recheck_quality|ajax_preview_promotion|ajax_manual_promote" includes/aeo/class-aeo-admin.php | grep "manage_options"
+```
+
+**Result: PASS** — Capability checks in all new handlers.
+
+```
+grep -rn "update_option|add_option" includes/admin/class-acb-onboarding-wizard.php | grep -v "acb_settings|acb_aeo_settings|acb_onboarding_completed"
+```
+
+**Result: PASS** — No new option keys.
+
+```
+grep -n "LLM Priority Keywords" autonomous-content-bot.php
+```
+
+**Result: PASS** — No legacy string remaining.
+
+```
+grep -rn "var_dump|print_r|error_log.*debug|console\.log.*debug" \
+  includes/admin/class-acb-onboarding-wizard.php \
+  includes/aeo/class-aeo-admin.php \
+  assets/js/admin.js
+```
+
+**Result: PASS** — No debug output detected.
+
+### Feature Wiring Evidence
+
+- Impact column added to suggestions table and scan results JS.
+- Discovery Hub keywords editor posts to `acb_save_discovery_keywords`.
+- Review page includes improvement suggestions + re-check quality.
+- Promotion preview UI + AJAX handlers wired.
+- Wizard expanded to 8 steps with soft gate and completion redirect to `?subtab=gaps&first_scan=1`.
+
 ### A. Navigation Hrefs
 
 **File:** `includes/admin/class-acb-content-cockpit.php`

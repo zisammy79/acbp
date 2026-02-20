@@ -331,12 +331,22 @@
                         var questions = item.suggested_aeo_questions.length ? '<ul style="margin:2px 0;padding-left:16px;">' + $.map(item.suggested_aeo_questions, function(q) { return '<li>' + $('<span>').text(q).html() + '</li>'; }).join('') + '</ul>' : '-';
                         var volume = hasVolume ? ((item.keyword_volume !== undefined && item.keyword_volume !== null) ? item.keyword_volume.toLocaleString() : '-') : '';
                         var badgeClass = 'acb-priority-badge acb-priority-badge--' + item.priority;
+                        // Impact score cell
+                        var impact = 0;
+                        if (item.keyword_volume !== undefined && item.keyword_volume !== null && item.keyword_volume > 0) {
+                            impact = Math.min(100, Math.round(item.keyword_volume / 50));
+                        } else {
+                            var impactMap = { 'high': 80, 'medium': 50, 'low': 20 };
+                            impact = impactMap[item.priority] || 30;
+                        }
+                        var impactColor = impact >= 70 ? '#00a32a' : (impact >= 40 ? '#dba617' : '#d63638');
                         rows += '<tr>' +
                             '<td><strong>' + $('<span>').text(item.post_title).html() + '</strong></td>' +
                             '<td>' + $('<span>').text(keywords).html() + '</td>' +
                             (hasVolume ? '<td>' + volume + '</td>' : '') +
                             '<td>' + questions + '</td>' +
                             '<td><span class="' + badgeClass + '">' + item.priority.charAt(0).toUpperCase() + item.priority.slice(1) + '</span></td>' +
+                            '<td><span style="color:' + impactColor + ';font-weight:500;" title="Based on search volume, competition, and priority.">' + impact + '</span></td>' +
                             '</tr>';
                     });
                     if (rows) {
@@ -344,7 +354,7 @@
                         if (hasVolume) {
                             header += '<th>Volume</th>';
                         }
-                        header += '<th>AEO Questions</th><th>Priority</th></tr></thead>';
+                        header += '<th>AEO Questions</th><th>Priority</th><th>Impact</th></tr></thead>';
                         $results.html(
                             '<table class="wp-list-table widefat striped">' +
                             header +
@@ -410,6 +420,92 @@
             }).fail(function() {
                 $btn.prop('disabled', false).text('Analyze');
                 $status.html('<span style="color:#d63638;">Request failed. Please try again.</span>');
+            });
+        });
+
+        // Auto-scan when first_scan=1 is present
+        if (window.location.search.indexOf('first_scan=1') !== -1) {
+            if ($('#acb-scan-existing-btn').length) {
+                $('#acb-scan-existing-btn').trigger('click');
+            }
+        }
+
+        // Generate promotion snippets
+        $('#acb-generate-snippets-btn').on('click', function() {
+            var $btn = $(this);
+            var $results = $('#acb-promotion-preview-results');
+            var postId = $('#acb-promotion-post-id').val();
+            var nonce = $('#acb-promotion-preview-nonce').val();
+
+            $btn.prop('disabled', true).text('Generating...');
+            $results.html('<span class="spinner is-active" style="float:none; margin:0 5px 0 0;"></span> Generating snippets...');
+
+            $.post(ajaxurl, {
+                action: 'acb_preview_promotion_snippets',
+                nonce: nonce,
+                post_id: postId
+            }, function(response) {
+                $btn.prop('disabled', false).text('Generate Promotion Snippets');
+                if (response.success && response.data && response.data.snippets) {
+                    var snippets = response.data.snippets;
+                    var html = '';
+                    $.each(snippets, function(platform, snippet) {
+                        var text = (snippet && snippet.text) ? snippet.text : snippet;
+                        var count = text ? text.length : 0;
+                        html += '<div style="border:1px solid #dcdcde; padding:10px; border-radius:4px; margin-bottom:10px;">';
+                        html += '<strong>' + $('<span>').text(platform).html() + '</strong>';
+                        html += '<p style="margin:6px 0;">' + $('<span>').text(text || '').html() + '</p>';
+                        html += '<div style="font-size:12px; color:#50575e;">' + count + ' chars</div>';
+                        html += '<button type="button" class="button button-small acb-copy-snippet" data-snippet="' + $('<span>').text(text || '').html() + '">Copy</button>';
+                        html += '</div>';
+                    });
+                    html += '<button type="button" class="button button-primary" id="acb-manual-promote-btn">Send to Social Media</button>';
+                    $results.html(html);
+                } else {
+                    $results.html('<span style="color:#d63638;">' + (response.data && response.data.message ? response.data.message : 'Snippet generation failed.') + '</span>');
+                }
+            }).fail(function() {
+                $btn.prop('disabled', false).text('Generate Promotion Snippets');
+                $results.html('<span style="color:#d63638;">Request failed. Please try again.</span>');
+            });
+        });
+
+        // Copy snippet handler
+        $(document).on('click', '.acb-copy-snippet', function() {
+            var text = $(this).data('snippet') || '';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text);
+            } else {
+                var $temp = $('<textarea>');
+                $('body').append($temp);
+                $temp.val(text).select();
+                document.execCommand('copy');
+                $temp.remove();
+            }
+        });
+
+        // Manual promote handler
+        $(document).on('click', '#acb-manual-promote-btn', function() {
+            var $btn = $(this);
+            var $results = $('#acb-promotion-preview-results');
+            var postId = $('#acb-promotion-post-id').val();
+            var nonce = $('#acb-promotion-preview-nonce').val();
+
+            $btn.prop('disabled', true).text('Sending...');
+            $.post(ajaxurl, {
+                action: 'acb_manual_promote',
+                nonce: nonce,
+                post_id: postId
+            }, function(response) {
+                $btn.prop('disabled', false).text('Send to Social Media');
+                if (response.success) {
+                    $results.append('<div style="margin-top:10px; color:#00a32a;">Promotion sent successfully.</div>');
+                } else {
+                    $results.append('<div style="margin-top:10px; color:#d63638;">' + (response.data && response.data.message ? response.data.message : 'Promotion failed.') + '</div>');
+                }
+            }).fail(function() {
+                $btn.prop('disabled', false).text('Send to Social Media');
+                $results.append('<div style="margin-top:10px; color:#d63638;">Request failed. Please try again.</div>');
             });
         });
 

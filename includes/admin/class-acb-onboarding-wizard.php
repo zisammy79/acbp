@@ -52,7 +52,7 @@ class ACB_Onboarding_Wizard {
         }
 
         // Skip if not on a plugin page
-        $plugin_pages = array( 'autonomous-content-bot', 'acb-cockpit', 'acb_planner', 'acb-logs' );
+        $plugin_pages = array( 'autonomous-content-bot', 'acb-cockpit', 'acb_planner', 'acb-planner', 'acb-optimizer', 'acb-settings', 'acb-logs' );
         if ( ! in_array( $page, $plugin_pages, true ) ) {
             return;
         }
@@ -112,7 +112,7 @@ class ACB_Onboarding_Wizard {
             <h1><?php esc_html_e( 'Content Bot Setup Wizard', 'autonomous-content-bot' ); ?></h1>
 
             <div class="acb-wizard-stepper" style="display: flex; gap: 10px; margin: 30px 0; justify-content: center;">
-                <?php for ( $i = 1; $i <= 4; $i++ ) :
+                <?php for ( $i = 1; $i <= 8; $i++ ) :
                     $active = $i === $current_step ? 'background: #2271b1; color: #fff;' : 'background: #f0f0f1; color: #50575e;';
                     $completed = $i < $current_step ? 'background: #00a32a; color: #fff;' : '';
                 ?>
@@ -122,11 +122,11 @@ class ACB_Onboarding_Wizard {
                         </span>
                         <span style="font-size: 13px; <?php echo $i === $current_step ? 'font-weight: 600;' : ''; ?>">
                             <?php
-                            $labels = array( 1 => 'Welcome', 2 => 'API Keys', 3 => 'Models', 4 => 'First Draft' );
+                            $labels = array( 1 => 'Welcome', 2 => 'Prerequisites', 3 => 'API Keys', 4 => 'Google', 5 => 'Brand', 6 => 'Models', 7 => 'Publishing', 8 => 'First Draft' );
                             echo esc_html( $labels[ $i ] );
                             ?>
                         </span>
-                        <?php if ( $i < 4 ) : ?>
+                        <?php if ( $i < 8 ) : ?>
                             <span style="width: 40px; height: 2px; background: #c3c4c7; margin: 0 5px;"></span>
                         <?php endif; ?>
                     </div>
@@ -140,12 +140,24 @@ class ACB_Onboarding_Wizard {
                         $this->render_step_welcome();
                         break;
                     case 2:
-                        $this->render_step_api_keys( $settings );
+                        $this->render_step_prerequisites();
                         break;
                     case 3:
-                        $this->render_step_models( $settings );
+                        $this->render_step_api_keys( $settings );
                         break;
                     case 4:
+                        $this->render_step_google_integrations( $settings );
+                        break;
+                    case 5:
+                        $this->render_step_brand_keywords( $settings );
+                        break;
+                    case 6:
+                        $this->render_step_models( $settings );
+                        break;
+                    case 7:
+                        $this->render_step_publishing_social( $settings );
+                        break;
+                    case 8:
                         $this->render_step_first_draft( $settings );
                         break;
                 }
@@ -232,12 +244,65 @@ class ACB_Onboarding_Wizard {
                 $.post(ajaxurl, {
                     action: 'acb_wizard_complete',
                     nonce: '<?php echo wp_create_nonce( 'acb_wizard_nonce' ); ?>'
-                }, function() {
-                    window.location.href = '<?php echo esc_url( admin_url( 'admin.php?page=acb-cockpit' ) ); ?>';
+                }, function(response) {
+                    window.location.href = response.data.redirect || '<?php echo esc_url( admin_url( "admin.php?page=acb-cockpit" ) ); ?>';
                 });
             });
         });
         </script>
+        <?php
+    }
+
+    private function render_step_prerequisites() {
+        $php_version = phpversion();
+        $wp_version = get_bloginfo( 'version' );
+        $memory_limit = ini_get( 'memory_limit' );
+        $permalinks = get_option( 'permalink_structure' );
+        $has_curl = extension_loaded( 'curl' );
+        $has_mbstring = extension_loaded( 'mbstring' );
+        ?>
+        <h2 style="margin-top: 0;"><?php esc_html_e( 'System Prerequisites', 'autonomous-content-bot' ); ?></h2>
+        <p><?php esc_html_e( 'Review your server and WordPress setup to ensure everything is ready.', 'autonomous-content-bot' ); ?></p>
+
+        <table class="widefat" style="margin-top: 15px;">
+            <tbody>
+                <tr>
+                    <td><strong><?php esc_html_e( 'PHP Version', 'autonomous-content-bot' ); ?></strong></td>
+                    <td><?php echo esc_html( $php_version ); ?></td>
+                    <td><?php echo version_compare( $php_version, '7.4', '>=' ) ? '<span style="color:#00a32a;">&#10003;</span>' : '<span style="color:#d63638;">&#10007;</span>'; ?></td>
+                </tr>
+                <tr>
+                    <td><strong><?php esc_html_e( 'WordPress Version', 'autonomous-content-bot' ); ?></strong></td>
+                    <td><?php echo esc_html( $wp_version ); ?></td>
+                    <td><?php echo version_compare( $wp_version, '6.0', '>=' ) ? '<span style="color:#00a32a;">&#10003;</span>' : '<span style="color:#d63638;">&#10007;</span>'; ?></td>
+                </tr>
+                <tr>
+                    <td><strong><?php esc_html_e( 'Memory Limit', 'autonomous-content-bot' ); ?></strong></td>
+                    <td><?php echo esc_html( $memory_limit ); ?></td>
+                    <td><?php echo wp_convert_hr_to_bytes( $memory_limit ) >= 134217728 ? '<span style="color:#00a32a;">&#10003;</span>' : '<span style="color:#dba617;">&#9888;</span>'; ?></td>
+                </tr>
+                <tr>
+                    <td><strong><?php esc_html_e( 'cURL Extension', 'autonomous-content-bot' ); ?></strong></td>
+                    <td><?php echo $has_curl ? esc_html__( 'Enabled', 'autonomous-content-bot' ) : esc_html__( 'Missing', 'autonomous-content-bot' ); ?></td>
+                    <td><?php echo $has_curl ? '<span style="color:#00a32a;">&#10003;</span>' : '<span style="color:#d63638;">&#10007;</span>'; ?></td>
+                </tr>
+                <tr>
+                    <td><strong><?php esc_html_e( 'mbstring Extension', 'autonomous-content-bot' ); ?></strong></td>
+                    <td><?php echo $has_mbstring ? esc_html__( 'Enabled', 'autonomous-content-bot' ) : esc_html__( 'Missing', 'autonomous-content-bot' ); ?></td>
+                    <td><?php echo $has_mbstring ? '<span style="color:#00a32a;">&#10003;</span>' : '<span style="color:#d63638;">&#10007;</span>'; ?></td>
+                </tr>
+                <tr>
+                    <td><strong><?php esc_html_e( 'Permalinks', 'autonomous-content-bot' ); ?></strong></td>
+                    <td><?php echo $permalinks ? esc_html__( 'Pretty', 'autonomous-content-bot' ) : esc_html__( 'Plain', 'autonomous-content-bot' ); ?></td>
+                    <td><?php echo $permalinks ? '<span style="color:#00a32a;">&#10003;</span>' : '<span style="color:#dba617;">&#9888;</span>'; ?></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p style="margin-top: 20px; text-align: center;">
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=1' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=3' ) ); ?>" class="button button-primary"><?php esc_html_e( 'Continue', 'autonomous-content-bot' ); ?></a>
+        </p>
         <?php
     }
 
@@ -264,7 +329,7 @@ class ACB_Onboarding_Wizard {
         <p><?php esc_html_e( 'Enter at least one API key. You can add more later in Settings.', 'autonomous-content-bot' ); ?></p>
 
         <form id="acb-wizard-api-form">
-            <input type="hidden" name="step" value="2">
+            <input type="hidden" name="step" value="3">
             <table class="form-table">
                 <tr>
                     <th><label for="openai_api_key">OpenAI</label></th>
@@ -292,7 +357,79 @@ class ACB_Onboarding_Wizard {
                 </tr>
             </table>
             <p style="margin-top: 20px;">
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=1' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=2' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
+                <button type="button" class="button button-primary acb-wizard-save"><?php esc_html_e( 'Continue', 'autonomous-content-bot' ); ?></button>
+            </p>
+        </form>
+        <?php
+    }
+
+    private function render_step_google_integrations( $settings ) {
+        ?>
+        <h2 style="margin-top: 0;"><?php esc_html_e( 'Google Integrations', 'autonomous-content-bot' ); ?></h2>
+        <p><?php esc_html_e( 'Connect Google Analytics and Search Console to improve content recommendations.', 'autonomous-content-bot' ); ?></p>
+
+        <form id="acb-wizard-google-form">
+            <input type="hidden" name="step" value="4">
+            <table class="form-table">
+                <tr>
+                    <th><label for="ga_property_id"><?php esc_html_e( 'GA4 Property ID', 'autonomous-content-bot' ); ?></label></th>
+                    <td>
+                        <input type="text" name="ga_property_id" id="ga_property_id" class="regular-text" value="<?php echo esc_attr( $settings['ga_property_id'] ?? '' ); ?>" placeholder="123456789">
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="gsc_site_url"><?php esc_html_e( 'Google Search Console Site URL', 'autonomous-content-bot' ); ?></label></th>
+                    <td>
+                        <input type="text" name="gsc_site_url" id="gsc_site_url" class="regular-text" value="<?php echo esc_attr( $settings['gsc_site_url'] ?? '' ); ?>" placeholder="https://example.com">
+                    </td>
+                </tr>
+            </table>
+            <p style="margin-top: 20px;">
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=3' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
+                <button type="button" class="button button-primary acb-wizard-save"><?php esc_html_e( 'Continue', 'autonomous-content-bot' ); ?></button>
+            </p>
+        </form>
+        <?php
+    }
+
+    private function render_step_brand_keywords( $settings ) {
+        $aeo_settings = get_option( 'acb_aeo_settings', array() );
+        $org = $aeo_settings['organization_details'] ?? array();
+        ?>
+        <h2 style="margin-top: 0;"><?php esc_html_e( 'Brand & Keywords', 'autonomous-content-bot' ); ?></h2>
+        <p><?php esc_html_e( 'Tell us about your organization and the keywords you want to target for AI summaries.', 'autonomous-content-bot' ); ?></p>
+
+        <form id="acb-wizard-brand-form">
+            <input type="hidden" name="step" value="5">
+            <table class="form-table">
+                <tr>
+                    <th><label for="organization_name"><?php esc_html_e( 'Organization Name', 'autonomous-content-bot' ); ?></label></th>
+                    <td>
+                        <input type="text" name="organization_name" id="organization_name" class="regular-text" value="<?php echo esc_attr( $org['name'] ?? '' ); ?>">
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="organization_description"><?php esc_html_e( 'Organization Description', 'autonomous-content-bot' ); ?></label></th>
+                    <td>
+                        <textarea name="organization_description" id="organization_description" rows="3" class="large-text"><?php echo esc_textarea( $org['description'] ?? '' ); ?></textarea>
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="organization_industry"><?php esc_html_e( 'Industry', 'autonomous-content-bot' ); ?></label></th>
+                    <td>
+                        <input type="text" name="organization_industry" id="organization_industry" class="regular-text" value="<?php echo esc_attr( $org['industry'] ?? '' ); ?>">
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="targeted_llm_keywords"><?php esc_html_e( 'Targeted LLM Keywords', 'autonomous-content-bot' ); ?></label></th>
+                    <td>
+                        <textarea name="targeted_llm_keywords" id="targeted_llm_keywords" rows="4" class="large-text" placeholder="<?php esc_attr_e( 'it services for businesses in tel aviv, best cloud solutions, managed IT support', 'autonomous-content-bot' ); ?>"><?php echo esc_textarea( $settings['targeted_llm_keywords'] ?? '' ); ?></textarea>
+                    </td>
+                </tr>
+            </table>
+            <p style="margin-top: 20px;">
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=4' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
                 <button type="button" class="button button-primary acb-wizard-save"><?php esc_html_e( 'Continue', 'autonomous-content-bot' ); ?></button>
             </p>
         </form>
@@ -314,11 +451,11 @@ class ACB_Onboarding_Wizard {
                 <p style="margin: 10px 0 0 0;"><?php esc_html_e( 'Please go back and add at least one valid API key.', 'autonomous-content-bot' ); ?></p>
             </div>
             <p style="margin-top: 20px;">
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=2' ) ); ?>" class="button button-primary"><?php esc_html_e( 'Back to API Keys', 'autonomous-content-bot' ); ?></a>
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=3' ) ); ?>" class="button button-primary"><?php esc_html_e( 'Back to API Keys', 'autonomous-content-bot' ); ?></a>
             </p>
         <?php else : ?>
         <form id="acb-wizard-models-form">
-            <input type="hidden" name="step" value="3">
+            <input type="hidden" name="step" value="6">
             <table class="form-table">
                 <tr>
                     <th><label for="llm_provider"><?php esc_html_e( 'Provider', 'autonomous-content-bot' ); ?></label></th>
@@ -366,7 +503,7 @@ class ACB_Onboarding_Wizard {
                 </tr>
             </table>
             <p style="margin-top: 20px;">
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=2' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=5' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
                 <button type="button" class="button button-primary acb-wizard-save"><?php esc_html_e( 'Continue', 'autonomous-content-bot' ); ?></button>
             </p>
         </form>
@@ -459,6 +596,56 @@ class ACB_Onboarding_Wizard {
         return $providers;
     }
 
+    private function render_step_publishing_social( $settings ) {
+        ?>
+        <h2 style="margin-top: 0;"><?php esc_html_e( 'Publishing & Social', 'autonomous-content-bot' ); ?></h2>
+        <p><?php esc_html_e( 'Configure publishing defaults and social promotion preferences.', 'autonomous-content-bot' ); ?></p>
+
+        <form id="acb-wizard-publishing-form">
+            <input type="hidden" name="step" value="7">
+            <table class="form-table">
+                <tr>
+                    <th><label for="post_type"><?php esc_html_e( 'Content Type', 'autonomous-content-bot' ); ?></label></th>
+                    <td>
+                        <select name="post_type" id="post_type">
+                            <?php
+                            $post_types = get_post_types( array( 'public' => true ), 'objects' );
+                            foreach ( $post_types as $type ) :
+                                ?>
+                                <option value="<?php echo esc_attr( $type->name ); ?>" <?php selected( $settings['post_type'] ?? 'post', $type->name ); ?>>
+                                    <?php echo esc_html( $type->labels->singular_name ); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="dry_run"><?php esc_html_e( 'Dry Run Mode', 'autonomous-content-bot' ); ?></label></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" name="dry_run" id="dry_run" value="1" <?php checked( ! empty( $settings['dry_run'] ) ); ?>>
+                            <?php esc_html_e( 'Generate previews without publishing', 'autonomous-content-bot' ); ?>
+                        </label>
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="enable_social_promotion"><?php esc_html_e( 'Social Promotion', 'autonomous-content-bot' ); ?></label></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" name="enable_social_promotion" id="enable_social_promotion" value="1" <?php checked( ! empty( $settings['enable_social_promotion'] ) ); ?>>
+                            <?php esc_html_e( 'Enable automatic social promotion', 'autonomous-content-bot' ); ?>
+                        </label>
+                    </td>
+                </tr>
+            </table>
+            <p style="margin-top: 20px;">
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=6' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
+                <button type="button" class="button button-primary acb-wizard-save"><?php esc_html_e( 'Continue', 'autonomous-content-bot' ); ?></button>
+            </p>
+        </form>
+        <?php
+    }
+
     private function render_step_first_draft( $settings ) {
         ?>
         <h2 style="margin-top: 0;"><?php esc_html_e( 'Generate Your First Draft', 'autonomous-content-bot' ); ?></h2>
@@ -477,7 +664,7 @@ class ACB_Onboarding_Wizard {
         <div id="acb-draft-status" style="margin: 20px 0; padding: 15px; background: #f0f0f1; border-radius: 4px; min-height: 50px; display: none;"></div>
 
         <p style="margin-top: 20px; text-align: center;">
-            <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=3' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
+            <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-onboarding&step=7' ) ); ?>" class="button"><?php esc_html_e( 'Back', 'autonomous-content-bot' ); ?></a>
             <button type="button" class="button button-primary acb-complete-wizard"><?php esc_html_e( 'Finish Setup', 'autonomous-content-bot' ); ?></button>
         </p>
         <?php
@@ -532,6 +719,8 @@ class ACB_Onboarding_Wizard {
 
         switch ( $step ) {
             case 2:
+                break;
+            case 3:
                 $settings['openai_api_key'] = sanitize_text_field( $_POST['openai_api_key'] ?? '' );
                 $settings['anthropic_api_key'] = sanitize_text_field( $_POST['anthropic_api_key'] ?? '' );
                 $settings['google_api_key'] = sanitize_text_field( $_POST['google_api_key'] ?? '' );
@@ -547,10 +736,29 @@ class ACB_Onboarding_Wizard {
                 }
                 break;
 
-            case 3:
+            case 4:
+                $settings['ga_property_id'] = sanitize_text_field( $_POST['ga_property_id'] ?? '' );
+                $settings['gsc_site_url'] = sanitize_text_field( $_POST['gsc_site_url'] ?? '' );
+                break;
+            case 5:
+                $aeo_settings = get_option( 'acb_aeo_settings', array() );
+                $aeo_settings['organization_details'] = array(
+                    'name'        => sanitize_text_field( $_POST['organization_name'] ?? '' ),
+                    'description' => sanitize_textarea_field( $_POST['organization_description'] ?? '' ),
+                    'industry'    => sanitize_text_field( $_POST['organization_industry'] ?? '' ),
+                );
+                update_option( 'acb_aeo_settings', $aeo_settings );
+                $settings['targeted_llm_keywords'] = sanitize_textarea_field( $_POST['targeted_llm_keywords'] ?? '' );
+                break;
+            case 6:
                 $settings['llm_provider'] = sanitize_text_field( $_POST['llm_provider'] ?? 'openai' );
                 $settings['power_model'] = sanitize_text_field( $_POST['power_model'] ?? 'gpt-4' );
                 $settings['speed_model'] = sanitize_text_field( $_POST['speed_model'] ?? 'gpt-3.5-turbo' );
+                break;
+            case 7:
+                $settings['post_type'] = sanitize_text_field( $_POST['post_type'] ?? 'post' );
+                $settings['dry_run'] = ! empty( $_POST['dry_run'] );
+                $settings['enable_social_promotion'] = ! empty( $_POST['enable_social_promotion'] );
                 break;
         }
 
@@ -655,6 +863,6 @@ class ACB_Onboarding_Wizard {
             wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
         }
         update_option( self::OPTION_COMPLETED, true );
-        wp_send_json_success();
+        wp_send_json_success( array( 'redirect' => admin_url( 'admin.php?page=acb-optimizer&subtab=gaps&first_scan=1' ) ) );
     }
 }
