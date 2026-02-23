@@ -1,3 +1,5 @@
+> **Superseded:** This file documents older journey work. For the current stabilization plan, see `docs/project/PLAN.md`.
+
 # PLAN.md — v2.1.0 User Journey Implementation
 
 **Branch:** `release/v2.1.0-readme`

@@ -245,6 +245,43 @@
             });
         });
 
+        // Test Provider (Cockpit)
+        $(document).on('click', '.acb-test-provider-btn', function() {
+            var $button = $(this);
+            var $status = $('#acb-test-provider-status');
+            var nonce = $button.data('nonce') || '';
+            var ajaxEndpoint = (window.acbAdmin && acbAdmin.ajaxUrl) ? acbAdmin.ajaxUrl : (window.ajaxurl || '');
+
+            $button.prop('disabled', true);
+            $status.removeClass('success error').addClass('loading').text('Testing...').show();
+
+            $.ajax({
+                url: ajaxEndpoint,
+                type: 'POST',
+                data: {
+                    action: 'acb_test_provider',
+                    nonce: nonce
+                },
+                success: function(response) {
+                    $button.prop('disabled', false);
+                    if (response && response.success) {
+                        $status.removeClass('loading error').addClass('success');
+                        var message = (response.data && response.data.message) ? response.data.message : 'Connected.';
+                        $status.html('<span style="color:#00a32a;">&#10003; ' + $('<span>').text(message).html() + '</span>');
+                    } else {
+                        $status.removeClass('loading success').addClass('error');
+                        var errorMsg = (response && response.data && response.data.message) ? response.data.message : 'Connection failed.';
+                        $status.html('<span style="color:#d63638;">&#10007; ' + $('<span>').text(errorMsg).html() + '</span>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $button.prop('disabled', false);
+                    $status.removeClass('loading success').addClass('error');
+                    $status.html('<span style="color:#d63638;">&#10007; ' + $('<span>').text('Request failed. Please try again.').html() + '</span>');
+                }
+            });
+        });
+
         // Provider change - update model options
         $('#llm_provider').on('change', function() {
             var provider = $(this).val();

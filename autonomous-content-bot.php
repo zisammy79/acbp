@@ -2230,11 +2230,15 @@ final class Autonomous_Content_Bot {
     public function handle_get_run_status() {
         check_ajax_referer( 'acb_admin_nonce', 'nonce' );
 
-        if ( ! current_user_can( 'manage_options' ) ) {
-            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        $status_data = get_transient( 'acb_run_status' );
+        $can_manage = current_user_can( 'manage_options' );
+        if ( is_array( $status_data ) && ! $can_manage ) {
+            unset( $status_data['message_admin'] );
         }
 
-        $status_data = get_transient( 'acb_run_status' );
+        if ( ! $can_manage ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
 
         if ( $status_data === false ) {
             wp_send_json_success( array(

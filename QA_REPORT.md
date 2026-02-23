@@ -187,8 +187,6 @@ All 13 subtabs have corresponding `case` branches dispatching to `$aeo_admin->re
 
 **Result: PASS** — All 13 subtabs defined, grouped, rendered, and dispatched.
 
----
-
 ### C. AEO Redirect Targets
 
 **File:** `includes/aeo/class-aeo-admin.php`
@@ -832,3 +830,154 @@ grep -rn "var_dump\|print_r\|error_log.*debug" \
 6. Navigate to Review page for a post — click "Generate Promotion Snippets" — verify snippets render without fatal error
 7. Verify snippets stored in post meta (`wp post meta get {id} _acb_promotion_snippets`)
 8. With social disabled: verify "Promotion Pack" label appears instead of "Send to Social Media"
+
+---
+
+## v2.1.0 Stabilization Regression QA (Draft)
+
+### Phase P0-A — Quick Generate Error Surfacing + Test Provider
+
+**Files touched:**
+- includes/admin/class-acb-content-cockpit.php
+- autonomous-content-bot.php
+- assets/js/admin.js
+
+**PHP Lint:**
+```
+No syntax errors detected in includes/admin/class-acb-content-cockpit.php
+No syntax errors detected in autonomous-content-bot.php
+```
+
+**Notes:**
+- Added admin-only `message_admin` storage (sanitized, ≤300 chars) for quick-generate errors.
+- Added "Test Provider" button and `acb_test_provider` AJAX endpoint.
+- `handle_get_run_status()` strips `message_admin` for non-admins (defense-in-depth).
+
+### Phase P0-E — Schema Coverage 0% Fix
+
+**Files touched:**
+- includes/aeo/class-aeo-admin.php
+- includes/admin/class-acb-content-cockpit.php
+
+**PHP Lint:**
+```
+No syntax errors detected in includes/aeo/class-aeo-admin.php
+No syntax errors detected in includes/admin/class-acb-content-cockpit.php
+```
+
+**Notes:**
+- Schema coverage now canonical + consistent between Cockpit and Optimizer.
+
+### Phase P0-F — Quality Gate Stale Detection + Feature Status Fix
+
+**Files touched:**
+- includes/aeo/class-aeo-admin.php
+
+**PHP Lint:**
+```
+No syntax errors detected in includes/aeo/class-aeo-admin.php
+```
+
+**Notes:**
+- Stale marking on save for scored posts/pages; re-check clears stale flag.
+- Re-check button now shows for any post with a quality score; “Stale” badge displayed when applicable.
+- Feature status enabled source fixed to `enable_value_gate` (with legacy `enable_quality_gate` fallback).
+
+### Phase P0-D — Generation Status Enhancement
+
+**Files touched:**
+- includes/class-orchestrator.php
+
+**PHP Lint:**
+```
+No syntax errors detected in includes/class-orchestrator.php
+```
+
+**Notes:**
+- `acb_run_status` now includes `stage_id`, `agent_name`, and `updated_at`; all callers updated to new signature.
+
+### Phase P0-F — Generation Status Persistence Verification
+
+**Commands run (read-only):**
+```
+rg -n "update_run_status\\s*\\(" .
+rg -n "(stage_id|agent_name|updated_at)" includes/
+php -l includes/class-orchestrator.php
+php -l autonomous-content-bot.php
+```
+
+**Evidence:**
+- All `update_run_status()` calls are in `includes/class-orchestrator.php` and use the new signature.
+- Persistence layer uses a transient (`acb_run_status`) storing an array; no DB schema or upgrade path required.
+- `stage_id`, `agent_name`, and `updated_at` exist in the transient write path only.
+
+**Result: PASS** — No schema changes needed; runtime remains safe with transient-backed status fields.
+
+### Phase P0-G — Smoke Bootstrap + Minimal Runtime Sanity
+
+**Commands run (read-only):**
+```
+php -l autonomous-content-bot.php
+php -l includes/class-orchestrator.php
+which wp
+wp core is-installed --path=/home/media/Downloads/acbp2-v10-test
+```
+
+**Environment assumption:**
+- This repo directory is not a WordPress installation, so WP bootstrap checks are not applicable here.
+
+**Results:**
+- PHP lint: PASS for `autonomous-content-bot.php` and `includes/class-orchestrator.php`.
+- WP CLI present, but `wp core is-installed` failed (not a WP install at this path).
+
+**Result: PASS** — No fatal syntax errors; runtime bootstrap test not applicable in this repo.
+
+### Phase Docs — Final Review Gate (Docs + QA Evidence) — 2026-02-23
+
+**Docs-only change:**
+- `CHANGELOG.md`: added **Version 2.1.0** entry (2026-02-20) and removed outdated “Plugin Version: 1.1.0” line.
+
+**Version alignment evidence (v2.1.0):**
+- Plugin header + constant: `autonomous-content-bot.php` has `Version: 2.1.0` and `ACB_VERSION` set to `2.1.0`.
+- README: `README.md` includes “Admin Journey (v2.1.0)”.
+- Release notes: `RELEASE_NOTES.md` header is “Autonomous Content Bot v2.1.0” with date 2026-02-20.
+- Changelog: `CHANGELOG.md` now includes “Version 2.1.0 - 2026-02-20” at the top.
+
+**Debug scan summary:**
+- `grep -rn 'error_log(' includes/` returned 0 matches.
+- Treat any runtime `error_log` artifacts as non-blocking unless instructed otherwise.
+
+**Git status (caution):**
+- Working tree contains doc artifacts and QA files; do **not** stage workspace docs in release packaging.
+
+**Result: PASS** — Docs aligned to 2.1.0; QA evidence recorded.
+
+### Phase P0-J — Install/Upgrade Proof + Rollback Kit — 2026-02-23
+
+**Artifact integrity (read-only):**
+```
+sha256sum -c acb-v2.1.0.SHA256
+# acb-v2.1.0.zip: OK
+# acb-v2.1.0.patch: OK
+
+unzip -t acb-v2.1.0.zip
+# No errors detected in compressed data
+
+unzip -l acb-v2.1.0.zip | head -n 80
+# Sample listing shows top-level autonomous-content-bot/ and expected files
+```
+
+**Install/upgrade smoke:**
+- Skipped: no WordPress environment currently running in this repo. `.wp-env.json` exists and `wp` is available, but starting `wp-env`
+  would require explicit approval (writes/network/container actions).
+
+**Schema upgrade safety:**
+- Code scan found no schema migration routines (`dbDelta`, `ALTER TABLE`, `CREATE TABLE`) introduced/changed in v2.1.0.
+- Persistence for `stage_id`, `agent_name`, `updated_at` was verified earlier (Phase P0-E); no explicit upgrade step is required for v2.1.0.
+
+**Rollback kit (documentation-only):**
+- Patch revert (git workspace): `git apply -R acb-v2.1.0.patch` to reverse the release patch from a clean working tree.
+- Plugin rollback (non-git, high level): disable plugin → replace plugin folder with previous release zip contents → re-enable.
+- Schema stance: no v2.1.0 schema migration step; downgrade requires no DB rollback steps.
+
+**Result: PASS** — Artifact integrity verified; install smoke not run (no local WP env); rollback guidance provided.

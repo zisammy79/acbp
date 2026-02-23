@@ -25,6 +25,7 @@ class ACB_AEO_Admin {
     private function __construct() {
         add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
         add_action( 'admin_init', array( $this, 'register_settings' ) );
+        add_action( 'save_post', array( $this, 'mark_quality_stale' ), 10, 2 );
         add_action( 'admin_post_acb_save_organization_settings', array( $this, 'handle_save_organization_settings' ) );
         add_action( 'admin_post_acb_save_schema_settings', array( $this, 'handle_save_schema_settings' ) );
         add_action( 'admin_post_acb_generate_about_page', array( $this, 'handle_generate_about_page' ) );
@@ -730,16 +731,10 @@ class ACB_AEO_Admin {
         $options = get_option( 'acb_aeo_settings', array() );
 
         // Schema coverage
-        $posts_with_faq = (int) $wpdb->get_var(
-            "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta}
-             WHERE (meta_key = '_acb_faq_items' AND meta_value != '' AND meta_value != 'a:0:{}')
-                OR (meta_key = '_acb_faq_set_id' AND meta_value != '')"
-        );
-        $total_posts = (int) $wpdb->get_var(
-            "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_type IN ('post','page') AND post_status = 'publish'"
-        );
+        $schema_coverage = self::get_canonical_schema_coverage();
+        $posts_with_faq = $schema_coverage['covered'];
+        $total_posts = $schema_coverage['total'];
         $has_org = ! empty( $options['organization_details']['name'] );
-        $schema_coverage = $total_posts > 0 ? round( ( $posts_with_faq / $total_posts ) * 100 ) : 0;
 
         // FAQ stats
         $faq_sets = $options['faq_sets'] ?? array();
@@ -1356,7 +1351,7 @@ class ACB_AEO_Admin {
             ),
             'quality_gate' => array(
                 'label'   => __( 'Quality Gate', 'autonomous-content-bot' ),
-                'enabled' => ! empty( $acb_options['enable_quality_gate'] ),
+                'enabled' => ! empty( $acb_options['enable_value_gate'] ) || ! empty( $acb_options['enable_quality_gate'] ),
                 'link'    => $this->optimizer_url( 'quality' ),
             ),
             'review_workflow' => array(
@@ -1380,17 +1375,42 @@ class ACB_AEO_Admin {
      * @return int Coverage percentage (0-100).
      */
     private function get_schema_coverage_percent(): int {
-        $total_posts = wp_count_posts( 'post' )->publish ?? 0;
-        if ( $total_posts === 0 ) {
-            return 0;
-        }
+        $schema_coverage = self::get_canonical_schema_coverage();
+        return $schema_coverage['percent'];
+    }
 
+    /**
+     * Get canonical schema coverage data for posts and pages.
+     *
+     * @return array{covered:int,total:int,percent:int}
+     */
+    public static function get_canonical_schema_coverage(): array {
         global $wpdb;
-        $posts_with_faq = (int) $wpdb->get_var(
-            "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = '_acb_faq_schema'"
+
+        $total_posts = (int) $wpdb->get_var(
+            "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_type IN ('post','page') AND post_status = 'publish'"
         );
 
-        return (int) round( ( $posts_with_faq / $total_posts ) * 100 );
+        $covered_posts = (int) $wpdb->get_var(
+            "SELECT COUNT(DISTINCT pm.post_id)
+             FROM {$wpdb->postmeta} pm
+             INNER JOIN {$wpdb->posts} p ON pm.post_id = p.ID
+             WHERE p.post_status = 'publish'
+               AND p.post_type IN ('post','page')
+               AND (
+                    (pm.meta_key = '_acb_faq_items' AND pm.meta_value != '' AND pm.meta_value != 'a:0:{}')
+                 OR (pm.meta_key = '_acb_faq_set_id' AND pm.meta_value != '')
+                 OR (pm.meta_key = '_acb_schema_type' AND pm.meta_value != '')
+               )"
+        );
+
+        $percent = $total_posts > 0 ? (int) round( ( $covered_posts / $total_posts ) * 100 ) : 0;
+
+        return array(
+            'covered' => $covered_posts,
+            'total'   => $total_posts,
+            'percent' => $percent,
+        );
     }
 
     /**
@@ -4690,9 +4710,31 @@ Disallow: /</textarea>
 
         update_post_meta( $post_id, '_acb_quality_score', $result['score_percent'] ?? 0 );
         update_post_meta( $post_id, '_acb_review_quality_result', $result );
+        delete_post_meta( $post_id, '_acb_quality_stale' );
 
         wp_redirect( $this->optimizer_url( 'review', array( 'post_id' => $post_id, 'status' => 'rechecked' ) ) );
         exit;
+    }
+
+    /**
+     * Mark quality score as stale after edits.
+     *
+     * @param int     $post_id Post ID.
+     * @param WP_Post $post    Post object.
+     */
+    public function mark_quality_stale( int $post_id, WP_Post $post ): void {
+        if ( wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) ) {
+            return;
+        }
+
+        if ( ! in_array( $post->post_type, array( 'post', 'page' ), true ) ) {
+            return;
+        }
+
+        $quality_score = get_post_meta( $post_id, '_acb_quality_score', true );
+        if ( $quality_score !== '' && $quality_score !== null ) {
+            update_post_meta( $post_id, '_acb_quality_stale', 1 );
+        }
     }
 
     /**
@@ -5214,6 +5256,8 @@ Disallow: /</textarea>
         $quality_result = get_post_meta( $post_id, '_acb_review_quality_result', true );
         $history = $workflow->get_review_history( $post_id );
         $status = $workflow->get_review_status( $post_id );
+        $quality_score = get_post_meta( $post_id, '_acb_quality_score', true );
+        $quality_stale = (int) get_post_meta( $post_id, '_acb_quality_stale', true );
 
         ?>
         <p><a href="<?php echo esc_url( $this->optimizer_url( 'review' ) ); ?>">&larr; <?php esc_html_e( 'Back to Queue', 'autonomous-content-bot' ); ?></a></p>
@@ -5307,12 +5351,17 @@ Disallow: /</textarea>
                     <?php endif; ?>
                 </div>
 
-                <?php if ( 'revision_requested' === $status ) : ?>
+                <?php if ( $quality_score !== '' && $quality_score !== null ) : ?>
                     <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top: 15px;">
                         <input type="hidden" name="action" value="acb_recheck_quality">
                         <input type="hidden" name="post_id" value="<?php echo esc_attr( $post_id ); ?>">
                         <?php wp_nonce_field( 'acb_recheck_quality_nonce' ); ?>
                         <button type="submit" class="button button-primary"><?php esc_html_e( 'Re-check Quality Score', 'autonomous-content-bot' ); ?></button>
+                        <?php if ( $quality_stale ) : ?>
+                            <span style="display: inline-block; margin-left: 8px; padding: 2px 6px; background: #f0b849; color: #1d2327; border-radius: 3px; font-size: 11px;">
+                                <?php esc_html_e( 'Stale', 'autonomous-content-bot' ); ?>
+                            </span>
+                        <?php endif; ?>
                     </form>
                 <?php endif; ?>
 
