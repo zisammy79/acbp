@@ -85,7 +85,7 @@ class ACB_Orchestrator {
         acb_log( 'info', sprintf( 'Source post: "%s" (ID: %d)', $source_post->post_title, $source_post->ID ) );
 
         // Set initial status for UI feedback
-        $this->update_run_status( __( 'Initializing content generation...', 'autonomous-content-bot' ) );
+        $this->update_run_status( __( 'Initializing content generation...', 'autonomous-content-bot' ), 'running', 'init', '' );
 
         // Initialize content state
         $state = new ACB_Content_State();
@@ -187,7 +187,7 @@ class ACB_Orchestrator {
             $this->update_run_status( sprintf(
                 __( 'Complete! Post "%s" created successfully.', 'autonomous-content-bot' ),
                 $state->article_title
-            ), 'complete' );
+            ), 'complete', 'publish', '' );
 
             acb_log( 'info', '========== Generation Cycle Complete ==========' );
             acb_log( 'info', sprintf(
@@ -212,7 +212,7 @@ class ACB_Orchestrator {
             $state->complete( 'stopped' );
 
             // Update status for UI feedback
-            $this->update_run_status( __( 'Generation stopped: ', 'autonomous-content-bot' ) . $e->reason, 'stopped' );
+            $this->update_run_status( __( 'Generation stopped: ', 'autonomous-content-bot' ) . $e->reason, 'stopped', '', '' );
 
             acb_log( 'info', 'Pipeline stopped gracefully: ' . $e->reason );
 
@@ -230,7 +230,7 @@ class ACB_Orchestrator {
             $state->add_error( 'orchestrator', $e->getMessage() );
 
             // Update status for UI feedback
-            $this->update_run_status( __( 'Error: ', 'autonomous-content-bot' ) . $e->getMessage(), 'error' );
+            $this->update_run_status( __( 'Error: ', 'autonomous-content-bot' ) . $e->getMessage(), 'error', '', '' );
 
             acb_log( 'error', 'Generation cycle failed: ' . $e->getMessage() );
 
@@ -263,7 +263,7 @@ class ACB_Orchestrator {
             /* translators: %s: Agent name */
             __( 'Running: %s...', 'autonomous-content-bot' ),
             $agent->get_name()
-        ) );
+        ), 'running', $agent_name, $agent->get_name() );
 
         acb_log( 'info', sprintf( '--- Running %s ---', $agent->get_name() ) );
 
@@ -306,7 +306,7 @@ class ACB_Orchestrator {
             return $state;
         }
 
-        $this->update_run_status( __( 'Running: Quality Gate...', 'autonomous-content-bot' ) );
+        $this->update_run_status( __( 'Running: Quality Gate...', 'autonomous-content-bot' ), 'running', 'quality_gate', 'Quality Gate' );
         acb_log( 'info', '--- Running Value Gate (Quality Scanner) ---' );
 
         try {
@@ -329,7 +329,7 @@ class ACB_Orchestrator {
                 $this->update_run_status( sprintf(
                     __( 'Quality gate: %d%% (draft only, no social)', 'autonomous-content-bot' ),
                     $result['score_percent']
-                ) );
+                ), 'running', 'quality_gate', 'Quality Gate' );
             } else {
                 acb_log( 'info', sprintf( 'Quality gate passed with score: %d%%', $result['score_percent'] ) );
             }
@@ -440,7 +440,7 @@ class ACB_Orchestrator {
                 $this->update_run_status( sprintf(
                     __( 'Content submitted for human review: "%s"', 'autonomous-content-bot' ),
                     $state->article_title
-                ) );
+                ), 'running', 'review_workflow', 'Review Workflow' );
 
                 acb_log( 'info', sprintf( 'Post %d submitted for human review', $state->published_post_id ) );
             } else {
@@ -575,11 +575,14 @@ class ACB_Orchestrator {
      * @param string $message Status message to display
      * @param string $status  Status type: 'running', 'complete', 'error', 'stopped'
      */
-    private function update_run_status( string $message, string $status = 'running' ) {
+    private function update_run_status( string $message, string $status = 'running', string $stage_id = '', string $agent_name = '' ) {
         $status_data = array(
-            'message'   => $message,
-            'status'    => $status,
-            'timestamp' => time(),
+            'message'    => $message,
+            'status'     => $status,
+            'timestamp'  => time(),
+            'stage_id'   => $stage_id,
+            'agent_name' => $agent_name,
+            'updated_at' => current_time( 'mysql' ),
         );
         set_transient( 'acb_run_status', $status_data, 600 ); // 10 minutes expiry
     }

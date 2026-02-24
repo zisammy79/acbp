@@ -248,6 +248,37 @@ Generate {$this->snippets_count} unique, engaging social media snippets to promo
 	}
 
 	/**
+	 * Generate promotional snippets for a published post (public convenience wrapper).
+	 *
+	 * @param WP_Post $post WordPress post object.
+	 * @return array Array of snippet arrays.
+	 */
+	public function generate_preview_for_post( WP_Post $post ): array {
+		$state = new ACB_Content_State();
+		$state->article_title      = $post->post_title;
+		$state->article_excerpt    = wp_trim_words( wp_strip_all_tags( $post->post_content ), 100 );
+		$state->published_post_id  = $post->ID;
+		$state->published_post_url = get_permalink( $post );
+		return $this->generate_snippets( $state );
+	}
+
+	/**
+	 * Generate snippets and promote a published post (public convenience wrapper).
+	 *
+	 * @param WP_Post $post WordPress post object.
+	 * @return array Per-platform promotion results.
+	 */
+	public function promote_post( WP_Post $post ): array {
+		$state = new ACB_Content_State();
+		$state->article_title      = $post->post_title;
+		$state->article_excerpt    = wp_trim_words( wp_strip_all_tags( $post->post_content ), 100 );
+		$state->published_post_id  = $post->ID;
+		$state->published_post_url = get_permalink( $post );
+		$snippets = $this->generate_snippets( $state );
+		return $this->promote_to_platforms( $state, $snippets );
+	}
+
+	/**
 	 * Promote content to configured platforms.
 	 *
 	 * @param ACB_Content_State $state    Content state.

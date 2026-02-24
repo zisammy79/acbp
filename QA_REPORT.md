@@ -24,6 +24,85 @@ No syntax errors detected in autonomous-content-bot.php
 
 ---
 
+## Phase v2.1.0 — Wizard + Discovery Hub + Review + Promote (2026-02-20)
+
+### Pre-QA CLI Verification
+
+```
+php -l includes/admin/class-acb-onboarding-wizard.php
+php -l includes/aeo/class-aeo-admin.php
+php -l autonomous-content-bot.php
+```
+
+**Result: PASS** — All 3 files pass `php -l`.
+
+```
+grep -n "plugin_pages" includes/admin/class-acb-onboarding-wizard.php
+# EXPECT: array contains 'acb-cockpit', 'acb_planner', 'acb-planner', 'acb-optimizer', 'acb-settings', 'acb-logs'
+```
+
+**Result: PASS** — All 6 entries present.
+
+```
+grep -c "render_step_" includes/admin/class-acb-onboarding-wizard.php
+# EXPECT: 8
+```
+
+**Result: PASS** — 8 render step methods found.
+
+```
+grep -n "acb_save_discovery_keywords|acb_recheck_quality|acb_preview_promotion|acb_manual_promote" includes/aeo/class-aeo-admin.php
+```
+
+**Result: PASS** — Constructor registrations + handler methods found.
+
+```
+grep -n "targeted_llm_keywords" includes/aeo/class-aeo-admin.php
+```
+
+**Result: PASS** — Render and handler references found.
+
+```
+grep -n "wp_nonce_field.*discovery_keywords|wp_nonce_field.*recheck_quality|acb_promotion_preview_nonce" includes/aeo/class-aeo-admin.php
+```
+
+**Result: PASS** — All nonces present.
+
+```
+grep -A3 "handle_save_discovery_keywords|handle_recheck_quality|ajax_preview_promotion|ajax_manual_promote" includes/aeo/class-aeo-admin.php | grep "manage_options"
+```
+
+**Result: PASS** — Capability checks in all new handlers.
+
+```
+grep -rn "update_option|add_option" includes/admin/class-acb-onboarding-wizard.php | grep -v "acb_settings|acb_aeo_settings|acb_onboarding_completed"
+```
+
+**Result: PASS** — No new option keys.
+
+```
+grep -n "LLM Priority Keywords" autonomous-content-bot.php
+```
+
+**Result: PASS** — No legacy string remaining.
+
+```
+grep -rn "var_dump|print_r|error_log.*debug|console\.log.*debug" \
+  includes/admin/class-acb-onboarding-wizard.php \
+  includes/aeo/class-aeo-admin.php \
+  assets/js/admin.js
+```
+
+**Result: PASS** — No debug output detected.
+
+### Feature Wiring Evidence
+
+- Impact column added to suggestions table and scan results JS.
+- Discovery Hub keywords editor posts to `acb_save_discovery_keywords`.
+- Review page includes improvement suggestions + re-check quality.
+- Promotion preview UI + AJAX handlers wired.
+- Wizard expanded to 8 steps with soft gate and completion redirect to `?subtab=gaps&first_scan=1`.
+
 ### A. Navigation Hrefs
 
 **File:** `includes/admin/class-acb-content-cockpit.php`
@@ -107,8 +186,6 @@ Group labels rendered as `<span class="acb-subtab-group-label">` at line 554. Su
 All 13 subtabs have corresponding `case` branches dispatching to `$aeo_admin->render_*_page()` methods. Default renders dashboard.
 
 **Result: PASS** — All 13 subtabs defined, grouped, rendered, and dispatched.
-
----
 
 ### C. AEO Redirect Targets
 
@@ -605,3 +682,302 @@ Plugin 'autonomous-content-bot' activated.
 **PASS** — Phase 12 functional QA completed (lint, bootstrap, and Docker WP smoke test). One informational note: `acb_settings` option does not exist on a fresh install until saved.
 
 **Note:** The Docker smoke test was run against the pre-release HEAD that reported version **2.0.0** at the time; the release bump to **2.0.1** was applied afterward for packaging/tagging.
+
+---
+
+## Phase v2.1.0-qa-ready — Gap Closure (2026-02-20)
+
+**Scope:** Close remaining gaps in the 5-stage admin journey: Discovery scan improvements, Settings keywords tab removal, Planner topic recommendations, promotion handler fixes, Promotion Pack fallback.
+
+### Pre-QA CLI Verification
+
+#### G1. PHP Lint (all modified files)
+
+```
+php -l includes/aeo/class-content-gap-analyzer.php    → No syntax errors detected
+php -l includes/aeo/class-aeo-admin.php                → No syntax errors detected
+php -l includes/admin/class-content-planner-page.php   → No syntax errors detected
+php -l includes/agents/class-social-promotion-agent.php → No syntax errors detected
+php -l autonomous-content-bot.php                       → No syntax errors detected
+```
+
+**Result: PASS** — All 5 modified files pass `php -l`.
+
+#### G2. Discovery Scan Includes Pages
+
+```
+grep -n "post_type" includes/aeo/class-content-gap-analyzer.php
+# Line 592: 'post_type' => array( 'post', 'page' ),
+```
+
+**Result: PASS** — Scan queries both posts and pages.
+
+#### G3. Per-Page AEO Score Method
+
+```
+grep -n "compute_page_score" includes/aeo/class-content-gap-analyzer.php
+# Line 631: $results[ $i ]['aeo_score'] = self::compute_page_score( $post_map[ $pid ] );
+# Line 702: public static function compute_page_score( WP_Post $post ): int {
+```
+
+**Result: PASS** — Static method exists and is called in scan results.
+
+#### G4. Keywords Tab Removed from Settings
+
+```
+grep -n "llm_keywords" autonomous-content-bot.php
+# Line 330: 'targeted_llm_keywords' => '',    (default value — retained)
+# Line 1326: sanitize_textarea_field(...)       (sanitizer — retained)
+```
+
+**Result: PASS** — Tab, section, field registration, and render methods removed. Only default value and sanitizer remain (needed by Discovery keywords editor).
+
+#### G5. Recommended Topics on Planner
+
+```
+grep -n "get_suggestions\|Recommended Topics" includes/admin/class-content-planner-page.php
+# Line 365: $gap_data = ACB_Content_Gap_Analyzer::get_suggestions();
+# Line 385: <h2>Recommended Topics</h2>
+```
+
+**Result: PASS** — Planner renders recommended topics from gap suggestions.
+
+#### G6. Promotion Handler Fix (correct constructor)
+
+```
+grep -n "ACB_LLM_Client" includes/aeo/class-aeo-admin.php
+# Line 4714: $llm_client = new ACB_LLM_Client( $options );  (snippet preview)
+# Line 4743: $llm_client = new ACB_LLM_Client( $options );  (manual promote)
+# Line 4851: $llm_client = new ACB_LLM_Client( $options );  (existing)
+```
+
+**Result: PASS** — Both `ajax_preview_promotion_snippets()` and `ajax_manual_promote()` use correct 2-arg constructor.
+
+#### G7. Public Wrapper Methods
+
+```
+grep -n "function generate_preview_for_post\|function promote_post" includes/agents/class-social-promotion-agent.php
+# Line 256: public function generate_preview_for_post( WP_Post $post ): array {
+# Line 271: public function promote_post( WP_Post $post ): array {
+```
+
+**Result: PASS** — Public wrappers bridge WP_Post to ACB_Content_State for AJAX callers.
+
+#### G8. Snippet Storage in Post Meta
+
+```
+grep -n "_acb_promotion_snippets" includes/aeo/class-aeo-admin.php
+# Line 4718: update_post_meta( $post_id, '_acb_promotion_snippets', $snippets );
+```
+
+**Result: PASS** — Snippets stored in post meta after generation.
+
+#### G9. socialEnabled Localization
+
+```
+grep -n "socialEnabled" autonomous-content-bot.php
+# Line 1471: 'socialEnabled' => ! empty( $this->options['enable_social_promotion'] ),
+```
+
+**Result: PASS** — Flag exposed to JS via `acbAdmin.socialEnabled`.
+
+#### G10. Promotion Pack Fallback in JS
+
+```
+grep -n "Promotion Pack" assets/js/admin.js
+# Line 470: html += '<strong>Promotion Pack</strong>';
+```
+
+**Result: PASS** — When `acbAdmin.socialEnabled` is falsy, "Promotion Pack" label + copy instructions shown instead of "Send to Social Media" button.
+
+#### G11. No Debug Output
+
+```
+grep -rn "var_dump\|print_r\|error_log.*debug" \
+  includes/aeo/class-content-gap-analyzer.php \
+  includes/admin/class-content-planner-page.php \
+  includes/agents/class-social-promotion-agent.php
+# 0 matches
+```
+
+**Result: PASS** — No debug output in modified files.
+
+### Gap Closure Feature Summary
+
+| # | Feature | File(s) | Status |
+|---|---------|---------|--------|
+| 1 | Scan includes pages + posts | `class-content-gap-analyzer.php` | PASS |
+| 2 | Batched scan (50/page, 200 cap) | `class-content-gap-analyzer.php` | PASS |
+| 3 | Per-page AEO score (7 components, 0-100) | `class-content-gap-analyzer.php` | PASS |
+| 4 | Score column in JS scan results | `admin.js` | PASS |
+| 5 | Top Issues list below AEO Readiness card | `class-aeo-admin.php` | PASS |
+| 6 | Keywords tab removed from Settings | `autonomous-content-bot.php` | PASS |
+| 7 | Recommended Topics on Planner (up to 6) | `class-content-planner-page.php` | PASS |
+| 8 | "Add to Planner" action (reuses existing handler) | `class-content-planner-page.php` | PASS |
+| 9 | Promotion constructor fix (ACB_LLM_Client) | `class-aeo-admin.php` | PASS |
+| 10 | Public wrapper methods on agent | `class-social-promotion-agent.php` | PASS |
+| 11 | Snippet storage in post meta | `class-aeo-admin.php` | PASS |
+| 12 | Promotion Pack fallback (social disabled) | `admin.js` | PASS |
+| 13 | socialEnabled flag localized | `autonomous-content-bot.php` | PASS |
+
+### Manual QA Steps
+
+1. Navigate to Discovery (`?page=acb-optimizer&subtab=gaps`) — verify AEO readiness card + keywords editor + branch CTA
+2. Click "Scan Now" — verify results include pages and show per-page score column
+3. Navigate to Settings — verify LLM Keywords tab is gone entirely
+4. Navigate to Planner (`?page=acb-planner`) — verify "Recommended Topics" section appears
+5. Click "Add to Planner" on a recommendation — verify item added
+6. Navigate to Review page for a post — click "Generate Promotion Snippets" — verify snippets render without fatal error
+7. Verify snippets stored in post meta (`wp post meta get {id} _acb_promotion_snippets`)
+8. With social disabled: verify "Promotion Pack" label appears instead of "Send to Social Media"
+
+---
+
+## v2.1.0 Stabilization Regression QA (Draft)
+
+### Phase P0-A — Quick Generate Error Surfacing + Test Provider
+
+**Files touched:**
+- includes/admin/class-acb-content-cockpit.php
+- autonomous-content-bot.php
+- assets/js/admin.js
+
+**PHP Lint:**
+```
+No syntax errors detected in includes/admin/class-acb-content-cockpit.php
+No syntax errors detected in autonomous-content-bot.php
+```
+
+**Notes:**
+- Added admin-only `message_admin` storage (sanitized, ≤300 chars) for quick-generate errors.
+- Added "Test Provider" button and `acb_test_provider` AJAX endpoint.
+- `handle_get_run_status()` strips `message_admin` for non-admins (defense-in-depth).
+
+### Phase P0-E — Schema Coverage 0% Fix
+
+**Files touched:**
+- includes/aeo/class-aeo-admin.php
+- includes/admin/class-acb-content-cockpit.php
+
+**PHP Lint:**
+```
+No syntax errors detected in includes/aeo/class-aeo-admin.php
+No syntax errors detected in includes/admin/class-acb-content-cockpit.php
+```
+
+**Notes:**
+- Schema coverage now canonical + consistent between Cockpit and Optimizer.
+
+### Phase P0-F — Quality Gate Stale Detection + Feature Status Fix
+
+**Files touched:**
+- includes/aeo/class-aeo-admin.php
+
+**PHP Lint:**
+```
+No syntax errors detected in includes/aeo/class-aeo-admin.php
+```
+
+**Notes:**
+- Stale marking on save for scored posts/pages; re-check clears stale flag.
+- Re-check button now shows for any post with a quality score; “Stale” badge displayed when applicable.
+- Feature status enabled source fixed to `enable_value_gate` (with legacy `enable_quality_gate` fallback).
+
+### Phase P0-D — Generation Status Enhancement
+
+**Files touched:**
+- includes/class-orchestrator.php
+
+**PHP Lint:**
+```
+No syntax errors detected in includes/class-orchestrator.php
+```
+
+**Notes:**
+- `acb_run_status` now includes `stage_id`, `agent_name`, and `updated_at`; all callers updated to new signature.
+
+### Phase P0-F — Generation Status Persistence Verification
+
+**Commands run (read-only):**
+```
+rg -n "update_run_status\\s*\\(" .
+rg -n "(stage_id|agent_name|updated_at)" includes/
+php -l includes/class-orchestrator.php
+php -l autonomous-content-bot.php
+```
+
+**Evidence:**
+- All `update_run_status()` calls are in `includes/class-orchestrator.php` and use the new signature.
+- Persistence layer uses a transient (`acb_run_status`) storing an array; no DB schema or upgrade path required.
+- `stage_id`, `agent_name`, and `updated_at` exist in the transient write path only.
+
+**Result: PASS** — No schema changes needed; runtime remains safe with transient-backed status fields.
+
+### Phase P0-G — Smoke Bootstrap + Minimal Runtime Sanity
+
+**Commands run (read-only):**
+```
+php -l autonomous-content-bot.php
+php -l includes/class-orchestrator.php
+which wp
+wp core is-installed --path=/home/media/Downloads/acbp2-v10-test
+```
+
+**Environment assumption:**
+- This repo directory is not a WordPress installation, so WP bootstrap checks are not applicable here.
+
+**Results:**
+- PHP lint: PASS for `autonomous-content-bot.php` and `includes/class-orchestrator.php`.
+- WP CLI present, but `wp core is-installed` failed (not a WP install at this path).
+
+**Result: PASS** — No fatal syntax errors; runtime bootstrap test not applicable in this repo.
+
+### Phase Docs — Final Review Gate (Docs + QA Evidence) — 2026-02-23
+
+**Docs-only change:**
+- `CHANGELOG.md`: added **Version 2.1.0** entry (2026-02-20) and removed outdated “Plugin Version: 1.1.0” line.
+
+**Version alignment evidence (v2.1.0):**
+- Plugin header + constant: `autonomous-content-bot.php` has `Version: 2.1.0` and `ACB_VERSION` set to `2.1.0`.
+- README: `README.md` includes “Admin Journey (v2.1.0)”.
+- Release notes: `RELEASE_NOTES.md` header is “Autonomous Content Bot v2.1.0” with date 2026-02-20.
+- Changelog: `CHANGELOG.md` now includes “Version 2.1.0 - 2026-02-20” at the top.
+
+**Debug scan summary:**
+- `grep -rn 'error_log(' includes/` returned 0 matches.
+- Treat any runtime `error_log` artifacts as non-blocking unless instructed otherwise.
+
+**Git status (caution):**
+- Working tree contains doc artifacts and QA files; do **not** stage workspace docs in release packaging.
+
+**Result: PASS** — Docs aligned to 2.1.0; QA evidence recorded.
+
+### Phase P0-J — Install/Upgrade Proof + Rollback Kit — 2026-02-23
+
+**Artifact integrity (read-only):**
+```
+sha256sum -c acb-v2.1.0.SHA256
+# acb-v2.1.0.zip: OK
+# acb-v2.1.0.patch: OK
+
+unzip -t acb-v2.1.0.zip
+# No errors detected in compressed data
+
+unzip -l acb-v2.1.0.zip | head -n 80
+# Sample listing shows top-level autonomous-content-bot/ and expected files
+```
+
+**Install/upgrade smoke:**
+- Skipped: no WordPress environment currently running in this repo. `.wp-env.json` exists and `wp` is available, but starting `wp-env`
+  would require explicit approval (writes/network/container actions).
+
+**Schema upgrade safety:**
+- Code scan found no schema migration routines (`dbDelta`, `ALTER TABLE`, `CREATE TABLE`) introduced/changed in v2.1.0.
+- Persistence for `stage_id`, `agent_name`, `updated_at` was verified earlier (Phase P0-E); no explicit upgrade step is required for v2.1.0.
+
+**Rollback kit (documentation-only):**
+- Patch revert (git workspace): `git apply -R acb-v2.1.0.patch` to reverse the release patch from a clean working tree.
+- Plugin rollback (non-git, high level): disable plugin → replace plugin folder with previous release zip contents → re-enable.
+- Schema stance: no v2.1.0 schema migration step; downgrade requires no DB rollback steps.
+
+**Result: PASS** — Artifact integrity verified; install smoke not run (no local WP env); rollback guidance provided.

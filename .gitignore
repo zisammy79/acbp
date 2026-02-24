@@ -2,3 +2,6 @@
 /releases/
 /dist/
 *.zip
+
+# Local QA scratch
+.qa/
