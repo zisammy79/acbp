@@ -4674,10 +4674,10 @@ Disallow: /</textarea>
      * Handle save discovery keywords.
      */
     public function handle_save_discovery_keywords() {
+        check_admin_referer( 'acb_save_discovery_keywords_nonce' );
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Unauthorized', 'autonomous-content-bot' ) );
         }
-        check_admin_referer( 'acb_save_discovery_keywords_nonce' );
 
         $settings = get_option( 'acb_settings', array() );
         $settings['targeted_llm_keywords'] = sanitize_textarea_field( $_POST['targeted_llm_keywords'] ?? '' );
@@ -4793,10 +4793,10 @@ Disallow: /</textarea>
      * Handle refresh content gaps.
      */
     public function handle_refresh_content_gaps() {
+        check_admin_referer( 'acb_refresh_content_gaps' );
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Unauthorized', 'autonomous-content-bot' ) );
         }
-        check_admin_referer( 'acb_refresh_content_gaps' );
 
         ACB_Content_Gap_Analyzer::get_suggestions( true );
 
@@ -4808,10 +4808,10 @@ Disallow: /</textarea>
      * Handle import GSC queries.
      */
     public function handle_import_gsc_queries() {
+        check_admin_referer( 'acb_import_gsc_queries' );
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Unauthorized', 'autonomous-content-bot' ) );
         }
-        check_admin_referer( 'acb_import_gsc_queries' );
 
         $queries_text = isset( $_POST['gsc_queries'] ) ? sanitize_textarea_field( wp_unslash( $_POST['gsc_queries'] ) ) : '';
         $count = ACB_Content_Gap_Analyzer::import_gsc_queries( $queries_text );
@@ -4824,10 +4824,10 @@ Disallow: /</textarea>
      * Handle clear GSC queries.
      */
     public function handle_clear_gsc_queries() {
+        check_admin_referer( 'acb_clear_gsc_queries' );
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Unauthorized', 'autonomous-content-bot' ) );
         }
-        check_admin_referer( 'acb_clear_gsc_queries' );
 
         ACB_Content_Gap_Analyzer::clear_gsc_queries();
 

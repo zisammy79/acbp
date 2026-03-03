@@ -981,3 +981,22 @@ unzip -l acb-v2.1.0.zip | head -n 80
 - Schema stance: no v2.1.0 schema migration step; downgrade requires no DB rollback steps.
 
 **Result: PASS** — Artifact integrity verified; install smoke not run (no local WP env); rollback guidance provided.
+
+### INC-0 — Security Normalization
+- Date: 2026-03-03
+- Tester: automated
+- Result: PASS (syntax) / PENDING (manual QA)
+- Evidence:
+  - php -l includes/aeo/class-aeo-admin.php
+    No syntax errors detected in includes/aeo/class-aeo-admin.php
+  - php -l includes/aeo/class-review-workflow.php
+    No syntax errors detected in includes/aeo/class-review-workflow.php
+  - php -l includes/admin/class-acb-content-cockpit.php
+    No syntax errors detected in includes/admin/class-acb-content-cockpit.php
+  - php -l autonomous-content-bot.php
+    No syntax errors detected in autonomous-content-bot.php
+  - grep -n "check_ajax_referer|check_admin_referer|wp_verify_nonce|current_user_can" includes/aeo/class-aeo-admin.php | head -60
+    (See CLI output captured during INC-0 run; nonce-before-cap ordering confirmed for modified handlers.)
+- Manual QA (USER RUN REQUIRED):
+  - QA-7.1 All new AJAX endpoints require nonce + cap (PENDING)
+  - QA-7.2 No unescaped output in new HTML (PENDING)

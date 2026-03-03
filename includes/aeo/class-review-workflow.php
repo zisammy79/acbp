@@ -96,6 +96,11 @@ class ACB_Review_Workflow {
             'review_capability'         => 'edit_others_posts',
         );
         $this->settings = wp_parse_args( $aeo_options['review_workflow'] ?? array(), $defaults );
+        $cap = $this->settings['review_capability'] ?? 'edit_others_posts';
+        $allowed_caps = array( 'edit_others_posts', 'manage_options', 'publish_posts' );
+        $this->settings['review_capability'] = in_array( $cap, $allowed_caps, true )
+            ? $cap
+            : 'edit_others_posts';
     }
 
     /**
@@ -493,11 +498,10 @@ class ACB_Review_Workflow {
      * Handle approve post action.
      */
     public function handle_approve_post() {
+        check_admin_referer( 'acb_approve_post' );
         if ( ! current_user_can( $this->settings['review_capability'] ) ) {
             wp_die( __( 'You do not have permission to approve content.', 'autonomous-content-bot' ) );
         }
-
-        check_admin_referer( 'acb_approve_post' );
 
         $post_id = absint( $_POST['post_id'] ?? 0 );
         $notes = sanitize_textarea_field( $_POST['review_notes'] ?? '' );
@@ -521,11 +525,10 @@ class ACB_Review_Workflow {
      * Handle reject post action.
      */
     public function handle_reject_post() {
+        check_admin_referer( 'acb_reject_post' );
         if ( ! current_user_can( $this->settings['review_capability'] ) ) {
             wp_die( __( 'You do not have permission to reject content.', 'autonomous-content-bot' ) );
         }
-
-        check_admin_referer( 'acb_reject_post' );
 
         $post_id = absint( $_POST['post_id'] ?? 0 );
         $reason = sanitize_textarea_field( $_POST['rejection_reason'] ?? '' );
@@ -549,11 +552,10 @@ class ACB_Review_Workflow {
      * Handle request revision action.
      */
     public function handle_request_revision() {
+        check_admin_referer( 'acb_request_revision' );
         if ( ! current_user_can( $this->settings['review_capability'] ) ) {
             wp_die( __( 'You do not have permission to request revisions.', 'autonomous-content-bot' ) );
         }
-
-        check_admin_referer( 'acb_request_revision' );
 
         $post_id = absint( $_POST['post_id'] ?? 0 );
         $feedback = sanitize_textarea_field( $_POST['revision_feedback'] ?? '' );
