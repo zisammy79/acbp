@@ -559,6 +559,9 @@ class ACB_Content_Cockpit {
                 'humans'       => __( 'humans.txt', 'autonomous-content-bot' ),
                 'performance'  => __( 'Performance', 'autonomous-content-bot' ),
             ),
+            'Promote' => array(
+                'promotion' => __( 'Promotion Pack', 'autonomous-content-bot' ),
+            ),
             'Maintain' => array(
                 'refresh' => __( 'Content Refresh', 'autonomous-content-bot' ),
             ),
@@ -636,6 +639,14 @@ class ACB_Content_Cockpit {
                 break;
             case 'refresh':
                 $aeo_admin->render_content_refresh_page();
+                break;
+            case 'promotion':
+                if ( class_exists( 'ACB_Promotion_Pack' ) ) {
+                    ACB_Promotion_Pack::render_admin_page();
+                } else {
+                    echo '<div class="wrap"><h1>' . esc_html__( 'Promotion Pack', 'autonomous-content-bot' ) . '</h1>';
+                    echo '<p>' . esc_html__( 'Promotion Pack module not loaded.', 'autonomous-content-bot' ) . '</p></div>';
+                }
                 break;
             default:
                 $aeo_admin->render_dashboard_page();

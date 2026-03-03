@@ -646,7 +646,10 @@
 
         // Copy snippet handler
         $(document).on('click', '.acb-copy-snippet', function() {
-            var text = $(this).data('snippet') || '';
+            var $btn = $(this);
+            var text = $btn.data('snippet') || '';
+            var originalText = $btn.text();
+
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text);
             } else {
@@ -656,6 +659,79 @@
                 document.execCommand('copy');
                 $temp.remove();
             }
+
+            $btn.text('Copied!');
+            setTimeout(function() {
+                $btn.text(originalText);
+            }, 1200);
+        });
+
+        // Regenerate promotion pack
+        $(document).on('click', '.acb-regenerate-pack', function() {
+            var $btn = $(this);
+            var $row = $btn.closest('.acb-promotion-row');
+            var postId = $row.data('post-id');
+            var nonce = $('#acb-promo-nonce').val();
+
+            if (!nonce) {
+                alert('Missing nonce.');
+                return;
+            }
+
+            $btn.prop('disabled', true).text('Queued…');
+
+            $.post(ajaxurl, {
+                action: 'acb_regenerate_promotion_pack',
+                post_id: postId,
+                nonce: nonce
+            }).done(function(response) {
+                if (response.success) {
+                    $row.find('.acb-promotion-status')
+                        .removeClass('acb-promotion-status--failed acb-promotion-status--1')
+                        .addClass('acb-promotion-status--pending')
+                        .text('Pending');
+                    $row.find('.acb-promotion-body').html('<div class="acb-promotion-pending"><span class="spinner is-active"></span> Generating promotion pack…</div>');
+                } else {
+                    $row.find('.acb-promotion-body').html('<div class="acb-promotion-error">Regenerate failed.</div>');
+                }
+            }).fail(function() {
+                $row.find('.acb-promotion-body').html('<div class="acb-promotion-error">Request failed.</div>');
+            }).always(function() {
+                $btn.prop('disabled', false).text('Regenerate');
+            });
+        });
+
+        // Generate promotion pack now (Run Now)
+        $(document).on('click', '.acb-generate-now', function() {
+            var $btn = $(this);
+            var $row = $btn.closest('.acb-promotion-row');
+            var postId = $row.data('post-id');
+            var nonce = $('#acb-promo-nonce').val();
+
+            if (!nonce) {
+                alert('Missing nonce.');
+                return;
+            }
+
+            $btn.prop('disabled', true).text('Generating…');
+
+            $.post(ajaxurl, {
+                action: 'acb_generate_promotion_pack_now',
+                post_id: postId,
+                nonce: nonce
+            }).done(function(response) {
+                if (response.success && response.data && response.data.status === '1') {
+                    window.location.reload();
+                } else if (response.success && response.data && response.data.status === 'failed') {
+                    $row.find('.acb-promotion-body').html('<div class="acb-promotion-error">Generation failed. Try Regenerate.</div>');
+                } else {
+                    $row.find('.acb-promotion-body').html('<div class="acb-promotion-error">Generate failed.</div>');
+                }
+            }).fail(function() {
+                $row.find('.acb-promotion-body').html('<div class="acb-promotion-error">Request failed.</div>');
+            }).always(function() {
+                $btn.prop('disabled', false).text('Generate Now');
+            });
         });
 
         // Manual promote handler

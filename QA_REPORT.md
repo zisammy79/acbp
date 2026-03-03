@@ -1165,3 +1165,37 @@ unzip -l acb-v2.1.0.zip | head -n 80
   - QA-4.3 Apply Improvements uses only selected checkboxes (PENDING)
   - QA-4.4 Confirm & Proceed publishes post and advances lifecycle (PENDING)
   - QA-4.5 Confirm & Proceed buttons disabled after publish (PENDING)
+
+### INC-9 — Promotion Pack (Async)
+- Date: 2026-03-03
+- Tester: automated
+- Result: PASS (syntax) / PENDING (wp-cli, manual QA)
+- Evidence:
+  - php -l includes/aeo/class-acb-promotion-pack.php
+    No syntax errors detected in includes/aeo/class-acb-promotion-pack.php
+  - php -l includes/aeo/class-aeo-module.php
+    No syntax errors detected in includes/aeo/class-aeo-module.php
+  - php -l includes/admin/class-acb-content-cockpit.php
+    No syntax errors detected in includes/admin/class-acb-content-cockpit.php
+  - wp eval '<publish timing + pending status test from plan>'
+    Error: This does not seem to be a WordPress installation. (PENDING)
+    The used path is: /home/media/Downloads/acbp2-v10-test/
+    Pass --path=`path/to/wordpress` or run `wp core download`.
+  - wp cron event run acb_generate_promotion_pack --due-now
+    Error: This does not seem to be a WordPress installation. (PENDING)
+    The used path is: /home/media/Downloads/acbp2-v10-test/
+    Pass --path=`path/to/wordpress` or run `wp core download`.
+  - wp post meta get <post_id> _acb_promotion_pack_generated
+    Error: This does not seem to be a WordPress installation. (PENDING)
+    The used path is: /home/media/Downloads/acbp2-v10-test/
+    Pass --path=`path/to/wordpress` or run `wp core download`.
+  - wp post meta get <post_id> _acb_promotion_pack --format=json
+    Error: This does not seem to be a WordPress installation. (PENDING)
+    The used path is: /home/media/Downloads/acbp2-v10-test/
+    Pass --path=`path/to/wordpress` or run `wp core download`.
+- Manual QA (USER RUN REQUIRED):
+  - QA-5.1 Publish response is non-blocking (PENDING)
+  - QA-5.2 Promotion pack scheduled on publish (PENDING)
+  - QA-5.3 Cron generates snippets (PENDING)
+  - QA-5.4 Regenerate re-queues job (PENDING)
+  - QA-5.5 Copy snippet buttons (PENDING)
