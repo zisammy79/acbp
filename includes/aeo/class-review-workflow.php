@@ -783,15 +783,19 @@ class ACB_Review_Workflow {
 
         // Quick actions for pending posts
         if ( self::STATUS_PENDING === $status && current_user_can( $this->settings['review_capability'] ) ) {
-            $approve_url = wp_nonce_url(
-                admin_url( 'admin-post.php?action=acb_approve_post&post_id=' . $post->ID . '&publish_immediately=1' ),
-                'acb_approve_post'
-            );
-            printf(
-                '<p><a href="%s" class="button button-primary">%s</a></p>',
-                esc_url( $approve_url ),
-                esc_html__( 'Approve & Publish', 'autonomous-content-bot' )
-            );
+            ?>
+            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+                <input type="hidden" name="action" value="acb_approve_post">
+                <input type="hidden" name="post_id" value="<?php echo esc_attr( (int) $post->ID ); ?>">
+                <input type="hidden" name="publish_immediately" value="1">
+                <?php wp_nonce_field( 'acb_approve_post' ); ?>
+                <p>
+                    <button type="submit" class="button button-primary">
+                        <?php esc_html_e( 'Approve & Publish', 'autonomous-content-bot' ); ?>
+                    </button>
+                </p>
+            </form>
+            <?php
         }
 
         // History

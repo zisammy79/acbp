@@ -1450,3 +1450,9 @@ Static verification pass only (syntax + targeted security spot-checks). WP-conte
 | Security spot-checks | PASS |
 | Crawler guard | PASS |
 | WP-context checks | PENDING (no WP install) |
+
+### L-2 Fix — Review Meta Box Approve Uses POST (2026-03-03)
+- Change: Meta box “Approve & Publish” now submits a POST form to admin-post.php?action=acb_approve_post with post_id and nonce (matches handler expectations).
+- php -l includes/aeo/class-review-workflow.php
+  No syntax errors detected in includes/aeo/class-review-workflow.php
+- Functional click-test: PENDING (no WP install in repo path).
