@@ -538,11 +538,11 @@ class ACB_Content_Cockpit {
      * AEO pages have their own wrap div, so we render a navigation bar above them
      */
     public function render_optimizer() {
-        $subtab = $_GET['subtab'] ?? 'dashboard';
+        $subtab = $_GET['subtab'] ?? 'gaps';
         $subtab_groups = array(
             ''         => array( 'dashboard' => __( 'Overview', 'autonomous-content-bot' ) ),
             'Discover' => array(
-                'gaps'   => __( 'Content Gaps', 'autonomous-content-bot' ),
+                'gaps'   => __( 'Discovery', 'autonomous-content-bot' ),
                 'review' => __( 'Review Queue', 'autonomous-content-bot' ),
             ),
             'Quality'  => array(
@@ -626,7 +626,7 @@ class ACB_Content_Cockpit {
                 $aeo_admin->render_quality_gate_page();
                 break;
             case 'gaps':
-                $aeo_admin->render_content_gaps_page();
+                ACB_Discovery_Dashboard::render();
                 break;
             case 'review':
                 $aeo_admin->render_review_queue_page();

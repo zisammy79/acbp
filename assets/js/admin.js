@@ -432,6 +432,114 @@
             });
         });
 
+        // Discovery keyword pills
+        if ($('#acb-pill-list').length) {
+            var $pillList = $('#acb-pill-list');
+            var $hidden = $('#acb-keywords-hidden');
+            var $input = $('.acb-pill-input');
+
+            function syncHidden() {
+                var keywords = [];
+                $pillList.find('.acb-pill').each(function() {
+                    keywords.push($(this).data('value'));
+                });
+                $hidden.val(keywords.join("\n"));
+            }
+
+            function addPill(value) {
+                var v = $.trim(value.toLowerCase());
+                if (!v) return;
+                if ($pillList.find('.acb-pill[data-value="' + v.replace(/"/g, '\\"') + '"]').length) return;
+                var pill = $('<span class="acb-pill"></span>').text(v).attr('data-value', v);
+                var close = $('<button type="button" class="acb-pill-remove">×</button>');
+                pill.append(close);
+                $pillList.append(pill);
+                syncHidden();
+            }
+
+            $hidden.val().split(/[\n,]+/).forEach(function(k) { addPill(k); });
+
+            $input.on('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ',') {
+                    e.preventDefault();
+                    addPill($input.val());
+                    $input.val('');
+                }
+            });
+
+            $pillList.on('click', '.acb-pill-remove', function() {
+                $(this).closest('.acb-pill').remove();
+                syncHidden();
+            });
+        }
+
+        // Discovery dashboard metrics loader
+        if ($('.acb-metrics-skeleton').length && window.acbDiscoveryNonce) {
+            $.post(ajaxurl, {
+                action: 'acb_load_dashboard_metrics',
+                nonce: window.acbDiscoveryNonce
+            }).done(function(r) {
+                if (!r.success) return;
+                var d = r.data || {};
+                var $cards = $('.acb-metric-card');
+                $cards.eq(0).find('.acb-metric-value').text((d.readiness || 0) + '%');
+                $cards.eq(1).find('.acb-metric-value').text(d.posts_scored || 0);
+                $cards.eq(2).find('.acb-metric-value').text(d.posts_with_schema || 0);
+                $cards.eq(3).find('.acb-metric-value').text(d.avg_score || 0);
+            });
+        }
+
+        // Keyword metrics loader
+        if ($('.acb-strategy-table').length && window.acbKeywordNonce) {
+            var keywords = [];
+            $('.acb-strategy-table tbody tr').each(function() {
+                var kw = $(this).data('keyword');
+                if (kw) keywords.push(kw);
+            });
+            if (keywords.length) {
+                $.post(ajaxurl, {
+                    action: 'acb_load_keyword_metrics',
+                    nonce: window.acbKeywordNonce,
+                    keywords: keywords
+                }).done(function(r) {
+                    if (!r.success) return;
+                    var data = r.data || {};
+                    $('.acb-strategy-table tbody tr').each(function() {
+                        var kw = $(this).data('keyword');
+                        var m = data[kw] || {};
+                        $(this).find('.acb-kw-volume').text(m.volume !== null && m.volume !== undefined ? m.volume : '—');
+                        $(this).find('.acb-kw-trend').text(m.trend || '—');
+                        $(this).find('.acb-kw-competition').text(m.competition || '—');
+                    });
+                });
+            }
+        }
+
+        // Mark recommended CTA
+        $('.acb-strategy-table').on('click', '.acb-mark-recommended', function() {
+            var $btn = $(this);
+            var postId = $btn.data('post-id');
+            var nonce = $btn.data('nonce');
+            var editUrl = $btn.data('edit-url');
+            $btn.prop('disabled', true).text('Working...');
+            $.post(ajaxurl, {
+                action: 'acb_mark_recommended',
+                post_id: postId,
+                nonce: nonce
+            }).done(function(r) {
+                if (r.success) {
+                    $btn.text('Recommended ✓');
+                    if (editUrl) {
+                        window.open(editUrl, '_blank');
+                    }
+                } else {
+                    $btn.prop('disabled', false).text('Optimize Existing');
+                }
+            }).fail(function() {
+                $btn.prop('disabled', false).text('Optimize Existing');
+            });
+        });
+
         // Competitor Gap Analysis button
         $('#acb-run-gap-analysis').on('click', function() {
             var $btn = $(this);

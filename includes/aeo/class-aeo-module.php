@@ -100,6 +100,7 @@ class ACB_AEO_Module {
 		require_once $aeo_dir . 'class-acb-audit-table.php';
 		require_once $aeo_dir . 'class-acb-lifecycle.php';
 		require_once $aeo_dir . 'class-acb-background-crawler.php';
+		require_once $aeo_dir . 'class-acb-discovery-dashboard.php';
 		require_once $aeo_dir . 'class-aeo-admin.php';
 		require_once $aeo_dir . 'class-value-gate.php';
 		require_once $aeo_dir . 'class-readability-checker.php';

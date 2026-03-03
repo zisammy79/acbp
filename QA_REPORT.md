@@ -1096,3 +1096,24 @@ unzip -l acb-v2.1.0.zip | head -n 80
 - Manual QA (USER RUN REQUIRED):
   - QA-6.1 Full lifecycle walkthrough (PENDING)
   - QA-6.4 Non-ACB publish does not gain lifecycle meta (PENDING)
+
+### INC-6 — Discovery Dashboard
+- Date: 2026-03-03
+- Tester: automated
+- Result: PASS (syntax) / PENDING (wp-cli, manual QA)
+- Evidence:
+  - php -l includes/aeo/class-acb-discovery-dashboard.php
+    No syntax errors detected in includes/aeo/class-acb-discovery-dashboard.php
+  - php -l includes/aeo/class-aeo-admin.php
+    No syntax errors detected in includes/aeo/class-aeo-admin.php
+  - php -l includes/admin/class-acb-content-cockpit.php
+    No syntax errors detected in includes/admin/class-acb-content-cockpit.php
+  - wp eval '<strategy label determinism test from plan>'
+    Error: This does not seem to be a WordPress installation. (PENDING)
+- Manual QA (USER RUN REQUIRED):
+  - QA-1.1 Discovery tab default (PENDING)
+  - QA-1.2/1.3 Pill add/remove (PENDING)
+  - QA-1.4 Keywords saved (PENDING)
+  - QA-1.5/1.6 Async metrics load (PENDING)
+  - QA-3.1–3.4 Strategy labels + determinism (PENDING)
+  - Verify no lifecycle writes on render (PENDING)

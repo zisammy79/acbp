@@ -59,6 +59,9 @@ class ACB_AEO_Admin {
         add_action( 'admin_notices', array( $this, 'show_admin_notices' ) );
         add_action( 'wp_ajax_acb_scan_existing_content', array( $this, 'ajax_scan_existing_content' ) );
         add_action( 'wp_ajax_acb_refresh_performance', array( $this, 'ajax_refresh_performance' ) );
+        add_action( 'wp_ajax_acb_load_dashboard_metrics', array( $this, 'ajax_load_dashboard_metrics' ) );
+        add_action( 'wp_ajax_acb_load_keyword_metrics', array( $this, 'ajax_load_keyword_metrics' ) );
+        add_action( 'wp_ajax_acb_mark_recommended', array( $this, 'ajax_mark_recommended' ) );
     }
 
     public function add_admin_menu() {
@@ -812,6 +815,89 @@ class ACB_AEO_Admin {
                 'status'  => $about_exists ? get_post_status( $about_page_id ) : '',
             ),
         );
+    }
+
+    public function ajax_load_dashboard_metrics(): void {
+        check_ajax_referer( 'acb_discovery_metrics', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $stats = $this->gather_dashboard_stats();
+        $diagnostics = $this->run_crawlability_diagnostics();
+        $readiness = $this->calculate_aeo_readiness_score( $stats, $diagnostics );
+
+        wp_send_json_success( array(
+            'readiness'         => (int) ( $readiness['score'] ?? 0 ),
+            'posts_scored'      => (int) ( $stats['quality']['total'] ?? 0 ),
+            'posts_with_schema' => (int) ( $stats['schema']['posts_with_faq'] ?? 0 ),
+            'avg_score'         => (int) ( $stats['quality']['avg_score'] ?? 0 ),
+        ) );
+    }
+
+    public function ajax_load_keyword_metrics(): void {
+        check_ajax_referer( 'acb_keyword_metrics', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $keywords = array_map( 'sanitize_text_field', (array) ( $_POST['keywords'] ?? array() ) );
+        $keywords = array_values( array_filter( $keywords ) );
+
+        $results = array();
+        $misses = array();
+        foreach ( $keywords as $kw ) {
+            $cached = get_transient( 'acb_kw_metrics_' . md5( $kw ) );
+            if ( false !== $cached ) {
+                $results[ $kw ] = $cached;
+            } else {
+                $misses[] = $kw;
+            }
+        }
+
+        if ( ! empty( $misses ) && class_exists( 'ACB_Google_Ads_Client' ) ) {
+            $options = get_option( 'acb_settings', array() );
+            $client = new ACB_Google_Ads_Client( $options );
+            if ( $client->is_configured() ) {
+                $metrics = $client->get_keyword_metrics( $misses );
+                foreach ( $misses as $kw ) {
+                    $metric = $metrics[ strtolower( $kw ) ] ?? array();
+                    $data = array(
+                        'volume'      => $metric['avg_monthly_searches'] ?? null,
+                        'trend'       => $metric['trend_direction'] ?? null,
+                        'competition' => $metric['competition'] ?? null,
+                    );
+                    $results[ $kw ] = $data;
+                    set_transient( 'acb_kw_metrics_' . md5( $kw ), $data, 12 * HOUR_IN_SECONDS );
+                }
+            }
+        }
+
+        foreach ( $misses as $kw ) {
+            if ( isset( $results[ $kw ] ) ) {
+                continue;
+            }
+            $data = array(
+                'volume'      => null,
+                'trend'       => null,
+                'competition' => null,
+            );
+            $results[ $kw ] = $data;
+            set_transient( 'acb_kw_metrics_' . md5( $kw ), $data, 12 * HOUR_IN_SECONDS );
+        }
+
+        wp_send_json_success( $results );
+    }
+
+    public function ajax_mark_recommended(): void {
+        $post_id = (int) ( $_POST['post_id'] ?? 0 );
+        check_ajax_referer( 'acb_mark_recommended_' . $post_id, 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        ACB_Lifecycle::set_stage( $post_id, ACB_Lifecycle::STAGE_RECOMMENDED );
+        wp_send_json_success( array( 'post_id' => $post_id ) );
     }
 
     /**
