@@ -1199,3 +1199,175 @@ unzip -l acb-v2.1.0.zip | head -n 80
   - QA-5.3 Cron generates snippets (PENDING)
   - QA-5.4 Regenerate re-queues job (PENDING)
   - QA-5.5 Copy snippet buttons (PENDING)
+
+### Stage D Verify — Evidence Pass (2026-03-03)
+Static verification pass only (syntax + targeted security spot-checks). WP-context functional QA remains PENDING due
+ to missing WordPress install in this repo path.
+
+#### Scope
+- BASE: release/v2.1.0-qa-ready
+- Range: release/v2.1.0-qa-ready...HEAD
+- Changed files:
+  - autonomous-content-bot.php
+  - includes/admin/class-acb-content-cockpit.php
+  - includes/aeo/class-acb-audit-table.php
+  - includes/aeo/class-acb-background-crawler.php
+  - includes/aeo/class-acb-discovery-dashboard.php
+  - includes/aeo/class-acb-lifecycle.php
+  - includes/aeo/class-acb-promotion-pack.php
+  - includes/aeo/class-aeo-admin.php
+  - includes/aeo/class-aeo-module.php
+  - includes/aeo/class-content-gap-analyzer.php
+  - includes/aeo/class-review-workflow.php
+  - includes/agents/class-content-critique-agent.php
+  - includes/agents/class-wordpress-publisher-agent.php
+  - includes/class-content-state.php
+  - includes/class-orchestrator.php
+  - assets/js/admin.js
+  - assets/css/admin.css
+
+#### PHP Syntax (PASS)
+- php -l autonomous-content-bot.php
+  No syntax errors detected in autonomous-content-bot.php
+- php -l includes/admin/class-acb-content-cockpit.php
+  No syntax errors detected in includes/admin/class-acb-content-cockpit.php
+- php -l includes/aeo/class-acb-audit-table.php
+  No syntax errors detected in includes/aeo/class-acb-audit-table.php
+- php -l includes/aeo/class-acb-background-crawler.php
+  No syntax errors detected in includes/aeo/class-acb-background-crawler.php
+- php -l includes/aeo/class-acb-discovery-dashboard.php
+  No syntax errors detected in includes/aeo/class-acb-discovery-dashboard.php
+- php -l includes/aeo/class-acb-lifecycle.php
+  No syntax errors detected in includes/aeo/class-acb-lifecycle.php
+- php -l includes/aeo/class-acb-promotion-pack.php
+  No syntax errors detected in includes/aeo/class-acb-promotion-pack.php
+- php -l includes/aeo/class-aeo-admin.php
+  No syntax errors detected in includes/aeo/class-aeo-admin.php
+- php -l includes/aeo/class-aeo-module.php
+  No syntax errors detected in includes/aeo/class-aeo-module.php
+- php -l includes/aeo/class-content-gap-analyzer.php
+  No syntax errors detected in includes/aeo/class-content-gap-analyzer.php
+- php -l includes/aeo/class-review-workflow.php
+  No syntax errors detected in includes/aeo/class-review-workflow.php
+- php -l includes/agents/class-content-critique-agent.php
+  No syntax errors detected in includes/agents/class-content-critique-agent.php
+- php -l includes/agents/class-wordpress-publisher-agent.php
+  No syntax errors detected in includes/agents/class-wordpress-publisher-agent.php
+- php -l includes/class-content-state.php
+  No syntax errors detected in includes/class-content-state.php
+- php -l includes/class-orchestrator.php
+  No syntax errors detected in includes/class-orchestrator.php
+
+#### Security Spot Checks (PASS)
+- Nonce-before-cap ordering verified in:
+  - includes/aeo/class-aeo-admin.php (ajax_apply_improvements, ajax_confirm_and_publish)
+  - includes/aeo/class-review-workflow.php (admin_post + ajax quick actions)
+  - includes/aeo/class-acb-promotion-pack.php (regenerate + generate now)
+- QA-7.2 grep for unescaped POST/GET: no matches.
+
+#### Audit Table Wiring (PASS)
+- class ACB_Audit_Table exists and is required by AEO module.
+
+#### WP-Context Checks (PENDING)
+- No wp-config.php found under WORKDIR.
+- wp option get blogname:
+  Error: This does not seem to be a WordPress installation.
+  The used path is: /home/media/Downloads/acbp2-v10-test/
+  Pass --path=`path/to/wordpress` or run `wp core download`.
+
+#### PASS/FAIL Summary
+| Area | Result |
+|------|--------|
+| PHP syntax | PASS |
+| Security spot-checks | PASS |
+| Audit table wiring | PASS |
+| WP-context checks | PENDING (no WP install) |
+
+#### Pending Items + Unblock Steps
+- Run WP checks in a real WP install:
+  - `wp plugin deactivate autonomous-content-bot && wp plugin activate autonomous-content-bot`
+  - `wp db query "SHOW TABLES LIKE '$(wp eval 'global $wpdb; echo $wpdb->prefix;')acb_aeo_audits'"`
+  - `wp option get acb_db_version`
+  - `wp db query "DESCRIBE $(wp eval 'global $wpdb; echo $wpdb->prefix;')acb_aeo_audits" | head`
+
+### Hotfix — Crawl Stability + QA Protocol Endpoint (2026-03-03)
+
+#### H-2: Background crawler exception guards (PASS: syntax)
+- File: includes/aeo/class-acb-background-crawler.php
+- Change: added outer try/catch for batch and per-post try/catch; per-post errors are logged and batch can mark status failed.
+- php -l output: No syntax errors detected in includes/aeo/class-acb-background-crawler.php
+- Diff evidence:
+```
+@@ -85,59 +85,71 @@ class ACB_Background_Crawler {
+-        $posts = get_posts( array(
++        try {
++            $posts = get_posts( array(
+@@
+-        foreach ( $posts as $post ) {
+-            if ( ACB_Lifecycle::get_stage( $post->ID ) === null ) {
+-                ACB_Lifecycle::init_stage( $post->ID, ACB_Lifecycle::STAGE_DISCOVERED );
+-            }
++            foreach ( $posts as $post ) {
++                try {
++                    if ( ACB_Lifecycle::get_stage( $post->ID ) === null ) {
++                        ACB_Lifecycle::init_stage( $post->ID, ACB_Lifecycle::STAGE_DISCOVERED );
++                    }
+@@
+-            foreach ( $terms as $keyword ) {
+-                if ( stripos( $post->post_content, $keyword ) === false ) {
+-                    continue;
+-                }
++                    foreach ( $terms as $keyword ) {
++                        if ( stripos( $post->post_content, $keyword ) === false ) {
++                            continue;
++                        }
+@@
+-            }
+-        }
++                } catch ( Exception $e ) {
++                    acb_log( 'error', 'Crawler post failed (ID ' . $post->ID . '): ' . $e->getMessage() );
++                    continue;
++                }
++            }
+@@
+-        if ( $total > 0 && $new_offset < $total ) {
+-            $status['offset'] = $new_offset;
+-            update_option( self::STATUS_OPTION, $status );
+-            wp_schedule_single_event( time() + 5, self::CRON_HOOK );
+-        } else {
+-            $status['state']  = 'complete';
+-            $status['offset'] = $total;
+-            update_option( self::STATUS_OPTION, $status );
+-        }
++            if ( $total > 0 && $new_offset < $total ) {
++                $status['offset'] = $new_offset;
++                update_option( self::STATUS_OPTION, $status );
++                wp_schedule_single_event( time() + 5, self::CRON_HOOK );
++            } else {
++                $status['state']  = 'complete';
++                $status['offset'] = $total;
++                update_option( self::STATUS_OPTION, $status );
++            }
++        } catch ( Exception $e ) {
++            $status['state'] = 'failed';
++            $status['error'] = $e->getMessage();
++            update_option( self::STATUS_OPTION, $status );
++            acb_log( 'error', 'Crawler batch failed: ' . $e->getMessage() );
++        }
+```
+
+#### M-1: QA-7.1 endpoint list completeness (PASS)
+- File: docs/project/QA_PROTOCOL_AEO.md
+- Change: added acb_generate_promotion_pack_now to QA-7.1 table.
+- Diff evidence:
+```
+@@ -836,6 +836,7 @@ For each new AJAX action added in INC-4 through INC-9:
+ | `acb_apply_improvements` | `acb_improve_{post_id}` | `manage_options` |
+ | `acb_confirm_and_publish` | `acb_confirm_{post_id}` | `manage_options` |
+ | `acb_regenerate_promotion_pack` | `acb_promo_nonce` | `manage_options` |
++| `acb_generate_promotion_pack_now` | `acb_promo_nonce` | `manage_options` |
+```
+
+#### WP-context checks
+- Status: PENDING (no WP install at WORKDIR).
+- Error: Error: This does not seem to be a WordPress installation. The used path is: /home/media/Downloads/acbp2-v10-test/ Pass --path=`path/to/wordpress` or run `wp core download`.

@@ -85,59 +85,71 @@ class ACB_Background_Crawler {
 
         $terms = $this->get_targeted_keywords();
 
-        $posts = get_posts( array(
-            'post_type'      => array( 'post', 'page' ),
-            'post_status'    => 'publish',
-            'posts_per_page' => self::BATCH_SIZE,
-            'offset'         => $offset,
-            'meta_query'     => array(
-                'relation' => 'OR',
-                array( 'key' => ACB_Lifecycle::META_KEY, 'compare' => 'NOT EXISTS' ),
-                array(
-                    'key'     => ACB_Lifecycle::META_KEY,
-                    'value'   => ACB_Lifecycle::STAGE_IN_REVIEW,
-                    'compare' => '!=',
-                    'type'    => 'NUMERIC',
+        try {
+            $posts = get_posts( array(
+                'post_type'      => array( 'post', 'page' ),
+                'post_status'    => 'publish',
+                'posts_per_page' => self::BATCH_SIZE,
+                'offset'         => $offset,
+                'meta_query'     => array(
+                    'relation' => 'OR',
+                    array( 'key' => ACB_Lifecycle::META_KEY, 'compare' => 'NOT EXISTS' ),
+                    array(
+                        'key'     => ACB_Lifecycle::META_KEY,
+                        'value'   => ACB_Lifecycle::STAGE_IN_REVIEW,
+                        'compare' => '!=',
+                        'type'    => 'NUMERIC',
+                    ),
                 ),
-            ),
-        ) );
+            ) );
 
-        $now = current_time( 'mysql' );
+            $now = current_time( 'mysql' );
 
-        foreach ( $posts as $post ) {
-            if ( ACB_Lifecycle::get_stage( $post->ID ) === null ) {
-                ACB_Lifecycle::init_stage( $post->ID, ACB_Lifecycle::STAGE_DISCOVERED );
-            }
+            foreach ( $posts as $post ) {
+                try {
+                    if ( ACB_Lifecycle::get_stage( $post->ID ) === null ) {
+                        ACB_Lifecycle::init_stage( $post->ID, ACB_Lifecycle::STAGE_DISCOVERED );
+                    }
 
-            $general_data = $this->compute_general_scores( $post, $now );
-            ACB_Audit_Table::upsert( $post->ID, '', $general_data );
+                    $general_data = $this->compute_general_scores( $post, $now );
+                    ACB_Audit_Table::upsert( $post->ID, '', $general_data );
 
-            foreach ( $terms as $keyword ) {
-                if ( stripos( $post->post_content, $keyword ) === false ) {
+                    foreach ( $terms as $keyword ) {
+                        if ( stripos( $post->post_content, $keyword ) === false ) {
+                            continue;
+                        }
+                        $kw = $this->compute_keyword_subscore( $post->post_content, $keyword );
+                        $kw_data = array_merge(
+                            $general_data,
+                            array(
+                                'keyword_in_headings' => (int) $kw['in_headings'],
+                                'keyword_in_intro'    => (int) $kw['in_intro'],
+                                'aeo_score'           => min( 100, (int) $general_data['aeo_score'] + (int) $kw['score'] ),
+                            )
+                        );
+                        ACB_Audit_Table::upsert( $post->ID, $keyword, $kw_data );
+                    }
+                } catch ( Exception $e ) {
+                    acb_log( 'error', 'Crawler post failed (ID ' . $post->ID . '): ' . $e->getMessage() );
                     continue;
                 }
-                $kw = $this->compute_keyword_subscore( $post->post_content, $keyword );
-                $kw_data = array_merge(
-                    $general_data,
-                    array(
-                        'keyword_in_headings' => (int) $kw['in_headings'],
-                        'keyword_in_intro'    => (int) $kw['in_intro'],
-                        'aeo_score'           => min( 100, (int) $general_data['aeo_score'] + (int) $kw['score'] ),
-                    )
-                );
-                ACB_Audit_Table::upsert( $post->ID, $keyword, $kw_data );
             }
-        }
 
-        $new_offset = $offset + self::BATCH_SIZE;
-        if ( $total > 0 && $new_offset < $total ) {
-            $status['offset'] = $new_offset;
+            $new_offset = $offset + self::BATCH_SIZE;
+            if ( $total > 0 && $new_offset < $total ) {
+                $status['offset'] = $new_offset;
+                update_option( self::STATUS_OPTION, $status );
+                wp_schedule_single_event( time() + 5, self::CRON_HOOK );
+            } else {
+                $status['state']  = 'complete';
+                $status['offset'] = $total;
+                update_option( self::STATUS_OPTION, $status );
+            }
+        } catch ( Exception $e ) {
+            $status['state'] = 'failed';
+            $status['error'] = $e->getMessage();
             update_option( self::STATUS_OPTION, $status );
-            wp_schedule_single_event( time() + 5, self::CRON_HOOK );
-        } else {
-            $status['state']  = 'complete';
-            $status['offset'] = $total;
-            update_option( self::STATUS_OPTION, $status );
+            acb_log( 'error', 'Crawler batch failed: ' . $e->getMessage() );
         }
     }
 

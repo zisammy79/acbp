@@ -836,6 +836,7 @@ For each new AJAX action added in INC-4 through INC-9:
 | `acb_apply_improvements` | `acb_improve_{post_id}` | `manage_options` |
 | `acb_confirm_and_publish` | `acb_confirm_{post_id}` | `manage_options` |
 | `acb_regenerate_promotion_pack` | `acb_promo_nonce` | `manage_options` |
+| `acb_generate_promotion_pack_now` | `acb_promo_nonce` | `manage_options` |
 
 **PASS for each**:
 ```bash
