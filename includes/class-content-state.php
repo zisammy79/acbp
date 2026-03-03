@@ -229,6 +229,20 @@ class ACB_Content_State {
     public $published_post_url = '';
 
     /**
+     * Critique result with score and improvements
+     *
+     * @var array|null
+     */
+    public $critique_result = null;
+
+    /**
+     * Whether auto-improvements were applied
+     *
+     * @var bool
+     */
+    public $improvements_applied = false;
+
+    /**
      * Whether this is a dry run (topics only, no full generation)
      *
      * @var bool

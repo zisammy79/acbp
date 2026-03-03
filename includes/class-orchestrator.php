@@ -62,6 +62,7 @@ class ACB_Orchestrator {
             'competitor_analysis' => new ACB_Competitor_Analysis_Agent( $this->llm_client, $this->options ),
             'serp_strategy'       => new ACB_SERP_Strategy_Agent( $this->llm_client, $this->options ),
             'article_generation'  => new ACB_Article_Generation_Agent( $this->llm_client, $this->options ),
+            'content_critique'    => new ACB_Content_Critique_Agent( $this->llm_client, $this->options ),
             'fact_checking'       => new ACB_Fact_Checking_Agent( $this->llm_client, $this->options ),
             'image_prompt'        => new ACB_Image_Prompt_Agent( $this->llm_client, $this->options ),
             'image_generation'    => new ACB_Image_Generation_Agent( $this->llm_client, $this->options ),
@@ -138,6 +139,9 @@ class ACB_Orchestrator {
 
             // Phase 4: Article Generation
             $state = $this->run_agent( 'article_generation', $state );
+
+            // Phase 4a: Critique (pipeline only)
+            $state = $this->run_agent( 'content_critique', $state );
 
             // Phase 4b: Fact-Checking & Citations (if enabled)
             if ( ! empty( $this->options['enable_fact_checking'] ) ) {

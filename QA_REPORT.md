@@ -1117,3 +1117,30 @@ unzip -l acb-v2.1.0.zip | head -n 80
   - QA-1.5/1.6 Async metrics load (PENDING)
   - QA-3.1–3.4 Strategy labels + determinism (PENDING)
   - Verify no lifecycle writes on render (PENDING)
+
+### INC-7 — Critique Agent
+- Date: 2026-03-03
+- Tester: automated
+- Result: PASS (syntax) / PENDING (wp-cli, manual QA)
+- Evidence:
+  - php -l includes/agents/class-content-critique-agent.php
+    No syntax errors detected in includes/agents/class-content-critique-agent.php
+  - php -l includes/class-content-state.php
+    No syntax errors detected in includes/class-content-state.php
+  - php -l includes/class-orchestrator.php
+    No syntax errors detected in includes/class-orchestrator.php
+  - php -l includes/agents/class-wordpress-publisher-agent.php
+    No syntax errors detected in includes/agents/class-wordpress-publisher-agent.php
+  - php -l autonomous-content-bot.php
+    No syntax errors detected in autonomous-content-bot.php
+  - wp post meta get <new_post_id> _acb_critique_result
+    Error: This does not seem to be a WordPress installation. (PENDING)
+    The used path is: /home/media/Downloads/acbp2-v10-test/
+    Pass --path=`path/to/wordpress` or run `wp core download`.
+  - wp post meta get <new_post_id> _acb_critique_score
+    Error: This does not seem to be a WordPress installation. (PENDING)
+    The used path is: /home/media/Downloads/acbp2-v10-test/
+    Pass --path=`path/to/wordpress` or run `wp core download`.
+- Manual QA (USER RUN REQUIRED):
+  - QA-4.1 Critique result has exactly 3 improvements (PENDING)
+  - QA-4.6 Auto-improve OFF by default (PENDING)

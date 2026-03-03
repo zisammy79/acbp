@@ -125,6 +125,9 @@ final class Autonomous_Content_Bot {
         error_log('ACB: Loading includes/agents/class-image-generation-agent.php');
         require_once ACB_PLUGIN_DIR . 'includes/agents/class-image-generation-agent.php';
         error_log('ACB: Loaded includes/agents/class-image-generation-agent.php');
+        error_log('ACB: Loading includes/agents/class-content-critique-agent.php');
+        require_once ACB_PLUGIN_DIR . 'includes/agents/class-content-critique-agent.php';
+        error_log('ACB: Loaded includes/agents/class-content-critique-agent.php');
         error_log('ACB: Loading includes/agents/class-wordpress-publisher-agent.php');
         require_once ACB_PLUGIN_DIR . 'includes/agents/class-wordpress-publisher-agent.php';
         error_log('ACB: Loaded includes/agents/class-wordpress-publisher-agent.php');
