@@ -1371,3 +1371,82 @@ Static verification pass only (syntax + targeted security spot-checks). WP-conte
 #### WP-context checks
 - Status: PENDING (no WP install at WORKDIR).
 - Error: Error: This does not seem to be a WordPress installation. The used path is: /home/media/Downloads/acbp2-v10-test/ Pass --path=`path/to/wordpress` or run `wp core download`.
+
+### Stage D Verify — Evidence Pass (2026-03-03)
+Static verification pass only (syntax + targeted security spot-checks). WP-context functional QA remains PENDING due to missing WordPress install in this repo path. Hotfix commit da2db5a included.
+
+#### Scope
+- BASE: release/v2.1.0-qa-ready
+- Range: release/v2.1.0-qa-ready...HEAD
+- Changed files:
+  - autonomous-content-bot.php
+  - includes/admin/class-acb-content-cockpit.php
+  - includes/aeo/class-acb-audit-table.php
+  - includes/aeo/class-acb-background-crawler.php
+  - includes/aeo/class-acb-discovery-dashboard.php
+  - includes/aeo/class-acb-lifecycle.php
+  - includes/aeo/class-acb-promotion-pack.php
+  - includes/aeo/class-aeo-admin.php
+  - includes/aeo/class-aeo-module.php
+  - includes/aeo/class-content-gap-analyzer.php
+  - includes/aeo/class-review-workflow.php
+  - includes/agents/class-content-critique-agent.php
+  - includes/agents/class-wordpress-publisher-agent.php
+  - includes/class-content-state.php
+  - includes/class-orchestrator.php
+  - assets/js/admin.js
+  - assets/css/admin.css
+  - docs/project/PLAN_AEO_LIFECYCLE.md
+  - docs/project/QA_PROTOCOL_AEO.md
+
+#### PHP Syntax (PASS)
+- php -l autonomous-content-bot.php
+  No syntax errors detected in autonomous-content-bot.php
+- php -l includes/admin/class-acb-content-cockpit.php
+  No syntax errors detected in includes/admin/class-acb-content-cockpit.php
+- php -l includes/aeo/class-acb-audit-table.php
+  No syntax errors detected in includes/aeo/class-acb-audit-table.php
+- php -l includes/aeo/class-acb-background-crawler.php
+  No syntax errors detected in includes/aeo/class-acb-background-crawler.php
+- php -l includes/aeo/class-acb-discovery-dashboard.php
+  No syntax errors detected in includes/aeo/class-acb-discovery-dashboard.php
+- php -l includes/aeo/class-acb-lifecycle.php
+  No syntax errors detected in includes/aeo/class-acb-lifecycle.php
+- php -l includes/aeo/class-acb-promotion-pack.php
+  No syntax errors detected in includes/aeo/class-acb-promotion-pack.php
+- php -l includes/aeo/class-aeo-admin.php
+  No syntax errors detected in includes/aeo/class-aeo-admin.php
+- php -l includes/aeo/class-aeo-module.php
+  No syntax errors detected in includes/aeo/class-aeo-module.php
+- php -l includes/aeo/class-content-gap-analyzer.php
+  No syntax errors detected in includes/aeo/class-content-gap-analyzer.php
+- php -l includes/aeo/class-review-workflow.php
+  No syntax errors detected in includes/aeo/class-review-workflow.php
+- php -l includes/agents/class-content-critique-agent.php
+  No syntax errors detected in includes/agents/class-content-critique-agent.php
+- php -l includes/agents/class-wordpress-publisher-agent.php
+  No syntax errors detected in includes/agents/class-wordpress-publisher-agent.php
+- php -l includes/class-content-state.php
+  No syntax errors detected in includes/class-content-state.php
+- php -l includes/class-orchestrator.php
+  No syntax errors detected in includes/class-orchestrator.php
+
+#### Security Spot Checks (PASS)
+- Nonce-before-cap ordering verified in:
+  - includes/aeo/class-aeo-admin.php (ajax_apply_improvements, ajax_confirm_and_publish)
+  - includes/aeo/class-review-workflow.php (admin_post + ajax quick actions)
+  - includes/aeo/class-acb-promotion-pack.php (regenerate + generate now)
+
+#### Crawler Guard (PASS)
+- Outer try/catch and per-post guard present; failed status set on exception.
+
+#### WP-Context Checks (PENDING)
+- No wp-config.php found under WORKDIR. WP functional checks pending.
+
+#### PASS/FAIL Summary
+| Area | Result |
+|------|--------|
+| PHP syntax | PASS |
+| Security spot-checks | PASS |
+| Crawler guard | PASS |
+| WP-context checks | PENDING (no WP install) |
