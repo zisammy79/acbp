@@ -1021,3 +1021,19 @@ unzip -l acb-v2.1.0.zip | head -n 80
 - Manual QA (USER RUN REQUIRED):
   - Verify acb_db_version = '1.0' in wp_options
   - Verify table schema via DESCRIBE {prefix}acb_aeo_audits
+
+### INC-2 — Lifecycle Class
+- Date: 2026-03-03
+- Tester: automated
+- Result: PASS (syntax) / PENDING (wp-cli, manual QA)
+- Evidence:
+  - php -l includes/aeo/class-acb-lifecycle.php
+    No syntax errors detected in includes/aeo/class-acb-lifecycle.php
+  - php -l includes/aeo/class-aeo-module.php
+    No syntax errors detected in includes/aeo/class-aeo-module.php
+  - wp eval '<lifecycle smoke test from plan>'
+    Error: This does not seem to be a WordPress installation. (PENDING)
+- Manual QA (USER RUN REQUIRED):
+  - QA-6.1 Full lifecycle walkthrough (PENDING)
+  - QA-6.2 Invalid transitions blocked (PENDING)
+  - QA-6.3 init_stage rejects second call (PENDING)
