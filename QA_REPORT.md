@@ -1000,3 +1000,24 @@ unzip -l acb-v2.1.0.zip | head -n 80
 - Manual QA (USER RUN REQUIRED):
   - QA-7.1 All new AJAX endpoints require nonce + cap (PENDING)
   - QA-7.2 No unescaped output in new HTML (PENDING)
+
+### INC-1 — Custom Audit Table
+- Date: 2026-03-03
+- Tester: automated
+- Result: PASS (syntax) / PENDING (wp-cli, manual QA)
+- Evidence:
+  - php -l includes/aeo/class-acb-audit-table.php
+    No syntax errors detected in includes/aeo/class-acb-audit-table.php
+  - php -l autonomous-content-bot.php
+    No syntax errors detected in autonomous-content-bot.php
+  - php -l includes/aeo/class-aeo-module.php
+    No syntax errors detected in includes/aeo/class-aeo-module.php
+  - wp plugin deactivate autonomous-content-bot && wp plugin activate autonomous-content-bot
+    Error: This does not seem to be a WordPress installation. (PENDING)
+  - wp db query "SHOW TABLES LIKE '$(wp eval 'global $wpdb; echo $wpdb->prefix;')acb_aeo_audits'"
+    Error: This does not seem to be a WordPress installation. (PENDING)
+  - wp eval 'ACB_Audit_Table::create_table(); echo "OK\\n";'
+    Error: This does not seem to be a WordPress installation. (PENDING)
+- Manual QA (USER RUN REQUIRED):
+  - Verify acb_db_version = '1.0' in wp_options
+  - Verify table schema via DESCRIBE {prefix}acb_aeo_audits

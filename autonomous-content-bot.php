@@ -193,6 +193,7 @@ final class Autonomous_Content_Bot {
         // Admin hooks
         add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
         add_action( 'admin_init', array( $this, 'register_settings' ) );
+        add_action( 'admin_init', array( $this, 'maybe_upgrade_aeo_db' ) );
         add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_styles' ) );
 
         // Frontend hooks
@@ -2483,6 +2484,10 @@ final class Autonomous_Content_Bot {
 
         // Flush rewrite rules
         flush_rewrite_rules();
+        if ( class_exists( 'ACB_Audit_Table' ) ) {
+            ACB_Audit_Table::create_table();
+            update_option( 'acb_db_version', '1.0' );
+        }
         error_log('Autonomous Content Bot activate method finished.');
     }
 
@@ -2494,6 +2499,22 @@ final class Autonomous_Content_Bot {
         $timestamp = wp_next_scheduled( 'acb_generation_cron' );
         if ( $timestamp ) {
             wp_unschedule_event( $timestamp, 'acb_generation_cron' );
+        }
+        wp_clear_scheduled_hook( 'acb_background_crawl' );
+        wp_clear_scheduled_hook( 'acb_generate_promotion_pack' );
+    }
+
+    /**
+     * Ensure AEO audit table exists and is up to date.
+     */
+    public function maybe_upgrade_aeo_db() {
+        if ( ! class_exists( 'ACB_Audit_Table' ) ) {
+            return;
+        }
+
+        if ( get_option( 'acb_db_version' ) !== '1.0' ) {
+            ACB_Audit_Table::create_table();
+            update_option( 'acb_db_version', '1.0' );
         }
     }
 
