@@ -581,29 +581,67 @@ PROMPT;
             }
         }
 
-        $posts = get_posts( array(
-            'post_type'      => 'post',
-            'post_status'    => 'publish',
-            'posts_per_page' => 20,
-            'orderby'        => 'date',
-            'order'          => 'DESC',
-        ) );
+        // Batch-fetch posts and pages (50 per batch, up to 200 total).
+        $all_posts  = array();
+        $page       = 1;
+        $batch_size = 50;
+        $max_items  = 200;
 
-        if ( empty( $posts ) ) {
+        do {
+            $batch = get_posts( array(
+                'post_type'      => array( 'post', 'page' ),
+                'post_status'    => 'publish',
+                'posts_per_page' => $batch_size,
+                'paged'          => $page,
+                'orderby'        => 'date',
+                'order'          => 'DESC',
+                'meta_query'     => array(
+                    'relation' => 'OR',
+                    array( 'key' => ACB_Lifecycle::META_KEY, 'compare' => 'NOT EXISTS' ),
+                    array(
+                        'key'     => ACB_Lifecycle::META_KEY,
+                        'value'   => ACB_Lifecycle::STAGE_IN_REVIEW,
+                        'compare' => '!=',
+                        'type'    => 'NUMERIC',
+                    ),
+                ),
+            ) );
+            if ( empty( $batch ) ) {
+                break;
+            }
+            $all_posts = array_merge( $all_posts, $batch );
+            $page++;
+        } while ( count( $all_posts ) < $max_items && count( $batch ) === $batch_size );
+
+        $all_posts = array_slice( $all_posts, 0, $max_items );
+
+        if ( empty( $all_posts ) ) {
             return array();
         }
 
         // Try LLM analysis first
-        $llm_results = self::scan_with_llm( $posts );
+        $llm_results = self::scan_with_llm( $all_posts );
         if ( ! empty( $llm_results ) ) {
-            $llm_results = self::maybe_enrich_scan_results( $llm_results );
-            set_transient( self::SCAN_CACHE_KEY, $llm_results, 12 * HOUR_IN_SECONDS );
-            return $llm_results;
+            $results = $llm_results;
+        } else {
+            // Rule-based fallback
+            $results = self::scan_rule_based( $all_posts );
         }
 
-        // Rule-based fallback
-        $results = self::scan_rule_based( $posts );
         $results = self::maybe_enrich_scan_results( $results );
+
+        // Compute per-page AEO score for each result.
+        $post_map = array();
+        foreach ( $all_posts as $p ) {
+            $post_map[ $p->ID ] = $p;
+        }
+        foreach ( $results as $i => $item ) {
+            $pid = $item['post_id'] ?? 0;
+            if ( $pid && isset( $post_map[ $pid ] ) ) {
+                $results[ $i ]['aeo_score'] = self::compute_page_score( $post_map[ $pid ] );
+            }
+        }
+
         set_transient( self::SCAN_CACHE_KEY, $results, 12 * HOUR_IN_SECONDS );
         return $results;
     }
@@ -663,6 +701,125 @@ PROMPT;
         }
 
         return $results;
+    }
+
+    /**
+     * Compute a per-page AEO readiness score (0-100) from available signals.
+     *
+     * @param WP_Post $post Post object.
+     * @param string  $keyword Optional keyword for keyword-specific scoring.
+     * @return int Score 0-100.
+     */
+    public static function compute_page_score( WP_Post $post, string $keyword = '' ): int {
+        $score   = 0;
+        $content = $post->post_content;
+
+        // Word count (weight 15).
+        $word_count = str_word_count( wp_strip_all_tags( $content ) );
+        if ( $word_count >= 500 ) {
+            $score += 15;
+        } elseif ( $word_count >= 300 ) {
+            $score += 9;
+        } else {
+            $score += 3;
+        }
+
+        // Headings (weight 10).
+        $heading_count = preg_match_all( '/<h[23][^>]*>/i', $content );
+        if ( $heading_count >= 3 ) {
+            $score += 10;
+        } elseif ( $heading_count >= 1 ) {
+            $score += 5;
+        }
+
+        // Stored quality score (weight 15).
+        $quality = (int) get_post_meta( $post->ID, '_acb_quality_score', true );
+        if ( $quality > 0 ) {
+            $score += (int) round( $quality * 0.15 ); // scale 0-100 → 0-15
+        }
+
+        // FAQ schema (weight 10).
+        $faq = get_post_meta( $post->ID, '_acb_faq_items', true );
+        if ( ! empty( $faq ) && is_array( $faq ) ) {
+            $score += 10;
+        }
+
+        // Freshness (weight 8).
+        $modified  = strtotime( $post->post_modified_gmt );
+        $days_old  = $modified ? (int) floor( ( time() - $modified ) / DAY_IN_SECONDS ) : 999;
+        if ( $days_old < 30 ) {
+            $score += 8;
+        } elseif ( $days_old < 90 ) {
+            $score += 4;
+        } else {
+            $score += 1;
+        }
+
+        // TL;DR / Summary presence (weight 7).
+        if ( preg_match( '/TL;DR|TLDR|<strong>\s*Summary/i', $content ) ) {
+            $score += 7;
+        }
+
+        // Internal links (weight 8).
+        $site_host    = wp_parse_url( home_url(), PHP_URL_HOST );
+        $link_count   = 0;
+        if ( $site_host && preg_match_all( '/href=["\']([^"\']+)["\']/i', $content, $matches ) ) {
+            foreach ( $matches[1] as $href ) {
+                $href_host = wp_parse_url( $href, PHP_URL_HOST );
+                if ( $href_host === $site_host || ( empty( $href_host ) && str_starts_with( $href, '/' ) ) ) {
+                    $link_count++;
+                }
+            }
+        }
+        if ( $link_count >= 3 ) {
+            $score += 8;
+        } elseif ( $link_count >= 1 ) {
+            $score += 4;
+        }
+
+        // Schema/JSON-LD presence (weight 12).
+        $has_schema = (bool) get_post_meta( $post->ID, '_acb_schema_markup', true )
+            || (bool) preg_match( '/<script[^>]+type=["\']application\/ld\+json["\'][^>]*>/i', $content );
+        $score += $has_schema ? 12 : 0;
+
+        // Keyword in H1/H2 + first 100 words (weight 10, keyword-only).
+        if ( $keyword !== '' ) {
+            $kw_lower  = strtolower( $keyword );
+            $h1h2_text = '';
+            preg_match_all( '/<h[12][^>]*>(.*?)<\/h[12]>/is', $content, $hm );
+            foreach ( $hm[1] as $ht ) {
+                $h1h2_text .= ' ' . wp_strip_all_tags( $ht );
+            }
+            $words_100 = implode( ' ', array_slice(
+                str_word_count( wp_strip_all_tags( $content ), 1 ),
+                0,
+                100
+            ) );
+            $score += ( stripos( $h1h2_text, $kw_lower ) !== false ) ? 5 : 0;
+            $score += ( stripos( $words_100, $kw_lower ) !== false ) ? 5 : 0;
+        }
+
+        // AE-friendly format (weight 5).
+        $paras = preg_split( '/<\/?p[^>]*>/i', $content );
+        $short = 0;
+        foreach ( $paras as $p ) {
+            $wc = str_word_count( wp_strip_all_tags( $p ) );
+            if ( $wc > 0 && $wc <= 60 ) {
+                $short++;
+            }
+        }
+        $score += ( $short >= 3 ) ? 2 : 0;
+        $q_headings = 0;
+        preg_match_all( '/<h[23][^>]*>(.*?)<\/h[23]>/is', $content, $qm );
+        foreach ( $qm[1] as $ht ) {
+            $text = trim( wp_strip_all_tags( $ht ) );
+            if ( $text !== '' && substr( $text, -1 ) === '?' ) {
+                $q_headings++;
+            }
+        }
+        $score += ( $q_headings >= 2 ) ? 3 : ( ( $q_headings >= 1 ) ? 1 : 0 );
+
+        return min( 100, $score );
     }
 
     /**

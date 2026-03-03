@@ -87,6 +87,12 @@ class ACB_WordPress_Publisher_Agent extends ACB_Base_Agent {
         $state->published_post_id = $post_id;
         $state->published_post_url = get_permalink( $post_id );
 
+        if ( ! empty( $state->critique_result ) ) {
+            update_post_meta( $post_id, '_acb_critique_result', wp_json_encode( $state->critique_result ) );
+            update_post_meta( $post_id, '_acb_critique_score', (int) ( $state->critique_result['score'] ?? 0 ) );
+            update_post_meta( $post_id, '_acb_improvements_applied', $state->improvements_applied ? 1 : 0 );
+        }
+
         // Set featured image if we have one
         if ( ! empty( $state->attachment_ids ) ) {
             $this->set_featured_image( $post_id, $state );
@@ -1133,7 +1139,11 @@ class ACB_WordPress_Publisher_Agent extends ACB_Base_Agent {
             ),
         );
 
-        return wp_insert_post( $post_data, true );
+        $post_id = wp_insert_post( $post_data, true );
+        if ( ! is_wp_error( $post_id ) && $post_id > 0 ) {
+            ACB_Lifecycle::init_stage( $post_id, ACB_Lifecycle::STAGE_IN_REVIEW );
+        }
+        return $post_id;
     }
 
     /**

@@ -559,6 +559,140 @@ h2.title:first-of-type {
         width: 100%;
         margin-top: 5px;
     }
+}
+
+/* Promotion Pack */
+.acb-promotion-pack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.acb-promotion-row {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 6px;
+    padding: 16px;
+}
+
+.acb-promotion-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.acb-promotion-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.acb-promotion-status {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #f0f0f1;
+    color: #1d2327;
+}
+
+.acb-promotion-status--pending {
+    background: #e6f0ff;
+    color: #155724;
+}
+
+.acb-promotion-status--failed {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.acb-promotion-status--1 {
+    background: #d4edda;
+    color: #155724;
+}
+
+.acb-promotion-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.acb-promotion-body textarea {
+    width: 100%;
+    min-height: 90px;
+    margin: 8px 0;
+    font-family: monospace;
+}
+
+.acb-promotion-pending,
+.acb-promotion-error {
+    padding: 10px 12px;
+    border-radius: 4px;
+    background: #f6f7f7;
+    color: #50575e;
+}
+
+.acb-promotion-error {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.acb-snippet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.acb-snippet-card {
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    padding: 10px;
+    background: #fbfbfc;
+}
+
+.acb-snippet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.acb-snippet-network {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #f0f0f1;
+    color: #1d2327;
+}
+
+.acb-snippet-network--twitter { background: #e6f6ff; color: #0f4d92; }
+.acb-snippet-network--linkedin { background: #e8f0fe; color: #1840aa; }
+.acb-snippet-network--facebook { background: #eef1ff; color: #1d4ed8; }
+.acb-snippet-network--instagram { background: #ffe7f2; color: #a21caf; }
+
+.acb-snippet-count {
+    font-size: 11px;
+    color: #646970;
+}
+
+.acb-lifecycle-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #f0f0f1;
+    color: #1d2327;
+}
+
+.acb-lifecycle-badge--discovered { background: #e6f0ff; color: #1d4ed8; }
+.acb-lifecycle-badge--recommended { background: #fff7e6; color: #92400e; }
+.acb-lifecycle-badge--in-review { background: #ede9fe; color: #6d28d9; }
+.acb-lifecycle-badge--published { background: #d4edda; color: #155724; }
 
     .acb-stat-card {
         flex: 1 1 100%;
@@ -622,6 +756,87 @@ h2.title:first-of-type {
 .acb-priority-badge--high { background: #d63638; }
 .acb-priority-badge--medium { background: #dba617; }
 .acb-priority-badge--low { background: #50575e; }
+
+.acb-discovery-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 16px 0 24px;
+}
+
+.acb-metric-card {
+    background: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 6px;
+    padding: 14px;
+}
+
+.acb-metric-label {
+    font-size: 12px;
+    color: #646970;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.acb-metric-value {
+    font-size: 24px;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+.acb-keywords-hidden {
+    display: none;
+}
+
+.acb-pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+}
+
+.acb-pill {
+    background: #f0f6fc;
+    border: 1px solid #c3c4c7;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+.acb-pill-remove {
+    background: transparent;
+    border: none;
+    margin-left: 6px;
+    cursor: pointer;
+}
+
+.acb-pill-input {
+    width: 100%;
+    max-width: 420px;
+    margin-bottom: 8px;
+}
+
+.acb-strategy-label {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+}
+
+.acb-strategy-label--generate {
+    background: #f0f0f1;
+    color: #50575e;
+}
+
+.acb-strategy-label--optimize {
+    background: #fff3cd;
+    color: #8a6d3b;
+}
+
+.acb-strategy-label--optimized {
+    background: #d1e7dd;
+    color: #0f5132;
+}
 
 /* Button utilities */
 .acb-btn-full-width { width: 100%; }

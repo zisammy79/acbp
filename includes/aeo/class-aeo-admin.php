@@ -25,6 +25,7 @@ class ACB_AEO_Admin {
     private function __construct() {
         add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
         add_action( 'admin_init', array( $this, 'register_settings' ) );
+        add_action( 'save_post', array( $this, 'mark_quality_stale' ), 10, 2 );
         add_action( 'admin_post_acb_save_organization_settings', array( $this, 'handle_save_organization_settings' ) );
         add_action( 'admin_post_acb_save_schema_settings', array( $this, 'handle_save_schema_settings' ) );
         add_action( 'admin_post_acb_generate_about_page', array( $this, 'handle_generate_about_page' ) );
@@ -51,9 +52,18 @@ class ACB_AEO_Admin {
         add_action( 'admin_post_acb_queue_refresh', array( $this, 'handle_queue_refresh' ) );
         add_action( 'admin_post_acb_execute_refresh', array( $this, 'handle_execute_refresh' ) );
         add_action( 'admin_post_acb_remove_from_refresh_queue', array( $this, 'handle_remove_from_refresh_queue' ) );
+        add_action( 'admin_post_acb_save_discovery_keywords', array( $this, 'handle_save_discovery_keywords' ) );
+        add_action( 'admin_post_acb_recheck_quality', array( $this, 'handle_recheck_quality' ) );
+        add_action( 'wp_ajax_acb_preview_promotion_snippets', array( $this, 'ajax_preview_promotion_snippets' ) );
+        add_action( 'wp_ajax_acb_manual_promote', array( $this, 'ajax_manual_promote' ) );
         add_action( 'admin_notices', array( $this, 'show_admin_notices' ) );
         add_action( 'wp_ajax_acb_scan_existing_content', array( $this, 'ajax_scan_existing_content' ) );
         add_action( 'wp_ajax_acb_refresh_performance', array( $this, 'ajax_refresh_performance' ) );
+        add_action( 'wp_ajax_acb_load_dashboard_metrics', array( $this, 'ajax_load_dashboard_metrics' ) );
+        add_action( 'wp_ajax_acb_load_keyword_metrics', array( $this, 'ajax_load_keyword_metrics' ) );
+        add_action( 'wp_ajax_acb_mark_recommended', array( $this, 'ajax_mark_recommended' ) );
+        add_action( 'wp_ajax_acb_apply_improvements', array( $this, 'ajax_apply_improvements' ) );
+        add_action( 'wp_ajax_acb_confirm_and_publish', array( $this, 'ajax_confirm_and_publish' ) );
     }
 
     public function add_admin_menu() {
@@ -726,16 +736,10 @@ class ACB_AEO_Admin {
         $options = get_option( 'acb_aeo_settings', array() );
 
         // Schema coverage
-        $posts_with_faq = (int) $wpdb->get_var(
-            "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta}
-             WHERE (meta_key = '_acb_faq_items' AND meta_value != '' AND meta_value != 'a:0:{}')
-                OR (meta_key = '_acb_faq_set_id' AND meta_value != '')"
-        );
-        $total_posts = (int) $wpdb->get_var(
-            "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_type IN ('post','page') AND post_status = 'publish'"
-        );
+        $schema_coverage = self::get_canonical_schema_coverage();
+        $posts_with_faq = $schema_coverage['covered'];
+        $total_posts = $schema_coverage['total'];
         $has_org = ! empty( $options['organization_details']['name'] );
-        $schema_coverage = $total_posts > 0 ? round( ( $posts_with_faq / $total_posts ) * 100 ) : 0;
 
         // FAQ stats
         $faq_sets = $options['faq_sets'] ?? array();
@@ -813,6 +817,89 @@ class ACB_AEO_Admin {
                 'status'  => $about_exists ? get_post_status( $about_page_id ) : '',
             ),
         );
+    }
+
+    public function ajax_load_dashboard_metrics(): void {
+        check_ajax_referer( 'acb_discovery_metrics', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $stats = $this->gather_dashboard_stats();
+        $diagnostics = $this->run_crawlability_diagnostics();
+        $readiness = $this->calculate_aeo_readiness_score( $stats, $diagnostics );
+
+        wp_send_json_success( array(
+            'readiness'         => (int) ( $readiness['score'] ?? 0 ),
+            'posts_scored'      => (int) ( $stats['quality']['total'] ?? 0 ),
+            'posts_with_schema' => (int) ( $stats['schema']['posts_with_faq'] ?? 0 ),
+            'avg_score'         => (int) ( $stats['quality']['avg_score'] ?? 0 ),
+        ) );
+    }
+
+    public function ajax_load_keyword_metrics(): void {
+        check_ajax_referer( 'acb_keyword_metrics', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $keywords = array_map( 'sanitize_text_field', (array) ( $_POST['keywords'] ?? array() ) );
+        $keywords = array_values( array_filter( $keywords ) );
+
+        $results = array();
+        $misses = array();
+        foreach ( $keywords as $kw ) {
+            $cached = get_transient( 'acb_kw_metrics_' . md5( $kw ) );
+            if ( false !== $cached ) {
+                $results[ $kw ] = $cached;
+            } else {
+                $misses[] = $kw;
+            }
+        }
+
+        if ( ! empty( $misses ) && class_exists( 'ACB_Google_Ads_Client' ) ) {
+            $options = get_option( 'acb_settings', array() );
+            $client = new ACB_Google_Ads_Client( $options );
+            if ( $client->is_configured() ) {
+                $metrics = $client->get_keyword_metrics( $misses );
+                foreach ( $misses as $kw ) {
+                    $metric = $metrics[ strtolower( $kw ) ] ?? array();
+                    $data = array(
+                        'volume'      => $metric['avg_monthly_searches'] ?? null,
+                        'trend'       => $metric['trend_direction'] ?? null,
+                        'competition' => $metric['competition'] ?? null,
+                    );
+                    $results[ $kw ] = $data;
+                    set_transient( 'acb_kw_metrics_' . md5( $kw ), $data, 12 * HOUR_IN_SECONDS );
+                }
+            }
+        }
+
+        foreach ( $misses as $kw ) {
+            if ( isset( $results[ $kw ] ) ) {
+                continue;
+            }
+            $data = array(
+                'volume'      => null,
+                'trend'       => null,
+                'competition' => null,
+            );
+            $results[ $kw ] = $data;
+            set_transient( 'acb_kw_metrics_' . md5( $kw ), $data, 12 * HOUR_IN_SECONDS );
+        }
+
+        wp_send_json_success( $results );
+    }
+
+    public function ajax_mark_recommended(): void {
+        $post_id = (int) ( $_POST['post_id'] ?? 0 );
+        check_ajax_referer( 'acb_mark_recommended_' . $post_id, 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        ACB_Lifecycle::set_stage( $post_id, ACB_Lifecycle::STAGE_RECOMMENDED );
+        wp_send_json_success( array( 'post_id' => $post_id ) );
     }
 
     /**
@@ -1352,7 +1439,7 @@ class ACB_AEO_Admin {
             ),
             'quality_gate' => array(
                 'label'   => __( 'Quality Gate', 'autonomous-content-bot' ),
-                'enabled' => ! empty( $acb_options['enable_quality_gate'] ),
+                'enabled' => ! empty( $acb_options['enable_value_gate'] ) || ! empty( $acb_options['enable_quality_gate'] ),
                 'link'    => $this->optimizer_url( 'quality' ),
             ),
             'review_workflow' => array(
@@ -1376,17 +1463,42 @@ class ACB_AEO_Admin {
      * @return int Coverage percentage (0-100).
      */
     private function get_schema_coverage_percent(): int {
-        $total_posts = wp_count_posts( 'post' )->publish ?? 0;
-        if ( $total_posts === 0 ) {
-            return 0;
-        }
+        $schema_coverage = self::get_canonical_schema_coverage();
+        return $schema_coverage['percent'];
+    }
 
+    /**
+     * Get canonical schema coverage data for posts and pages.
+     *
+     * @return array{covered:int,total:int,percent:int}
+     */
+    public static function get_canonical_schema_coverage(): array {
         global $wpdb;
-        $posts_with_faq = (int) $wpdb->get_var(
-            "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = '_acb_faq_schema'"
+
+        $total_posts = (int) $wpdb->get_var(
+            "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_type IN ('post','page') AND post_status = 'publish'"
         );
 
-        return (int) round( ( $posts_with_faq / $total_posts ) * 100 );
+        $covered_posts = (int) $wpdb->get_var(
+            "SELECT COUNT(DISTINCT pm.post_id)
+             FROM {$wpdb->postmeta} pm
+             INNER JOIN {$wpdb->posts} p ON pm.post_id = p.ID
+             WHERE p.post_status = 'publish'
+               AND p.post_type IN ('post','page')
+               AND (
+                    (pm.meta_key = '_acb_faq_items' AND pm.meta_value != '' AND pm.meta_value != 'a:0:{}')
+                 OR (pm.meta_key = '_acb_faq_set_id' AND pm.meta_value != '')
+                 OR (pm.meta_key = '_acb_schema_type' AND pm.meta_value != '')
+               )"
+        );
+
+        $percent = $total_posts > 0 ? (int) round( ( $covered_posts / $total_posts ) * 100 ) : 0;
+
+        return array(
+            'covered' => $covered_posts,
+            'total'   => $total_posts,
+            'percent' => $percent,
+        );
     }
 
     /**
@@ -3575,7 +3687,7 @@ Disallow: /</textarea>
                         <input type="hidden" name="org_details[name]" value="<?php echo esc_attr( $options['organization_details']['name'] ?? '' ); ?>">
                         <label>
                             <input type="checkbox" name="auto_append_faq" value="1" <?php checked( ! empty( $options['auto_append_faq'] ) ); ?>>
-                            <?php esc_html_e( 'Auto-append FAQ to generated posts (uses first available FAQ set)', 'autonomous-content-bot' ); ?>
+                            <?php esc_html_e( 'Auto-append FAQ to generated posts (uses an available FAQ set)', 'autonomous-content-bot' ); ?>
                         </label>
                         <p class="description"><?php esc_html_e( 'When enabled, the article generator will append a FAQ section using an FAQ set.', 'autonomous-content-bot' ); ?></p>
                         <?php submit_button( __( 'Save Setting', 'autonomous-content-bot' ), 'secondary' ); ?>
@@ -4386,8 +4498,55 @@ Disallow: /</textarea>
                     <div class="notice notice-success is-dismissible"><p><?php printf( esc_html__( '%d search queries imported.', 'autonomous-content-bot' ), absint( $_GET['count'] ?? 0 ) ); ?></p></div>
                 <?php elseif ( 'cleared' === $_GET['status'] ) : ?>
                     <div class="notice notice-info is-dismissible"><p><?php esc_html_e( 'GSC queries cleared.', 'autonomous-content-bot' ); ?></p></div>
+                <?php elseif ( 'keywords_saved' === $_GET['status'] ) : ?>
+                    <div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Keywords saved.', 'autonomous-content-bot' ); ?></p></div>
                 <?php endif; ?>
             <?php endif; ?>
+
+            <?php
+            $stats = $this->gather_dashboard_stats();
+            $diagnostics = $this->run_crawlability_diagnostics();
+            $readiness = $this->calculate_aeo_readiness_score( $stats, $diagnostics );
+            ?>
+            <div style="background: #fff; border: 1px solid #c3c4c7; padding: 20px; border-radius: 4px; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h2 style="margin: 0;"><?php esc_html_e( 'AEO Readiness Score', 'autonomous-content-bot' ); ?></h2>
+                        <p style="margin: 6px 0 0 0; color: #50575e;"><?php esc_html_e( 'Overall readiness based on site signals and crawlability.', 'autonomous-content-bot' ); ?></p>
+                    </div>
+                    <a href="<?php echo esc_url( $this->optimizer_url( 'dashboard' ) ); ?>" class="button"><?php esc_html_e( 'View Dashboard', 'autonomous-content-bot' ); ?></a>
+                </div>
+                <div style="display: flex; gap: 20px; align-items: center; margin-top: 15px;">
+                    <div style="font-size: 32px; font-weight: 700; color: <?php echo esc_attr( $readiness['grade_color'] ?? '#2271b1' ); ?>;">
+                        <?php echo esc_html( $readiness['grade'] ?? 'B' ); ?>
+                    </div>
+                    <div style="font-size: 20px; font-weight: 600;">
+                        <?php echo esc_html( $readiness['score'] ?? 0 ); ?>%
+                    </div>
+                </div>
+                <?php
+                // Top issues: components scoring below 50%.
+                $top_issues = array();
+                if ( ! empty( $readiness['breakdown'] ) ) {
+                    foreach ( $readiness['breakdown'] as $comp ) {
+                        if ( isset( $comp['score'] ) && $comp['score'] < 50 ) {
+                            $top_issues[] = $comp;
+                        }
+                    }
+                }
+                if ( ! empty( $top_issues ) ) : ?>
+                <div style="margin-top: 10px; padding: 10px 15px; background: #fcf0f1; border-left: 4px solid #d63638; border-radius: 2px;">
+                    <strong style="font-size: 12px; text-transform: uppercase; color: #50575e;"><?php esc_html_e( 'Top Issues', 'autonomous-content-bot' ); ?></strong>
+                    <ul style="margin: 6px 0 0 16px; padding: 0;">
+                        <?php foreach ( $top_issues as $issue ) : ?>
+                            <li style="margin-bottom: 2px; font-size: 13px;">
+                                <?php echo esc_html( $issue['label'] ?? '' ); ?> &mdash; <?php echo esc_html( $issue['score'] ?? 0 ); ?>%
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+                <?php endif; ?>
+            </div>
 
             <div style="display: flex; gap: 20px; flex-wrap: wrap;">
                 <!-- Main suggestions panel -->
@@ -4421,6 +4580,7 @@ Disallow: /</textarea>
                                         <th style="width: 35%;"><?php esc_html_e( 'Suggested Topic', 'autonomous-content-bot' ); ?></th>
                                         <th style="width: 10%;"><?php esc_html_e( 'Type', 'autonomous-content-bot' ); ?></th>
                                         <th style="width: 10%;"><?php esc_html_e( 'Priority', 'autonomous-content-bot' ); ?></th>
+                                        <th style="width: 10%;"><?php esc_html_e( 'Impact', 'autonomous-content-bot' ); ?></th>
                                         <th><?php esc_html_e( 'Rationale & Links', 'autonomous-content-bot' ); ?></th>
                                     </tr>
                                 </thead>
@@ -4435,6 +4595,22 @@ Disallow: /</textarea>
                                             </td>
                                             <td><span style="background: #f0f0f1; padding: 2px 6px; border-radius: 3px; font-size: 11px;"><?php echo esc_html( ACB_Content_Gap_Analyzer::get_type_label( $s['type'] ) ); ?></span></td>
                                             <td><?php echo ACB_Content_Gap_Analyzer::get_priority_badge( $s['priority'] ); ?></td>
+                                            <?php
+                                            $impact = 0;
+                                            if ( ! empty( $s['keyword_score'] ) ) {
+                                                $impact = min( 100, round( $s['keyword_score'] / 50 ) );
+                                            } else {
+                                                $pmap = array( 'high' => 80, 'medium' => 50, 'low' => 20 );
+                                                $impact = $pmap[ $s['priority'] ] ?? 30;
+                                            }
+                                            $impact_color = $impact >= 70 ? '#00a32a' : ( $impact >= 40 ? '#dba617' : '#d63638' );
+                                            ?>
+                                            <td>
+                                                <span style="color: <?php echo esc_attr( $impact_color ); ?>; font-weight: 500;"
+                                                      title="<?php esc_attr_e( 'Based on search volume, competition, and content priority.', 'autonomous-content-bot' ); ?>">
+                                                    <?php echo esc_html( $impact ); ?>
+                                                </span>
+                                            </td>
                                             <td>
                                                 <em><?php echo esc_html( $s['rationale'] ); ?></em>
                                                 <?php if ( ! empty( $s['link_to'] ) ) : ?>
@@ -4523,6 +4699,20 @@ Disallow: /</textarea>
                             <li><?php esc_html_e( 'Paste above and import', 'autonomous-content-bot' ); ?></li>
                         </ol>
                     </div>
+
+                    <div style="background: #fff; border: 1px solid #c3c4c7; padding: 20px; border-radius: 4px; margin-top: 20px;">
+                        <h3 style="margin-top: 0;"><?php esc_html_e( 'Targeted LLM Keywords', 'autonomous-content-bot' ); ?></h3>
+                        <p style="color: #50575e; font-size: 13px;"><?php esc_html_e( 'Keywords and phrases to optimize for AI summaries and LLM comprehension.', 'autonomous-content-bot' ); ?></p>
+                        <?php $settings = get_option( 'acb_settings', array() ); ?>
+                        <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+                            <input type="hidden" name="action" value="acb_save_discovery_keywords">
+                            <?php wp_nonce_field( 'acb_save_discovery_keywords_nonce' ); ?>
+                            <textarea name="targeted_llm_keywords" rows="5" class="large-text" placeholder="<?php esc_attr_e( 'it services for businesses in tel aviv, best cloud solutions, managed IT support', 'autonomous-content-bot' ); ?>"><?php echo esc_textarea( $settings['targeted_llm_keywords'] ?? '' ); ?></textarea>
+                            <p style="margin-top: 10px;">
+                                <button type="submit" class="button button-primary"><?php esc_html_e( 'Save Keywords', 'autonomous-content-bot' ); ?></button>
+                            </p>
+                        </form>
+                    </div>
                 </div>
             </div>
 
@@ -4533,9 +4723,16 @@ Disallow: /</textarea>
                         <h2 style="margin: 0;"><?php esc_html_e( 'Scan Existing Content', 'autonomous-content-bot' ); ?></h2>
                         <p style="color: #50575e; margin: 5px 0 0 0;"><?php esc_html_e( 'Analyze your published posts to find missing SEO keywords and AEO question opportunities.', 'autonomous-content-bot' ); ?></p>
                     </div>
-                    <button type="button" id="acb-scan-existing-btn" class="button button-primary"><?php esc_html_e( 'Scan Now', 'autonomous-content-bot' ); ?></button>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <button type="button" id="acb-scan-existing-btn" class="button button-primary"><?php esc_html_e( 'Scan Now', 'autonomous-content-bot' ); ?></button>
+                        <button type="button" id="acb-run-now-btn" class="button"><?php esc_html_e( 'Run Now', 'autonomous-content-bot' ); ?></button>
+                        <button type="button" id="acb-cancel-scan-btn" class="button"><?php esc_html_e( 'Cancel Scan', 'autonomous-content-bot' ); ?></button>
+                    </div>
                 </div>
                 <div id="acb-scan-existing-status" style="display: none; margin-bottom: 15px;"></div>
+                <div class="acb-scan-progress" style="display:none; margin-bottom:12px; background:#f0f0f1; border-radius:6px; overflow:hidden; height:12px;">
+                    <div class="acb-scan-progress-bar" style="height:12px; width:0; background:#2271b1; color:#fff; font-size:10px; line-height:12px; text-align:center;"></div>
+                </div>
                 <div id="acb-scan-existing-results" class="acb-scan-results"></div>
             </div>
 
@@ -4551,8 +4748,17 @@ Disallow: /</textarea>
                 <div id="acb-gap-analysis-results" style="margin-top: 15px;"></div>
             </div>
 
+            <div style="margin-top: 20px; background: #f6f7f7; border: 1px solid #c3c4c7; padding: 20px; border-radius: 4px;">
+                <h3 style="margin-top: 0;"><?php esc_html_e( 'Choose Your Next Step', 'autonomous-content-bot' ); ?></h3>
+                <p style="color: #50575e;"><?php esc_html_e( 'Decide whether to optimize existing content or generate new articles based on gaps.', 'autonomous-content-bot' ); ?></p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="<?php echo esc_url( $this->optimizer_url( 'quality' ) ); ?>" class="button button-primary"><?php esc_html_e( 'Optimize Existing Content', 'autonomous-content-bot' ); ?></a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-planner' ) ); ?>" class="button"><?php esc_html_e( 'Generate New Content', 'autonomous-content-bot' ); ?></a>
+                </div>
+            </div>
+
             <script>
-            var acbGapNonce = '<?php echo wp_create_nonce( 'acb_scan_existing_nonce' ); ?>';
+            var acbGapNonce = '<?php echo wp_create_nonce( 'acb_aeo_nonce' ); ?>';
             var acbCockpitNonce = '<?php echo wp_create_nonce( 'acb_cockpit_nonce' ); ?>';
             </script>
         </div>
@@ -4560,13 +4766,243 @@ Disallow: /</textarea>
     }
 
     /**
-     * Handle refresh content gaps.
+     * Handle save discovery keywords.
      */
-    public function handle_refresh_content_gaps() {
+    public function handle_save_discovery_keywords() {
+        check_admin_referer( 'acb_save_discovery_keywords_nonce' );
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Unauthorized', 'autonomous-content-bot' ) );
         }
+
+        $settings = get_option( 'acb_settings', array() );
+        $settings['targeted_llm_keywords'] = sanitize_textarea_field( $_POST['targeted_llm_keywords'] ?? '' );
+        update_option( 'acb_settings', $settings );
+
+        wp_redirect( $this->optimizer_url( 'gaps', array( 'status' => 'keywords_saved' ) ) );
+        exit;
+    }
+
+    /**
+     * Handle re-check quality.
+     */
+    public function handle_recheck_quality() {
+        check_admin_referer( 'acb_recheck_quality_nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Unauthorized', 'autonomous-content-bot' ) );
+        }
+
+        $post_id = absint( $_POST['post_id'] ?? 0 );
+        $post = get_post( $post_id );
+        if ( ! $post ) {
+            wp_die( esc_html__( 'Post not found.', 'autonomous-content-bot' ) );
+        }
+
+        $state = new ACB_Content_State();
+        $state->generated_article_html = $post->post_content;
+
+        $gate = new ACB_Value_Gate();
+        $result = $gate->evaluate( $state );
+
+        update_post_meta( $post_id, '_acb_quality_score', $result['score_percent'] ?? 0 );
+        update_post_meta( $post_id, '_acb_review_quality_result', $result );
+        delete_post_meta( $post_id, '_acb_quality_stale' );
+
+        wp_redirect( $this->optimizer_url( 'review', array( 'post_id' => $post_id, 'status' => 'rechecked' ) ) );
+        exit;
+    }
+
+    /**
+     * Mark quality score as stale after edits.
+     *
+     * @param int     $post_id Post ID.
+     * @param WP_Post $post    Post object.
+     */
+    public function mark_quality_stale( int $post_id, WP_Post $post ): void {
+        if ( wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) ) {
+            return;
+        }
+
+        if ( ! in_array( $post->post_type, array( 'post', 'page' ), true ) ) {
+            return;
+        }
+
+        $quality_score = get_post_meta( $post_id, '_acb_quality_score', true );
+        if ( $quality_score !== '' && $quality_score !== null ) {
+            update_post_meta( $post_id, '_acb_quality_stale', 1 );
+        }
+    }
+
+    /**
+     * AJAX: Preview promotion snippets.
+     */
+    public function ajax_preview_promotion_snippets() {
+        check_ajax_referer( 'acb_promotion_preview_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $post_id = absint( $_POST['post_id'] ?? 0 );
+        $post = get_post( $post_id );
+        if ( ! $post ) {
+            wp_send_json_error( array( 'message' => __( 'Post not found.', 'autonomous-content-bot' ) ) );
+        }
+
+        $options    = get_option( 'acb_settings', array() );
+        $llm_client = new ACB_LLM_Client( $options );
+        $agent      = new ACB_Social_Promotion_Agent( $llm_client, $options );
+        $snippets   = $agent->generate_preview_for_post( $post );
+
+        update_post_meta( $post_id, '_acb_promotion_snippets', $snippets );
+
+        wp_send_json_success( array( 'snippets' => $snippets ) );
+    }
+
+    /**
+     * AJAX: Manual promote content.
+     */
+    public function ajax_manual_promote() {
+        check_ajax_referer( 'acb_promotion_preview_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $post_id = absint( $_POST['post_id'] ?? 0 );
+        $post = get_post( $post_id );
+        if ( ! $post || 'publish' !== $post->post_status ) {
+            wp_send_json_error( array( 'message' => __( 'Post must be published first.', 'autonomous-content-bot' ) ) );
+        }
+
+        $options = get_option( 'acb_settings', array() );
+        if ( empty( $options['enable_social_promotion'] ) ) {
+            wp_send_json_error( array( 'message' => __( 'Social promotion is not enabled. Configure it in Settings.', 'autonomous-content-bot' ) ) );
+        }
+
+        $llm_client = new ACB_LLM_Client( $options );
+        $agent      = new ACB_Social_Promotion_Agent( $llm_client, $options );
+        $results    = $agent->promote_post( $post );
+
+        wp_send_json_success( array( 'results' => $results ) );
+    }
+
+    /**
+     * AJAX: Apply selected critique improvements.
+     */
+    public function ajax_apply_improvements() {
+        $post_id = absint( $_POST['post_id'] ?? 0 );
+        check_ajax_referer( 'acb_improve_' . $post_id, 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $selected = array_map( 'intval', (array) ( $_POST['improvements'] ?? array() ) );
+        $selected = array_values( array_unique( $selected ) );
+        $selected = array_filter( $selected, function( $value ) {
+            return $value >= 0 && $value <= 2;
+        } );
+
+        if ( empty( $selected ) ) {
+            wp_send_json_error( array( 'message' => __( 'Select at least one improvement.', 'autonomous-content-bot' ) ) );
+        }
+
+        $post = get_post( $post_id );
+        if ( ! $post || ! in_array( $post->post_type, array( 'post', 'page' ), true ) ) {
+            wp_send_json_error( array( 'message' => __( 'Post not found.', 'autonomous-content-bot' ) ) );
+        }
+
+        $critique_raw = get_post_meta( $post_id, '_acb_critique_result', true );
+        $critique = json_decode( $critique_raw, true );
+        if ( ! is_array( $critique ) || empty( $critique['improvements'] ) || ! is_array( $critique['improvements'] ) ) {
+            wp_send_json_error( array( 'message' => __( 'Critique data not available.', 'autonomous-content-bot' ) ) );
+        }
+
+        $chosen = array_intersect_key( $critique['improvements'], array_flip( $selected ) );
+        if ( empty( $chosen ) ) {
+            wp_send_json_error( array( 'message' => __( 'No valid improvements selected.', 'autonomous-content-bot' ) ) );
+        }
+
+        $improvements_text = array();
+        foreach ( $chosen as $item ) {
+            $area = $item['area'] ?? __( 'General', 'autonomous-content-bot' );
+            $suggestion = $item['suggestion'] ?? '';
+            $improvements_text[] = sprintf( '- %s: %s', $area, $suggestion );
+        }
+
+        $system_prompt = <<<PROMPT
+You are an editorial improvement assistant. Revise the article by applying only the selected improvements.
+Return only the revised article in HTML (Gutenberg-compatible).
+PROMPT;
+
+        $user_prompt = sprintf(
+            "Selected Improvements:\n%s\n\nOriginal Article:\n%s\n\nReturn revised article HTML only:",
+            implode( "\n", $improvements_text ),
+            $post->post_content
+        );
+
+        $options = get_option( 'acb_settings', array() );
+        $llm_client = new ACB_LLM_Client( $options );
+
+        try {
+            $response = $llm_client->call( $system_prompt, $user_prompt, array(
+                'max_tokens'  => 2000,
+                'temperature' => 0.3,
+            ) );
+        } catch ( Exception $e ) {
+            wp_send_json_error( array( 'message' => __( 'LLM revision failed.', 'autonomous-content-bot' ) ) );
+        }
+
+        $revised = trim( $response['content'] ?? '' );
+        if ( $revised === '' ) {
+            wp_send_json_error( array( 'message' => __( 'No revised content returned.', 'autonomous-content-bot' ) ) );
+        }
+
+        $updated = wp_update_post( array(
+            'ID'           => $post_id,
+            'post_content' => $revised,
+        ), true );
+
+        if ( is_wp_error( $updated ) ) {
+            wp_send_json_error( array( 'message' => __( 'Failed to update post.', 'autonomous-content-bot' ) ) );
+        }
+
+        $critique['improvements_applied'] = true;
+        update_post_meta( $post_id, '_acb_critique_result', wp_json_encode( $critique ) );
+        update_post_meta( $post_id, '_acb_improvements_applied', 1 );
+
+        wp_send_json_success( array(
+            'preview' => wp_trim_words( wp_strip_all_tags( $revised ), 50 ),
+        ) );
+    }
+
+    /**
+     * AJAX: Confirm and publish a reviewed post.
+     */
+    public function ajax_confirm_and_publish() {
+        $post_id = absint( $_POST['post_id'] ?? 0 );
+        check_ajax_referer( 'acb_confirm_' . $post_id, 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        $post = get_post( $post_id );
+        if ( ! $post || ! in_array( $post->post_type, array( 'post', 'page' ), true ) ) {
+            wp_send_json_error( array( 'message' => __( 'Post not found.', 'autonomous-content-bot' ) ) );
+        }
+
+        wp_publish_post( $post_id );
+
+        wp_send_json_success( array(
+            'edit_url' => get_edit_post_link( $post_id, 'raw' ),
+        ) );
+    }
+
+    /**
+     * Handle refresh content gaps.
+     */
+    public function handle_refresh_content_gaps() {
         check_admin_referer( 'acb_refresh_content_gaps' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Unauthorized', 'autonomous-content-bot' ) );
+        }
 
         ACB_Content_Gap_Analyzer::get_suggestions( true );
 
@@ -4578,10 +5014,10 @@ Disallow: /</textarea>
      * Handle import GSC queries.
      */
     public function handle_import_gsc_queries() {
+        check_admin_referer( 'acb_import_gsc_queries' );
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Unauthorized', 'autonomous-content-bot' ) );
         }
-        check_admin_referer( 'acb_import_gsc_queries' );
 
         $queries_text = isset( $_POST['gsc_queries'] ) ? sanitize_textarea_field( wp_unslash( $_POST['gsc_queries'] ) ) : '';
         $count = ACB_Content_Gap_Analyzer::import_gsc_queries( $queries_text );
@@ -4594,10 +5030,10 @@ Disallow: /</textarea>
      * Handle clear GSC queries.
      */
     public function handle_clear_gsc_queries() {
+        check_admin_referer( 'acb_clear_gsc_queries' );
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_die( esc_html__( 'Unauthorized', 'autonomous-content-bot' ) );
         }
-        check_admin_referer( 'acb_clear_gsc_queries' );
 
         ACB_Content_Gap_Analyzer::clear_gsc_queries();
 
@@ -4609,26 +5045,27 @@ Disallow: /</textarea>
      * AJAX: Scan existing content for keyword/AEO opportunities.
      */
     public function ajax_scan_existing_content() {
-        check_ajax_referer( 'acb_scan_existing_nonce', 'nonce' );
+        $action = sanitize_key( $_POST['scan_action'] ?? 'start' );
+        check_ajax_referer( 'acb_aeo_nonce', 'nonce' );
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+            wp_die( -1 );
         }
 
-        if ( function_exists( 'set_time_limit' ) ) {
-            set_time_limit( 120 );
-        }
-
-        try {
-            $results = ACB_Content_Gap_Analyzer::scan_existing_content( true );
-
-            if ( empty( $results ) ) {
-                wp_send_json_error( array( 'message' => __( 'No published posts found to scan.', 'autonomous-content-bot' ) ) );
-            }
-
-            wp_send_json_success( array( 'results' => $results ) );
-        } catch ( Exception $e ) {
-            acb_log( 'error', 'Content scan failed: ' . $e->getMessage() );
-            wp_send_json_error( array( 'message' => __( 'Content scan failed. Check the plugin logs for details.', 'autonomous-content-bot' ) ) );
+        switch ( $action ) {
+            case 'status':
+                wp_send_json_success( ACB_Background_Crawler::get_status() );
+                break;
+            case 'cancel':
+                ACB_Background_Crawler::cancel_crawl();
+                wp_send_json_success( ACB_Background_Crawler::get_status() );
+                break;
+            case 'run_now':
+                ACB_Background_Crawler::instance()->run_now();
+                wp_send_json_success( ACB_Background_Crawler::get_status() );
+                break;
+            default:
+                ACB_Background_Crawler::instance()->schedule_crawl();
+                wp_send_json_success( ACB_Background_Crawler::get_status() );
         }
     }
 
@@ -4811,6 +5248,23 @@ Disallow: /</textarea>
         $settings = $workflow->get_settings();
         $pending_posts = $workflow->get_pending_posts();
         $single_post_id = isset( $_GET['post_id'] ) ? absint( $_GET['post_id'] ) : 0;
+        $confirm_posts = array();
+
+        if ( $single_post_id ) {
+            $single_post = get_post( $single_post_id );
+            if ( $single_post ) {
+                $confirm_posts[] = $single_post;
+            }
+        } else {
+            $confirm_posts = $pending_posts;
+        }
+
+        $confirm_nonces = array();
+        foreach ( $confirm_posts as $post ) {
+            $confirm_nonces[ 'confirm_' . $post->ID ] = wp_create_nonce( 'acb_confirm_' . $post->ID );
+        }
+
+        wp_localize_script( 'acb-admin-scripts', 'acbNonces', $confirm_nonces );
 
         // Show notices
         if ( isset( $_GET['status'] ) ) {
@@ -4830,6 +5284,9 @@ Disallow: /</textarea>
                 case 'settings_saved':
                     $message = __( 'Review workflow settings saved.', 'autonomous-content-bot' );
                     break;
+                case 'rechecked':
+                    $message = __( 'Quality score re-checked.', 'autonomous-content-bot' );
+                    break;
             }
             if ( $message ) {
                 echo '<div class="notice ' . esc_attr( $notice_class ) . ' is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
@@ -4837,12 +5294,12 @@ Disallow: /</textarea>
         }
 
         ?>
-        <div class="wrap">
+        <div class="wrap acb-review-queue">
             <h1><?php esc_html_e( 'Review Queue', 'autonomous-content-bot' ); ?></h1>
 
             <?php if ( ! $settings['enable_review_workflow'] ) : ?>
                 <div class="notice notice-warning">
-                    <p><?php esc_html_e( 'Human review workflow is currently disabled. Enable it below to require approval for AI-generated content.', 'autonomous-content-bot' ); ?></p>
+                    <p><?php esc_html_e( 'Human review workflow is currently disabled. Enable it below to require approval for AI-generated content before publishing.', 'autonomous-content-bot' ); ?></p>
                 </div>
             <?php endif; ?>
 
@@ -4944,6 +5401,31 @@ Disallow: /</textarea>
                                             <span class="edit"><a href="<?php echo esc_url( get_edit_post_link( $post->ID ) ); ?>"><?php esc_html_e( 'Edit', 'autonomous-content-bot' ); ?></a> | </span>
                                             <span class="view"><a href="<?php echo esc_url( get_preview_post_link( $post->ID ) ); ?>" target="_blank"><?php esc_html_e( 'Preview', 'autonomous-content-bot' ); ?></a></span>
                                         </div>
+                                        <?php
+                                        $review_status = get_post_meta( $post->ID, '_acb_review_status', true );
+                                        if ( 'revision_requested' === $review_status ) :
+                                            $history = get_post_meta( $post->ID, '_acb_review_history', true );
+                                            $last_note = '';
+                                            if ( is_array( $history ) ) {
+                                                foreach ( array_reverse( $history ) as $entry ) {
+                                                    if ( ! empty( $entry['action'] ) && 'revision_requested' === $entry['action'] ) {
+                                                        $last_note = $entry['feedback'] ?? $entry['notes'] ?? $entry['reason'] ?? '';
+                                                        break;
+                                                    }
+                                                }
+                                            }
+                                            ?>
+                                            <div style="margin-top: 6px;">
+                                                <span style="display: inline-block; background: #f0b849; color: #1d2327; padding: 2px 6px; border-radius: 3px; font-size: 11px;">
+                                                    <?php esc_html_e( 'Revision Requested', 'autonomous-content-bot' ); ?>
+                                                </span>
+                                            </div>
+                                            <?php if ( $last_note ) : ?>
+                                                <div style="font-size: 12px; color: #50575e; margin-top: 4px;">
+                                                    <?php echo esc_html( $last_note ); ?>
+                                                </div>
+                                            <?php endif; ?>
+                                        <?php endif; ?>
                                     </td>
                                     <td>
                                         <?php if ( $quality_score ) : ?>
@@ -4998,6 +5480,29 @@ Disallow: /</textarea>
         $quality_result = get_post_meta( $post_id, '_acb_review_quality_result', true );
         $history = $workflow->get_review_history( $post_id );
         $status = $workflow->get_review_status( $post_id );
+        $quality_score = get_post_meta( $post_id, '_acb_quality_score', true );
+        $quality_stale = (int) get_post_meta( $post_id, '_acb_quality_stale', true );
+        $critique_raw = get_post_meta( $post_id, '_acb_critique_result', true );
+        $critique = array();
+        $critique_score = null;
+        $improvements = array();
+        $improvements_applied = (bool) get_post_meta( $post_id, '_acb_improvements_applied', true );
+        $lifecycle_stage = (int) get_post_meta( $post_id, '_acbp_lifecycle_stage', true );
+        $disable_actions = $lifecycle_stage >= 3;
+
+        if ( $critique_raw ) {
+            $decoded = json_decode( $critique_raw, true );
+            if ( is_array( $decoded ) ) {
+                $critique = $decoded;
+                $critique_score = isset( $critique['score'] ) ? (int) $critique['score'] : null;
+                if ( ! empty( $critique['improvements'] ) && is_array( $critique['improvements'] ) ) {
+                    $improvements = $critique['improvements'];
+                }
+                if ( ! empty( $critique['improvements_applied'] ) ) {
+                    $improvements_applied = true;
+                }
+            }
+        }
 
         ?>
         <p><a href="<?php echo esc_url( $this->optimizer_url( 'review' ) ); ?>">&larr; <?php esc_html_e( 'Back to Queue', 'autonomous-content-bot' ); ?></a></p>
@@ -5056,6 +5561,101 @@ Disallow: /</textarea>
                     </table>
                 <?php endif; ?>
 
+                <?php if ( ! empty( $critique ) && ! empty( $improvements ) ) : ?>
+                    <?php
+                    $badge_class = 'red';
+                    $badge_color = '#d63638';
+                    if ( $critique_score !== null ) {
+                        if ( $critique_score >= 80 ) {
+                            $badge_class = 'green';
+                            $badge_color = '#00a32a';
+                        } elseif ( $critique_score >= 60 ) {
+                            $badge_class = 'amber';
+                            $badge_color = '#dba617';
+                        }
+                    }
+                    ?>
+                    <div class="acb-critique-panel" style="background:#fff; border:1px solid #c3c4c7; padding:15px; margin:15px 0;">
+                        <h4 style="margin-top:0;">
+                            <?php esc_html_e( 'AI Critique', 'autonomous-content-bot' ); ?>
+                            <span class="acb-critique-score acb-critique-score--<?php echo esc_attr( $badge_class ); ?>" style="color: <?php echo esc_attr( $badge_color ); ?>; font-weight: 600; margin-left: 6px;">
+                                <?php echo esc_html( $critique_score !== null ? $critique_score : 0 ); ?>/100
+                            </span>
+                            <?php if ( $improvements_applied ) : ?>
+                                <span class="acb-badge" style="display:inline-block; margin-left:6px; padding:2px 6px; background:#f0b849; color:#1d2327; border-radius:3px; font-size:11px;">
+                                    <?php esc_html_e( 'Auto-improved', 'autonomous-content-bot' ); ?>
+                                </span>
+                            <?php endif; ?>
+                        </h4>
+                        <form class="acb-improve-form" data-post-id="<?php echo esc_attr( $post_id ); ?>">
+                            <?php foreach ( $improvements as $index => $improvement ) : ?>
+                                <label class="acb-improvement-item" style="display:block; margin-bottom:6px;">
+                                    <input type="checkbox" name="improvement[]" value="<?php echo esc_attr( $index ); ?>" checked>
+                                    <strong><?php echo esc_html( $improvement['area'] ?? '' ); ?></strong>:
+                                    <?php echo esc_html( $improvement['suggestion'] ?? '' ); ?>
+                                </label>
+                            <?php endforeach; ?>
+                            <?php wp_nonce_field( 'acb_improve_' . $post_id, 'acb_improve_nonce' ); ?>
+                            <button type="button" class="button acb-apply-improvements" <?php disabled( $disable_actions ); ?>>
+                                <?php esc_html_e( 'Apply Improvements', 'autonomous-content-bot' ); ?>
+                            </button>
+                            <button type="button" class="button button-primary acb-confirm-proceed" <?php disabled( $disable_actions ); ?>>
+                                <?php esc_html_e( 'Confirm & Proceed', 'autonomous-content-bot' ); ?>
+                            </button>
+                            <span class="acb-improve-notice" style="display:none; margin-left:8px;"></span>
+                        </form>
+                    </div>
+                <?php endif; ?>
+
+                <?php
+                $suggestions = array();
+                if ( ! empty( $quality_result['errors'] ) ) {
+                    $suggestion_map = array(
+                        'Word count'   => __( 'Add more content to reach the minimum word count.', 'autonomous-content-bot' ),
+                        'duplication'  => __( 'Rewrite duplicated sections to improve originality.', 'autonomous-content-bot' ),
+                        'headings'     => __( 'Add more H2/H3 headings to improve structure.', 'autonomous-content-bot' ),
+                        'lists'        => __( 'Include bullet or numbered lists for readability.', 'autonomous-content-bot' ),
+                        'TL;DR'        => __( 'Add a TL;DR summary near the top of the article.', 'autonomous-content-bot' ),
+                        'Reading ease' => __( 'Simplify sentences and use shorter paragraphs.', 'autonomous-content-bot' ),
+                        'similar'      => __( 'Differentiate this content from existing posts.', 'autonomous-content-bot' ),
+                    );
+                    foreach ( (array) $quality_result['errors'] as $error ) {
+                        foreach ( $suggestion_map as $key => $suggestion ) {
+                            if ( stripos( $error, $key ) !== false ) {
+                                $suggestions[] = $suggestion;
+                            }
+                        }
+                    }
+                    $suggestions = array_values( array_unique( $suggestions ) );
+                }
+                ?>
+                <div style="background: #f6f7f7; border: 1px solid #c3c4c7; padding: 15px; border-radius: 4px; margin: 15px 0;">
+                    <h3 style="margin-top: 0;"><?php esc_html_e( 'Improvement Suggestions', 'autonomous-content-bot' ); ?></h3>
+                    <?php if ( empty( $suggestions ) ) : ?>
+                        <p style="margin: 0;"><?php esc_html_e( 'All quality checks passed.', 'autonomous-content-bot' ); ?></p>
+                    <?php else : ?>
+                        <ul style="margin: 0; padding-left: 18px;">
+                            <?php foreach ( $suggestions as $suggestion ) : ?>
+                                <li><?php echo esc_html( $suggestion ); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </div>
+
+                <?php if ( $quality_score !== '' && $quality_score !== null ) : ?>
+                    <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top: 15px;">
+                        <input type="hidden" name="action" value="acb_recheck_quality">
+                        <input type="hidden" name="post_id" value="<?php echo esc_attr( $post_id ); ?>">
+                        <?php wp_nonce_field( 'acb_recheck_quality_nonce' ); ?>
+                        <button type="submit" class="button button-primary"><?php esc_html_e( 'Re-check Quality Score', 'autonomous-content-bot' ); ?></button>
+                        <?php if ( $quality_stale ) : ?>
+                            <span style="display: inline-block; margin-left: 8px; padding: 2px 6px; background: #f0b849; color: #1d2327; border-radius: 3px; font-size: 11px;">
+                                <?php esc_html_e( 'Stale', 'autonomous-content-bot' ); ?>
+                            </span>
+                        <?php endif; ?>
+                    </form>
+                <?php endif; ?>
+
                 <h3><?php esc_html_e( 'Content Preview', 'autonomous-content-bot' ); ?></h3>
                 <div style="max-height: 400px; overflow-y: auto; padding: 15px; border: 1px solid #dcdcde; background: #f9f9f9;">
                     <?php echo wp_kses_post( apply_filters( 'the_content', $post->post_content ) ); ?>
@@ -5065,6 +5665,11 @@ Disallow: /</textarea>
             <!-- Action Panel -->
             <div style="flex: 1; min-width: 300px;">
                 <div style="background: #fff; border: 1px solid #c3c4c7; padding: 20px; margin-bottom: 20px;">
+                    <div style="background: #f0f6fc; padding: 12px; border-radius: 4px; margin-bottom: 15px; text-align: center;">
+                        <a href="<?php echo esc_url( get_preview_post_link( $post_id ) ); ?>" target="_blank" class="button button-large">
+                            <?php esc_html_e( 'Preview Post Before Approving', 'autonomous-content-bot' ); ?> &rarr;
+                        </a>
+                    </div>
                     <h3 style="margin-top: 0;"><?php esc_html_e( 'Review Actions', 'autonomous-content-bot' ); ?></h3>
 
                     <!-- Approve Form -->
@@ -5081,7 +5686,8 @@ Disallow: /</textarea>
                             <?php esc_html_e( 'Publish immediately', 'autonomous-content-bot' ); ?>
                         </label>
 
-                        <button type="submit" class="button button-large acb-btn-full-width acb-btn-success">
+                        <button type="submit" class="button button-large acb-btn-full-width acb-btn-success"
+                                onclick="return confirm('<?php esc_attr_e( 'Publish this post now?', 'autonomous-content-bot' ); ?>');">
                             <?php esc_html_e( 'Approve', 'autonomous-content-bot' ); ?>
                         </button>
                     </form>
@@ -5118,6 +5724,15 @@ Disallow: /</textarea>
                             <?php esc_html_e( 'Reject', 'autonomous-content-bot' ); ?>
                         </button>
                     </form>
+                </div>
+
+                <div style="background: #fff; border: 1px solid #c3c4c7; padding: 20px; margin-bottom: 20px;">
+                    <h3 style="margin-top: 0;"><?php esc_html_e( 'Promotion Preview', 'autonomous-content-bot' ); ?></h3>
+                    <p style="color: #50575e; margin-top: 0;"><?php esc_html_e( 'Generate short snippets for social promotion before publishing.', 'autonomous-content-bot' ); ?></p>
+                    <input type="hidden" id="acb-promotion-post-id" value="<?php echo esc_attr( $post_id ); ?>">
+                    <input type="hidden" id="acb-promotion-preview-nonce" value="<?php echo esc_attr( wp_create_nonce( 'acb_promotion_preview_nonce' ) ); ?>">
+                    <button type="button" id="acb-generate-snippets-btn" class="button button-primary"><?php esc_html_e( 'Generate Promotion Snippets', 'autonomous-content-bot' ); ?></button>
+                    <div id="acb-promotion-preview-results" style="margin-top: 15px;"></div>
                 </div>
 
                 <?php if ( ! empty( $history ) ) : ?>

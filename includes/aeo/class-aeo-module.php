@@ -97,6 +97,11 @@ class ACB_AEO_Module {
 		require_once $aeo_dir . 'class-aeo-schema.php';
 		require_once $aeo_dir . 'class-aeo-faq.php';
 		require_once $aeo_dir . 'class-aeo-sources.php';
+		require_once $aeo_dir . 'class-acb-audit-table.php';
+		require_once $aeo_dir . 'class-acb-lifecycle.php';
+		require_once $aeo_dir . 'class-acb-background-crawler.php';
+		require_once $aeo_dir . 'class-acb-discovery-dashboard.php';
+		require_once $aeo_dir . 'class-acb-promotion-pack.php';
 		require_once $aeo_dir . 'class-aeo-admin.php';
 		require_once $aeo_dir . 'class-value-gate.php';
 		require_once $aeo_dir . 'class-readability-checker.php';
@@ -114,11 +119,24 @@ class ACB_AEO_Module {
 		ACB_AEO_Schema::instance();
 		ACB_AEO_FAQ::instance();
 		ACB_AEO_Sources::instance();    // Sources/Citations block
+		ACB_Background_Crawler::instance();
+		ACB_Promotion_Pack::instance();
+		add_action( 'transition_post_status', array( $this, 'on_post_status_transition' ), 5, 3 );
 		ACB_AEO_LLMS_TXT::instance();   // Serves virtual llms.txt
 		ACB_AEO_HUMANS_TXT::instance(); // Serves virtual humans.txt
 		ACB_Review_Workflow::instance(); // Human review workflow
 		if ( is_admin() ) {
 			ACB_AEO_Admin::instance();
 		}
+	}
+
+	public function on_post_status_transition( string $new_status, string $old_status, WP_Post $post ): void {
+		if ( $new_status !== 'publish' || $old_status === 'publish' ) {
+			return;
+		}
+		if ( ! in_array( $post->post_type, array( 'post', 'page' ), true ) ) {
+			return;
+		}
+		ACB_Lifecycle::set_stage( $post->ID, ACB_Lifecycle::STAGE_PUBLISHED );
 	}
 }

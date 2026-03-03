@@ -1,5 +1,12 @@
 # Changelog - Autonomous Content Bot
 
+## Version 2.1.0 - 2026-02-20
+
+### 🔧 Updates
+- Orchestrator: `update_run_status` now captures `stage_id`, `agent_name`, and `updated_at`; all callers updated.
+- AEO Admin: canonical schema coverage helper for posts/pages; schema % unified between Cockpit and Optimizer.
+- Cockpit: Test Provider UX added; admin message capture improved for provider test errors.
+
 ## Version 2.0.0 - 2026-02-03
 
 ### 🎉 Major Release: Complete AEO Evolution (F16-F21)
@@ -647,7 +654,6 @@ Potential future enhancements:
 
 **Full Diff:** [View changes](https://github.com/yourrepo/compare/v1.0.0...v1.1.0)
 
-**Plugin Version:** 1.1.0
 **Requires PHP:** 7.4+
 **Requires WordPress:** 5.8+
 **Tested up to:** WordPress 6.4+

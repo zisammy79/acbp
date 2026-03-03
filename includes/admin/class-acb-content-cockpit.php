@@ -26,6 +26,7 @@ class ACB_Content_Cockpit {
     private function __construct() {
         add_action( 'wp_ajax_acb_quick_generate', array( $this, 'ajax_quick_generate' ) );
         add_action( 'wp_ajax_acb_gap_analysis', array( $this, 'ajax_gap_analysis' ) );
+        add_action( 'wp_ajax_acb_test_provider', array( $this, 'ajax_test_provider' ) );
     }
 
     /**
@@ -287,8 +288,12 @@ class ACB_Content_Cockpit {
                     <button type="button" id="acb-quick-generate-btn" class="button button-primary" style="margin-top: 10px;">
                         <?php esc_html_e( 'Generate Now', 'autonomous-content-bot' ); ?>
                     </button>
+                    <button type="button" class="button button-secondary acb-test-provider-btn" data-nonce="<?php echo esc_attr( wp_create_nonce( 'acb_cockpit_nonce' ) ); ?>" style="margin-top: 10px; margin-left: 6px;">
+                        <?php esc_html_e( 'Test Provider', 'autonomous-content-bot' ); ?>
+                    </button>
                 </div>
                 <div id="acb-quick-status" style="margin-top: 15px;"></div>
+                <div id="acb-test-provider-status" style="margin-top: 10px;"></div>
             </div>
 
             <!-- Generation Status Widget -->
@@ -533,11 +538,11 @@ class ACB_Content_Cockpit {
      * AEO pages have their own wrap div, so we render a navigation bar above them
      */
     public function render_optimizer() {
-        $subtab = $_GET['subtab'] ?? 'dashboard';
+        $subtab = $_GET['subtab'] ?? 'gaps';
         $subtab_groups = array(
             ''         => array( 'dashboard' => __( 'Overview', 'autonomous-content-bot' ) ),
             'Discover' => array(
-                'gaps'   => __( 'Content Gaps', 'autonomous-content-bot' ),
+                'gaps'   => __( 'Discovery', 'autonomous-content-bot' ),
                 'review' => __( 'Review Queue', 'autonomous-content-bot' ),
             ),
             'Quality'  => array(
@@ -553,6 +558,9 @@ class ACB_Content_Cockpit {
                 'llms'         => __( 'llms.txt', 'autonomous-content-bot' ),
                 'humans'       => __( 'humans.txt', 'autonomous-content-bot' ),
                 'performance'  => __( 'Performance', 'autonomous-content-bot' ),
+            ),
+            'Promote' => array(
+                'promotion' => __( 'Promotion Pack', 'autonomous-content-bot' ),
             ),
             'Maintain' => array(
                 'refresh' => __( 'Content Refresh', 'autonomous-content-bot' ),
@@ -621,7 +629,7 @@ class ACB_Content_Cockpit {
                 $aeo_admin->render_quality_gate_page();
                 break;
             case 'gaps':
-                $aeo_admin->render_content_gaps_page();
+                ACB_Discovery_Dashboard::render();
                 break;
             case 'review':
                 $aeo_admin->render_review_queue_page();
@@ -631,6 +639,14 @@ class ACB_Content_Cockpit {
                 break;
             case 'refresh':
                 $aeo_admin->render_content_refresh_page();
+                break;
+            case 'promotion':
+                if ( class_exists( 'ACB_Promotion_Pack' ) ) {
+                    ACB_Promotion_Pack::render_admin_page();
+                } else {
+                    echo '<div class="wrap"><h1>' . esc_html__( 'Promotion Pack', 'autonomous-content-bot' ) . '</h1>';
+                    echo '<p>' . esc_html__( 'Promotion Pack module not loaded.', 'autonomous-content-bot' ) . '</p></div>';
+                }
                 break;
             default:
                 $aeo_admin->render_dashboard_page();
@@ -705,14 +721,9 @@ class ACB_Content_Cockpit {
         );
 
         // Calculate schema coverage %
-        $total_posts = (int) $wpdb->get_var(
-            "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish'"
-        );
-        $posts_with_schema = (int) $wpdb->get_var(
-            "SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = '_acb_schema_type' AND meta_value != ''"
-        );
-        if ( $total_posts > 0 ) {
-            $data['schema_percent'] = round( ( $posts_with_schema / $total_posts ) * 100 );
+        if ( class_exists( 'ACB_AEO_Admin' ) ) {
+            $schema_coverage = ACB_AEO_Admin::get_canonical_schema_coverage();
+            $data['schema_percent'] = $schema_coverage['percent'];
         }
 
         // Count stale posts (older than 6 months, not refreshed)
@@ -899,12 +910,39 @@ class ACB_Content_Cockpit {
             }
         } catch ( Exception $e ) {
             acb_log( 'error', 'Quick generate failed: ' . $e->getMessage() );
+            $admin_message = sanitize_text_field( mb_substr( $e->getMessage(), 0, 300 ) );
             set_transient( 'acb_run_status', array(
-                'status'    => 'error',
-                'message'   => __( 'Content generation failed.', 'autonomous-content-bot' ),
-                'timestamp' => time(),
+                'status'        => 'error',
+                'message'       => __( 'Content generation failed.', 'autonomous-content-bot' ),
+                'message_admin' => $admin_message,
+                'timestamp'     => time(),
             ), 600 );
             wp_send_json_error( array( 'message' => __( 'Content generation failed. Check the plugin logs for details.', 'autonomous-content-bot' ) ) );
+        }
+    }
+
+    public function ajax_test_provider() {
+        check_ajax_referer( 'acb_cockpit_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
+
+        try {
+            $options = get_option( 'acb_settings', array() );
+            $llm_client = new ACB_LLM_Client( $options );
+            $result = $llm_client->test_connection();
+
+            $message = $result['message'] ?? '';
+            $message = sanitize_text_field( mb_substr( $message, 0, 300 ) );
+
+            if ( ! empty( $result['success'] ) ) {
+                wp_send_json_success( array( 'message' => $message ?: __( 'Connected.', 'autonomous-content-bot' ) ) );
+            }
+
+            wp_send_json_error( array( 'message' => $message ?: __( 'Connection failed.', 'autonomous-content-bot' ) ) );
+        } catch ( Exception $e ) {
+            $message = sanitize_text_field( mb_substr( $e->getMessage(), 0, 300 ) );
+            wp_send_json_error( array( 'message' => $message ?: __( 'Connection failed.', 'autonomous-content-bot' ) ) );
         }
     }
 

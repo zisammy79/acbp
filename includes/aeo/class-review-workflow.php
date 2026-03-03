@@ -96,6 +96,11 @@ class ACB_Review_Workflow {
             'review_capability'         => 'edit_others_posts',
         );
         $this->settings = wp_parse_args( $aeo_options['review_workflow'] ?? array(), $defaults );
+        $cap = $this->settings['review_capability'] ?? 'edit_others_posts';
+        $allowed_caps = array( 'edit_others_posts', 'manage_options', 'publish_posts' );
+        $this->settings['review_capability'] = in_array( $cap, $allowed_caps, true )
+            ? $cap
+            : 'edit_others_posts';
     }
 
     /**
@@ -493,11 +498,10 @@ class ACB_Review_Workflow {
      * Handle approve post action.
      */
     public function handle_approve_post() {
+        check_admin_referer( 'acb_approve_post' );
         if ( ! current_user_can( $this->settings['review_capability'] ) ) {
             wp_die( __( 'You do not have permission to approve content.', 'autonomous-content-bot' ) );
         }
-
-        check_admin_referer( 'acb_approve_post' );
 
         $post_id = absint( $_POST['post_id'] ?? 0 );
         $notes = sanitize_textarea_field( $_POST['review_notes'] ?? '' );
@@ -521,11 +525,10 @@ class ACB_Review_Workflow {
      * Handle reject post action.
      */
     public function handle_reject_post() {
+        check_admin_referer( 'acb_reject_post' );
         if ( ! current_user_can( $this->settings['review_capability'] ) ) {
             wp_die( __( 'You do not have permission to reject content.', 'autonomous-content-bot' ) );
         }
-
-        check_admin_referer( 'acb_reject_post' );
 
         $post_id = absint( $_POST['post_id'] ?? 0 );
         $reason = sanitize_textarea_field( $_POST['rejection_reason'] ?? '' );
@@ -549,11 +552,10 @@ class ACB_Review_Workflow {
      * Handle request revision action.
      */
     public function handle_request_revision() {
+        check_admin_referer( 'acb_request_revision' );
         if ( ! current_user_can( $this->settings['review_capability'] ) ) {
             wp_die( __( 'You do not have permission to request revisions.', 'autonomous-content-bot' ) );
         }
-
-        check_admin_referer( 'acb_request_revision' );
 
         $post_id = absint( $_POST['post_id'] ?? 0 );
         $feedback = sanitize_textarea_field( $_POST['revision_feedback'] ?? '' );
@@ -781,15 +783,19 @@ class ACB_Review_Workflow {
 
         // Quick actions for pending posts
         if ( self::STATUS_PENDING === $status && current_user_can( $this->settings['review_capability'] ) ) {
-            $approve_url = wp_nonce_url(
-                admin_url( 'admin-post.php?action=acb_approve_post&post_id=' . $post->ID . '&publish_immediately=1' ),
-                'acb_approve_post'
-            );
-            printf(
-                '<p><a href="%s" class="button button-primary">%s</a></p>',
-                esc_url( $approve_url ),
-                esc_html__( 'Approve & Publish', 'autonomous-content-bot' )
-            );
+            ?>
+            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+                <input type="hidden" name="action" value="acb_approve_post">
+                <input type="hidden" name="post_id" value="<?php echo esc_attr( (int) $post->ID ); ?>">
+                <input type="hidden" name="publish_immediately" value="1">
+                <?php wp_nonce_field( 'acb_approve_post' ); ?>
+                <p>
+                    <button type="submit" class="button button-primary">
+                        <?php esc_html_e( 'Approve & Publish', 'autonomous-content-bot' ); ?>
+                    </button>
+                </p>
+            </form>
+            <?php
         }
 
         // History

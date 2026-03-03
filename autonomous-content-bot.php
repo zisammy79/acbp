@@ -3,7 +3,7 @@
  * Plugin Name: Autonomous Content Bot
  * Plugin URI: https://example.com/autonomous-content-bot
  * Description: An AI-powered content generation plugin that analyzes existing content, generates new articles using LLMs, creates images, and publishes drafts automatically. Now with Content Planning, Schema Markup, and Performance-Based Re-optimization.
- * Version: 2.0.1
+ * Version: 2.1.0
  * Author: Autonomous Content Bot Team
  * Author URI: https://example.com
  * License: GPL v2 or later
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants
-define( 'ACB_VERSION', '2.0.1' );
+define( 'ACB_VERSION', '2.1.0' );
 define( 'ACB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'ACB_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -125,6 +125,9 @@ final class Autonomous_Content_Bot {
         error_log('ACB: Loading includes/agents/class-image-generation-agent.php');
         require_once ACB_PLUGIN_DIR . 'includes/agents/class-image-generation-agent.php';
         error_log('ACB: Loaded includes/agents/class-image-generation-agent.php');
+        error_log('ACB: Loading includes/agents/class-content-critique-agent.php');
+        require_once ACB_PLUGIN_DIR . 'includes/agents/class-content-critique-agent.php';
+        error_log('ACB: Loaded includes/agents/class-content-critique-agent.php');
         error_log('ACB: Loading includes/agents/class-wordpress-publisher-agent.php');
         require_once ACB_PLUGIN_DIR . 'includes/agents/class-wordpress-publisher-agent.php';
         error_log('ACB: Loaded includes/agents/class-wordpress-publisher-agent.php');
@@ -193,6 +196,7 @@ final class Autonomous_Content_Bot {
         // Admin hooks
         add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
         add_action( 'admin_init', array( $this, 'register_settings' ) );
+        add_action( 'admin_init', array( $this, 'maybe_upgrade_aeo_db' ) );
         add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_styles' ) );
 
         // Frontend hooks
@@ -670,22 +674,6 @@ final class Autonomous_Content_Bot {
             'acb_generation_section'
         );
 
-        // Targeted LLM Keywords Section
-        add_settings_section(
-            'acb_llm_keywords_section',
-            __( 'Targeted LLM Keywords', 'autonomous-content-bot' ),
-            array( $this, 'render_llm_keywords_section' ),
-            'acb_llm_keywords_section'
-        );
-
-        add_settings_field(
-            'targeted_llm_keywords',
-            __( 'LLM Priority Keywords', 'autonomous-content-bot' ),
-            array( $this, 'render_llm_keywords_field' ),
-            'acb_llm_keywords_section',
-            'acb_llm_keywords_section'
-        );
-
         // Logging Section
         add_settings_section(
             'acb_logging_section',
@@ -771,7 +759,7 @@ final class Autonomous_Content_Bot {
 
         add_settings_field(
             'gsc_site_url',
-            __( 'Search Console Site URL', 'autonomous-content-bot' ),
+            __( 'Google Search Console Site URL', 'autonomous-content-bot' ),
             array( $this, 'render_text_field' ),
             'acb_analytics_section',
             'acb_analytics_section',
@@ -1484,6 +1472,7 @@ final class Autonomous_Content_Bot {
             'adminUrl' => admin_url(),
             'plannerUrl' => admin_url( 'admin.php?page=acb-planner' ),
             'nonce'    => wp_create_nonce( 'acb_admin_nonce' ),
+            'socialEnabled' => ! empty( $this->options['enable_social_promotion'] ),
             'strings'  => array(
                 'running'  => __( 'Starting generation...', 'autonomous-content-bot' ),
                 'success'  => __( 'Success!', 'autonomous-content-bot' ),
@@ -1535,7 +1524,6 @@ final class Autonomous_Content_Bot {
             'analytics'     => __( 'Analytics & Optimization', 'autonomous-content-bot' ),
             'social'        => __( 'Social Media Promotion', 'autonomous-content-bot' ),
             'logging'       => __( 'Logging', 'autonomous-content-bot' ),
-            'llm_keywords'  => __( 'Targeted LLM Keywords', 'autonomous-content-bot' ),
         );
 
         // Map tabs to settings sections
@@ -1547,7 +1535,6 @@ final class Autonomous_Content_Bot {
             'analytics'     => array( 'acb_analytics_section', 'acb_reopt_section' ),
             'social'        => array( 'acb_social_section' ),
             'logging'       => array( 'acb_logging_section' ),
-            'llm_keywords'  => array( 'acb_llm_keywords_section' ),
         );
 
         ?>
@@ -1792,35 +1779,6 @@ final class Autonomous_Content_Bot {
 
     public function render_logging_section() {
         echo '<p>' . esc_html__( 'Configure logging for debugging and monitoring.', 'autonomous-content-bot' ) . '</p>';
-    }
-
-    public function render_llm_keywords_section() {
-        echo '<p>' . esc_html__( 'Configure keywords and phrases to optimize content for LLM understanding and AI search engines (ChatGPT, Gemini, Claude). These keywords help AI systems accurately summarize and surface your content in AI-powered search results.', 'autonomous-content-bot' ) . '</p>';
-        echo '<p><strong>' . esc_html__( 'Note:', 'autonomous-content-bot' ) . '</strong> ' . esc_html__( 'This optimizes for LLM comprehension and AI summarization, NOT traditional search engines like Google.', 'autonomous-content-bot' ) . '</p>';
-    }
-
-    public function render_llm_keywords_field() {
-        $value = $this->options['targeted_llm_keywords'] ?? '';
-        ?>
-        <textarea name="acb_settings[targeted_llm_keywords]"
-                  id="targeted_llm_keywords"
-                  rows="5"
-                  class="large-text"
-                  placeholder="<?php esc_attr_e( 'it services for businesses in tel aviv, best cloud solutions, managed IT support', 'autonomous-content-bot' ); ?>"><?php echo esc_textarea( $value ); ?></textarea>
-        <p class="description">
-            <?php esc_html_e( 'Enter comma-separated keywords or phrases the AI should optimize for LLM understanding and summarization.', 'autonomous-content-bot' ); ?>
-            <br>
-            <?php esc_html_e( 'Examples: "it services for businesses in tel aviv", "best cloud solutions", "managed IT support for small business"', 'autonomous-content-bot' ); ?>
-            <br><br>
-            <strong><?php esc_html_e( 'How this works:', 'autonomous-content-bot' ); ?></strong>
-            <br>
-            <?php esc_html_e( '1. Keywords are incorporated into content structure for easy LLM extraction', 'autonomous-content-bot' ); ?>
-            <br>
-            <?php esc_html_e( '2. Content is structured with clear definitions and explanations for AI comprehension', 'autonomous-content-bot' ); ?>
-            <br>
-            <?php esc_html_e( '3. Key information is presented in summarizable, direct-answer format', 'autonomous-content-bot' ); ?>
-        </p>
-        <?php
     }
 
     public function render_analytics_section() {
@@ -2276,11 +2234,15 @@ final class Autonomous_Content_Bot {
     public function handle_get_run_status() {
         check_ajax_referer( 'acb_admin_nonce', 'nonce' );
 
-        if ( ! current_user_can( 'manage_options' ) ) {
-            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        $status_data = get_transient( 'acb_run_status' );
+        $can_manage = current_user_can( 'manage_options' );
+        if ( is_array( $status_data ) && ! $can_manage ) {
+            unset( $status_data['message_admin'] );
         }
 
-        $status_data = get_transient( 'acb_run_status' );
+        if ( ! $can_manage ) {
+            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+        }
 
         if ( $status_data === false ) {
             wp_send_json_success( array(
@@ -2525,6 +2487,10 @@ final class Autonomous_Content_Bot {
 
         // Flush rewrite rules
         flush_rewrite_rules();
+        if ( class_exists( 'ACB_Audit_Table' ) ) {
+            ACB_Audit_Table::create_table();
+            update_option( 'acb_db_version', '1.0' );
+        }
         error_log('Autonomous Content Bot activate method finished.');
     }
 
@@ -2536,6 +2502,22 @@ final class Autonomous_Content_Bot {
         $timestamp = wp_next_scheduled( 'acb_generation_cron' );
         if ( $timestamp ) {
             wp_unschedule_event( $timestamp, 'acb_generation_cron' );
+        }
+        wp_clear_scheduled_hook( 'acb_background_crawl' );
+        wp_clear_scheduled_hook( 'acb_generate_promotion_pack' );
+    }
+
+    /**
+     * Ensure AEO audit table exists and is up to date.
+     */
+    public function maybe_upgrade_aeo_db() {
+        if ( ! class_exists( 'ACB_Audit_Table' ) ) {
+            return;
+        }
+
+        if ( get_option( 'acb_db_version' ) !== '1.0' ) {
+            ACB_Audit_Table::create_table();
+            update_option( 'acb_db_version', '1.0' );
         }
     }
 

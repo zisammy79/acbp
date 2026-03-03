@@ -245,6 +245,43 @@
             });
         });
 
+        // Test Provider (Cockpit)
+        $(document).on('click', '.acb-test-provider-btn', function() {
+            var $button = $(this);
+            var $status = $('#acb-test-provider-status');
+            var nonce = $button.data('nonce') || '';
+            var ajaxEndpoint = (window.acbAdmin && acbAdmin.ajaxUrl) ? acbAdmin.ajaxUrl : (window.ajaxurl || '');
+
+            $button.prop('disabled', true);
+            $status.removeClass('success error').addClass('loading').text('Testing...').show();
+
+            $.ajax({
+                url: ajaxEndpoint,
+                type: 'POST',
+                data: {
+                    action: 'acb_test_provider',
+                    nonce: nonce
+                },
+                success: function(response) {
+                    $button.prop('disabled', false);
+                    if (response && response.success) {
+                        $status.removeClass('loading error').addClass('success');
+                        var message = (response.data && response.data.message) ? response.data.message : 'Connected.';
+                        $status.html('<span style="color:#00a32a;">&#10003; ' + $('<span>').text(message).html() + '</span>');
+                    } else {
+                        $status.removeClass('loading success').addClass('error');
+                        var errorMsg = (response && response.data && response.data.message) ? response.data.message : 'Connection failed.';
+                        $status.html('<span style="color:#d63638;">&#10007; ' + $('<span>').text(errorMsg).html() + '</span>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $button.prop('disabled', false);
+                    $status.removeClass('loading success').addClass('error');
+                    $status.html('<span style="color:#d63638;">&#10007; ' + $('<span>').text('Request failed. Please try again.').html() + '</span>');
+                }
+            });
+        });
+
         // Provider change - update model options
         $('#llm_provider').on('change', function() {
             var provider = $(this).val();
@@ -302,64 +339,204 @@
             });
         }
 
-        // Scan Existing Content button
+        // Scan Existing Content button (async crawl)
+        var acbCrawlPoll = null;
+        function acbPollCrawl() {
+            var $status = $('#acb-scan-existing-status');
+            var $progress = $('.acb-scan-progress');
+            var $bar = $('.acb-scan-progress-bar');
+            $.post(ajaxurl, {
+                action: 'acb_scan_existing_content',
+                scan_action: 'status',
+                nonce: window.acbGapNonce || ''
+            }).done(function(response) {
+                if (!response.success) {
+                    return;
+                }
+                var s = response.data || {};
+                var pct = s.pct || 0;
+                $progress.show();
+                $bar.css('width', pct + '%').text(pct + '%');
+                if (s.state) {
+                    $status.show().text('Status: ' + s.state);
+                }
+                if (s.state === 'complete' || s.state === 'cancelled' || s.state === 'failed') {
+                    clearInterval(acbCrawlPoll);
+                    acbCrawlPoll = null;
+                    $('#acb-scan-existing-btn').prop('disabled', false).text('Scan Now');
+                }
+            });
+        }
+
         $('#acb-scan-existing-btn').on('click', function() {
             var $btn = $(this);
             var $status = $('#acb-scan-existing-status');
             var $results = $('#acb-scan-existing-results');
+            var $progress = $('.acb-scan-progress');
+            var $bar = $('.acb-scan-progress-bar');
 
             $btn.prop('disabled', true).text('Scanning...');
-            $status.show().html('<span class="spinner is-active" style="float: none; margin: 0 5px 0 0;"></span> Analyzing published posts...');
+            $status.show().text('Starting scan...');
             $results.empty();
+            $progress.show();
+            $bar.css('width', '0%').text('0%');
+
+            if (acbCrawlPoll) {
+                clearInterval(acbCrawlPoll);
+            }
 
             $.post(ajaxurl, {
                 action: 'acb_scan_existing_content',
+                scan_action: 'start',
                 nonce: window.acbGapNonce || ''
-            }, function(response) {
-                $btn.prop('disabled', false).text('Scan Now');
-                if (response.success && response.data.results) {
-                    $status.hide();
-                    var hasVolume = false;
-                    $.each(response.data.results, function(i, item) {
-                        if (item.keyword_volume !== undefined && item.keyword_volume !== null) {
-                            hasVolume = true;
-                        }
-                    });
-                    var rows = '';
-                    $.each(response.data.results, function(i, item) {
-                        var keywords = item.suggested_keywords.length ? item.suggested_keywords.join(', ') : '-';
-                        var questions = item.suggested_aeo_questions.length ? '<ul style="margin:2px 0;padding-left:16px;">' + $.map(item.suggested_aeo_questions, function(q) { return '<li>' + $('<span>').text(q).html() + '</li>'; }).join('') + '</ul>' : '-';
-                        var volume = hasVolume ? ((item.keyword_volume !== undefined && item.keyword_volume !== null) ? item.keyword_volume.toLocaleString() : '-') : '';
-                        var badgeClass = 'acb-priority-badge acb-priority-badge--' + item.priority;
-                        rows += '<tr>' +
-                            '<td><strong>' + $('<span>').text(item.post_title).html() + '</strong></td>' +
-                            '<td>' + $('<span>').text(keywords).html() + '</td>' +
-                            (hasVolume ? '<td>' + volume + '</td>' : '') +
-                            '<td>' + questions + '</td>' +
-                            '<td><span class="' + badgeClass + '">' + item.priority.charAt(0).toUpperCase() + item.priority.slice(1) + '</span></td>' +
-                            '</tr>';
-                    });
-                    if (rows) {
-                        var header = '<thead><tr><th>Post</th><th>Suggested Keywords</th>';
-                        if (hasVolume) {
-                            header += '<th>Volume</th>';
-                        }
-                        header += '<th>AEO Questions</th><th>Priority</th></tr></thead>';
-                        $results.html(
-                            '<table class="wp-list-table widefat striped">' +
-                            header +
-                            '<tbody>' + rows + '</tbody></table>'
-                        );
-                        $results.append('<p style="margin-top:12px;"><a href="' + acbAdmin.plannerUrl + '" class="button button-primary">Plan These Topics →</a></p>');
-                    } else {
-                        $results.html('<p>No improvement opportunities found.</p>');
-                    }
+            }).done(function(response) {
+                if (response.success) {
+                    acbCrawlPoll = setInterval(acbPollCrawl, 3000);
+                    acbPollCrawl();
                 } else {
+                    $btn.prop('disabled', false).text('Scan Now');
                     $status.html('<span style="color:#d63638;">' + (response.data && response.data.message ? response.data.message : 'Scan failed.') + '</span>');
                 }
             }).fail(function() {
                 $btn.prop('disabled', false).text('Scan Now');
                 $status.html('<span style="color:#d63638;">Request failed. Please try again.</span>');
+            });
+        });
+
+        $('#acb-cancel-scan-btn').on('click', function() {
+            var $status = $('#acb-scan-existing-status');
+            $.post(ajaxurl, {
+                action: 'acb_scan_existing_content',
+                scan_action: 'cancel',
+                nonce: window.acbGapNonce || ''
+            }).done(function() {
+                if (acbCrawlPoll) {
+                    clearInterval(acbCrawlPoll);
+                    acbCrawlPoll = null;
+                }
+                $('#acb-scan-existing-btn').prop('disabled', false).text('Scan Now');
+                $status.show().text('Status: cancelled');
+            });
+        });
+
+        $('#acb-run-now-btn').on('click', function() {
+            var $status = $('#acb-scan-existing-status');
+            $.post(ajaxurl, {
+                action: 'acb_scan_existing_content',
+                scan_action: 'run_now',
+                nonce: window.acbGapNonce || ''
+            }).done(function() {
+                acbPollCrawl();
+            }).fail(function() {
+                $status.html('<span style="color:#d63638;">Request failed. Please try again.</span>');
+            });
+        });
+
+        // Discovery keyword pills
+        if ($('#acb-pill-list').length) {
+            var $pillList = $('#acb-pill-list');
+            var $hidden = $('#acb-keywords-hidden');
+            var $input = $('.acb-pill-input');
+
+            function syncHidden() {
+                var keywords = [];
+                $pillList.find('.acb-pill').each(function() {
+                    keywords.push($(this).data('value'));
+                });
+                $hidden.val(keywords.join("\n"));
+            }
+
+            function addPill(value) {
+                var v = $.trim(value.toLowerCase());
+                if (!v) return;
+                if ($pillList.find('.acb-pill[data-value="' + v.replace(/"/g, '\\"') + '"]').length) return;
+                var pill = $('<span class="acb-pill"></span>').text(v).attr('data-value', v);
+                var close = $('<button type="button" class="acb-pill-remove">×</button>');
+                pill.append(close);
+                $pillList.append(pill);
+                syncHidden();
+            }
+
+            $hidden.val().split(/[\n,]+/).forEach(function(k) { addPill(k); });
+
+            $input.on('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ',') {
+                    e.preventDefault();
+                    addPill($input.val());
+                    $input.val('');
+                }
+            });
+
+            $pillList.on('click', '.acb-pill-remove', function() {
+                $(this).closest('.acb-pill').remove();
+                syncHidden();
+            });
+        }
+
+        // Discovery dashboard metrics loader
+        if ($('.acb-metrics-skeleton').length && window.acbDiscoveryNonce) {
+            $.post(ajaxurl, {
+                action: 'acb_load_dashboard_metrics',
+                nonce: window.acbDiscoveryNonce
+            }).done(function(r) {
+                if (!r.success) return;
+                var d = r.data || {};
+                var $cards = $('.acb-metric-card');
+                $cards.eq(0).find('.acb-metric-value').text((d.readiness || 0) + '%');
+                $cards.eq(1).find('.acb-metric-value').text(d.posts_scored || 0);
+                $cards.eq(2).find('.acb-metric-value').text(d.posts_with_schema || 0);
+                $cards.eq(3).find('.acb-metric-value').text(d.avg_score || 0);
+            });
+        }
+
+        // Keyword metrics loader
+        if ($('.acb-strategy-table').length && window.acbKeywordNonce) {
+            var keywords = [];
+            $('.acb-strategy-table tbody tr').each(function() {
+                var kw = $(this).data('keyword');
+                if (kw) keywords.push(kw);
+            });
+            if (keywords.length) {
+                $.post(ajaxurl, {
+                    action: 'acb_load_keyword_metrics',
+                    nonce: window.acbKeywordNonce,
+                    keywords: keywords
+                }).done(function(r) {
+                    if (!r.success) return;
+                    var data = r.data || {};
+                    $('.acb-strategy-table tbody tr').each(function() {
+                        var kw = $(this).data('keyword');
+                        var m = data[kw] || {};
+                        $(this).find('.acb-kw-volume').text(m.volume !== null && m.volume !== undefined ? m.volume : '—');
+                        $(this).find('.acb-kw-trend').text(m.trend || '—');
+                        $(this).find('.acb-kw-competition').text(m.competition || '—');
+                    });
+                });
+            }
+        }
+
+        // Mark recommended CTA
+        $('.acb-strategy-table').on('click', '.acb-mark-recommended', function() {
+            var $btn = $(this);
+            var postId = $btn.data('post-id');
+            var nonce = $btn.data('nonce');
+            var editUrl = $btn.data('edit-url');
+            $btn.prop('disabled', true).text('Working...');
+            $.post(ajaxurl, {
+                action: 'acb_mark_recommended',
+                post_id: postId,
+                nonce: nonce
+            }).done(function(r) {
+                if (r.success) {
+                    $btn.text('Recommended ✓');
+                    if (editUrl) {
+                        window.open(editUrl, '_blank');
+                    }
+                } else {
+                    $btn.prop('disabled', false).text('Optimize Existing');
+                }
+            }).fail(function() {
+                $btn.prop('disabled', false).text('Optimize Existing');
             });
         });
 
@@ -410,6 +587,244 @@
             }).fail(function() {
                 $btn.prop('disabled', false).text('Analyze');
                 $status.html('<span style="color:#d63638;">Request failed. Please try again.</span>');
+            });
+        });
+
+        // Auto-scan when first_scan=1 is present
+        if (window.location.search.indexOf('first_scan=1') !== -1) {
+            if ($('#acb-scan-existing-btn').length) {
+                $('#acb-scan-existing-btn').trigger('click');
+            }
+        }
+
+        // Generate promotion snippets
+        $('#acb-generate-snippets-btn').on('click', function() {
+            var $btn = $(this);
+            var $results = $('#acb-promotion-preview-results');
+            var postId = $('#acb-promotion-post-id').val();
+            var nonce = $('#acb-promotion-preview-nonce').val();
+
+            $btn.prop('disabled', true).text('Generating...');
+            $results.html('<span class="spinner is-active" style="float:none; margin:0 5px 0 0;"></span> Generating snippets...');
+
+            $.post(ajaxurl, {
+                action: 'acb_preview_promotion_snippets',
+                nonce: nonce,
+                post_id: postId
+            }, function(response) {
+                $btn.prop('disabled', false).text('Generate Promotion Snippets');
+                if (response.success && response.data && response.data.snippets) {
+                    var snippets = response.data.snippets;
+                    var html = '';
+                    $.each(snippets, function(platform, snippet) {
+                        var text = (snippet && snippet.text) ? snippet.text : snippet;
+                        var count = text ? text.length : 0;
+                        html += '<div style="border:1px solid #dcdcde; padding:10px; border-radius:4px; margin-bottom:10px;">';
+                        html += '<strong>' + $('<span>').text(platform).html() + '</strong>';
+                        html += '<p style="margin:6px 0;">' + $('<span>').text(text || '').html() + '</p>';
+                        html += '<div style="font-size:12px; color:#50575e;">' + count + ' chars</div>';
+                        html += '<button type="button" class="button button-small acb-copy-snippet" data-snippet="' + $('<span>').text(text || '').html() + '">Copy</button>';
+                        html += '</div>';
+                    });
+                    if (acbAdmin.socialEnabled) {
+                        html += '<button type="button" class="button button-primary" id="acb-manual-promote-btn">Send to Social Media</button>';
+                    } else {
+                        html += '<div style="margin-top:12px; padding:10px; background:#f0f6fc; border:1px solid #c3c4c7; border-radius:4px;">';
+                        html += '<strong>Promotion Pack</strong>';
+                        html += '<p style="margin:4px 0 0; color:#50575e;">Copy these snippets for manual posting. Enable social promotion in Settings to send directly.</p>';
+                        html += '</div>';
+                    }
+                    $results.html(html);
+                } else {
+                    $results.html('<span style="color:#d63638;">' + (response.data && response.data.message ? response.data.message : 'Snippet generation failed.') + '</span>');
+                }
+            }).fail(function() {
+                $btn.prop('disabled', false).text('Generate Promotion Snippets');
+                $results.html('<span style="color:#d63638;">Request failed. Please try again.</span>');
+            });
+        });
+
+        // Copy snippet handler
+        $(document).on('click', '.acb-copy-snippet', function() {
+            var $btn = $(this);
+            var text = $btn.data('snippet') || '';
+            var originalText = $btn.text();
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text);
+            } else {
+                var $temp = $('<textarea>');
+                $('body').append($temp);
+                $temp.val(text).select();
+                document.execCommand('copy');
+                $temp.remove();
+            }
+
+            $btn.text('Copied!');
+            setTimeout(function() {
+                $btn.text(originalText);
+            }, 1200);
+        });
+
+        // Regenerate promotion pack
+        $(document).on('click', '.acb-regenerate-pack', function() {
+            var $btn = $(this);
+            var $row = $btn.closest('.acb-promotion-row');
+            var postId = $row.data('post-id');
+            var nonce = $('#acb-promo-nonce').val();
+
+            if (!nonce) {
+                alert('Missing nonce.');
+                return;
+            }
+
+            $btn.prop('disabled', true).text('Queued…');
+
+            $.post(ajaxurl, {
+                action: 'acb_regenerate_promotion_pack',
+                post_id: postId,
+                nonce: nonce
+            }).done(function(response) {
+                if (response.success) {
+                    $row.find('.acb-promotion-status')
+                        .removeClass('acb-promotion-status--failed acb-promotion-status--1')
+                        .addClass('acb-promotion-status--pending')
+                        .text('Pending');
+                    $row.find('.acb-promotion-body').html('<div class="acb-promotion-pending"><span class="spinner is-active"></span> Generating promotion pack…</div>');
+                } else {
+                    $row.find('.acb-promotion-body').html('<div class="acb-promotion-error">Regenerate failed.</div>');
+                }
+            }).fail(function() {
+                $row.find('.acb-promotion-body').html('<div class="acb-promotion-error">Request failed.</div>');
+            }).always(function() {
+                $btn.prop('disabled', false).text('Regenerate');
+            });
+        });
+
+        // Generate promotion pack now (Run Now)
+        $(document).on('click', '.acb-generate-now', function() {
+            var $btn = $(this);
+            var $row = $btn.closest('.acb-promotion-row');
+            var postId = $row.data('post-id');
+            var nonce = $('#acb-promo-nonce').val();
+
+            if (!nonce) {
+                alert('Missing nonce.');
+                return;
+            }
+
+            $btn.prop('disabled', true).text('Generating…');
+
+            $.post(ajaxurl, {
+                action: 'acb_generate_promotion_pack_now',
+                post_id: postId,
+                nonce: nonce
+            }).done(function(response) {
+                if (response.success && response.data && response.data.status === '1') {
+                    window.location.reload();
+                } else if (response.success && response.data && response.data.status === 'failed') {
+                    $row.find('.acb-promotion-body').html('<div class="acb-promotion-error">Generation failed. Try Regenerate.</div>');
+                } else {
+                    $row.find('.acb-promotion-body').html('<div class="acb-promotion-error">Generate failed.</div>');
+                }
+            }).fail(function() {
+                $row.find('.acb-promotion-body').html('<div class="acb-promotion-error">Request failed.</div>');
+            }).always(function() {
+                $btn.prop('disabled', false).text('Generate Now');
+            });
+        });
+
+        // Manual promote handler
+        $(document).on('click', '#acb-manual-promote-btn', function() {
+            var $btn = $(this);
+            var $results = $('#acb-promotion-preview-results');
+            var postId = $('#acb-promotion-post-id').val();
+            var nonce = $('#acb-promotion-preview-nonce').val();
+
+            $btn.prop('disabled', true).text('Sending...');
+            $.post(ajaxurl, {
+                action: 'acb_manual_promote',
+                nonce: nonce,
+                post_id: postId
+            }, function(response) {
+                $btn.prop('disabled', false).text('Send to Social Media');
+                if (response.success) {
+                    $results.append('<div style="margin-top:10px; color:#00a32a;">Promotion sent successfully.</div>');
+                } else {
+                    $results.append('<div style="margin-top:10px; color:#d63638;">' + (response.data && response.data.message ? response.data.message : 'Promotion failed.') + '</div>');
+                }
+            }).fail(function() {
+                $btn.prop('disabled', false).text('Send to Social Media');
+                $results.append('<div style="margin-top:10px; color:#d63638;">Request failed. Please try again.</div>');
+            });
+        });
+
+        // Apply Improvements (Review Queue)
+        $('.acb-review-queue').on('click', '.acb-apply-improvements', function() {
+            var $btn = $(this);
+            var $form = $btn.closest('.acb-improve-form');
+            var postId = $form.data('post-id');
+            var improvements = $form.find('input[name="improvement[]"]:checked').map(function() {
+                return $(this).val();
+            }).get();
+            var nonce = $form.find('#acb_improve_nonce').val();
+
+            if (!improvements.length) {
+                alert('Select at least one improvement.');
+                return;
+            }
+
+            $btn.prop('disabled', true).text('Applying…');
+
+            $.post(ajaxurl, {
+                action: 'acb_apply_improvements',
+                post_id: postId,
+                improvements: improvements,
+                nonce: nonce
+            }).done(function(response) {
+                if (response.success && response.data && response.data.preview) {
+                    $form.find('.acb-improve-notice').text('Applied: ' + response.data.preview).show();
+                } else {
+                    $form.find('.acb-improve-notice').text('Apply failed.').show();
+                }
+            }).fail(function() {
+                $form.find('.acb-improve-notice').text('Request failed.').show();
+            }).always(function() {
+                $btn.prop('disabled', false).text('Apply Improvements');
+            });
+        });
+
+        // Confirm & Proceed (Review Queue)
+        $('.acb-review-queue').on('click', '.acb-confirm-proceed', function() {
+            var $btn = $(this);
+            var $form = $btn.closest('.acb-improve-form');
+            var postId = $form.data('post-id');
+            var confirmNonce = (window.acbNonces && acbNonces['confirm_' + postId]) ? acbNonces['confirm_' + postId] : '';
+
+            if (!confirm('Publish this post?')) {
+                return;
+            }
+
+            if (!confirmNonce) {
+                alert('Missing nonce.');
+                return;
+            }
+
+            $btn.prop('disabled', true).text('Publishing…');
+
+            $.post(ajaxurl, {
+                action: 'acb_confirm_and_publish',
+                post_id: postId,
+                nonce: confirmNonce
+            }).done(function(response) {
+                if (response.success) {
+                    $form.find('.acb-improve-notice').text('Published!').show();
+                    $form.find('button').prop('disabled', true);
+                } else {
+                    $form.find('.acb-improve-notice').text('Publish failed.').show();
+                }
+            }).fail(function() {
+                $form.find('.acb-improve-notice').text('Request failed.').show();
             });
         });
 
