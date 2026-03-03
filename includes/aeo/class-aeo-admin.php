@@ -4635,9 +4635,16 @@ Disallow: /</textarea>
                         <h2 style="margin: 0;"><?php esc_html_e( 'Scan Existing Content', 'autonomous-content-bot' ); ?></h2>
                         <p style="color: #50575e; margin: 5px 0 0 0;"><?php esc_html_e( 'Analyze your published posts to find missing SEO keywords and AEO question opportunities.', 'autonomous-content-bot' ); ?></p>
                     </div>
-                    <button type="button" id="acb-scan-existing-btn" class="button button-primary"><?php esc_html_e( 'Scan Now', 'autonomous-content-bot' ); ?></button>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <button type="button" id="acb-scan-existing-btn" class="button button-primary"><?php esc_html_e( 'Scan Now', 'autonomous-content-bot' ); ?></button>
+                        <button type="button" id="acb-run-now-btn" class="button"><?php esc_html_e( 'Run Now', 'autonomous-content-bot' ); ?></button>
+                        <button type="button" id="acb-cancel-scan-btn" class="button"><?php esc_html_e( 'Cancel Scan', 'autonomous-content-bot' ); ?></button>
+                    </div>
                 </div>
                 <div id="acb-scan-existing-status" style="display: none; margin-bottom: 15px;"></div>
+                <div class="acb-scan-progress" style="display:none; margin-bottom:12px; background:#f0f0f1; border-radius:6px; overflow:hidden; height:12px;">
+                    <div class="acb-scan-progress-bar" style="height:12px; width:0; background:#2271b1; color:#fff; font-size:10px; line-height:12px; text-align:center;"></div>
+                </div>
                 <div id="acb-scan-existing-results" class="acb-scan-results"></div>
             </div>
 
@@ -4663,7 +4670,7 @@ Disallow: /</textarea>
             </div>
 
             <script>
-            var acbGapNonce = '<?php echo wp_create_nonce( 'acb_scan_existing_nonce' ); ?>';
+            var acbGapNonce = '<?php echo wp_create_nonce( 'acb_aeo_nonce' ); ?>';
             var acbCockpitNonce = '<?php echo wp_create_nonce( 'acb_cockpit_nonce' ); ?>';
             </script>
         </div>
@@ -4839,26 +4846,27 @@ Disallow: /</textarea>
      * AJAX: Scan existing content for keyword/AEO opportunities.
      */
     public function ajax_scan_existing_content() {
-        check_ajax_referer( 'acb_scan_existing_nonce', 'nonce' );
+        $action = sanitize_key( $_POST['scan_action'] ?? 'start' );
+        check_ajax_referer( 'acb_aeo_nonce', 'nonce' );
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_send_json_error( array( 'message' => __( 'Permission denied.', 'autonomous-content-bot' ) ) );
+            wp_die( -1 );
         }
 
-        if ( function_exists( 'set_time_limit' ) ) {
-            set_time_limit( 120 );
-        }
-
-        try {
-            $results = ACB_Content_Gap_Analyzer::scan_existing_content( true );
-
-            if ( empty( $results ) ) {
-                wp_send_json_error( array( 'message' => __( 'No published posts found to scan.', 'autonomous-content-bot' ) ) );
-            }
-
-            wp_send_json_success( array( 'results' => $results ) );
-        } catch ( Exception $e ) {
-            acb_log( 'error', 'Content scan failed: ' . $e->getMessage() );
-            wp_send_json_error( array( 'message' => __( 'Content scan failed. Check the plugin logs for details.', 'autonomous-content-bot' ) ) );
+        switch ( $action ) {
+            case 'status':
+                wp_send_json_success( ACB_Background_Crawler::get_status() );
+                break;
+            case 'cancel':
+                ACB_Background_Crawler::cancel_crawl();
+                wp_send_json_success( ACB_Background_Crawler::get_status() );
+                break;
+            case 'run_now':
+                ACB_Background_Crawler::instance()->run_now();
+                wp_send_json_success( ACB_Background_Crawler::get_status() );
+                break;
+            default:
+                ACB_Background_Crawler::instance()->schedule_crawl();
+                wp_send_json_success( ACB_Background_Crawler::get_status() );
         }
     }
 

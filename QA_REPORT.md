@@ -1049,3 +1049,33 @@ unzip -l acb-v2.1.0.zip | head -n 80
     Error: This does not seem to be a WordPress installation. (PENDING)
 - Manual QA (USER RUN REQUIRED):
   - QA-8.4 Schema coverage % unchanged after INC-3 (PENDING)
+
+### INC-4 — Background Crawler
+- Date: 2026-03-03
+- Tester: automated
+- Result: PASS (syntax) / PENDING (wp-cli, manual QA)
+- Evidence:
+  - php -l includes/aeo/class-acb-background-crawler.php
+    No syntax errors detected in includes/aeo/class-acb-background-crawler.php
+  - php -l includes/aeo/class-content-gap-analyzer.php
+    No syntax errors detected in includes/aeo/class-content-gap-analyzer.php
+  - php -l includes/aeo/class-aeo-admin.php
+    No syntax errors detected in includes/aeo/class-aeo-admin.php
+  - php -l includes/aeo/class-aeo-module.php
+    No syntax errors detected in includes/aeo/class-aeo-module.php
+  - wp eval 'ACB_Background_Crawler::instance()->schedule_crawl();'
+    Error: This does not seem to be a WordPress installation. (PENDING)
+  - wp cron event run acb_background_crawl
+    Error: This does not seem to be a WordPress installation. (PENDING)
+  - wp eval 'print_r(ACB_Background_Crawler::get_status());'
+    Error: This does not seem to be a WordPress installation. (PENDING)
+  - wp db query "SELECT COUNT(*) FROM $(wp eval 'global $wpdb; echo $wpdb->prefix;')acb_aeo_audits WHERE target_keyword != ''"
+    Error: This does not seem to be a WordPress installation. (PENDING)
+- Manual QA (USER RUN REQUIRED):
+  - QA-2.1 Scan trigger is non-blocking (PENDING)
+  - QA-2.2 Scan progress bar increments (PENDING)
+  - QA-2.3 Scan completes; audit table populated (PENDING)
+  - QA-2.4 Lifecycle filtering (PENDING)
+  - QA-2.5 Keyword-specific rows (PENDING)
+  - QA-2.6 Stage DISCOVERED set by crawler (PENDING)
+  - QA-2.7 Cancel scan (PENDING)

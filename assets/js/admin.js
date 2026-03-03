@@ -339,77 +339,95 @@
             });
         }
 
-        // Scan Existing Content button
+        // Scan Existing Content button (async crawl)
+        var acbCrawlPoll = null;
+        function acbPollCrawl() {
+            var $status = $('#acb-scan-existing-status');
+            var $progress = $('.acb-scan-progress');
+            var $bar = $('.acb-scan-progress-bar');
+            $.post(ajaxurl, {
+                action: 'acb_scan_existing_content',
+                scan_action: 'status',
+                nonce: window.acbGapNonce || ''
+            }).done(function(response) {
+                if (!response.success) {
+                    return;
+                }
+                var s = response.data || {};
+                var pct = s.pct || 0;
+                $progress.show();
+                $bar.css('width', pct + '%').text(pct + '%');
+                if (s.state) {
+                    $status.show().text('Status: ' + s.state);
+                }
+                if (s.state === 'complete' || s.state === 'cancelled' || s.state === 'failed') {
+                    clearInterval(acbCrawlPoll);
+                    acbCrawlPoll = null;
+                    $('#acb-scan-existing-btn').prop('disabled', false).text('Scan Now');
+                }
+            });
+        }
+
         $('#acb-scan-existing-btn').on('click', function() {
             var $btn = $(this);
             var $status = $('#acb-scan-existing-status');
             var $results = $('#acb-scan-existing-results');
+            var $progress = $('.acb-scan-progress');
+            var $bar = $('.acb-scan-progress-bar');
 
             $btn.prop('disabled', true).text('Scanning...');
-            $status.show().html('<span class="spinner is-active" style="float: none; margin: 0 5px 0 0;"></span> Analyzing published posts...');
+            $status.show().text('Starting scan...');
             $results.empty();
+            $progress.show();
+            $bar.css('width', '0%').text('0%');
+
+            if (acbCrawlPoll) {
+                clearInterval(acbCrawlPoll);
+            }
 
             $.post(ajaxurl, {
                 action: 'acb_scan_existing_content',
+                scan_action: 'start',
                 nonce: window.acbGapNonce || ''
-            }, function(response) {
-                $btn.prop('disabled', false).text('Scan Now');
-                if (response.success && response.data.results) {
-                    $status.hide();
-                    var hasVolume = false;
-                    $.each(response.data.results, function(i, item) {
-                        if (item.keyword_volume !== undefined && item.keyword_volume !== null) {
-                            hasVolume = true;
-                        }
-                    });
-                    var rows = '';
-                    $.each(response.data.results, function(i, item) {
-                        var keywords = item.suggested_keywords.length ? item.suggested_keywords.join(', ') : '-';
-                        var questions = item.suggested_aeo_questions.length ? '<ul style="margin:2px 0;padding-left:16px;">' + $.map(item.suggested_aeo_questions, function(q) { return '<li>' + $('<span>').text(q).html() + '</li>'; }).join('') + '</ul>' : '-';
-                        var volume = hasVolume ? ((item.keyword_volume !== undefined && item.keyword_volume !== null) ? item.keyword_volume.toLocaleString() : '-') : '';
-                        var badgeClass = 'acb-priority-badge acb-priority-badge--' + item.priority;
-                        // Impact score cell
-                        var impact = 0;
-                        if (item.keyword_volume !== undefined && item.keyword_volume !== null && item.keyword_volume > 0) {
-                            impact = Math.min(100, Math.round(item.keyword_volume / 50));
-                        } else {
-                            var impactMap = { 'high': 80, 'medium': 50, 'low': 20 };
-                            impact = impactMap[item.priority] || 30;
-                        }
-                        var impactColor = impact >= 70 ? '#00a32a' : (impact >= 40 ? '#dba617' : '#d63638');
-                        // Per-page AEO score
-                        var aeoScore = (item.aeo_score !== undefined && item.aeo_score !== null) ? item.aeo_score : '';
-                        var scoreColor = aeoScore !== '' ? (aeoScore >= 70 ? '#00a32a' : (aeoScore >= 40 ? '#dba617' : '#d63638')) : '#50575e';
-                        rows += '<tr>' +
-                            '<td><strong>' + $('<span>').text(item.post_title).html() + '</strong></td>' +
-                            '<td>' + $('<span>').text(keywords).html() + '</td>' +
-                            (hasVolume ? '<td>' + volume + '</td>' : '') +
-                            '<td>' + questions + '</td>' +
-                            '<td><span class="' + badgeClass + '">' + item.priority.charAt(0).toUpperCase() + item.priority.slice(1) + '</span></td>' +
-                            '<td><span style="color:' + impactColor + ';font-weight:500;" title="Based on search volume, competition, and priority.">' + impact + '</span></td>' +
-                            '<td><span style="color:' + scoreColor + ';font-weight:500;" title="Per-page AEO readiness score.">' + (aeoScore !== '' ? aeoScore : '-') + '</span></td>' +
-                            '</tr>';
-                    });
-                    if (rows) {
-                        var header = '<thead><tr><th>Post</th><th>Suggested Keywords</th>';
-                        if (hasVolume) {
-                            header += '<th>Volume</th>';
-                        }
-                        header += '<th>AEO Questions</th><th>Priority</th><th>Impact</th><th>Score</th></tr></thead>';
-                        $results.html(
-                            '<table class="wp-list-table widefat striped">' +
-                            header +
-                            '<tbody>' + rows + '</tbody></table>'
-                        );
-                        $results.append('<p style="margin-top:12px;"><a href="' + acbAdmin.plannerUrl + '" class="button button-primary">Plan These Topics →</a></p>');
-                    } else {
-                        $results.html('<p>No improvement opportunities found.</p>');
-                    }
+            }).done(function(response) {
+                if (response.success) {
+                    acbCrawlPoll = setInterval(acbPollCrawl, 3000);
+                    acbPollCrawl();
                 } else {
+                    $btn.prop('disabled', false).text('Scan Now');
                     $status.html('<span style="color:#d63638;">' + (response.data && response.data.message ? response.data.message : 'Scan failed.') + '</span>');
                 }
             }).fail(function() {
                 $btn.prop('disabled', false).text('Scan Now');
+                $status.html('<span style="color:#d63638;">Request failed. Please try again.</span>');
+            });
+        });
+
+        $('#acb-cancel-scan-btn').on('click', function() {
+            var $status = $('#acb-scan-existing-status');
+            $.post(ajaxurl, {
+                action: 'acb_scan_existing_content',
+                scan_action: 'cancel',
+                nonce: window.acbGapNonce || ''
+            }).done(function() {
+                if (acbCrawlPoll) {
+                    clearInterval(acbCrawlPoll);
+                    acbCrawlPoll = null;
+                }
+                $('#acb-scan-existing-btn').prop('disabled', false).text('Scan Now');
+                $status.show().text('Status: cancelled');
+            });
+        });
+
+        $('#acb-run-now-btn').on('click', function() {
+            var $status = $('#acb-scan-existing-status');
+            $.post(ajaxurl, {
+                action: 'acb_scan_existing_content',
+                scan_action: 'run_now',
+                nonce: window.acbGapNonce || ''
+            }).done(function() {
+                acbPollCrawl();
+            }).fail(function() {
                 $status.html('<span style="color:#d63638;">Request failed. Please try again.</span>');
             });
         });

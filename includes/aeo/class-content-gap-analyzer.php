@@ -595,6 +595,16 @@ PROMPT;
                 'paged'          => $page,
                 'orderby'        => 'date',
                 'order'          => 'DESC',
+                'meta_query'     => array(
+                    'relation' => 'OR',
+                    array( 'key' => ACB_Lifecycle::META_KEY, 'compare' => 'NOT EXISTS' ),
+                    array(
+                        'key'     => ACB_Lifecycle::META_KEY,
+                        'value'   => ACB_Lifecycle::STAGE_IN_REVIEW,
+                        'compare' => '!=',
+                        'type'    => 'NUMERIC',
+                    ),
+                ),
             ) );
             if ( empty( $batch ) ) {
                 break;
