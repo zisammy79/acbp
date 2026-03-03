@@ -1079,3 +1079,20 @@ unzip -l acb-v2.1.0.zip | head -n 80
   - QA-2.5 Keyword-specific rows (PENDING)
   - QA-2.6 Stage DISCOVERED set by crawler (PENDING)
   - QA-2.7 Cancel scan (PENDING)
+
+### INC-5 — Stage Writes
+- Date: 2026-03-03
+- Tester: automated
+- Result: PASS (syntax) / PENDING (wp-cli, manual QA)
+- Evidence:
+  - php -l includes/agents/class-wordpress-publisher-agent.php
+    No syntax errors detected in includes/agents/class-wordpress-publisher-agent.php
+  - php -l includes/aeo/class-aeo-module.php
+    No syntax errors detected in includes/aeo/class-aeo-module.php
+  - php -l includes/aeo/class-review-workflow.php
+    No syntax errors detected in includes/aeo/class-review-workflow.php
+  - wp eval '<full lifecycle flow test from plan>'
+    Error: This does not seem to be a WordPress installation. (PENDING)
+- Manual QA (USER RUN REQUIRED):
+  - QA-6.1 Full lifecycle walkthrough (PENDING)
+  - QA-6.4 Non-ACB publish does not gain lifecycle meta (PENDING)

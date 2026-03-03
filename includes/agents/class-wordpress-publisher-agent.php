@@ -1133,7 +1133,11 @@ class ACB_WordPress_Publisher_Agent extends ACB_Base_Agent {
             ),
         );
 
-        return wp_insert_post( $post_data, true );
+        $post_id = wp_insert_post( $post_data, true );
+        if ( ! is_wp_error( $post_id ) && $post_id > 0 ) {
+            ACB_Lifecycle::init_stage( $post_id, ACB_Lifecycle::STAGE_IN_REVIEW );
+        }
+        return $post_id;
     }
 
     /**
