@@ -683,6 +683,75 @@
             });
         });
 
+        // Apply Improvements (Review Queue)
+        $('.acb-review-queue').on('click', '.acb-apply-improvements', function() {
+            var $btn = $(this);
+            var $form = $btn.closest('.acb-improve-form');
+            var postId = $form.data('post-id');
+            var improvements = $form.find('input[name="improvement[]"]:checked').map(function() {
+                return $(this).val();
+            }).get();
+            var nonce = $form.find('#acb_improve_nonce').val();
+
+            if (!improvements.length) {
+                alert('Select at least one improvement.');
+                return;
+            }
+
+            $btn.prop('disabled', true).text('Applying…');
+
+            $.post(ajaxurl, {
+                action: 'acb_apply_improvements',
+                post_id: postId,
+                improvements: improvements,
+                nonce: nonce
+            }).done(function(response) {
+                if (response.success && response.data && response.data.preview) {
+                    $form.find('.acb-improve-notice').text('Applied: ' + response.data.preview).show();
+                } else {
+                    $form.find('.acb-improve-notice').text('Apply failed.').show();
+                }
+            }).fail(function() {
+                $form.find('.acb-improve-notice').text('Request failed.').show();
+            }).always(function() {
+                $btn.prop('disabled', false).text('Apply Improvements');
+            });
+        });
+
+        // Confirm & Proceed (Review Queue)
+        $('.acb-review-queue').on('click', '.acb-confirm-proceed', function() {
+            var $btn = $(this);
+            var $form = $btn.closest('.acb-improve-form');
+            var postId = $form.data('post-id');
+            var confirmNonce = (window.acbNonces && acbNonces['confirm_' + postId]) ? acbNonces['confirm_' + postId] : '';
+
+            if (!confirm('Publish this post?')) {
+                return;
+            }
+
+            if (!confirmNonce) {
+                alert('Missing nonce.');
+                return;
+            }
+
+            $btn.prop('disabled', true).text('Publishing…');
+
+            $.post(ajaxurl, {
+                action: 'acb_confirm_and_publish',
+                post_id: postId,
+                nonce: confirmNonce
+            }).done(function(response) {
+                if (response.success) {
+                    $form.find('.acb-improve-notice').text('Published!').show();
+                    $form.find('button').prop('disabled', true);
+                } else {
+                    $form.find('.acb-improve-notice').text('Publish failed.').show();
+                }
+            }).fail(function() {
+                $form.find('.acb-improve-notice').text('Request failed.').show();
+            });
+        });
+
     });
 
 })(jQuery);

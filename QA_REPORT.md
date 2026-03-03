@@ -1144,3 +1144,24 @@ unzip -l acb-v2.1.0.zip | head -n 80
 - Manual QA (USER RUN REQUIRED):
   - QA-4.1 Critique result has exactly 3 improvements (PENDING)
   - QA-4.6 Auto-improve OFF by default (PENDING)
+
+### INC-8 — Review & Improve UI
+- Date: 2026-03-03
+- Tester: automated
+- Result: PASS (syntax) / PENDING (wp-cli, manual QA)
+- Evidence:
+  - php -l includes/aeo/class-aeo-admin.php
+    No syntax errors detected in includes/aeo/class-aeo-admin.php
+  - wp post meta get <post_id> _acbp_lifecycle_stage
+    Error: This does not seem to be a WordPress installation. (PENDING)
+    The used path is: /home/media/Downloads/acbp2-v10-test/
+    Pass --path=`path/to/wordpress` or run `wp core download`.
+  - wp post get <post_id> --field=post_status
+    Error: This does not seem to be a WordPress installation. (PENDING)
+    The used path is: /home/media/Downloads/acbp2-v10-test/
+    Pass --path=`path/to/wordpress` or run `wp core download`.
+- Manual QA (USER RUN REQUIRED):
+  - QA-4.2 Critique panel renders in Review Queue (PENDING)
+  - QA-4.3 Apply Improvements uses only selected checkboxes (PENDING)
+  - QA-4.4 Confirm & Proceed publishes post and advances lifecycle (PENDING)
+  - QA-4.5 Confirm & Proceed buttons disabled after publish (PENDING)
