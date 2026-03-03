@@ -1037,3 +1037,15 @@ unzip -l acb-v2.1.0.zip | head -n 80
   - QA-6.1 Full lifecycle walkthrough (PENDING)
   - QA-6.2 Invalid transitions blocked (PENDING)
   - QA-6.3 init_stage rejects second call (PENDING)
+
+### INC-3 — Score Enhancement
+- Date: 2026-03-03
+- Tester: automated
+- Result: PASS (syntax) / PENDING (wp-cli, manual QA)
+- Evidence:
+  - php -l includes/aeo/class-content-gap-analyzer.php
+    No syntax errors detected in includes/aeo/class-content-gap-analyzer.php
+  - wp eval '<score invariant script from plan>'
+    Error: This does not seem to be a WordPress installation. (PENDING)
+- Manual QA (USER RUN REQUIRED):
+  - QA-8.4 Schema coverage % unchanged after INC-3 (PENDING)
