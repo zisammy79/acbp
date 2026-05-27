@@ -55,6 +55,38 @@ class ACB_Content_Gap_Analyzer {
     }
 
     /**
+     * Analyze content gaps for external site data.
+     *
+     * @param array $site_data Site data in gather_site_data() shape.
+     * @param array $gsc_queries Optional GSC queries.
+     * @return array Analysis results.
+     */
+    public static function analyze_external_site( array $site_data, array $gsc_queries = array() ): array {
+        $gsc_queries = ! empty( $gsc_queries ) ? $gsc_queries : self::get_gsc_queries();
+
+        $llm_suggestions = self::generate_llm_suggestions( $site_data, $gsc_queries );
+        if ( ! empty( $llm_suggestions ) ) {
+            $llm_suggestions = self::maybe_enrich_suggestions_with_metrics( $llm_suggestions );
+            return array(
+                'method'      => 'llm',
+                'generated'   => current_time( 'mysql' ),
+                'suggestions' => $llm_suggestions,
+                'site_stats'  => $site_data['stats'] ?? array(),
+            );
+        }
+
+        $rule_suggestions = self::generate_rule_based_suggestions( $site_data, $gsc_queries );
+        $rule_suggestions = self::maybe_enrich_suggestions_with_metrics( $rule_suggestions );
+
+        return array(
+            'method'      => 'rule_based',
+            'generated'   => current_time( 'mysql' ),
+            'suggestions' => $rule_suggestions,
+            'site_stats'  => $site_data['stats'] ?? array(),
+        );
+    }
+
+    /**
      * Analyze content gaps.
      *
      * @return array Analysis results.
@@ -1025,5 +1057,160 @@ PROMPT;
             $color,
             esc_html( ucfirst( $priority ) )
         );
+    }
+
+    /**
+     * Analyze per-post data from a connector scan for SEO/AEO opportunities.
+     *
+     * @param array $posts Per-post items from connector scan payload.
+     * @return array Opportunity objects.
+     */
+    public static function analyze_scan_posts( array $posts ): array {
+        $opportunities = array();
+
+        foreach ( $posts as $post ) {
+            $word_count     = (int) ( $post['word_count'] ?? 0 );
+            $title          = (string) ( $post['title'] ?? '' );
+            $excerpt        = (string) ( $post['excerpt'] ?? '' );
+            $categories     = (array) ( $post['categories'] ?? array() );
+            $tags           = (array) ( $post['tags'] ?? array() );
+            $modified_at    = (string) ( $post['modified_at'] ?? '' );
+            $source_url     = (string) ( $post['url'] ?? '' );
+            $source_post_id = (int) ( $post['id'] ?? 0 );
+            $source_type    = (string) ( $post['type'] ?? 'post' );
+
+            $gaps    = array();
+            $actions = array();
+            $seo     = 0;
+            $aeo     = 0;
+
+            if ( $word_count >= 800 ) {
+                $seo += 20;
+                $aeo += 20;
+            } elseif ( $word_count >= 400 ) {
+                $seo += 12;
+                $aeo += 12;
+            } elseif ( $word_count >= 200 ) {
+                $seo += 6;
+                $aeo += 6;
+            } else {
+                $gaps[]    = 'thin_content';
+                $actions[] = 'expand_content';
+            }
+
+            $months_old = 9999;
+            if ( $modified_at !== '' ) {
+                $ts = strtotime( $modified_at );
+                if ( $ts ) {
+                    $months_old = (int) floor( ( time() - $ts ) / ( 30 * DAY_IN_SECONDS ) );
+                }
+            }
+            if ( $months_old < 3 ) {
+                $seo += 15;
+            } elseif ( $months_old < 6 ) {
+                $seo += 8;
+            } elseif ( $months_old > 12 ) {
+                $gaps[]    = 'stale_content';
+                $actions[] = 'refresh_existing_article';
+            }
+
+            if ( ! empty( $categories ) ) {
+                $seo += 10;
+            } else {
+                $gaps[]    = 'no_categories';
+                $actions[] = 'categorize_content';
+            }
+
+            if ( ! empty( $tags ) ) {
+                $seo += 10;
+                $aeo += 10;
+            } else {
+                $gaps[]    = 'no_tags';
+                $actions[] = 'add_tags';
+            }
+
+            $title_len = (int) mb_strlen( $title );
+            if ( $title_len >= 30 && $title_len <= 70 ) {
+                $seo += 15;
+            } elseif ( $title_len > 70 ) {
+                $seo += 8;
+            } else {
+                $gaps[]    = 'short_title';
+                $actions[] = 'optimize_title';
+            }
+
+            if ( $excerpt !== '' ) {
+                $seo += 10;
+                $aeo += 10;
+            }
+
+            if ( $excerpt !== '' && preg_match( '/\b(what|how|why|when|where|can|do|does|is|are|should)\b.*[.?!]/i', $excerpt ) ) {
+                $aeo += 20;
+            } else {
+                $gaps[]    = 'missing_faq';
+                $actions[] = 'add_faq_section';
+            }
+
+            if ( $title !== '' && substr( rtrim( $title ), -1 ) === '?' ) {
+                $aeo += 15;
+            }
+
+            $seo = min( 100, $seo );
+            $aeo = min( 100, $aeo );
+
+            if ( empty( $gaps ) ) {
+                continue;
+            }
+
+            if ( $seo < 40 || $aeo < 40 || ( in_array( 'thin_content', $gaps, true ) && in_array( 'stale_content', $gaps, true ) ) ) {
+                $priority = 'high';
+            } elseif ( $seo < 65 || count( $gaps ) >= 2 ) {
+                $priority = 'medium';
+            } else {
+                $priority = 'low';
+            }
+
+            $labels = array(
+                'thin_content'  => 'thin content',
+                'stale_content' => 'stale content',
+                'no_categories' => 'no categories',
+                'no_tags'       => 'no tags',
+                'missing_faq'   => 'no answer-style structure',
+                'short_title'   => 'short title',
+            );
+            $gap_descriptions = array_map(
+                static function ( $gap ) use ( $labels ) {
+                    return $labels[ $gap ] ?? $gap;
+                },
+                $gaps
+            );
+            $reason = 'Existing content has: ' . implode( ', ', $gap_descriptions ) . '.';
+
+            $opportunities[] = array(
+                'opportunity_type'  => 'refresh',
+                'source_post_id'    => $source_post_id,
+                'source_url'        => esc_url_raw( $source_url ),
+                'source_type'       => sanitize_text_field( $source_type ),
+                'title'             => sanitize_text_field( $title ),
+                'word_count'        => $word_count,
+                'modified_at'       => $modified_at,
+                'seo_score_basic'   => $seo,
+                'aeo_score_basic'   => $aeo,
+                'gaps'              => $gaps,
+                'suggested_actions' => array_values( array_unique( $actions ) ),
+                'priority'          => $priority,
+                'reason'            => $reason,
+            );
+        }
+
+        usort(
+            $opportunities,
+            static function ( $a, $b ) {
+                $order = array( 'high' => 0, 'medium' => 1, 'low' => 2 );
+                return ( $order[ $a['priority'] ] ?? 2 ) <=> ( $order[ $b['priority'] ] ?? 2 );
+            }
+        );
+
+        return $opportunities;
     }
 }
