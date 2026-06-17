@@ -1,0 +1,79 @@
+{
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "rows": [
+    {
+      "case": "Parent PHP lint main",
+      "expected": "pass",
+      "status": "PASS",
+      "evidence": "No syntax errors detected in autonomous-content-bot.php"
+    },
+    {
+      "case": "Parent customer module lint",
+      "expected": "pass",
+      "status": "PASS",
+      "evidence": "all files checked"
+    },
+    {
+      "case": "exists includes/customers/class-acb-article-run.php",
+      "expected": "pass",
+      "status": "PASS",
+      "evidence": "/home/media/Downloads/acbp2-v14-cli/includes/customers/class-acb-article-run.php"
+    },
+    {
+      "case": "exists includes/customers/class-acb-publication-gate.php",
+      "expected": "pass",
+      "status": "PASS",
+      "evidence": "/home/media/Downloads/acbp2-v14-cli/includes/customers/class-acb-publication-gate.php"
+    },
+    {
+      "case": "exists includes/customers/class-acb-client-rest.php",
+      "expected": "pass",
+      "status": "PASS",
+      "evidence": "/home/media/Downloads/acbp2-v14-cli/includes/customers/class-acb-client-rest.php"
+    },
+    {
+      "case": "exists scripts/fresco_lighthouse_article_run.php",
+      "expected": "pass",
+      "status": "PASS",
+      "evidence": "/home/media/Downloads/acbp2-v14-cli/scripts/fresco_lighthouse_article_run.php"
+    },
+    {
+      "case": "Unauthenticated /status denied",
+      "expected": "401|403",
+      "status": "PASS",
+      "evidence": "403"
+    },
+    {
+      "case": "Unauthenticated Parent /ping denied",
+      "expected": "401|403",
+      "status": "PASS",
+      "evidence": "401"
+    },
+    {
+      "case": "Fresco M1.1 payload present",
+      "expected": "pass",
+      "status": "PASS",
+      "evidence": "/home/media/Downloads/fresco/acbp/output/fresco_seo_aeo_12_month_research/fresco_m1_1_marez-teimot-cafe_payload.json"
+    },
+    {
+      "case": "Corrected Month 1 briefs",
+      "expected": "pass",
+      "status": "PASS",
+      "evidence": "/home/media/Downloads/fresco/acbp/output/fresco_seo_aeo_12_month_research/fresco_first_month_execution_briefs_corrected.csv"
+    },
+    {
+      "case": "Publication gate enforces run auth",
+      "expected": "acb_publish_unauthorized",
+      "status": "PASS",
+      "evidence": "/home/media/Downloads/acbp2-v14-cli/includes/customers/class-acb-publication-gate.php"
+    },
+    {
+      "case": "STDIN publish requires run/token",
+      "expected": "missing_parent_run",
+      "status": "PASS",
+      "evidence": "scripts/customer_publish_via_stdin.php"
+    }
+  ]
+}

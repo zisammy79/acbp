@@ -81,9 +81,13 @@ class ACB_Orchestrator {
      * @param WP_Post $source_post Source post for inspiration
      * @return array Result array with 'success', 'message', and additional data
      */
-    public function run_generation_cycle( WP_Post $source_post ) {
+    public function run_generation_cycle( WP_Post $source_post, array $customer_context = array() ) {
         acb_log( 'info', '========== Starting Generation Cycle ==========' );
         acb_log( 'info', sprintf( 'Source post: "%s" (ID: %d)', $source_post->post_title, $source_post->ID ) );
+
+        $customer_id = isset( $customer_context['customer_id'] ) ? absint( $customer_context['customer_id'] ) : 0;
+        $suggestion_id = isset( $customer_context['suggestion_id'] ) ? absint( $customer_context['suggestion_id'] ) : 0;
+        $is_customer = $customer_id > 0;
 
         // Set initial status for UI feedback
         $this->update_run_status( __( 'Initializing content generation...', 'autonomous-content-bot' ), 'running', 'init', '' );
@@ -96,6 +100,22 @@ class ACB_Orchestrator {
 
         // Propagate content language setting to state for use by all agents
         $state->content_language = $this->options['content_language'] ?? 'English';
+
+        if ( $is_customer ) {
+            $quota_check = ACB_Quota_Manager::check( $customer_id );
+            if ( is_wp_error( $quota_check ) ) {
+                if ( $suggestion_id > 0 ) {
+                    ACB_Customer_Suggestions::update_status( $suggestion_id, ACB_Customer_Suggestions::STATUS_BLOCKED );
+                }
+
+                return array(
+                    'success' => false,
+                    'message' => $quota_check->get_error_message(),
+                    'error'   => $quota_check->get_error_code(),
+                    'blocked' => true,
+                );
+            }
+        }
 
         try {
             // Phase 0: Analytics (if enabled)
@@ -165,23 +185,32 @@ class ACB_Orchestrator {
             // Phase 7b: Table of Contents Generation
             $state = $this->run_agent( 'table_of_contents', $state );
 
-            // Phase 8: WordPress Publishing
-            $state = $this->run_agent( 'wordpress_publisher', $state );
+            if ( $is_customer ) {
+                $publish_result = $this->publish_to_customer( $state, $customer_id, $suggestion_id );
+                if ( is_wp_error( $publish_result ) ) {
+                    throw new Exception( $publish_result->get_error_message() );
+                }
+            } else {
+                // Phase 8: WordPress Publishing
+                $state = $this->run_agent( 'wordpress_publisher', $state );
 
-            // Phase 8b: Readability & Accessibility Analysis (save to post meta)
-            $state = $this->run_readability_check( $state );
+                // Phase 8b: Readability & Accessibility Analysis (save to post meta)
+                $state = $this->run_readability_check( $state );
 
-            // Phase 8c: Human Review Workflow (if enabled)
-            $state = $this->check_review_workflow( $state );
+                // Phase 8c: Human Review Workflow (if enabled)
+                $state = $this->check_review_workflow( $state );
+            }
 
             // Phase 9: Social Promotion (if enabled, quality gate passed, and not pending review)
-            $pending_review = ! empty( $state->pending_human_review );
-            if ( ! empty( $this->options['enable_social_promotion'] ) && $state->quality_gate_passed && ! $pending_review ) {
-                $state = $this->run_agent( 'social_promotion', $state );
-            } elseif ( ! empty( $this->options['enable_social_promotion'] ) && ! $state->quality_gate_passed ) {
-                acb_log( 'info', 'Social promotion skipped: content did not pass quality gate' );
-            } elseif ( ! empty( $this->options['enable_social_promotion'] ) && $pending_review ) {
-                acb_log( 'info', 'Social promotion skipped: content pending human review' );
+            if ( ! $is_customer ) {
+                $pending_review = ! empty( $state->pending_human_review );
+                if ( ! empty( $this->options['enable_social_promotion'] ) && $state->quality_gate_passed && ! $pending_review ) {
+                    $state = $this->run_agent( 'social_promotion', $state );
+                } elseif ( ! empty( $this->options['enable_social_promotion'] ) && ! $state->quality_gate_passed ) {
+                    acb_log( 'info', 'Social promotion skipped: content did not pass quality gate' );
+                } elseif ( ! empty( $this->options['enable_social_promotion'] ) && $pending_review ) {
+                    acb_log( 'info', 'Social promotion skipped: content pending human review' );
+                }
             }
 
             // Complete
@@ -233,6 +262,10 @@ class ACB_Orchestrator {
             $state->complete( 'error' );
             $state->add_error( 'orchestrator', $e->getMessage() );
 
+            if ( $is_customer && $suggestion_id > 0 ) {
+                ACB_Customer_Suggestions::update_status( $suggestion_id, ACB_Customer_Suggestions::STATUS_FAILED );
+            }
+
             // Update status for UI feedback
             $this->update_run_status( __( 'Error: ', 'autonomous-content-bot' ) . $e->getMessage(), 'error', '', '' );
 
@@ -245,6 +278,63 @@ class ACB_Orchestrator {
                 'state'   => $state->to_array(),
             );
         }
+    }
+
+    /**
+     * Publish generated article to customer connector.
+     */
+    private function publish_to_customer( ACB_Content_State $state, int $customer_id, int $suggestion_id ) {
+        if ( empty( $state->article_title ) || empty( $state->generated_article_html ) ) {
+            return new WP_Error( 'acb_publish_invalid', 'Generated article content missing.' );
+        }
+
+        $meta = array(
+            'acb_generated'    => true,
+            'acb_customer_id'  => $customer_id,
+            'acb_generated_at' => gmdate( 'c' ),
+        );
+
+        $run_id = absint( $state->article_run_id ?? 0 );
+        $publication_token = (string) ( $state->publication_auth_token ?? '' );
+        if ( $run_id > 0 && $publication_token !== '' ) {
+            $meta['acb_run_id'] = $run_id;
+            $meta['acb_publication_auth'] = $publication_token;
+        }
+
+        $article_data = array(
+            'title'   => $state->article_title,
+            'content' => $state->generated_article_html,
+            'excerpt' => $state->article_excerpt,
+            'meta'    => $meta,
+        );
+
+        $publish_result = ACB_Remote_Connector::call_publish( $customer_id, $article_data );
+        if ( is_wp_error( $publish_result ) ) {
+            if ( $suggestion_id > 0 ) {
+                ACB_Customer_Suggestions::update_status( $suggestion_id, ACB_Customer_Suggestions::STATUS_FAILED );
+            }
+            return $publish_result;
+        }
+
+        ACB_Quota_Manager::increment( $customer_id );
+
+        $connector_post_id      = (int) ( $publish_result['post_id'] ?? 0 );
+        $connector_edit_url     = (string) ( $publish_result['edit_url'] ?? '' );
+        $connector_published_at = (string) ( $publish_result['created_at'] ?? '' );
+
+        if ( $suggestion_id > 0 ) {
+            ACB_Customer_Suggestions::update_status( $suggestion_id, ACB_Customer_Suggestions::STATUS_GENERATED );
+            ACB_Customer_Suggestions::update_connector_result(
+                $suggestion_id,
+                $connector_post_id,
+                $connector_edit_url,
+                $connector_published_at
+            );
+        }
+
+        $state->published_post_url = $connector_edit_url;
+        $state->published_post_id  = $connector_post_id;
+        return $publish_result;
     }
 
     /**

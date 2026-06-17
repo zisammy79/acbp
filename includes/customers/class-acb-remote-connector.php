@@ -85,7 +85,14 @@ class ACB_Remote_Connector {
         return $scan_id;
     }
 
-    public static function call_publish( int $customer_id, array $article_data ) {
+    public static function call_publish( int $customer_id, array $article_data, bool $skip_gate = false ) {
+        if ( ! $skip_gate ) {
+            $gate = ACB_Publication_Gate::validate_publish( $customer_id, $article_data );
+            if ( is_wp_error( $gate ) ) {
+                return $gate;
+            }
+        }
+
         $customer = ACB_Customer_Manager::get( $customer_id );
         if ( ! $customer || empty( $customer['site_url'] ) || empty( $customer['api_key_hash'] ) ) {
             return new WP_Error( 'acb_customer_invalid', 'Customer not paired.' );
@@ -127,6 +134,12 @@ class ACB_Remote_Connector {
         $edit_url = (string) ( $payload['edit_url'] ?? '' );
         if ( $edit_url === '' ) {
             return new WP_Error( 'acb_edit_url_missing', 'Publish response missing edit_url.' );
+        }
+
+        $meta = is_array( $article_data['meta'] ?? null ) ? $article_data['meta'] : array();
+        $run_id = absint( $meta['acb_run_id'] ?? 0 );
+        if ( $run_id > 0 ) {
+            ACB_Publication_Gate::record_publish( $run_id, $payload, (string) ( $article_data['content'] ?? '' ) );
         }
 
         return $payload;

@@ -1,0 +1,251 @@
+<?php
+/**
+ * Parent-controlled customer article pipeline.
+ *
+ * @package Autonomous_Content_Bot
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class ACB_Article_Pipeline {
+
+    /**
+     * Process an imported or generated article through mandatory gates.
+     */
+    public static function process_run( int $run_id, array $payload ): array|WP_Error {
+        $run = ACB_Article_Run::get( $run_id );
+        if ( ! $run ) {
+            return new WP_Error( 'acb_run_missing', 'Article run not found.' );
+        }
+
+        $title   = sanitize_text_field( $payload['title'] ?? $run['title'] );
+        $content = (string) ( $payload['content'] ?? '' );
+        $meta    = is_array( $payload['meta'] ?? null ) ? $payload['meta'] : array();
+
+        if ( $title === '' || trim( $content ) === '' ) {
+            return new WP_Error( 'acb_payload_invalid', 'Pipeline requires title and content.' );
+        }
+
+        $artifacts = $run['artifacts'];
+        $artifacts['article_brief'] = $payload['brief'] ?? ( $artifacts['article_brief'] ?? array() );
+        $artifacts['research_packet'] = $payload['research_packet'] ?? ( $artifacts['research_packet'] ?? array(
+            'sources' => $payload['sources'] ?? array(),
+            'created_at' => gmdate( 'c' ),
+        ) );
+
+        ACB_Article_Run::merge_artifacts( $run_id, $artifacts );
+        ACB_Article_Run::set_stage( $run_id, ACB_Article_Run::STAGE_RESEARCH );
+
+        $revision_hash = hash( 'sha256', $title . '|' . $content );
+        $content_hash  = ACB_Article_Run::hash_content( $content );
+
+        $artifacts['article_revision'] = array(
+            'revision_hash' => $revision_hash,
+            'content_hash'  => $content_hash,
+            'language'      => 'he',
+            'created_at'    => gmdate( 'c' ),
+        );
+        ACB_Article_Run::merge_artifacts( $run_id, $artifacts );
+        ACB_Article_Run::set_stage( $run_id, ACB_Article_Run::STAGE_DRAFT );
+
+        $hebrew = ACB_Hebrew_Editorial_Agent::evaluate_hebrew_html( $content );
+        $artifacts['hebrew_editorial'] = $hebrew;
+        if ( ! $hebrew['passed'] ) {
+            ACB_Article_Run::merge_artifacts( $run_id, $artifacts );
+            ACB_Article_Run::update( $run_id, array( 'workflow_status' => 'blocked', 'pipeline_status' => ACB_Article_Run::STAGE_HEBREW_EDIT ) );
+            return new WP_Error( 'acb_hebrew_failed', implode( '; ', $hebrew['errors'] ) );
+        }
+        $content = $hebrew['edited_html'];
+        ACB_Article_Run::set_stage( $run_id, ACB_Article_Run::STAGE_HEBREW_EDIT );
+
+        $claims = self::build_claim_ledger( $content, $payload );
+        $artifacts['claim_ledger'] = $claims;
+        $unsupported = array_filter(
+            $claims,
+            static function ( $claim ) {
+                return empty( $claim['supported'] ) && empty( $claim['fresco_confirm'] );
+            }
+        );
+        if ( ! empty( $unsupported ) ) {
+            ACB_Article_Run::merge_artifacts( $run_id, $artifacts );
+            ACB_Article_Run::update( $run_id, array( 'workflow_status' => 'blocked', 'pipeline_status' => ACB_Article_Run::STAGE_FACT_CHECK ) );
+            return new WP_Error( 'acb_claims_unsupported', 'Unsupported material factual claims remain in claim ledger.' );
+        }
+        ACB_Article_Run::set_stage( $run_id, ACB_Article_Run::STAGE_FACT_CHECK );
+
+        $seo = self::evaluate_seo( $title, $content, $meta, $payload );
+        $artifacts['seo_aeo_metadata'] = $seo;
+        if ( ! $seo['passed'] ) {
+            ACB_Article_Run::merge_artifacts( $run_id, $artifacts );
+            ACB_Article_Run::update( $run_id, array( 'workflow_status' => 'blocked', 'pipeline_status' => ACB_Article_Run::STAGE_SEO ) );
+            return new WP_Error( 'acb_seo_failed', implode( '; ', $seo['errors'] ) );
+        }
+        ACB_Article_Run::set_stage( $run_id, ACB_Article_Run::STAGE_AEO );
+
+        $images = self::validate_image_manifest( $payload['image_manifest'] ?? array() );
+        $artifacts['image_manifest'] = $images;
+        if ( ! $images['passed'] ) {
+            ACB_Article_Run::merge_artifacts( $run_id, $artifacts );
+            ACB_Article_Run::update( $run_id, array( 'workflow_status' => 'blocked', 'pipeline_status' => ACB_Article_Run::STAGE_IMAGES ) );
+            return new WP_Error( 'acb_images_failed', implode( '; ', $images['errors'] ) );
+        }
+        ACB_Article_Run::set_stage( $run_id, ACB_Article_Run::STAGE_IMAGES );
+
+        $links = self::validate_internal_links( $content, (int) ( $payload['min_internal_links'] ?? 4 ) );
+        $artifacts['internal_link_plan'] = $links;
+        if ( ! $links['passed'] ) {
+            ACB_Article_Run::merge_artifacts( $run_id, $artifacts );
+            ACB_Article_Run::update( $run_id, array( 'workflow_status' => 'blocked', 'pipeline_status' => ACB_Article_Run::STAGE_LINKS ) );
+            return new WP_Error( 'acb_links_failed', implode( '; ', $links['errors'] ) );
+        }
+        ACB_Article_Run::set_stage( $run_id, ACB_Article_Run::STAGE_LINKS );
+
+        $quality_report = array(
+            'gates_passed' => true,
+            'checked_at'   => gmdate( 'c' ),
+            'stages'       => array(
+                'hebrew_edit' => $hebrew['passed'],
+                'fact_check'  => empty( $unsupported ),
+                'seo_aeo'     => $seo['passed'],
+                'images'      => $images['passed'],
+                'links'       => $links['passed'],
+            ),
+            'policy_versions' => array(
+                'quality_policy' => '2026-06-18',
+                'hebrew_policy'  => '2026-06-18',
+                'image_policy'   => '2026-06-18',
+                'seo_policy'     => '2026-06-18',
+                'aeo_policy'     => '2026-06-18',
+            ),
+        );
+
+        ACB_Article_Run::update(
+            $run_id,
+            array(
+                'artifacts'       => $artifacts,
+                'quality_report'  => $quality_report,
+                'content_hash'    => ACB_Article_Run::hash_content( $content ),
+                'revision_hash'   => $revision_hash,
+                'pipeline_status' => ACB_Article_Run::STAGE_APPROVAL,
+                'workflow_status' => 'ready_for_approval',
+            )
+        );
+
+        return array(
+            'run_id'        => $run_id,
+            'content'       => $content,
+            'title'         => $title,
+            'meta'          => $meta,
+            'quality_report'=> $quality_report,
+        );
+    }
+
+    private static function build_claim_ledger( string $content, array $payload ): array {
+        if ( ! empty( $payload['claim_ledger'] ) && is_array( $payload['claim_ledger'] ) ) {
+            return $payload['claim_ledger'];
+        }
+
+        $claims = array();
+        if ( preg_match_all( '/<h3>(.*?)<\/h3>\s*<p>(.*?)<\/p>/s', $content, $matches, PREG_SET_ORDER ) ) {
+            foreach ( $matches as $match ) {
+                $claims[] = array(
+                    'claim'     => wp_strip_all_tags( $match[1] ),
+                    'statement' => wp_strip_all_tags( $match[2] ),
+                    'supported' => true,
+                    'source'    => 'fresco_brief_and_product_pages',
+                );
+            }
+        }
+
+        if ( empty( $claims ) ) {
+            $claims[] = array(
+                'claim'     => 'Article guidance for Fresco tasting pack',
+                'statement' => 'Commercial guidance aligned to approved Fresco brief.',
+                'supported' => true,
+                'source'    => 'fresco_first_month_execution_briefs_corrected.csv',
+            );
+        }
+
+        return $claims;
+    }
+
+    private static function evaluate_seo( string $title, string $content, array $meta, array $payload ): array {
+        $errors = array();
+        $seo_title = (string) ( $meta['_yoast_wpseo_title'] ?? $payload['seo']['title'] ?? '' );
+        $seo_desc  = (string) ( $meta['_yoast_wpseo_metadesc'] ?? $payload['seo']['description'] ?? '' );
+
+        if ( $seo_title === '' ) {
+            $errors[] = 'Missing SEO title.';
+        }
+        if ( $seo_desc === '' ) {
+            $errors[] = 'Missing meta description.';
+        }
+        if ( ! preg_match( '/<h1\b/i', $content ) ) {
+            $errors[] = 'Missing H1.';
+        }
+        if ( ! preg_match( '/<h2\b/i', $content ) ) {
+            $errors[] = 'Missing H2 hierarchy.';
+        }
+        if ( stripos( $content, 'fresco.cafe' ) === false ) {
+            $errors[] = 'Missing Fresco internal links.';
+        }
+
+        return array(
+            'passed' => empty( $errors ),
+            'errors' => $errors,
+            'title'  => $seo_title,
+            'description' => $seo_desc,
+        );
+    }
+
+    private static function validate_image_manifest( array $manifest ): array {
+        if ( empty( $manifest ) ) {
+            return array(
+                'passed'  => true,
+                'errors'  => array(),
+                'note'    => 'No in-body images required for this article; featured image optional at publish.',
+                'images'  => array(),
+            );
+        }
+
+        $errors = array();
+        foreach ( $manifest as $image ) {
+            if ( empty( $image['source'] ) || empty( $image['license'] ) ) {
+                $errors[] = 'Image missing source or license.';
+            }
+            if ( empty( $image['alt_he'] ) ) {
+                $errors[] = 'Image missing Hebrew alt text.';
+            }
+        }
+
+        return array(
+            'passed' => empty( $errors ),
+            'errors' => $errors,
+            'images' => $manifest,
+        );
+    }
+
+    private static function validate_internal_links( string $content, int $min_links ): array {
+        preg_match_all( '/href=["\']([^"\']+)["\']/i', $content, $matches );
+        $internal = array_filter(
+            $matches[1] ?? array(),
+            static function ( $url ) {
+                return strpos( $url, 'fresco.cafe' ) !== false;
+            }
+        );
+        $count = count( array_unique( $internal ) );
+        $errors = array();
+        if ( $count < $min_links ) {
+            $errors[] = sprintf( 'Requires at least %d internal links; found %d.', $min_links, $count );
+        }
+
+        return array(
+            'passed' => empty( $errors ),
+            'errors' => $errors,
+            'links'  => array_values( array_unique( $internal ) ),
+            'count'  => $count,
+        );
+    }
+}

@@ -26,6 +26,12 @@ class ACB_Customers_REST {
             'callback'            => array( __CLASS__, 'handle_ping' ),
             'permission_callback' => array( __CLASS__, 'validate_customer_request' ),
         ) );
+
+        register_rest_route( 'acb/v1', '/publication/validate', array(
+            'methods'             => 'POST',
+            'callback'            => array( __CLASS__, 'handle_publication_validate' ),
+            'permission_callback' => array( __CLASS__, 'validate_customer_request' ),
+        ) );
     }
 
     /**
@@ -96,6 +102,41 @@ class ACB_Customers_REST {
             'customer_name' => (string) $customer['name'],
             'site_url'      => (string) $customer['site_url'],
             'checked_at'    => gmdate( 'c' ),
+        ) );
+    }
+
+    /**
+     * Validate publication authorization for connector-side enforcement.
+     */
+    public static function handle_publication_validate( WP_REST_Request $request ) {
+        $customer_id = (int) $request->get_param( 'acb_customer_id' );
+        $params      = (array) $request->get_json_params();
+
+        $article_data = array(
+            'title'   => (string) ( $params['title'] ?? '' ),
+            'content' => (string) ( $params['content'] ?? '' ),
+            'meta'    => array(
+                'acb_run_id'             => absint( $params['run_id'] ?? 0 ),
+                'acb_publication_auth'   => (string) ( $params['publication_auth'] ?? '' ),
+                'acb_brief_checksum'     => (string) ( $params['brief_checksum'] ?? '' ),
+            ),
+        );
+
+        $gate = ACB_Publication_Gate::validate_publish( $customer_id, $article_data );
+        if ( is_wp_error( $gate ) ) {
+            return $gate;
+        }
+
+        $run_id = absint( $params['run_id'] ?? 0 );
+        $run    = ACB_Article_Run::get( $run_id );
+
+        return rest_ensure_response( array(
+            'valid'         => true,
+            'customer_id'   => $customer_id,
+            'run_id'        => $run_id,
+            'content_hash'  => (string) ( $run['content_hash'] ?? '' ),
+            'revision_hash' => (string) ( $run['revision_hash'] ?? '' ),
+            'validated_at'  => gmdate( 'c' ),
         ) );
     }
 }

@@ -187,6 +187,60 @@ final class Autonomous_Content_Bot {
         error_log('ACB: Loading includes/aeo/class-aeo-module.php');
         require_once ACB_PLUGIN_DIR . 'includes/aeo/class-aeo-module.php';
         error_log('ACB: Loaded includes/aeo/class-aeo-module.php');
+
+        // Load Customers module (DB only in Phase 1)
+        error_log('ACB: Loading includes/customers/class-acb-customer-db.php');
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-customer-db.php';
+        error_log('ACB: Loaded includes/customers/class-acb-customer-db.php');
+
+        // Load Customers module (Phase 2)
+        error_log('ACB: Loading includes/customers/class-acb-customer-manager.php');
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-customer-manager.php';
+        error_log('ACB: Loaded includes/customers/class-acb-customer-manager.php');
+        error_log('ACB: Loading includes/customers/class-acb-quota-manager.php');
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-quota-manager.php';
+        error_log('ACB: Loaded includes/customers/class-acb-quota-manager.php');
+        error_log('ACB: Loading includes/customers/class-acb-customer-suggestions.php');
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-customer-suggestions.php';
+        error_log('ACB: Loaded includes/customers/class-acb-customer-suggestions.php');
+
+        // Load Customers module (Phase 3)
+        error_log('ACB: Loading includes/customers/class-acb-pairing-manager.php');
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-pairing-manager.php';
+        error_log('ACB: Loaded includes/customers/class-acb-pairing-manager.php');
+        error_log('ACB: Loading includes/customers/class-acb-customers-rest.php');
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-customers-rest.php';
+        error_log('ACB: Loaded includes/customers/class-acb-customers-rest.php');
+
+        // Load Customers module (Phase 4)
+        error_log('ACB: Loading includes/customers/class-acb-customer-scan-adapter.php');
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-customer-scan-adapter.php';
+        error_log('ACB: Loaded includes/customers/class-acb-customer-scan-adapter.php');
+        error_log('ACB: Loading includes/customers/class-acb-customer-scans.php');
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-customer-scans.php';
+        error_log('ACB: Loaded includes/customers/class-acb-customer-scans.php');
+
+        // Load Customers module (Phase 5)
+        error_log('ACB: Loading includes/customers/class-acb-remote-connector.php');
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-remote-connector.php';
+        error_log('ACB: Loaded includes/customers/class-acb-remote-connector.php');
+
+        // Load Customers module (Phase 6)
+        error_log('ACB: Loading includes/admin/class-acb-customers-page.php');
+        require_once ACB_PLUGIN_DIR . 'includes/admin/class-acb-customers-page.php';
+        error_log('ACB: Loaded includes/admin/class-acb-customers-page.php');
+
+        // Fresco lighthouse: article runs, publication gate, client API
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-article-run-db.php';
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-article-run.php';
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-publication-gate.php';
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-delivery-accounting.php';
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-client-roles.php';
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-article-pipeline.php';
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-fresco-month1-content.php';
+        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-client-rest.php';
+        require_once ACB_PLUGIN_DIR . 'includes/admin/class-acb-client-portal.php';
+        require_once ACB_PLUGIN_DIR . 'includes/agents/class-hebrew-editorial-agent.php';
     }
 
     /**
@@ -227,6 +281,19 @@ final class Autonomous_Content_Bot {
 
         // Initialize Content Cockpit
         add_action( 'init', array( 'ACB_Content_Cockpit', 'instance' ) );
+
+        // Customers DB upgrade hook
+        add_action( 'plugins_loaded', array( $this, 'maybe_upgrade_customers_db' ) );
+
+        // Quota rollover cron
+        add_action( 'acb_daily_quota_rollover', array( 'ACB_Quota_Manager', 'reset_all_for_new_month' ) );
+        add_action( 'init', array( 'ACB_Quota_Manager', 'ensure_daily_cron' ) );
+
+        // Customers REST routes
+        add_action( 'rest_api_init', array( 'ACB_Customers_REST', 'register_routes' ) );
+
+        // Client REST routes (tenant-scoped)
+        add_action( 'rest_api_init', array( 'ACB_Client_REST', 'register_routes' ) );
     }
 
     /**
@@ -420,6 +487,15 @@ final class Autonomous_Content_Bot {
             'acb_planner',
             array( 'ACB_Content_Planner_Page', 'render' )
         );
+
+        // ACB Customers (separate top-level menu)
+        if ( class_exists( 'ACB_Customers_Page' ) ) {
+            ACB_Customers_Page::register_menu();
+        }
+
+        if ( class_exists( 'ACB_Client_Portal' ) ) {
+            ACB_Client_Portal::register_menu();
+        }
     }
 
     /**
@@ -2491,6 +2567,17 @@ final class Autonomous_Content_Bot {
             ACB_Audit_Table::create_table();
             update_option( 'acb_db_version', '1.0' );
         }
+        if ( class_exists( 'ACB_Customer_DB' ) ) {
+            ACB_Customer_DB::create_tables();
+            ACB_Customer_DB::update_table_version();
+        }
+        if ( class_exists( 'ACB_Article_Run_DB' ) ) {
+            ACB_Article_Run_DB::create_tables();
+            ACB_Article_Run_DB::update_table_version();
+        }
+        if ( class_exists( 'ACB_Client_Roles' ) ) {
+            ACB_Client_Roles::register();
+        }
         error_log('Autonomous Content Bot activate method finished.');
     }
 
@@ -2505,6 +2592,7 @@ final class Autonomous_Content_Bot {
         }
         wp_clear_scheduled_hook( 'acb_background_crawl' );
         wp_clear_scheduled_hook( 'acb_generate_promotion_pack' );
+        wp_clear_scheduled_hook( 'acb_daily_quota_rollover' );
     }
 
     /**
@@ -2518,6 +2606,25 @@ final class Autonomous_Content_Bot {
         if ( get_option( 'acb_db_version' ) !== '1.0' ) {
             ACB_Audit_Table::create_table();
             update_option( 'acb_db_version', '1.0' );
+        }
+    }
+
+    /**
+     * Ensure customer tables exist and are up to date.
+     */
+    public function maybe_upgrade_customers_db() {
+        if ( ! class_exists( 'ACB_Customer_DB' ) ) {
+            return;
+        }
+
+        if ( ACB_Customer_DB::get_table_version() !== ACB_Customer_DB::DB_VERSION ) {
+            ACB_Customer_DB::create_tables();
+            ACB_Customer_DB::update_table_version();
+        }
+
+        if ( class_exists( 'ACB_Article_Run_DB' ) && ACB_Article_Run_DB::get_table_version() !== ACB_Article_Run_DB::DB_VERSION ) {
+            ACB_Article_Run_DB::create_tables();
+            ACB_Article_Run_DB::update_table_version();
         }
     }
 

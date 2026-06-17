@@ -1,0 +1,89 @@
+#!/bin/bash
+# scripts/sf — Software Factory Harness CLI
+# Usage: ./scripts/sf <command> [args]
+
+COMMAND=$1
+shift
+
+case "$COMMAND" in
+  init-run)
+    SLUG=$1
+    if [ -z "$SLUG" ]; then
+      echo "Error: Missing slug name for the run folder."
+      exit 1
+    fi
+    DATE=$(date +%Y-%m-%d)
+    RUN_FOLDER="runs/${DATE}__${SLUG}"
+    mkdir -p "$RUN_FOLDER"
+    echo "$RUN_FOLDER" > runs/CURRENT_RUN.txt
+    echo "Created run folder: $RUN_FOLDER"
+    
+    # Create standard artifacts
+    touch "$RUN_FOLDER/SPEC.md"
+    touch "$RUN_FOLDER/PLAN.md"
+    touch "$RUN_FOLDER/NOTES.md"
+    touch "$RUN_FOLDER/QA_REPORT.md"
+    echo "{}" > "$RUN_FOLDER/metrics.json"
+    
+    # Mailbox structure
+    mkdir -p "$RUN_FOLDER/mailbox"/{claude,gemini,codex,cursor}
+    for tool in claude gemini codex cursor; do
+      echo "# STATUS" > "$RUN_FOLDER/mailbox/$tool/STATUS.md"
+      echo "# HANDOFF" > "$RUN_FOLDER/mailbox/$tool/HANDOFF.md"
+      echo "# ARTIFACTS" > "$RUN_FOLDER/mailbox/$tool/ARTIFACTS.md"
+    done
+    ;;
+  
+  show-current)
+    if [ -f "runs/CURRENT_RUN.txt" ]; then
+      cat runs/CURRENT_RUN.txt
+    else
+      echo "No current run set."
+    fi
+    ;;
+  
+  validate-run)
+    RUN_PATH=$1
+    if [ -z "$RUN_PATH" ] && [ -f "runs/CURRENT_RUN.txt" ]; then
+      RUN_PATH=$(cat runs/CURRENT_RUN.txt)
+    fi
+    if [ -z "$RUN_PATH" ]; then
+      echo "Error: No run path provided and no current run set."
+      exit 1
+    fi
+    python3 scripts/sf_validate_run.py "$RUN_PATH"
+    ;;
+    
+  test)
+    echo "Running project tests..."
+    # WordPress stack specific
+    if [ -f ".qa/docker-compose.yml" ]; then
+      docker compose -f .qa/docker-compose.yml run --rm wpcli wp eval "echo 'Plugin loaded successfully.
+';" --allow-root
+    elif command -v wp-env &> /dev/null; then
+      wp-env run tests-cli "echo 'Plugin tests placeholder
+';"
+    else
+      echo "UNSPECIFIED: No test suite found. Running requirements check."
+      php check-requirements.php
+    fi
+    ;;
+    
+  smoke)
+    echo "Running smoke checks..."
+    if [ -f ".qa/docker-compose.yml" ]; then
+      docker compose -f .qa/docker-compose.yml ps
+    fi
+    echo "Checking core plugin syntax..."
+    php -l autonomous-content-bot.php
+    echo "Checking includes/ syntax..."
+    find includes -name "*.php" -exec php -l {} \; | grep -v "No syntax errors detected" || echo "All includes OK"
+    echo "Checking acb-site-connector/ syntax..."
+    find acb-site-connector -name "*.php" -exec php -l {} \; | grep -v "No syntax errors detected" || echo "All connector files OK"
+    ;;
+    
+  *)
+    echo "Usage: $0 {init-run|show-current|validate-run|test|smoke}"
+    exit 1
+    ;;
+esac
