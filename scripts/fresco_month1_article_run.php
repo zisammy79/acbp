@@ -23,6 +23,17 @@ if ( ! $payload ) {
 $existing = ACB_Article_Run::get_for_customer( $customer_id, $slot );
 $run_id   = ! empty( $existing ) ? (int) $existing[0]['id'] : 0;
 
+if ( $run_id > 0 ) {
+    $run = ACB_Article_Run::get( $run_id );
+    if (
+        $run
+        && (string) $run['brief_checksum'] !== (string) $payload['brief_checksum']
+        && in_array( (string) ( $run['workflow_status'] ?? '' ), array( 'pending_content', 'seeded' ), true )
+    ) {
+        ACB_Article_Run::update( $run_id, array( 'brief_checksum' => (string) $payload['brief_checksum'] ) );
+    }
+}
+
 if ( $run_id <= 0 ) {
     $article = $payload['connector_publish_payload'];
     $run_id  = ACB_Article_Run::create(
