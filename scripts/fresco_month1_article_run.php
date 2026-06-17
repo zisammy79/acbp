@@ -28,7 +28,7 @@ if ( $run_id > 0 ) {
     if (
         $run
         && (string) $run['brief_checksum'] !== (string) $payload['brief_checksum']
-        && in_array( (string) ( $run['workflow_status'] ?? '' ), array( 'pending_content', 'seeded' ), true )
+        && empty( $run['connector_post_id'] )
     ) {
         ACB_Article_Run::update( $run_id, array( 'brief_checksum' => (string) $payload['brief_checksum'] ) );
     }

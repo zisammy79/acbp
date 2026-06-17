@@ -105,7 +105,7 @@ class ACB_Article_Run {
             'pipeline_status', 'workflow_status', 'content_hash', 'revision_hash',
             'approval_state', 'publication_auth_hash', 'publication_auth_expires',
             'connector_post_id', 'readback_hash', 'artifacts_json', 'quality_report_json',
-            'title', 'slug',
+            'title', 'slug', 'brief_checksum',
         );
 
         $update = array( 'updated_at' => current_time( 'mysql' ) );
