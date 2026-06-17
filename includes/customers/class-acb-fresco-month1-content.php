@@ -77,7 +77,7 @@ class ACB_Fresco_Month1_Content {
 <p>ככל שהאריזה סגורה היטב והאחסון נכון, האיכות נשמרת טוב יותר.</p>
 
 <h2>השלב הבא: לבחור קפה טחון מתאים</h2>
-<p>להזמנה ראשונה, בחרו <a href="https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/">פנגיאה</a> בטחינה שמתאימה לשיטת ההכנה שלכם, והשוו מול <a href="https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/">קפה קלוי</a> לפני קנייה קבועה.</p>
+<p>להזמנה ראשונה, בחרו <a href="https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/">פנגיאה</a> בטחינה שמתאימה לשיטת ההכנה שלכם, עברו ב<a href="https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/">החנות</a> והשוו מול <a href="https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/">קפה קלוי</a> לפני קנייה קבועה.</p>
 HTML;
 
         return self::wrap_payload( 'M1.2', 'qafeh-tachun', 'מדריך: קפה טחון', $checksum, $meta_title, $meta_desc, $content, $brief );

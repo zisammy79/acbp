@@ -7,6 +7,7 @@
 
 $slot        = (string) ( getenv( 'ACB_ROADMAP_SLOT' ) ?: '' );
 $customer_id = (int) ( getenv( 'ACB_CUSTOMER_ID' ) ?: 6 );
+$dry_run     = getenv( 'ACB_DRY_RUN' ) === '1';
 
 if ( ! preg_match( '/^M1\.[2-4]$/', $slot ) ) {
     echo wp_json_encode( array( 'success' => false, 'error' => 'ACB_ROADMAP_SLOT must be M1.2, M1.3, or M1.4' ) ) . PHP_EOL;
@@ -69,6 +70,11 @@ $auth = ACB_Article_Run::issue_publication_auth( (int) $run_id, 7200 );
 if ( is_wp_error( $auth ) ) {
     echo wp_json_encode( array( 'success' => false, 'run_id' => $run_id, 'error' => $auth->get_error_message() ) ) . PHP_EOL;
     exit( 1 );
+}
+
+if ( $dry_run ) {
+    echo wp_json_encode( array( 'success' => true, 'mode' => 'dry_run', 'run_id' => (int) $run_id, 'roadmap_slot' => $slot ) ) . PHP_EOL;
+    exit( 0 );
 }
 
 $publish_payload = array(
