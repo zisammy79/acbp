@@ -1,0 +1,16 @@
+{
+    "nav_change_applied": false,
+    "reason": "BLOCKED_AUTH_REQUIRED",
+    "before": {
+        "header_item": "גידול וקטיף קפה",
+        "header_url": "https://fresco.cafe/%d7%92%d7%99%d7%93%d7%95%d7%9c-%d7%95%d7%a7%d7%98%d7%99%d7%a3-%d7%a7%d7%a4%d7%94/",
+        "menu_item_id": 10362
+    },
+    "after_planned": {
+        "header_item": "מאמרים",
+        "header_url": "https://fresco.cafe/category/articles/",
+        "menu_item_id": 10362
+    },
+    "article_publishing_intact": true,
+    "manual_package": "/home/media/Downloads/acbp2-v14-cli/runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/evidence/fresco_nav_manual_execution.md"
+}

@@ -1,0 +1,83 @@
+{
+    "recommendations": [
+        {
+            "priority": "high",
+            "business_goals": [
+                "article_nav_visibility",
+                "organic_visibility"
+            ],
+            "category": "article_area_visibility",
+            "object_type": "category",
+            "object_id": 12,
+            "object_url": "https://example-it.example/category/insights/",
+            "issue": "Article archive is not visible from public navigation.",
+            "evidence": {
+                "top_level_labels": [
+                    "Home",
+                    "Services",
+                    "About",
+                    "Contact"
+                ]
+            },
+            "recommended_action": "Add article category/archive link to primary header navigation.",
+            "expected_impact": "Exposes strategic content cluster to visitors and search crawlers.",
+            "risk_level": "low",
+            "safe_for_auto_apply": false,
+            "rollback_note": "Remove added menu item.",
+            "apply_gate": "menu",
+            "id": "rec-001"
+        },
+        {
+            "priority": "high",
+            "business_goals": [
+                "organic_visibility",
+                "aeo_visibility",
+                "technical_seo_risk_reduction"
+            ],
+            "category": "seo_metadata_gap",
+            "object_type": "post",
+            "object_id": 202,
+            "object_url": "https://example-it.example/insights/backup-checklist/",
+            "issue": "Thin post below quality threshold.",
+            "evidence": {
+                "word_count": 150
+            },
+            "recommended_action": "Expand with process steps, FAQ, and service CTA.",
+            "expected_impact": "Improves click-through and answer-engine snippet quality.",
+            "risk_level": "low",
+            "safe_for_auto_apply": false,
+            "rollback_note": "Restore previous Yoast/SEO metadata.",
+            "apply_gate": "metadata",
+            "id": "rec-003"
+        },
+        {
+            "priority": "medium",
+            "business_goals": [
+                "reduce_orphaned_content",
+                "content_clusters",
+                "internal_linking"
+            ],
+            "category": "orphaned_strategic_content",
+            "object_type": "page",
+            "object_id": 55,
+            "object_url": "https://example-it.example/managed-security/",
+            "issue": "Strategic long-form page is outside article ecosystem.",
+            "evidence": {
+                "word_count": 1100
+            },
+            "recommended_action": "Link from article category landing or featured articles block; do not delete URL.",
+            "expected_impact": "Preserves SEO equity while integrating content into article cluster.",
+            "risk_level": "low",
+            "safe_for_auto_apply": false,
+            "rollback_note": "Remove featured link from category description or article index.",
+            "apply_gate": "internal_links",
+            "id": "rec-002"
+        }
+    ],
+    "summary": {
+        "total": 3,
+        "high": 2,
+        "medium": 1,
+        "low": 0
+    }
+}

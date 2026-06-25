@@ -1,0 +1,45 @@
+{
+  "fresco_wp_path": "/var/www/html",
+  "ssh_target": "root@fresco.cafe",
+  "ssh_result": "BLOCKED — connect to host fresco.cafe port 22: Network is unreachable",
+  "jump_via_po_m_site": "BLOCKED — same network unreachable from po-m.site",
+  "operational_fallback": "wordpress_rest_api_with_application_password",
+  "rest_base": "https://fresco.cafe/wp-json",
+  "credentials_source": "FRESCO_WP_USER + FRESCO_WP_APP_PASSWORD (env, not printed)",
+  "attempted_wp_cli_commands": [
+    "ssh root@fresco.cafe 'wp --path=/var/www/html option get siteurl'",
+    "ssh root@po-m.site 'ssh root@fresco.cafe \"wp --path=/var/www/html option get siteurl\"'",
+    "wp --path=/var/www/html menu item update 10362 --title=מאמרים --url=https://fresco.cafe/category/articles/"
+  ],
+  "applied_via_rest": {
+    "method": "POST",
+    "endpoint": "/wp/v2/menu-items/10362",
+    "payload": {
+      "title": "מאמרים",
+      "type": "taxonomy",
+      "object": "category",
+      "object_id": 97
+    },
+    "http_code": 200
+  },
+  "cache_purge_attempts": [
+    {
+      "command": "wp cache flush",
+      "status": "unavailable_ssh_blocked"
+    },
+    {
+      "command": "wp elementor flush-css",
+      "status": "unavailable_ssh_blocked"
+    },
+    {
+      "endpoint": "POST /wp-json/litespeed/v1/tool/purge_all",
+      "status": "unavailable_rest_no_route"
+    },
+    {
+      "endpoint": "POST wp-admin/admin-ajax.php action=litespeed_purge_all",
+      "status": "unavailable_http_400"
+    }
+  ],
+  "cache_purge_required": false,
+  "cache_purge_note": "Public header reflected menu change immediately after REST update without explicit purge"
+}

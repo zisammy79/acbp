@@ -1,0 +1,58 @@
+{
+    "recommendations": [
+        {
+            "priority": "high",
+            "business_goals": [
+                "article_nav_visibility",
+                "organic_visibility",
+                "monthly_article_plan"
+            ],
+            "category": "header_navigation_fix",
+            "object_type": "menu_item",
+            "object_id": 10362,
+            "object_url": "https://fresco.cafe/category/articles/",
+            "issue": "Header exposes legacy label instead of article area.",
+            "evidence": {
+                "current_label": "גידול וקטיף קפה",
+                "target_label": "מאמרים",
+                "header_source": "elementor_nav_menu"
+            },
+            "recommended_action": "Replace top-level menu label with article category label and link to article archive.",
+            "expected_impact": "Improves article discoverability and supports monthly publishing plan execution.",
+            "risk_level": "low",
+            "safe_for_auto_apply": false,
+            "rollback_note": "Restore previous menu item label and URL in Appearance → Menus or Elementor header template.",
+            "apply_gate": "menu",
+            "id": "rec-001"
+        },
+        {
+            "priority": "medium",
+            "business_goals": [
+                "organic_visibility",
+                "aeo_visibility",
+                "technical_seo_risk_reduction"
+            ],
+            "category": "seo_metadata_gap",
+            "object_type": "category",
+            "object_id": 97,
+            "object_url": "https://fresco.cafe/category/articles/",
+            "issue": "Article category archive has empty description.",
+            "evidence": {
+                "description": ""
+            },
+            "recommended_action": "Add Hebrew category description with links to featured guides including גידול וקטיף קפה.",
+            "expected_impact": "Improves click-through and answer-engine snippet quality.",
+            "risk_level": "low",
+            "safe_for_auto_apply": false,
+            "rollback_note": "Restore previous Yoast/SEO metadata.",
+            "apply_gate": "metadata",
+            "id": "rec-002"
+        }
+    ],
+    "summary": {
+        "total": 2,
+        "high": 1,
+        "medium": 1,
+        "low": 0
+    }
+}

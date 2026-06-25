@@ -1,0 +1,231 @@
+{
+    "site_identity": {
+        "site_url": "https://example-it.example",
+        "wp_rest_available": true,
+        "woocommerce_rest_available": false,
+        "language": "en",
+        "direction": "ltr",
+        "active_theme": "twentytwentyfour",
+        "seo_plugin": "yoast",
+        "header_source": "block_theme_navigation"
+    },
+    "content_architecture": {
+        "post_count": 2,
+        "page_count": 1,
+        "categories": [
+            {
+                "id": 12,
+                "name": "Insights",
+                "slug": "insights",
+                "count": 2,
+                "link": "https://example-it.example/category/insights/"
+            }
+        ],
+        "article_category": {
+            "id": 12,
+            "name": "Insights",
+            "slug": "insights",
+            "archive_url": "https://example-it.example/category/insights/"
+        },
+        "article_post_count": 2,
+        "article_posts": [
+            {
+                "type": "article_post",
+                "id": 201,
+                "title": "How to evaluate MDR providers",
+                "url": "https://example-it.example/insights/evaluate-mdr/",
+                "word_count": 980
+            },
+            {
+                "type": "article_post",
+                "id": 202,
+                "title": "Backup recovery checklist",
+                "url": "https://example-it.example/insights/backup-checklist/",
+                "word_count": 150
+            }
+        ],
+        "orphaned_strategic": [
+            {
+                "type": "strategic_page_not_in_article_area",
+                "id": 55,
+                "title": "Managed Security Overview",
+                "url": "https://example-it.example/managed-security/",
+                "word_count": 1100
+            }
+        ],
+        "thin_content": [
+            {
+                "type": "thin_post",
+                "id": 202,
+                "title": "Backup recovery checklist",
+                "url": "https://example-it.example/insights/backup-checklist/",
+                "word_count": 150
+            }
+        ],
+        "duplicate_title_risks": []
+    },
+    "navigation": {
+        "header_source": "block_theme_navigation",
+        "top_level_labels": [
+            "Home",
+            "Services",
+            "About",
+            "Contact"
+        ],
+        "article_area_visible": false,
+        "article_archive_url": "https://example-it.example/category/insights/",
+        "nav_replacement_candidates": [],
+        "strategic_pages_missing_nav": []
+    },
+    "woocommerce": {
+        "product_count": 0,
+        "missing_descriptions": [],
+        "weak_descriptions": [],
+        "article_to_product_link_gap": false
+    },
+    "seo_aeo": {
+        "yoast_detected": true,
+        "metadata_gaps": [
+            {
+                "priority": "high",
+                "object_type": "post",
+                "object_id": 202,
+                "object_url": "https://example-it.example/insights/backup-checklist/",
+                "issue": "Thin post below quality threshold.",
+                "evidence": {
+                    "word_count": 150
+                },
+                "recommended_action": "Expand with process steps, FAQ, and service CTA."
+            }
+        ],
+        "faq_blocks_detected": 0,
+        "schema_indicators": [
+            "Organization"
+        ]
+    },
+    "business_plan_alignment": {
+        "organic_visibility": {
+            "supported": false,
+            "evidence": []
+        },
+        "aeo_visibility": {
+            "supported": false,
+            "evidence": []
+        },
+        "content_clusters": {
+            "supported": false,
+            "evidence": []
+        },
+        "article_nav_visibility": {
+            "supported": true,
+            "evidence": [
+                "Article category/archive not visible in header navigation."
+            ]
+        },
+        "lead_sales_conversion": {
+            "supported": false,
+            "evidence": []
+        },
+        "internal_linking": {
+            "supported": false,
+            "evidence": []
+        },
+        "native_language_quality": {
+            "supported": false,
+            "evidence": []
+        },
+        "trust_and_brand": {
+            "supported": false,
+            "evidence": []
+        },
+        "reduce_orphaned_content": {
+            "supported": true,
+            "evidence": [
+                "1 strategic pages outside article ecosystem."
+            ]
+        }
+    },
+    "raw": {
+        "posts": [
+            {
+                "id": 201,
+                "type": "post",
+                "title": "How to evaluate MDR providers",
+                "url": "https://example-it.example/insights/evaluate-mdr/",
+                "categories": [
+                    "Insights"
+                ],
+                "word_count": 980,
+                "published_at": "2026-01-15T00:00:00+00:00"
+            },
+            {
+                "id": 202,
+                "type": "post",
+                "title": "Backup recovery checklist",
+                "url": "https://example-it.example/insights/backup-checklist/",
+                "categories": [
+                    "Insights"
+                ],
+                "word_count": 150,
+                "published_at": "2026-02-01T00:00:00+00:00"
+            }
+        ],
+        "pages": [
+            {
+                "id": 55,
+                "type": "page",
+                "title": "Managed Security Overview",
+                "url": "https://example-it.example/managed-security/",
+                "categories": [],
+                "word_count": 1100,
+                "published_at": "2025-11-01T00:00:00+00:00"
+            }
+        ],
+        "menus": [
+            {
+                "id": 3,
+                "name": "Main",
+                "source": "block_theme_navigation",
+                "items": [
+                    {
+                        "id": 301,
+                        "label": "Home",
+                        "url": "https://example-it.example/",
+                        "object_type": "page",
+                        "object_id": 10
+                    },
+                    {
+                        "id": 302,
+                        "label": "Services",
+                        "url": "https://example-it.example/services/",
+                        "object_type": "page",
+                        "object_id": 20
+                    },
+                    {
+                        "id": 303,
+                        "label": "About",
+                        "url": "https://example-it.example/about/",
+                        "object_type": "page",
+                        "object_id": 30
+                    },
+                    {
+                        "id": 304,
+                        "label": "Contact",
+                        "url": "https://example-it.example/contact/",
+                        "object_type": "page",
+                        "object_id": 40
+                    }
+                ]
+            }
+        ],
+        "products": []
+    },
+    "scan_mode": "fixture",
+    "scanned_at": "2026-06-25T08:58:17+00:00",
+    "customer_key": "demo_services",
+    "profile": {
+        "language": "en",
+        "domain": "services",
+        "site_url": "https://example-it.example"
+    }
+}

@@ -1,0 +1,298 @@
+{
+    "site_identity": {
+        "site_url": "https://fresco.cafe",
+        "wp_rest_available": true,
+        "woocommerce_rest_available": true,
+        "language": "he",
+        "direction": "rtl",
+        "active_theme": "hello-elementor",
+        "seo_plugin": "yoast",
+        "header_source": "elementor_nav_menu"
+    },
+    "content_architecture": {
+        "post_count": 1,
+        "page_count": 2,
+        "categories": [
+            {
+                "id": 97,
+                "name": "מאמרים",
+                "slug": "articles",
+                "count": 0,
+                "link": "https://fresco.cafe/category/articles/"
+            }
+        ],
+        "article_category": {
+            "id": 97,
+            "name": "מאמרים",
+            "slug": "articles",
+            "archive_url": "https://fresco.cafe/category/articles/"
+        },
+        "article_post_count": 1,
+        "article_posts": [
+            {
+                "type": "article_post",
+                "id": 10939,
+                "title": "מדריך: מארז טעימות קפה",
+                "url": "https://fresco.cafe/?p=10939",
+                "word_count": 1450
+            }
+        ],
+        "orphaned_strategic": [],
+        "thin_content": [],
+        "duplicate_title_risks": []
+    },
+    "navigation": {
+        "header_source": "elementor_nav_menu",
+        "top_level_labels": [
+            "בית",
+            "חנות קפה",
+            "כרטיס מתנה",
+            "בית קפה",
+            "ביקור מודרך",
+            "לעסקים",
+            "גידול וקטיף קפה",
+            "שאלות ותשובות",
+            "אודות",
+            "צרו קשר"
+        ],
+        "article_area_visible": false,
+        "article_archive_url": "https://fresco.cafe/category/articles/",
+        "nav_replacement_candidates": [
+            {
+                "menu_item_id": 10362,
+                "current_label": "גידול וקטיף קפה",
+                "target_label": "מאמרים",
+                "target_url": "https://fresco.cafe/category/articles/",
+                "header_source": "elementor_nav_menu"
+            }
+        ],
+        "strategic_pages_missing_nav": []
+    },
+    "woocommerce": {
+        "product_count": 1,
+        "missing_descriptions": [],
+        "weak_descriptions": [
+            {
+                "type": "product",
+                "id": 1001,
+                "title": "מארז דוגמאות קפה",
+                "url": "https://fresco.cafe/product/marez-dugmaot/",
+                "word_count": 12
+            }
+        ],
+        "article_to_product_link_gap": true
+    },
+    "seo_aeo": {
+        "yoast_detected": true,
+        "metadata_gaps": [
+            {
+                "priority": "medium",
+                "object_type": "category",
+                "object_id": 97,
+                "object_url": "https://fresco.cafe/category/articles/",
+                "issue": "Article category archive has empty description.",
+                "evidence": {
+                    "description": ""
+                },
+                "recommended_action": "Add Hebrew category description with links to featured guides including גידול וקטיף קפה."
+            }
+        ],
+        "faq_blocks_detected": 2,
+        "schema_indicators": [
+            "Organization",
+            "WebSite",
+            "CollectionPage"
+        ]
+    },
+    "business_plan_alignment": {
+        "organic_visibility": {
+            "supported": false,
+            "evidence": []
+        },
+        "aeo_visibility": {
+            "supported": false,
+            "evidence": []
+        },
+        "monthly_article_plan": {
+            "supported": false,
+            "evidence": []
+        },
+        "content_clusters": {
+            "supported": false,
+            "evidence": []
+        },
+        "article_nav_visibility": {
+            "supported": true,
+            "evidence": [
+                "Article category/archive not visible in header navigation."
+            ]
+        },
+        "article_to_product_conversion": {
+            "supported": false,
+            "evidence": []
+        },
+        "woocommerce_content": {
+            "supported": true,
+            "evidence": [
+                "Product description gaps detected."
+            ]
+        },
+        "reduce_orphaned_content": {
+            "supported": false,
+            "evidence": []
+        },
+        "internal_linking": {
+            "supported": false,
+            "evidence": []
+        },
+        "native_language_quality": {
+            "supported": false,
+            "evidence": []
+        },
+        "trust_and_brand": {
+            "supported": false,
+            "evidence": []
+        },
+        "expose_articles_in_navigation": {
+            "supported": true,
+            "evidence": [
+                "Header still exposes legacy label instead of article area."
+            ]
+        }
+    },
+    "raw": {
+        "posts": [
+            {
+                "id": 10939,
+                "type": "post",
+                "title": "מדריך: מארז טעימות קפה",
+                "url": "https://fresco.cafe/?p=10939",
+                "categories": [
+                    "מאמרים"
+                ],
+                "word_count": 1450,
+                "status": "draft",
+                "published_at": "2026-06-18T00:00:00+00:00"
+            }
+        ],
+        "pages": [
+            {
+                "id": 9987,
+                "type": "page",
+                "title": "גידול וקטיף קפה",
+                "url": "https://fresco.cafe/%d7%92%d7%99%d7%93%d7%95%d7%9c-%d7%95%d7%a7%d7%98%d7%99%d7%a3-%d7%a7%d7%a4%d7%94/",
+                "slug": "gidul-vekativ-kafe",
+                "categories": [],
+                "word_count": 4200,
+                "published_at": "2024-01-01T00:00:00+00:00"
+            },
+            {
+                "id": 10450,
+                "type": "page",
+                "title": "שאלות ותשובות",
+                "url": "https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/",
+                "categories": [],
+                "word_count": 2500,
+                "published_at": "2024-06-01T00:00:00+00:00"
+            }
+        ],
+        "menus": [
+            {
+                "id": 1,
+                "name": "Primary Header",
+                "source": "elementor_nav_menu",
+                "location": "header",
+                "items": [
+                    {
+                        "id": 2655,
+                        "label": "בית",
+                        "url": "https://fresco.cafe/",
+                        "object_type": "page",
+                        "object_id": 699
+                    },
+                    {
+                        "id": 1342,
+                        "label": "חנות קפה",
+                        "url": "https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/",
+                        "object_type": "page",
+                        "object_id": 0
+                    },
+                    {
+                        "id": 8738,
+                        "label": "כרטיס מתנה",
+                        "url": "https://fresco.cafe/product/%d7%9b%d7%a8%d7%98%d7%99%d7%a1-%d7%9e%d7%aa%d7%a0%d7%94-gift-card/",
+                        "object_type": "custom",
+                        "object_id": 0
+                    },
+                    {
+                        "id": 2445,
+                        "label": "בית קפה",
+                        "url": "/#cafeAndShop",
+                        "object_type": "custom",
+                        "object_id": 0
+                    },
+                    {
+                        "id": 2448,
+                        "label": "ביקור מודרך",
+                        "url": "/#toursAndTastings",
+                        "object_type": "custom",
+                        "object_id": 0
+                    },
+                    {
+                        "id": 2447,
+                        "label": "לעסקים",
+                        "url": "/#coffeeSupplies",
+                        "object_type": "custom",
+                        "object_id": 0
+                    },
+                    {
+                        "id": 10362,
+                        "label": "גידול וקטיף קפה",
+                        "url": "https://fresco.cafe/%d7%92%d7%99%d7%93%d7%95%d7%9c-%d7%95%d7%a7%d7%98%d7%99%d7%a3-%d7%a7%d7%a4%d7%94/",
+                        "object_type": "page",
+                        "object_id": 9987
+                    },
+                    {
+                        "id": 10465,
+                        "label": "שאלות ותשובות",
+                        "url": "https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/",
+                        "object_type": "page",
+                        "object_id": 10450
+                    },
+                    {
+                        "id": 1341,
+                        "label": "אודות",
+                        "url": "https://fresco.cafe/%d7%90%d7%95%d7%93%d7%95%d7%aa/",
+                        "object_type": "page",
+                        "object_id": 0
+                    },
+                    {
+                        "id": 2162,
+                        "label": "צרו קשר",
+                        "url": "#footer",
+                        "object_type": "custom",
+                        "object_id": 0
+                    }
+                ]
+            }
+        ],
+        "products": [
+            {
+                "id": 1001,
+                "title": "מארז דוגמאות קפה",
+                "url": "https://fresco.cafe/product/marez-dugmaot/",
+                "short_description": "",
+                "description": "מארז טעימות.",
+                "word_count": 12
+            }
+        ]
+    },
+    "scan_mode": "fixture",
+    "scanned_at": "2026-06-25T08:58:17+00:00",
+    "customer_key": "fresco",
+    "profile": {
+        "language": "he",
+        "domain": "coffee",
+        "site_url": "https://fresco.cafe"
+    }
+}

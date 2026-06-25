@@ -1,0 +1,97 @@
+{
+  "sf_result": {
+    "run_id": "2026-06-25__fresco-article-nav-and-client-site-optimizer",
+    "branch": "feature/fresco-lighthouse-completion",
+    "status": "PASS_WITH_WARNINGS",
+    "mutation_occurred": true,
+    "fresco_nav": {
+      "article_category_id": 97,
+      "article_category_name": "מאמרים",
+      "article_category_slug": "articles",
+      "article_archive_url": "https://fresco.cafe/category/articles/",
+      "article_archive_post_count": 0,
+      "header_source": "elementor_nav_menu",
+      "menu_item_id": 10362,
+      "before_header_item": "גידול וקטיף קפה",
+      "after_header_item": "מאמרים",
+      "before_url": "https://fresco.cafe/%d7%92%d7%99%d7%93%d7%95%d7%9c-%d7%95%d7%a7%d7%98%d7%99%d7%a3-%d7%A7%d7%A4%d7%94/",
+      "after_url": "https://fresco.cafe/category/articles/",
+      "nav_change_applied": true,
+      "apply_method": "wordpress_rest_api",
+      "wp_cli_ssh": "blocked_network_unreachable",
+      "stored_wp_object_verified": "pass",
+      "public_rendered_header_verified": "pass",
+      "cache_purge_performed": "not_required_public_updated_immediately",
+      "old_page_id": 9987,
+      "old_page_status": "publish",
+      "old_page_http": 200,
+      "old_page_handling": "Option B — keep page at original URL",
+      "article_publishing_regression": "pass"
+    },
+    "wp_cli_access": {
+      "fresco_wp_path": "/var/www/html",
+      "ssh_target": "root@fresco.cafe",
+      "ssh_status": "BLOCKED",
+      "ssh_error": "connect to host fresco.cafe port 22: Network is unreachable",
+      "fallback": "authenticated_wordpress_rest_api",
+      "evidence": "evidence/wpcli_access_attempt.json"
+    },
+    "wp_cli_commands_attempted": [
+      "ssh root@fresco.cafe 'wp --path=/var/www/html option get siteurl'",
+      "ssh root@po-m.site 'ssh root@fresco.cafe \"wp --path=/var/www/html option get siteurl\"'",
+      "wp --path=/var/www/html menu item update 10362 --title=מאמרים --url=https://fresco.cafe/category/articles/"
+    ],
+    "rest_commands_run": [
+      "GET /wp/v2/menu-items/10362 (before)",
+      "GET /wp/v2/categories/97 (before)",
+      "GET /wp/v2/pages/9987?context=edit (before)",
+      "POST /wp/v2/menu-items/10362 {\"title\":\"מאמרים\",\"type\":\"taxonomy\",\"object\":\"category\",\"object_id\":97}",
+      "GET /wp/v2/menu-items/10362 (after)",
+      "GET /wp/v2/categories/97 (after)",
+      "GET /wp/v2/pages/9987?context=edit (after)"
+    ],
+    "public_verification": {
+      "homepage_http": 200,
+      "has_maamarim": true,
+      "has_gidul_top_level": false,
+      "menu_item_10362_href": "https://fresco.cafe/category/articles/",
+      "archive_http": 200,
+      "old_page_http": 200,
+      "evidence": [
+        "evidence/public_before_header.txt",
+        "evidence/public_after_header.txt",
+        "evidence/public_after_header.html"
+      ]
+    },
+    "client_site_optimizer": {
+      "scan": "pass",
+      "recommend": "pass",
+      "optimize_apply": "scaffolded",
+      "tests": "16/16 pass"
+    },
+    "tests": [
+      {
+        "case": "client site optimizer matrix",
+        "command": "php scripts/test_client_site_optimizer.php",
+        "status": "PASS"
+      },
+      {
+        "case": "live menu apply verification",
+        "command": "REST POST menu-items/10362 + public header fetch",
+        "status": "PASS"
+      }
+    ],
+    "secrets_printed": false,
+    "production_wordpress_write": true,
+    "production_write_scope": "menu_item_10362_only",
+    "changed_files": [
+      "scripts/fresco_article_nav_fix.php",
+      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/DISCOVERY.md",
+      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/IMPLEMENTATION.md",
+      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/QA_REPORT.md",
+      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/BEFORE_AFTER.md",
+      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/SF_RESULT.json"
+    ],
+    "next_gate": "Publish first מאמרים article to category 97; optionally add featured link to page 9987 from category description"
+  }
+}

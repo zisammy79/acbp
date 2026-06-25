@@ -1,0 +1,80 @@
+{
+  "site_url": "https://example-it.example",
+  "wp_rest_available": true,
+  "woocommerce_rest_available": false,
+  "language": "en",
+  "direction": "ltr",
+  "active_theme": "twentytwentyfour",
+  "seo_plugin": "yoast",
+  "header_source": "block_theme_navigation",
+  "categories": [
+    {
+      "id": 12,
+      "name": "Insights",
+      "slug": "insights",
+      "count": 2,
+      "link": "https://example-it.example/category/insights/"
+    }
+  ],
+  "menus": [
+    {
+      "id": 3,
+      "name": "Main",
+      "source": "block_theme_navigation",
+      "items": [
+        { "id": 301, "label": "Home", "url": "https://example-it.example/", "object_type": "page", "object_id": 10 },
+        { "id": 302, "label": "Services", "url": "https://example-it.example/services/", "object_type": "page", "object_id": 20 },
+        { "id": 303, "label": "About", "url": "https://example-it.example/about/", "object_type": "page", "object_id": 30 },
+        { "id": 304, "label": "Contact", "url": "https://example-it.example/contact/", "object_type": "page", "object_id": 40 }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": 55,
+      "type": "page",
+      "title": "Managed Security Overview",
+      "url": "https://example-it.example/managed-security/",
+      "categories": [],
+      "word_count": 1100,
+      "published_at": "2025-11-01T00:00:00+00:00"
+    }
+  ],
+  "posts": [
+    {
+      "id": 201,
+      "type": "post",
+      "title": "How to evaluate MDR providers",
+      "url": "https://example-it.example/insights/evaluate-mdr/",
+      "categories": ["Insights"],
+      "word_count": 980,
+      "published_at": "2026-01-15T00:00:00+00:00"
+    },
+    {
+      "id": 202,
+      "type": "post",
+      "title": "Backup recovery checklist",
+      "url": "https://example-it.example/insights/backup-checklist/",
+      "categories": ["Insights"],
+      "word_count": 150,
+      "published_at": "2026-02-01T00:00:00+00:00"
+    }
+  ],
+  "products": [],
+  "seo": {
+    "yoast": true,
+    "metadata_gaps": [
+      {
+        "priority": "high",
+        "object_type": "post",
+        "object_id": 202,
+        "object_url": "https://example-it.example/insights/backup-checklist/",
+        "issue": "Thin post below quality threshold.",
+        "evidence": { "word_count": 150 },
+        "recommended_action": "Expand with process steps, FAQ, and service CTA."
+      }
+    ],
+    "faq_blocks_detected": 0,
+    "schema_indicators": ["Organization"]
+  }
+}

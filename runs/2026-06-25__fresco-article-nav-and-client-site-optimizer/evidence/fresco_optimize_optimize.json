@@ -1,0 +1,55 @@
+{
+    "mode": "dry_run",
+    "dry_run": true,
+    "apply_flag": false,
+    "before_state": {
+        "fixture": "/home/media/Downloads/acbp2-v14-cli/scripts/fixtures/client_site_scan_fresco.json",
+        "captured_at": "2026-06-25T08:58:17+00:00"
+    },
+    "actions": [
+        {
+            "action_id": "act-001",
+            "recommendation_id": "rec-001",
+            "customer": "fresco",
+            "site": "https://fresco.cafe",
+            "object_type": "menu_item",
+            "object_id": 10362,
+            "gate": "menu",
+            "current_value": {
+                "label": "גידול וקטיף קפה",
+                "url": "https://fresco.cafe/%d7%92%d7%99%d7%93%d7%95%d7%9c-%d7%95%d7%a7%d7%98%d7%99%d7%a3-%d7%a7%d7%a4%d7%94/"
+            },
+            "proposed_value": {
+                "label": "מאמרים",
+                "url": "https://fresco.cafe/category/articles/"
+            },
+            "reason": "Dry-run mode (default).",
+            "risk": "low",
+            "rollback": "Restore previous menu item label and URL in Appearance → Menus or Elementor header template.",
+            "mechanism": "WP Admin → Appearance → Menus OR Elementor → Header → Nav Menu widget; WP-CLI: wp menu item update",
+            "status": "proposed"
+        },
+        {
+            "action_id": "act-002",
+            "recommendation_id": "rec-002",
+            "customer": "fresco",
+            "site": "https://fresco.cafe",
+            "object_type": "category",
+            "object_id": 97,
+            "gate": "metadata",
+            "current_value": [],
+            "proposed_value": [],
+            "reason": "Dry-run mode (default).",
+            "risk": "low",
+            "rollback": "Restore previous Yoast/SEO metadata.",
+            "mechanism": "Yoast meta via wp post meta / REST",
+            "status": "proposed"
+        }
+    ],
+    "rollback": [
+        "act-001: Restore previous menu item label and URL in Appearance → Menus or Elementor header template.",
+        "act-002: Restore previous Yoast/SEO metadata."
+    ],
+    "partial": true,
+    "scaffold_note": "Production apply requires authenticated WP/connector write path and operator approval."
+}
