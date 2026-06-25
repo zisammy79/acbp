@@ -2,6 +2,7 @@
   "sf_result": {
     "run_id": "2026-06-25__fresco-article-nav-and-client-site-optimizer",
     "branch": "feature/fresco-lighthouse-completion",
+    "commit": "d9afc5e",
     "commit_before_slice": "9bc289e",
     "status": "PASS",
     "mutation_occurred": true,
@@ -33,8 +34,10 @@
         "featured_media": 10961,
         "evidence": "evidence/post_10940_before.json"
       },
-      "action": "publish_and_ensure_category_97",
-      "write_performed": true,
+      "action": "verify_only_no_write",
+      "write_performed": false,
+      "write_performed_original_slice": true,
+      "verification_rerun": "2026-06-25",
       "after": {
         "status": "publish",
         "title": "מארז קפה",
@@ -69,10 +72,14 @@
       "verified_in": "ACB_Fresco_Month1_Content::category_block()"
     },
     "commands_executed": [
+      "GET /wp/v2/posts/10940?context=edit (verify re-run — already publish)",
+      "GET /wp/v2/posts/10939?context=edit&status=trash (gate source)",
+      "GET /wp/v2/categories/97?context=edit"
+    ],
+    "commands_executed_original_publish_slice": [
       "GET /wp/v2/posts/10940?context=edit (before)",
       "POST /wp/v2/posts/10940 {\"status\":\"publish\",\"categories\":[97]}",
-      "GET /wp/v2/posts/10940?context=edit (after)",
-      "GET /wp/v2/posts/10939?context=edit&status=trash (gate source)"
+      "GET /wp/v2/posts/10940?context=edit (after)"
     ],
     "commands_prepared_not_executed": [
       "POST /wp/v2/posts/10939 {\"status\":\"draft\"} (restore)",

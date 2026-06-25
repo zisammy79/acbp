@@ -28,7 +28,7 @@
 | Title at publish | operator-approved | `מארז קפה` (differs from older inventory label `קפה טחון`) | WARN |
 | Category 97 before | assigned | `[97]` | PASS |
 | Content non-empty | yes | 12,991 chars | PASS |
-| Publish minimal write | status only | `POST /wp/v2/posts/10940` publish + cat 97 | PASS |
+| Publish minimal write | status only | prior slice `d9afc5e`; this re-run verify-only | PASS |
 | Content/title/slug/Yoast unchanged | yes | all unchanged | PASS |
 | Status after | publish | publish | PASS |
 | Public permalink | HTTP 200 | `https://fresco.cafe/maraz-cafe/` 200 | PASS |
