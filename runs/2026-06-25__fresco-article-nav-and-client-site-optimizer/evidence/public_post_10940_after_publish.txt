@@ -1,0 +1,7 @@
+PUBLIC VERIFY SNAPSHOT (excerpt only)
+HTTP 200
+/fresco.cafe\/#\/schema\/person\/37536d51e887364857de40462ef04e25"},"headline":"מארז קפה","datePublished":"2026-06-18T18:24:36+00:00","dateModified":"2026-06-25T12:27:37+00:00","mainEntityOfPage":{"@id":"http
+---
+ולים. היכנסו לכל טיפי הזהב" /> 	<link rel="canonical" href="https://fresco.cafe/maraz-cafe/" /> 	<meta property="og:locale" content="he_IL" /> 	<meta property="og:type" content="article" /> 	<meta property="og:
+---
+meta property="og:locale" content="he_IL" /> 	<meta property="og:type" content="article" /> 	<meta property="og:title" content="מארז טעימות קפה: המדריך המלא לטעימה והשוואה | Fresco" /> 	<meta property="og:de

@@ -1,0 +1,11 @@
+PUBLIC VERIFY SNAPSHOT (excerpt only; full page not stored in git)
+HTTP 200
+-header"> 			<h1 class="entry-title">קטגוריה: <span>מאמרים</span></h1><p class="archive-description"><p>מאמרים של Fresco — מדריכים מעשיים לבחירת קפה, שיטות הכנה והתאמה לטעם. מתאים לקנייה ראשונה, למתנות ולמי שרוצה להכיר 
+---
+<article class="post"> 				<h2 class="entry-title"><a href="https://fresco.cafe/maraz-cafe/">מארז קפה</a></h2><a href="https://fresco.cafe/maraz-cafe/"><img width="800" height="600" src="https://fresco.cafe/wp-
+---
+s="post"> 				<h2 class="entry-title"><a href="https://fresco.cafe/maraz-cafe/">מארז קפה</a></h2><a href="https://fresco.cafe/maraz-cafe/"><img width="800" height="600" src="https://fresco.cafe/wp-content/upl
+---
+ה ראשונה, למתנות ולמי שרוצה להכיר טעמים חדשים בבית או במשרד.מדריך מומלץ להתחלה: גידול וקטיף קפה." /> 	<meta property="og:url" content="https://fresco.cafe/category/articles/" /> 	<meta property="og:site_name" conten
+---
+ארכיון מאמרים - Fresco</title> 	<link rel="canonical" href="https://fresco.cafe/category/articles/" /> 	<meta property="og:locale" content="he_IL" /> 	<meta property="og:type" content="article" /> 	<meta property="og:

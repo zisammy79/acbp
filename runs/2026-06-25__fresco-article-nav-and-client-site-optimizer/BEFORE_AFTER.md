@@ -1,45 +1,46 @@
-# BEFORE / AFTER — Fresco Header Navigation
+# BEFORE / AFTER — Fresco Header Navigation & Article Archive
 
-## Before (verified 2026-06-25)
+## Header navigation (applied 2026-06-25)
 
-| Field | Value |
+| Field | Before | After |
+|-------|--------|-------|
+| Menu item ID | 10362 | 10362 |
+| Label | גידול וקטיף קפה | **מאמרים** |
+| Target | page 9987 | category 97 archive |
+| Public header | has_gidul=true | has_maamarim=true |
+
+## Category archive מאמרים
+
+| Field | Before nav fix | After archive gate | After post 10940 publish |
+|-------|----------------|--------------------|--------------------------|
+| Category ID | 97 | 97 | 97 |
+| Published posts | 0 | 0 | **1** |
+| Description | empty | intro + link to 9987 | unchanged |
+| Public archive | empty list | intro only | lists **מארז קפה** (`maraz-cafe`) |
+
+## Post 10940 (published 2026-06-25)
+
+| Field | Before | After |
+|-------|--------|-------|
+| Status | draft | **publish** |
+| Title | מארז קפה | מארז קפה (unchanged) |
+| Slug | maraz-cafe | maraz-cafe (unchanged) |
+| Categories | [97] | [97] |
+| Content chars | 12,991 | 12,991 (unchanged) |
+| Public URL | preview only | https://fresco.cafe/maraz-cafe/ |
+
+Evidence: `evidence/post_10940_before.json`, `evidence/post_10940_after.json`
+
+## Post 10939 (gated — not published)
+
+| Field | State |
 |-------|-------|
-| Menu item ID | 10362 |
-| Label | גידול וקטיף קפה |
-| Type | post_type / page |
-| Object ID | 9987 |
-| URL | https://fresco.cafe/%d7%92%d7%99%d7%93%d7%95%d7%9c-%d7%95%d7%a7%d7%98%d7%99%d7%a3-%d7%A7%d7%A4%d7%94/ |
-| Public header | `has_gidul=true`, `has_maamarim=false` |
-
-Evidence: `evidence/wpcli_before_menu_item_10362.json`, `evidence/public_before_header.txt`
-
-## After (applied 2026-06-25)
-
-| Field | Value |
-|-------|-------|
-| Menu item ID | 10362 |
-| Label | **מאמרים** |
-| Type | taxonomy / category |
-| Object ID | 97 |
-| URL | https://fresco.cafe/category/articles/ |
-| Public header | `has_gidul=false`, `has_maamarim=true` |
-| menu-item-10362 href | https://fresco.cafe/category/articles/ |
-
-Evidence: `evidence/wpcli_after_menu_item_10362.json`, `evidence/public_after_header.txt`
+| Status | trash |
+| Gate package | `evidence/fresco_m1_1_publication_gate.md` |
+| Action | restore + approval required |
 
 ## Unchanged
 
-- Page 9987 remains published at original URL (HTTP 200).
-- ACBP publishing category: מאמרים (ID 97).
-- Other top-level nav items: בית, חנות קפה, כרטיס מתנה, בית קפה, ביקור מודרך, לעסקים, שאלות ותשובות, אודות, צרו קשר.
-
-## Verification
-
-| Check | Result |
-|-------|--------|
-| Homepage shows מאמרים | PASS |
-| Homepage no longer shows גידול וקטיף קפה (top-level) | PASS |
-| מאמרים → /category/articles/ | PASS |
-| Archive HTTP 200 | PASS |
-| Old page HTTP 200 | PASS |
-| Category published count | 0 (warning only) |
+- Page 9987 published at original URL (HTTP 200).
+- Header menu not modified in publication slice.
+- ACBP publishing target: category `97` / `articles`.

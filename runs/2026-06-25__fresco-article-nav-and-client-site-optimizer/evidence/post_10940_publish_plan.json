@@ -1,0 +1,25 @@
+{
+  "post_id": 10940,
+  "status_before": "draft",
+  "title": "מארז קפה",
+  "slug": "maraz-cafe",
+  "link": "https://fresco.cafe/?p=10940",
+  "categories_before": [
+    97
+  ],
+  "category_97_present": true,
+  "content_chars": 12991,
+  "excerpt_chars": 95,
+  "modified": "2026-06-25T14:05:34",
+  "author": 247,
+  "featured_media": 10961,
+  "yoast_title": "מארז טעימות קפה: המדריך המלא לטעימה והשוואה | Fresco",
+  "yoast_description": "מחפשים מארז טעימות קפה? המדריך המלא של Fresco יסביר לכם איך לטעום, להשוות, ולשמור על טריות מקסימלית של הפולים. היכנסו לכל טיפי הזהב",
+  "action": "publish_and_ensure_category_97",
+  "payload": {
+    "status": "publish",
+    "categories": [
+      97
+    ]
+  }
+}
