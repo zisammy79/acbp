@@ -48,6 +48,40 @@ if ( ! function_exists( 'wp_remote_get' ) ) {
         return array( 'response' => array( 'code' => $status ), 'body' => $body );
     }
 }
+if ( ! function_exists( 'wp_remote_post' ) ) {
+    function wp_remote_post( $url, $args = array() ) {
+        $timeout = (int) ( $args['timeout'] ?? 15 );
+        $headers = (array) ( $args['headers'] ?? array() );
+        $body    = (string) ( $args['body'] ?? '' );
+        $header_lines = array();
+        foreach ( $headers as $key => $value ) {
+            $header_lines[] = $key . ': ' . $value;
+        }
+        if ( $body !== '' && ! isset( $headers['Content-Type'] ) ) {
+            $header_lines[] = 'Content-Type: application/json';
+        }
+        $ctx = stream_context_create(
+            array(
+                'http' => array(
+                    'method'        => 'POST',
+                    'timeout'       => $timeout,
+                    'ignore_errors' => true,
+                    'header'        => implode( "\r\n", $header_lines ),
+                    'content'       => $body,
+                ),
+            )
+        );
+        $response_body = @file_get_contents( $url, false, $ctx );
+        if ( $response_body === false ) {
+            return new WP_Error( 'http_error', 'Request failed.' );
+        }
+        $status = 0;
+        if ( isset( $http_response_header[0] ) && preg_match( '/\s(\d{3})\s/', $http_response_header[0], $m ) ) {
+            $status = (int) $m[1];
+        }
+        return array( 'response' => array( 'code' => $status ), 'body' => $response_body );
+    }
+}
 if ( ! function_exists( 'wp_remote_retrieve_response_code' ) ) {
     function wp_remote_retrieve_response_code( $response ) {
         return is_array( $response ) ? (int) ( $response['response']['code'] ?? 0 ) : 0;

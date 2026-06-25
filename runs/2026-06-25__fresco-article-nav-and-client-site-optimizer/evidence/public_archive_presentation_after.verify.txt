@@ -1,0 +1,4 @@
+HTTP verify excerpt
+has_grid=yes
+has_gidul_card=yes
+has_maraz_card=yes

@@ -2,110 +2,54 @@
   "sf_result": {
     "run_id": "2026-06-25__fresco-article-nav-and-client-site-optimizer",
     "branch": "feature/fresco-lighthouse-completion",
-    "commit": "d9afc5e",
-    "commit_before_slice": "9bc289e",
-    "status": "PASS",
-    "mutation_occurred": true,
-    "fresco_nav": {
-      "article_category_id": 97,
-      "article_category_name": "מאמרים",
-      "article_category_slug": "articles",
-      "article_archive_url": "https://fresco.cafe/category/articles/",
-      "menu_item_id": 10362,
-      "nav_change_applied": true,
-      "old_page_id": 9987,
-      "old_page_http": 200
+    "status": "PASS_WITH_WARNINGS",
+    "slice": "articles_presentation",
+    "archive_title": {
+      "visible_h1": "מאמרים",
+      "browser_title": "ארכיון מאמרים - Fresco",
+      "browser_title_fixed": false,
+      "fix_pending": "acb-site-connector v1.2.1 deploy"
     },
-    "article_archive_gate": {
-      "category_description_updated": true,
-      "archive_intro_verified": true,
-      "featured_old_page_link": true
+    "archive_grid": {
+      "applied": true,
+      "method": "category_97_description_scoped_css",
+      "columns": "3 desktop / 2 tablet / 1 mobile",
+      "articles_visible": ["מארז קפה", "גידול וקטיף קפה"]
     },
-    "post_10940_publication": {
-      "status": "PASS",
-      "user_approved": true,
-      "before": {
-        "post_id": 10940,
-        "status": "draft",
-        "title": "מארז קפה",
-        "slug": "maraz-cafe",
-        "categories": [97],
-        "content_chars": 12991,
-        "featured_media": 10961,
-        "evidence": "evidence/post_10940_before.json"
-      },
-      "action": "verify_only_no_write",
-      "write_performed": false,
-      "write_performed_original_slice": true,
-      "verification_rerun": "2026-06-25",
-      "after": {
-        "status": "publish",
-        "title": "מארז קפה",
-        "slug": "maraz-cafe",
-        "link": "https://fresco.cafe/maraz-cafe/",
-        "categories": [97],
-        "content_chars": 12991,
-        "content_unchanged": true,
-        "yoast_unchanged": true,
-        "evidence": "evidence/post_10940_after.json"
-      },
-      "title_note": "Live title is מארז קפה; older inventory listed קפה טחון — operator approved post ID 10940"
+    "gidul_page_9987": {
+      "type": "page",
+      "category_97_taxonomy": "not_applicable",
+      "archive_representation": "curated_grid_card",
+      "menu_item_id": 11012,
+      "content_unchanged": true
     },
-    "category_97_archive_after_publish": {
-      "published_count": 1,
-      "archive_lists_post_10940": true,
-      "archive_http": 200,
-      "evidence": "evidence/category_97_after_10940_publish.json"
+    "header_dropdown": {
+      "parent_menu_item_id": 10362,
+      "children": [
+        {"id": 11011, "title": "מארז קפה", "object_id": 10940},
+        {"id": 11012, "title": "גידול וקטיף קפה", "object_id": 9987}
+      ],
+      "public_submenu_verified": true
     },
-    "post_10939_publication_gate": {
-      "status": "GATED_NOT_PUBLISHED",
-      "post_id": 10939,
-      "current_status": "trash",
-      "approval_required": "ACB_Publication_Gate",
-      "package": "evidence/fresco_m1_1_publication_gate.md",
-      "source_evidence": "evidence/post_10939_publication_gate_source.json",
-      "publish_executed": false
-    },
-    "acbp_publishing_target": {
-      "category_id": 97,
-      "slug": "articles",
-      "verified_in": "ACB_Fresco_Month1_Content::category_block()"
-    },
-    "commands_executed": [
-      "GET /wp/v2/posts/10940?context=edit (verify re-run — already publish)",
-      "GET /wp/v2/posts/10939?context=edit&status=trash (gate source)",
-      "GET /wp/v2/categories/97?context=edit"
+    "wordpress_objects_changed": [
+      "category/97 description",
+      "menu-item/10362 classes",
+      "menu-item/11011 created",
+      "menu-item/11012 created"
     ],
-    "commands_executed_original_publish_slice": [
-      "GET /wp/v2/posts/10940?context=edit (before)",
-      "POST /wp/v2/posts/10940 {\"status\":\"publish\",\"categories\":[97]}",
-      "GET /wp/v2/posts/10940?context=edit (after)"
+    "files_changed": [
+      "acb-site-connector/includes/class-fresco-articles-presentation.php",
+      "acb-site-connector/acb-site-connector.php",
+      "scripts/fresco_articles_presentation_apply.php",
+      "scripts/lib/client_site_optimizer_bootstrap.php"
     ],
-    "commands_prepared_not_executed": [
-      "POST /wp/v2/posts/10939 {\"status\":\"draft\"} (restore)",
-      "POST /wp/v2/posts/10939 {\"status\":\"publish\",\"categories\":[97]} (after approval)"
-    ],
-    "public_verification": {
-      "post_10940_http": 200,
-      "archive_http": 200,
-      "archive_post_visible": true,
-      "page_9987_http": 200,
-      "header_unchanged": true,
-      "category_description_intact": true
-    },
     "tests": [
-      {
-        "case": "client site optimizer matrix",
-        "command": "php scripts/test_client_site_optimizer.php",
-        "status": "PASS",
-        "result": "16/16"
-      }
+      {"case": "client_site_optimizer", "result": "16/16 PASS"}
     ],
     "secrets_printed": false,
-    "unauthorized_publish_10939": false,
-    "production_wordpress_write": true,
-    "production_write_scope": "post_10940_status_publish_only",
-    "rollback_post_10940": "POST /wp/v2/posts/10940 {\"status\":\"draft\"}",
-    "next_gate": "Operator: resolve M1.1 vs 10940 canonical article; restore 10939; issue ACBP publication approval; publish 10939 if still required"
+    "post_10939_trash": true,
+    "post_10940_content_unchanged": true,
+    "rollback": "evidence/fresco_articles_presentation_rollback.md",
+    "next_gate": "Deploy connector v1.2.1 for Yoast title; purge Elementor/cache if header stale"
   }
 }

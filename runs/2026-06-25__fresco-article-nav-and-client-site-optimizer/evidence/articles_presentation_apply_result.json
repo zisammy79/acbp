@@ -1,0 +1,205 @@
+{
+    "status": "APPLIED",
+    "category_update_http": 200,
+    "parent_menu_http": 200,
+    "child_creates": [
+        {
+            "http_code": 201,
+            "body": {
+                "id": 11011,
+                "title": {
+                    "raw": "מארז קפה",
+                    "rendered": "מארז קפה"
+                },
+                "status": "publish",
+                "url": "https://fresco.cafe/maraz-cafe/",
+                "attr_title": "",
+                "description": "",
+                "type": "post_type",
+                "type_label": "פוסט",
+                "object": "post",
+                "object_id": 10940,
+                "parent": 10362,
+                "menu_order": 1,
+                "target": "",
+                "classes": [
+                    ""
+                ],
+                "xfn": [
+                    ""
+                ],
+                "invalid": false,
+                "meta": [],
+                "menus": 47,
+                "_links": {
+                    "self": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menu-items/11011",
+                            "targetHints": {
+                                "allow": [
+                                    "GET",
+                                    "POST",
+                                    "PUT",
+                                    "PATCH",
+                                    "DELETE"
+                                ]
+                            }
+                        }
+                    ],
+                    "collection": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menu-items"
+                        }
+                    ],
+                    "about": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/types/nav_menu_item"
+                        }
+                    ],
+                    "wp:term": [
+                        {
+                            "taxonomy": "nav_menu",
+                            "embeddable": true,
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menus?post=11011"
+                        }
+                    ],
+                    "wp:menu-item-object": [
+                        {
+                            "post_type": "post",
+                            "embeddable": true,
+                            "href": "https://fresco.cafe/wp-json/wp/v2/posts/10940"
+                        }
+                    ],
+                    "wp:action-publish": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menu-items/11011"
+                        }
+                    ],
+                    "wp:action-unfiltered-html": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menu-items/11011"
+                        }
+                    ],
+                    "wp:action-create-menus": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menu-items/11011"
+                        }
+                    ],
+                    "wp:action-assign-menus": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menu-items/11011"
+                        }
+                    ],
+                    "curies": [
+                        {
+                            "name": "wp",
+                            "href": "https://api.w.org/{rel}",
+                            "templated": true
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "http_code": 201,
+            "body": {
+                "id": 11012,
+                "title": {
+                    "raw": "גידול וקטיף קפה",
+                    "rendered": "גידול וקטיף קפה"
+                },
+                "status": "publish",
+                "url": "https://fresco.cafe/%d7%92%d7%99%d7%93%d7%95%d7%9c-%d7%95%d7%a7%d7%98%d7%99%d7%a3-%d7%a7%d7%a4%d7%94/",
+                "attr_title": "",
+                "description": "",
+                "type": "post_type",
+                "type_label": "עמוד",
+                "object": "page",
+                "object_id": 9987,
+                "parent": 10362,
+                "menu_order": 2,
+                "target": "",
+                "classes": [
+                    ""
+                ],
+                "xfn": [
+                    ""
+                ],
+                "invalid": false,
+                "meta": [],
+                "menus": 47,
+                "_links": {
+                    "self": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menu-items/11012",
+                            "targetHints": {
+                                "allow": [
+                                    "GET",
+                                    "POST",
+                                    "PUT",
+                                    "PATCH",
+                                    "DELETE"
+                                ]
+                            }
+                        }
+                    ],
+                    "collection": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menu-items"
+                        }
+                    ],
+                    "about": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/types/nav_menu_item"
+                        }
+                    ],
+                    "wp:term": [
+                        {
+                            "taxonomy": "nav_menu",
+                            "embeddable": true,
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menus?post=11012"
+                        }
+                    ],
+                    "wp:menu-item-object": [
+                        {
+                            "post_type": "page",
+                            "embeddable": true,
+                            "href": "https://fresco.cafe/wp-json/wp/v2/pages/9987"
+                        }
+                    ],
+                    "wp:action-publish": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menu-items/11012"
+                        }
+                    ],
+                    "wp:action-unfiltered-html": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menu-items/11012"
+                        }
+                    ],
+                    "wp:action-create-menus": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menu-items/11012"
+                        }
+                    ],
+                    "wp:action-assign-menus": [
+                        {
+                            "href": "https://fresco.cafe/wp-json/wp/v2/menu-items/11012"
+                        }
+                    ],
+                    "curies": [
+                        {
+                            "name": "wp",
+                            "href": "https://api.w.org/{rel}",
+                            "templated": true
+                        }
+                    ]
+                }
+            }
+        }
+    ],
+    "children_count": 0,
+    "post_10940_unchanged": true,
+    "page_9987_unchanged": true,
+    "connector_deploy": "SSH_BLOCKED — upload acb-site-connector v1.2.1 for Yoast title + native loop grid"
+}

@@ -1,0 +1,32 @@
+{
+    "category": {
+        "code": "rest_forbidden_context",
+        "message": "אין לך הרשאות לערוך מונח זה.",
+        "data": {
+            "status": 401
+        }
+    },
+    "post_10940": {
+        "id": 10940,
+        "status": null,
+        "title": null,
+        "categories": [],
+        "content_chars": 0
+    },
+    "page_9987": {
+        "id": 9987,
+        "status": null,
+        "title": null,
+        "type": "page",
+        "note": "Pages do not use post category taxonomy; archive card + menu link represent this article."
+    },
+    "menu_parent_10362": {
+        "code": "rest_forbidden_context",
+        "message": "אין לך הרשאות לערוך פוסט זה.",
+        "data": {
+            "status": 401
+        }
+    },
+    "menu_children": [],
+    "public_archive_http": 200
+}

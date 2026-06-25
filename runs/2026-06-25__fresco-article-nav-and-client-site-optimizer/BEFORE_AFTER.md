@@ -1,46 +1,32 @@
-# BEFORE / AFTER — Fresco Header Navigation & Article Archive
+# BEFORE / AFTER — Articles Presentation
 
-## Header navigation (applied 2026-06-25)
+## Archive title
 
-| Field | Before | After |
-|-------|--------|-------|
-| Menu item ID | 10362 | 10362 |
-| Label | גידול וקטיף קפה | **מאמרים** |
-| Target | page 9987 | category 97 archive |
-| Public header | has_gidul=true | has_maamarim=true |
+| | Before | After |
+|---|--------|-------|
+| `<title>` | ארכיון מאמרים - Fresco | ארכיון מאמרים - Fresco (unchanged — Yoast; connector deploy pending) |
+| Visible H1 | קטגוריה: מאמרים | מאמרים (CSS-scoped via category description) |
 
-## Category archive מאמרים
+## Archive layout
 
-| Field | Before nav fix | After archive gate | After post 10940 publish |
-|-------|----------------|--------------------|--------------------------|
-| Category ID | 97 | 97 | 97 |
-| Published posts | 0 | 0 | **1** |
-| Description | empty | intro + link to 9987 | unchanged |
-| Public archive | empty list | intro only | lists **מארז קפה** (`maraz-cafe`) |
+| | Before | After |
+|---|--------|-------|
+| Layout | single column loop | responsive grid (`acb-articles-archive-grid`) |
+| Articles shown | מארז קפה only | מארז קפה + גידול וקטיף קפה |
 
-## Post 10940 (published 2026-06-25)
+## Page 9987
 
-| Field | Before | After |
-|-------|--------|-------|
-| Status | draft | **publish** |
-| Title | מארז קפה | מארז קפה (unchanged) |
-| Slug | maraz-cafe | maraz-cafe (unchanged) |
-| Categories | [97] | [97] |
-| Content chars | 12,991 | 12,991 (unchanged) |
-| Public URL | preview only | https://fresco.cafe/maraz-cafe/ |
+| | Before | After |
+|---|--------|-------|
+| Type | page (publish) | unchanged |
+| Category 97 taxonomy | not applicable | archive card + menu link (pages lack post categories) |
+| Content | 14,612 chars | unchanged |
 
-Evidence: `evidence/post_10940_before.json`, `evidence/post_10940_after.json`
+## Header menu 10362
 
-## Post 10939 (gated — not published)
+| | Before | After |
+|---|--------|-------|
+| Children | 0 | 2 (11011 מארז קפה, 11012 גידול וקטיף קפה) |
+| Classes | default | `menu-item-has-children` |
 
-| Field | State |
-|-------|-------|
-| Status | trash |
-| Gate package | `evidence/fresco_m1_1_publication_gate.md` |
-| Action | restore + approval required |
-
-## Unchanged
-
-- Page 9987 published at original URL (HTTP 200).
-- Header menu not modified in publication slice.
-- ACBP publishing target: category `97` / `articles`.
+Evidence: `category_97_presentation_before.json`, `category_97_presentation_after.json`, `menu_10362_presentation_after.json`

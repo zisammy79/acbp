@@ -1,48 +1,37 @@
-# IMPLEMENTATION
+# IMPLEMENTATION — Articles Presentation Slice
 
-## Part 1 — Fresco nav (live apply 2026-06-25)
+## Live REST changes (2026-06-25)
 
-Menu item `10362` → **מאמרים** → `https://fresco.cafe/category/articles/` via REST.
+1. **Category 97 description** — intro preserved + scoped CSS + responsive grid with:
+   - מארז קפה (post 10940)
+   - גידול וקטיף קפה (page 9987 curated card)
+   - Native theme loop hidden to avoid duplicate cards
 
-## Part 2 — Article archive gate (2026-06-25)
+2. **Menu 47 / item 10362** — added `menu-item-has-children` class
 
-Category `97` description: intro + featured link to page `9987`. No article published in that slice.
+3. **Menu children created:**
+   - `11011` מארז קפה → post `10940`
+   - `11012` גידול וקטיף קפה → page `9987`
 
-## Part 3 — Post 10940 publication (2026-06-25)
+## Repo changes (connector — deploy pending)
 
-**Operator-approved publish** — minimal mutation only.
+- `acb-site-connector/includes/class-fresco-articles-presentation.php`
+- `acb-site-connector` v1.2.1 — Yoast title filter, native loop grid, gidul loop card
+- `scripts/fresco_articles_presentation_apply.php`
 
-Before: draft, category `[97]`, title `מארז קפה`, slug `maraz-cafe`, 12,991 content chars.
+## Not changed
 
-```text
-POST /wp/v2/posts/10940
-{"status":"publish","categories":[97]}
+- Post `10940` body/meta/title/slug
+- Page `9987` body/meta/title/slug
+- Post `10939` (trash)
+- Header top-level מאמרים URL
+- Product pages, checkout, WPCode
+
+## Apply command
+
+```bash
+source /path/to/.env
+php scripts/fresco_articles_presentation_apply.php apply
 ```
 
-After: `publish`, category `[97]`, all content/meta/title/slug unchanged.
-
-Public: `https://fresco.cafe/maraz-cafe/` — archive count `1`.
-
-Evidence:
-- `evidence/post_10940_before.json`
-- `evidence/post_10940_publish_plan.json`
-- `evidence/post_10940_publish_response.json`
-- `evidence/post_10940_after.json`
-- `evidence/public_articles_archive_after_10940_publish.txt`
-- `evidence/category_97_after_10940_publish.json`
-
-## Part 4 — Post 10939 publication gate (not executed)
-
-Package: `evidence/fresco_m1_1_publication_gate.md`
-
-Source read: `evidence/post_10939_publication_gate_source.json`
-
-No restore/publish commands executed for `10939`.
-
-## Part 5 — Client site optimizer (product)
-
-Scaffold unchanged; tests 16/16 PASS.
-
-## ACBP publishing config
-
-`ACB_Fresco_Month1_Content::category_block()` → id `97`, slug `articles`, name `מאמרים`.
+Rollback: `evidence/fresco_articles_presentation_rollback.md`

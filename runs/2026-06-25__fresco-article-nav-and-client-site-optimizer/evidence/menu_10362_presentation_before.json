@@ -1,0 +1,7 @@
+{
+    "code": "rest_forbidden_context",
+    "message": "אין לך הרשאות לערוך פוסט זה.",
+    "data": {
+        "status": 401
+    }
+}

@@ -1,0 +1,10 @@
+{
+    "parent": {
+        "code": "rest_cannot_view",
+        "message": "אין לך הרשאות לראות פרטי תפריט.",
+        "data": {
+            "status": 401
+        }
+    },
+    "children": []
+}
