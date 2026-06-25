@@ -1,0 +1,15 @@
+{
+  "id": 10939,
+  "status": "trash",
+  "slug": "maaraz-teimot-cafe__trashed",
+  "title_rendered": "",
+  "categories": [97],
+  "modified": "2026-06-19T08:44:40",
+  "content_chars": 13902,
+  "excerpt_chars": 104,
+  "yoast_title": "מארז טעימות קפה: המדריך המלא לטעימה והשוואה | Fresco",
+  "yoast_description_present": true,
+  "note": "Title field empty in trash REST view; Yoast title and ~14k body chars indicate M1.1 content intact. Restore required before publish.",
+  "full_evidence": "evidence/post_10939_trash_full.json",
+  "fetched": "2026-06-25"
+}

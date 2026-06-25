@@ -1,0 +1,45 @@
+{
+  "category_id": 97,
+  "inventory": [
+    {
+      "id": 10940,
+      "status": "draft",
+      "title": "קפה טחון",
+      "slug": "qafeh-tachun",
+      "modified": "2026-06-22T14:00:47",
+      "link": "https://fresco.cafe/?p=10940"
+    },
+    {
+      "id": 10942,
+      "status": "trash",
+      "title": "מדריך: מנוי קפה",
+      "slug": "__trashed-9",
+      "modified": "2026-06-19T08:44:40",
+      "link": "https://fresco.cafe/?p=10942"
+    },
+    {
+      "id": 10941,
+      "status": "trash",
+      "title": "מדריך: קפה למכונת אספרסו",
+      "slug": "__trashed-10",
+      "modified": "2026-06-19T08:44:40",
+      "link": "https://fresco.cafe/?p=10941"
+    },
+    {
+      "id": 10939,
+      "status": "trash",
+      "title": "",
+      "slug": "maaraz-teimot-cafe__trashed",
+      "modified": "2026-06-19T08:44:40",
+      "link": "https://fresco.cafe/?p=10939"
+    },
+    {
+      "id": 10938,
+      "status": "trash",
+      "title": "מדריך: מארז טעימות קפה",
+      "slug": "__trashed-7",
+      "modified": "2026-06-18T06:54:08",
+      "link": "https://fresco.cafe/?p=10938"
+    }
+  ]
+}
