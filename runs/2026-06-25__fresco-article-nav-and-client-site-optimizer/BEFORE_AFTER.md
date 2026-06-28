@@ -1,26 +1,35 @@
-# BEFORE / AFTER — Connector deploy verification
+# BEFORE / AFTER — Full run state (reconciled 2026-06-25)
+
+## Header navigation
+
+| | Before | After (live) |
+|---|--------|--------------|
+| Top-level item | גידול וקטיף קפה (page 9987) | **מאמרים** (category archive) |
+| Menu item ID | 10362 | 10362 |
+| Gidul discoverability | top-level nav | submenu under מאמרים (11012) + category link |
+| Applied | — | **yes** (`9bc289e`) |
+
+Evidence: `evidence/public_before_header.txt`, `evidence/reconcile_live_header_current.txt`
+
+## Category 97 / archive
+
+| | Before | After (live) |
+|---|--------|--------------|
+| Published posts | 0 | **1** (10940) |
+| Description | intro + raw CSS text (regression) | clean intro + gidul link only |
+| Archive body CSS | visible as plain text | **none** |
+| Grid layout | broken | **connector head CSS** (`acb-fresco-articles-archive`) |
+| Post in loop | hidden / absent | **מארז קפה** visible |
+
+Evidence: `evidence/articles_archive_before_connector_deploy.html`, `evidence/reconcile_articles_archive_current.html`
 
 ## Connector
 
-| | Before (task assumption) | After (verified live) |
-|---|------------------------|----------------------|
-| Version | assumed `1.2.0` | **`1.2.1`** (already active at slice start) |
-| Archive grid CSS | expected pending deploy | **in `<head>` via `acb-fresco-articles-archive`** |
-| Deploy method | manual zip / SSH | **verify-only** (operator deploy presumed complete) |
+| | Before (assumed) | After (verified live) |
+|---|------------------|----------------------|
+| Version | 1.2.0 | **1.2.1** |
+| Presentation | CSS in category description | **`class-fresco-articles-presentation.php` wp_head** |
 
-## Public archive (`/category/articles/`)
+## Page 9987
 
-| | Before CSS regression fix | After connector verification |
-|---|---------------------------|----------------------------|
-| Visible CSS text | yes (regression) | **no** |
-| Grid layout | broken / single column | **grid-capable** (`display:grid` on `.page-content`) |
-| Posts in loop | hidden by description CSS | **1 post** (`מארז קפה`) + gidul page card |
-| Document title | inconsistent | **`מאמרים - Fresco`** |
-
-## Category 97 description
-
-| | Regression state | Current |
-|---|------------------|---------|
-| Content | intro + raw CSS text | clean Hebrew intro + link to page 9987 only |
-
-Evidence: `articles_archive_before_connector_deploy.html`, `articles_archive_after_connector_deploy.html`, `articles_archive_grid_verification.json`
+Unchanged URL; HTTP 200; integrated via submenu + category description link.

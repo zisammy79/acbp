@@ -1,0 +1,53 @@
+{
+  "reconciled_at": "2026-06-25",
+  "git_head": "2e61595bee8aa287b7cc627e55166927ed8711c5",
+  "relevant_commits": ["9bc289e", "c629f28", "c09088d", "2e61595"],
+  "header": {
+    "applied": true,
+    "menu_item_id": 10362,
+    "label": "מאמרים",
+    "url": "https://fresco.cafe/category/articles/",
+    "top_level_gidul_removed": true,
+    "gidul_submenu_item_id": 11012
+  },
+  "category_97": {
+    "id": 97,
+    "name": "מאמרים",
+    "slug": "articles",
+    "archive_url": "https://fresco.cafe/category/articles/",
+    "published_post_count": 1,
+    "description_has_style_tag": false,
+    "intro_starts_with": "מאמרים של Fresco"
+  },
+  "post_10940": {
+    "id": 10940,
+    "status": "publish",
+    "title": "מארז קפה",
+    "slug": "maraz-cafe",
+    "url": "https://fresco.cafe/maraz-cafe/",
+    "categories": [97],
+    "visible_on_archive": true
+  },
+  "page_9987": {
+    "id": 9987,
+    "http_status": 200,
+    "url": "https://fresco.cafe/%d7%92%d7%99%d7%93%d7%95%d7%9c-%d7%95%d7%a7%d7%98%d7%99%d7%a3-%d7%a7%d7%a4%d7%94/"
+  },
+  "archive_public": {
+    "http_status": 200,
+    "raw_css_visible_in_body": false,
+    "grid_style_in_head": true,
+    "post_in_loop": true
+  },
+  "connector": {
+    "version": "1.2.1",
+    "grid_live": true
+  },
+  "stale_artifacts_corrected": [
+    "PLAN.md",
+    "DISCOVERY.md",
+    "fresco_nav_plan.json",
+    "fresco_nav_manual_execution.md",
+    "SF_RESULT.json"
+  ]
+}

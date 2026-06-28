@@ -1,6 +1,8 @@
 # Fresco Article Nav — Manual Execution Package
 
-- Status: **BLOCKED_AUTH_REQUIRED**
+> **SUPERSEDED (2026-06-25 reconcile):** Nav change was applied live in commit `9bc289e`. Public header verified: top-level `מאמרים` on menu item 10362. This document is retained for historical rollback/audit steps only.
+
+- Status: **COMPLETED** (was BLOCKED_AUTH_REQUIRED at initial discovery)
 - Header source: Elementor Nav Menu widget backed by WordPress menu (menu-item-10362)
 
 ## Replace menu item

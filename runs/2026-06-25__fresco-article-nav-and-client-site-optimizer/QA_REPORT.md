@@ -1,38 +1,44 @@
 # QA REPORT
 
 **Run:** 2026-06-25__fresco-article-nav-and-client-site-optimizer  
-**Overall:** PASS_WITH_WARNINGS
+**Overall:** PASS_WITH_WARNINGS (reconciled 2026-06-25)
 
-## Connector v1.2.1 deploy verification
+## Reconcile verification (live public REST/HTML)
 
 | Case | Status |
 |------|--------|
-| Package checksum matches artifact | PASS |
-| Live connector version | PASS — `1.2.1` active (`acb-site-connector-1.1.0/acb-site-connector`) |
-| Automated deploy executed | N/A — already live; SSH blocked |
-| Homepage HTTP 200 | PASS |
+| Header top-level `מאמרים` | PASS |
+| Top-level `גידול וקטיף קפה` removed | PASS (gidul only in submenu) |
+| Menu 10362 → `/category/articles/` | PASS |
 | Archive HTTP 200 | PASS |
 | Page 9987 HTTP 200 | PASS |
-| `<style id="acb-fresco-articles-archive">` in `<head>` | PASS |
-| Raw CSS not visible in body | PASS |
+| Category 97 count = 1 | PASS |
+| Post 10940 publish + in category 97 | PASS |
+| Post visible on archive | PASS |
 | Intro `מאמרים של Fresco` | PASS |
-| Post `10940` / `maraz-cafe` in loop | PASS |
-| Grid CSS selectors match live DOM (`.page-content`) | PASS |
-| Responsive 3/2/1 column rules in scoped CSS | PASS |
-| Header `מאמרים` | PASS |
-| Top-level `גידול וקטיף קפה` not restored in header | PASS |
-| Cache purge via REST | WARN — Elementor/LiteSpeed/WP flush endpoints 404 |
-| Multi-column visual proof | WARN — only 1 published post in category 97 |
-| Post 10939 trash | PASS |
-| `php -l class-fresco-articles-presentation.php` | PASS |
-| `client_site_optimizer` | 16/16 PASS |
+| Raw CSS not in archive body | PASS |
+| `<style id="acb-fresco-articles-archive">` in head | PASS |
+| Connector v1.2.1 live | PASS (prior auth probe + live DOM) |
+| Multi-column visual proof | WARN — 1 post only |
+| Cache purge via REST | WARN — 404 |
+| Unauthorized writes during reconcile | PASS — none |
 
-## Production regression: visible CSS (prior slice)
+## Prior slices (still valid)
 
 | Case | Status |
 |------|--------|
-| Raw CSS removed from public view | PASS |
-| Category 97 description clean | PASS |
-| Grid moved to connector `wp_head` | PASS — live |
+| Nav apply (`9bc289e`) | PASS |
+| Post 10940 publish | PASS |
+| CSS cleanup + grid (`c629f28`) | PASS |
+| `client_site_optimizer` tests | 16/16 PASS |
 
-Evidence: `evidence/articles_archive_grid_verification.json`, `evidence/connector_after_version.json`
+## Stale claims corrected
+
+| Stale claim | Correction |
+|-------------|------------|
+| Nav change pending / manual package next gate | **Applied live** |
+| Category 97 has 0 posts | **1 published** (10940) |
+| Raw CSS visible on archive | **Removed** |
+| Connector v1.2.0 only / grid pending | **v1.2.1 live** |
+
+Evidence: `evidence/reconcile_live_state_summary.json`, `SF_RESULT.json`

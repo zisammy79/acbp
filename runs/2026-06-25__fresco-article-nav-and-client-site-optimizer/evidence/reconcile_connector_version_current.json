@@ -1,0 +1,26 @@
+{
+  "verified_at": "2026-06-25",
+  "version_reported": "1.2.1",
+  "version_sources": [
+    "evidence/connector_after_version.json (authenticated plugins REST probe)",
+    "live archive DOM: style id acb-fresco-articles-archive in head"
+  ],
+  "public_status_endpoint": {
+    "code": "acb_unauthorized",
+    "note": "expected without API key"
+  },
+  "public_plugins_rest": {
+    "code": "rest_cannot_view_plugins",
+    "note": "expected without auth"
+  },
+  "live_dom": {
+    "grid_style_in_head": true,
+    "grid_style_id": "acb-fresco-articles-archive",
+    "grid_style_length_chars": 1291,
+    "grid_template_columns_3": true,
+    "grid_template_columns_2_bp": true,
+    "grid_template_columns_1_bp": true,
+    "display_grid_on_page_content": true
+  },
+  "conclusion": "Connector v1.2.1 presentation is live on public archive (grid CSS in wp_head)."
+}

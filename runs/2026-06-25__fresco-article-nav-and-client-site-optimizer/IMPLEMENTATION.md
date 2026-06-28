@@ -1,5 +1,13 @@
 # IMPLEMENTATION
 
+## Reconcile slice (2026-06-25)
+
+Live public verification confirmed nav apply, post 10940 publish, CSS cleanup, and connector v1.2.1 grid are **already live**. Updated stale artifacts that still reported manual-package-pending / 0 posts / visible CSS.
+
+Evidence added: `evidence/reconcile_*`, `evidence/reconcile_live_state_summary.json`
+
+No WordPress writes in this slice.
+
 ## Connector v1.2.1 deploy verification (2026-06-28)
 
 **Deploy path:** verify-only — live site already on `acb-site-connector` **v1.2.1** before this slice (`connector_before_plugins.json`). SSH remains blocked; no automated upload executed.

@@ -2,62 +2,98 @@
   "sf_result": {
     "run_id": "2026-06-25__fresco-article-nav-and-client-site-optimizer",
     "branch": "feature/fresco-lighthouse-completion",
-    "commit": "c629f28",
+    "commit": "2e61595bee8aa287b7cc627e55166927ed8711c5",
     "status": "PASS_WITH_WARNINGS",
-    "slice": "connector_v1_2_1_deploy_verification",
-    "deploy_path": "verify-only (live already v1.2.1; SSH blocked; REST plugin list confirms active connector)",
-    "deploy_automated": false,
-    "connector_version_before": "1.2.1",
-    "connector_version_after": "1.2.1",
-    "connector_zip": "build/acb-site-connector-live-replacement-1.2.1.zip",
-    "connector_zip_sha256": "f7b589dc22adc7a2f7263ab6afd4d2c4133e719e9ed3d7c3ac83acddf0f44524",
-    "cache_purge": {
-      "attempted": true,
-      "elementor": "404",
-      "litespeed": "404",
-      "wp_flush": "404",
-      "result": "unavailable_via_rest"
+    "reconciled_at": "2026-06-25",
+    "relevant_commits": {
+      "9bc289e": "nav apply + client-site optimizer scaffolding",
+      "c629f28": "archive CSS cleanup + connector v1.2.1 grid presentation",
+      "c09088d": "connector deploy verification docs",
+      "2e61595": "post-publish success review scaffolding"
     },
-    "grid_implementation": {
-      "class": "acb-site-connector/includes/class-fresco-articles-presentation.php",
-      "style_id": "acb-fresco-articles-archive",
-      "selector": "body.category-articles .page-content",
-      "columns": "3 desktop / 2 tablet / 1 mobile",
-      "grid_capable": true,
-      "selector_matches_live_dom": true
+    "stale_report_superseded": "Prior PASS_WITH_LIMITATIONS / manual-package-pending state from initial slice is obsolete; live apply completed in 9bc289e+ chain.",
+    "fresco_nav": {
+      "nav_change_applied": true,
+      "menu_item_id": 10362,
+      "before_header_item": "גידול וקטיף קפה",
+      "after_header_item": "מאמרים",
+      "after_url": "https://fresco.cafe/category/articles/",
+      "stored_wp_object_verified": "yes (prior authenticated REST/WP-CLI evidence)",
+      "public_rendered_header_verified": "yes",
+      "top_level_gidul_removed": true,
+      "gidul_submenu_under_maamarim": true,
+      "gidul_submenu_item_id": 11012,
+      "cache_purge_performed": "operator/implicit (public header reflects change)",
+      "manual_package_status": "superseded — apply complete",
+      "evidence": [
+        "evidence/reconcile_live_header_current.txt",
+        "evidence/public_after_header.txt",
+        "evidence/menu_item_update_response.json",
+        "evidence/wpcli_after_menu_item_10362.json"
+      ]
     },
     "category_97": {
       "id": 97,
-      "published_posts": 1,
-      "description_has_css": false
+      "name": "מאמרים",
+      "slug": "articles",
+      "archive_url": "https://fresco.cafe/category/articles/",
+      "published_post_count": 1,
+      "description_has_css": false,
+      "intro_visible": true,
+      "featured_link_page_9987": true,
+      "evidence": [
+        "evidence/reconcile_category_97_current.json",
+        "evidence/category_97_description_after_css_cleanup.json"
+      ]
+    },
+    "post_10940": {
+      "status": "publish",
+      "title": "מארז קפה",
+      "url": "https://fresco.cafe/maraz-cafe/",
+      "in_category_97": true,
+      "visible_on_archive": true,
+      "evidence": [
+        "evidence/reconcile_post_10940_current.json",
+        "evidence/post_10940_after.json"
+      ]
+    },
+    "raw_css_regression": {
+      "raw_css_visible_in_body": false,
+      "grid_moved_to_connector_head": true,
+      "status": "pass"
+    },
+    "connector_grid": {
+      "version_live": "1.2.1",
+      "deploy_automated_this_slice": false,
+      "grid_style_in_head": true,
+      "style_id": "acb-fresco-articles-archive",
+      "grid_capable": true,
+      "multi_column_visual_proof": "warn — only 1 published post in category 97",
+      "evidence": [
+        "evidence/reconcile_connector_version_current.json",
+        "evidence/connector_after_version.json",
+        "evidence/articles_archive_grid_verification.json",
+        "evidence/reconcile_articles_archive_current.html"
+      ]
     },
     "public_verification": {
       "archive_http": 200,
       "homepage_http": 200,
       "page_9987_http": 200,
-      "raw_css_visible": false,
-      "intro_visible": true,
-      "post_10940_in_archive": true,
-      "grid_style_in_head": true,
       "header_maamarim": true,
-      "top_level_gidul_restored": false
+      "top_level_gidul_restored": false,
+      "intro_starts_maamarim_shel_fresco": true,
+      "post_10940_in_archive": true,
+      "raw_css_visible": false,
+      "grid_style_in_head": true
     },
-    "wordpress_objects_changed": [],
-    "files_changed": [
-      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/evidence/*",
-      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/IMPLEMENTATION.md",
-      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/QA_REPORT.md",
-      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/BEFORE_AFTER.md",
-      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/SF_RESULT.json"
-    ],
-    "tests": [
-      {"case": "client_site_optimizer", "result": "16/16 PASS"},
-      {"case": "php -l class-fresco-articles-presentation.php", "result": "PASS"},
-      {"case": "package sha256", "result": "PASS"}
-    ],
+    "cache_purge": {
+      "rest_endpoints": "404 (Elementor/LiteSpeed/WP flush unavailable via public REST)",
+      "impact": "none observed — live public HTML current"
+    },
     "secrets_printed": false,
-    "unauthorized_writes": false,
-    "rollback": "Restore prior connector backup or upload v1.2.0 zip; evidence/operator_connector_upload_1_2_1.md",
-    "next_gate": "Publish additional category-97 articles to visually confirm multi-column grid; optional manual LiteSpeed/Elementor purge in WP Admin"
+    "unauthorized_writes_this_reconcile": false,
+    "rollback": "Restore menu 10362 to gidul page URL; revert connector zip to v1.2.0 backup if needed",
+    "next_gate": "Publish additional category-97 articles to visually confirm multi-column grid; optional manual cache purge in WP Admin"
   }
 }
