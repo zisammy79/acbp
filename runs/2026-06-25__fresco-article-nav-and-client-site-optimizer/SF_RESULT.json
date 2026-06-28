@@ -2,17 +2,29 @@
   "sf_result": {
     "run_id": "2026-06-25__fresco-article-nav-and-client-site-optimizer",
     "branch": "feature/fresco-lighthouse-completion",
-    "status": "PASS_WITH_LIMITATIONS",
-    "slice": "visible_css_regression_fix",
-    "root_cause": "CSS embedded in category 97 description by fresco_articles_presentation_apply.php; WordPress rendered style rules as visible text",
-    "regression_fix": {
-      "raw_css_removed_from_public": true,
-      "category_description_cleaned": true,
-      "grid_css_moved_to": "acb-site-connector/includes/class-fresco-articles-presentation.php wp_head",
-      "connector_deployed": false,
-      "connector_zip": "build/acb-site-connector-live-replacement-1.2.1.zip",
-      "connector_zip_sha256": "f7b589dc22adc7a2f7263ab6afd4d2c4133e719e9ed3d7c3ac83acddf0f44524",
-      "live_connector_version": "1.2.0"
+    "commit": "c629f28",
+    "status": "PASS_WITH_WARNINGS",
+    "slice": "connector_v1_2_1_deploy_verification",
+    "deploy_path": "verify-only (live already v1.2.1; SSH blocked; REST plugin list confirms active connector)",
+    "deploy_automated": false,
+    "connector_version_before": "1.2.1",
+    "connector_version_after": "1.2.1",
+    "connector_zip": "build/acb-site-connector-live-replacement-1.2.1.zip",
+    "connector_zip_sha256": "f7b589dc22adc7a2f7263ab6afd4d2c4133e719e9ed3d7c3ac83acddf0f44524",
+    "cache_purge": {
+      "attempted": true,
+      "elementor": "404",
+      "litespeed": "404",
+      "wp_flush": "404",
+      "result": "unavailable_via_rest"
+    },
+    "grid_implementation": {
+      "class": "acb-site-connector/includes/class-fresco-articles-presentation.php",
+      "style_id": "acb-fresco-articles-archive",
+      "selector": "body.category-articles .page-content",
+      "columns": "3 desktop / 2 tablet / 1 mobile",
+      "grid_capable": true,
+      "selector_matches_live_dom": true
     },
     "category_97": {
       "id": 97,
@@ -21,27 +33,31 @@
     },
     "public_verification": {
       "archive_http": 200,
+      "homepage_http": 200,
+      "page_9987_http": 200,
       "raw_css_visible": false,
       "intro_visible": true,
       "post_10940_in_archive": true,
-      "grid_style_in_head": false
+      "grid_style_in_head": true,
+      "header_maamarim": true,
+      "top_level_gidul_restored": false
     },
-    "wordpress_objects_changed": [
-      "category/97 description (CSS removed)"
-    ],
+    "wordpress_objects_changed": [],
     "files_changed": [
-      "acb-site-connector/includes/class-fresco-articles-presentation.php",
-      "scripts/fresco_articles_archive_css_cleanup.php",
-      "scripts/fresco_articles_presentation_apply.php",
-      "scripts/lib/client_site_optimizer_bootstrap.php"
+      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/evidence/*",
+      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/IMPLEMENTATION.md",
+      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/QA_REPORT.md",
+      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/BEFORE_AFTER.md",
+      "runs/2026-06-25__fresco-article-nav-and-client-site-optimizer/SF_RESULT.json"
     ],
     "tests": [
       {"case": "client_site_optimizer", "result": "16/16 PASS"},
-      {"case": "php -l changed files", "result": "PASS"}
+      {"case": "php -l class-fresco-articles-presentation.php", "result": "PASS"},
+      {"case": "package sha256", "result": "PASS"}
     ],
     "secrets_printed": false,
     "unauthorized_writes": false,
-    "rollback": "evidence/fresco_articles_presentation_rollback.md + restore category from category_97_presentation_before.json",
-    "next_gate": "Upload connector v1.2.1 zip; purge cache; verify grid + Yoast title"
+    "rollback": "Restore prior connector backup or upload v1.2.0 zip; evidence/operator_connector_upload_1_2_1.md",
+    "next_gate": "Publish additional category-97 articles to visually confirm multi-column grid; optional manual LiteSpeed/Elementor purge in WP Admin"
   }
 }

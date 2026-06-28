@@ -1,0 +1,7 @@
+{
+  "source": "wp/v2/plugins search=acb-site-connector",
+  "plugin": "acb-site-connector-1.1.0/acb-site-connector",
+  "status": "active",
+  "version": "1.2.1",
+  "name": "ACB Site Connector"
+}

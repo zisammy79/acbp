@@ -1,20 +1,26 @@
-# BEFORE / AFTER — Visible CSS regression fix
+# BEFORE / AFTER — Connector deploy verification
+
+## Connector
+
+| | Before (task assumption) | After (verified live) |
+|---|------------------------|----------------------|
+| Version | assumed `1.2.0` | **`1.2.1`** (already active at slice start) |
+| Archive grid CSS | expected pending deploy | **in `<head>` via `acb-fresco-articles-archive`** |
+| Deploy method | manual zip / SSH | **verify-only** (operator deploy presumed complete) |
+
+## Public archive (`/category/articles/`)
+
+| | Before CSS regression fix | After connector verification |
+|---|---------------------------|----------------------------|
+| Visible CSS text | yes (regression) | **no** |
+| Grid layout | broken / single column | **grid-capable** (`display:grid` on `.page-content`) |
+| Posts in loop | hidden by description CSS | **1 post** (`מארז קפה`) + gidul page card |
+| Document title | inconsistent | **`מאמרים - Fresco`** |
 
 ## Category 97 description
 
-| | Before | After |
-|---|--------|-------|
-| Content | Hebrew intro + **raw CSS rules as visible text** + manual grid HTML | Clean Hebrew intro + HTML link to page 9987 only |
-| CSS storage | In term description (regression) | None in description |
-| Grid source | Description-embedded (broken) | `acb-site-connector` `wp_head` (pending deploy) |
+| | Regression state | Current |
+|---|------------------|---------|
+| Content | intro + raw CSS text | clean Hebrew intro + link to page 9987 only |
 
-## Public archive
-
-| | Before | After |
-|---|--------|-------|
-| Visible CSS text | yes | **no** |
-| Intro | yes | yes |
-| Posts in loop | hidden by `display:none` in description CSS | **1 post visible** (`מארז קפה`) |
-| Grid layout | broken manual cards | single column until connector deploy |
-
-Evidence: `articles_archive_visible_css_before.txt`, `articles_archive_grid_after.txt`
+Evidence: `articles_archive_before_connector_deploy.html`, `articles_archive_after_connector_deploy.html`, `articles_archive_grid_verification.json`

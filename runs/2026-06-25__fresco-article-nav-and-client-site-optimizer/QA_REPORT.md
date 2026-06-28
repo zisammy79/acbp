@@ -1,30 +1,38 @@
 # QA REPORT
 
 **Run:** 2026-06-25__fresco-article-nav-and-client-site-optimizer  
-**Overall:** PASS_WITH_LIMITATIONS
+**Overall:** PASS_WITH_WARNINGS
 
-## Production regression: visible CSS on articles archive
+## Connector v1.2.1 deploy verification
 
 | Case | Status |
 |------|--------|
-| Root cause identified | PASS — CSS in category 97 description via `fresco_articles_presentation_apply.php` |
-| Raw CSS removed from public view | PASS |
-| Hebrew intro preserved | PASS |
-| Featured link to page 9987 | PASS |
-| Native archive loop restored | PASS (1 published post) |
-| Responsive grid via `wp_head` | LIMIT — connector v1.2.1 zip built; live site still on v1.2.0 |
-| Article content unchanged | PASS |
+| Package checksum matches artifact | PASS |
+| Live connector version | PASS — `1.2.1` active (`acb-site-connector-1.1.0/acb-site-connector`) |
+| Automated deploy executed | N/A — already live; SSH blocked |
+| Homepage HTTP 200 | PASS |
+| Archive HTTP 200 | PASS |
+| Page 9987 HTTP 200 | PASS |
+| `<style id="acb-fresco-articles-archive">` in `<head>` | PASS |
+| Raw CSS not visible in body | PASS |
+| Intro `מאמרים של Fresco` | PASS |
+| Post `10940` / `maraz-cafe` in loop | PASS |
+| Grid CSS selectors match live DOM (`.page-content`) | PASS |
+| Responsive 3/2/1 column rules in scoped CSS | PASS |
+| Header `מאמרים` | PASS |
+| Top-level `גידול וקטיף קפה` not restored in header | PASS |
+| Cache purge via REST | WARN — Elementor/LiteSpeed/WP flush endpoints 404 |
+| Multi-column visual proof | WARN — only 1 published post in category 97 |
 | Post 10939 trash | PASS |
-| client_site_optimizer | 16/16 PASS |
+| `php -l class-fresco-articles-presentation.php` | PASS |
+| `client_site_optimizer` | 16/16 PASS |
 
-## Regression detail
+## Production regression: visible CSS (prior slice)
 
-WordPress stripped `<style>` in category description and rendered CSS rules as visible `<br />` text. Cleanup removed all CSS from term description. Grid/title styling moved to `acb-site-connector/includes/class-fresco-articles-presentation.php`.
+| Case | Status |
+|------|--------|
+| Raw CSS removed from public view | PASS |
+| Category 97 description clean | PASS |
+| Grid moved to connector `wp_head` | PASS — live |
 
-## Public verification (post-fix)
-
-- `https://fresco.cafe/category/articles/` HTTP 200
-- No `grid-template-columns` / `body.category-articles` in visible body text
-- Intro `מאמרים של Fresco` visible
-- Post `10940` / `maraz-cafe` in archive loop
-- `<style id="acb-fresco-articles-archive">` absent until connector deploy
+Evidence: `evidence/articles_archive_grid_verification.json`, `evidence/connector_after_version.json`

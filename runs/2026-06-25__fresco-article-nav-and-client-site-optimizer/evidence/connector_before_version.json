@@ -1,0 +1,8 @@
+{
+  "source": "wp/v2/plugins (before deploy verification slice)",
+  "plugin": "acb-site-connector-1.1.0/acb-site-connector",
+  "status": "active",
+  "version": "1.2.1",
+  "name": "ACB Site Connector",
+  "note": "Live already reported v1.2.1 before automated deploy attempt; verify-only slice."
+}

@@ -1,0 +1,30 @@
+{
+  "url": "https://fresco.cafe/category/articles/",
+  "http_status": 200,
+  "style_id_acb_fresco_articles_archive_in_head": true,
+  "style_tag_length_chars": 1291,
+  "raw_css_visible_in_body": false,
+  "intro_starts_maamarim_shel_fresco": true,
+  "post_10940_maraz_cafe_visible": true,
+  "post_inside_page_content_loop": true,
+  "page_content_container_present": true,
+  "acb_archive_page_card_present": true,
+  "h1_maamarim": true,
+  "document_title_maamarim_fresco": true,
+  "body_category_articles_class": true,
+  "published_articles_in_loop": 1,
+  "grid_css_checks": {
+    "grid_template_columns_3": true,
+    "grid_template_columns_2_bp": true,
+    "grid_template_columns_1_bp": true,
+    "display_grid_on_page_content": true,
+    "selector_targets_page_content": true
+  },
+  "grid_capable": true,
+  "responsive_breakpoints": [
+    "1024px",
+    "767px",
+    "1440px"
+  ],
+  "notes": "Only 1 published post in category 97; multi-column grid applies when additional posts exist. Gidul page card may appear via loop_end."
+}
