@@ -1,0 +1,58 @@
+{
+  "run_id": "2026-06-28__acbp-post-publish-success-review",
+  "repo_path": "~/Downloads/acbp2-v14-cli",
+  "branch": "feature/fresco-lighthouse-completion",
+  "commit_before": "c09088dccdbd375f18a769c4fea771fe07ae1541",
+  "commit_after": null,
+  "status": "PASS_WITH_LIMITATIONS",
+  "write_mode": "local-scaffolding-only",
+  "production_writes": false,
+  "wordpress_writes": false,
+  "plugin_changes": false,
+  "files_changed": [
+    "runs/2026-06-28__acbp-post-publish-success-review/ACBP_GOALS_RECALLED.md",
+    "runs/2026-06-28__acbp-post-publish-success-review/POST_PUBLICATION_CHECKLIST.md",
+    "runs/2026-06-28__acbp-post-publish-success-review/MEASUREMENT_AND_IMPROVEMENT_PLAN.md",
+    "runs/2026-06-28__acbp-post-publish-success-review/IMPLEMENTATION_NOTES.md",
+    "runs/2026-06-28__acbp-post-publish-success-review/RUN_STATE.json",
+    "runs/2026-06-28__acbp-post-publish-success-review/SF_RESULT.json",
+    "runs/2026-06-28__acbp-post-publish-success-review/sample_post_publish_report.json",
+    "tools/acbp_post_publish_review/post_publish_review.py",
+    "tools/acbp_post_publish_review/README.md",
+    "tools/acbp_post_publish_review/fixtures/sample_article_input.json",
+    "tools/acbp_post_publish_review/fixtures/sample_wp_public_render.html",
+    "tools/acbp_post_publish_review/fixtures/sample_report.json",
+    "tools/acbp_post_publish_review/tests/test_dry_run.sh"
+  ],
+  "tests_run": [
+    {
+      "suite": "acbp_post_publish_review dry-run",
+      "command": "bash tools/acbp_post_publish_review/tests/test_dry_run.sh",
+      "result": "20/20 PASS",
+      "network_required": false
+    },
+    {
+      "suite": "Python syntax check",
+      "command": "python3 -m py_compile tools/acbp_post_publish_review/post_publish_review.py",
+      "result": "PASS",
+      "network_required": false
+    }
+  ],
+  "limitations": [
+    "Live WordPress verification not performed — no network calls in this run",
+    "GSC/GA4/WooCommerce measurement checks require operator credentials",
+    "Cache-purge REST endpoints on fresco.cafe return 404 — manual WP Admin flush required",
+    "Hebrew semantic quality, native tone, and AI-generic-tone checks are NOT_CHECKED — require human editorial review",
+    "Schema markup (Article/FAQPage) not verified — requires live Yoast schema endpoint",
+    "Multi-column archive grid visual proof limited — only 1 post in category 97 at time of prior run",
+    "Cheetah → ShipOS migration blocked on 9 operator inputs (env: MANUAL_BACKUP_CONFIRMED, WRITE_APPROVED, SHIPOS_LICENSE_KEY, CHEETAH_TOKEN, CHEETAH_CUSTOMER_NUMBER, WP_ADMIN_USER, WP_APP_PASSWORD, INSTALL_PLUGIN_APPROVED, CONFIGURE_PLUGIN_APPROVED)"
+  ],
+  "next_actions": [
+    "Run bash tools/acbp_post_publish_review/tests/test_dry_run.sh to verify scaffolding",
+    "Fill .env.production to unblock Cheetah → ShipOS migration",
+    "Manually flush WP Admin cache on fresco.cafe after next connector deploy",
+    "Publish M1.2–M1.4 articles using existing ACBP pipeline",
+    "Add GSC property access to enable automated indexing/measurement checks",
+    "Run live post-publish review: python3 tools/acbp_post_publish_review/post_publish_review.py --input ... --live"
+  ]
+}

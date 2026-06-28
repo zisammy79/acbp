@@ -1,0 +1,27 @@
+{
+  "article": {
+    "post_id": 10940,
+    "url": "https://fresco.cafe/maraz-cafe/",
+    "title": "מדריך: מארז טעימות קפה",
+    "focus_keyphrase": "מארז טעימות קפה",
+    "meta_description": "מדריך מעשי לבחירת מארז טעימות קפה: איך להשוות טעמים, לבחור שיטת הכנה, ולהזמין קפה שמתאים לבית או למשרד.",
+    "language": "he",
+    "category_slug": "articles",
+    "category_id": 97,
+    "publish_date_utc": "2026-06-19T00:00:00Z",
+    "month_slot": "M1.1",
+    "connector_version": "1.2.1",
+    "expected_cta_urls": [
+      "https://fresco.cafe/product-category/coffee/",
+      "https://fresco.cafe/shop/"
+    ],
+    "expected_internal_link_patterns": [
+      "fresco.cafe/product",
+      "fresco.cafe/shop",
+      "fresco.cafe/category"
+    ],
+    "customer": "fresco",
+    "site_url": "https://fresco.cafe"
+  },
+  "dry_run": true
+}

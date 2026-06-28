@@ -1,0 +1,255 @@
+{
+  "tool": "acbp_post_publish_review",
+  "version": "1.0.0",
+  "generated_at": "2026-06-28T18:59:31.886213+00:00",
+  "dry_run": true,
+  "html_source": "fixture:sample_wp_public_render.html",
+  "article_url": "https://fresco.cafe/maraz-cafe/",
+  "focus_keyphrase": "מארז טעימות קפה",
+  "summary": {
+    "overall": "PASS_WITH_LIMITATIONS",
+    "counts": {
+      "PASS": 27,
+      "WARN": 0,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT_CHECKED": 10
+    }
+  },
+  "checks": {
+    "publication": [
+      {
+        "check": "http_200",
+        "status": "PASS",
+        "detail": "dry-run: assumed 200",
+        "evidence": "https://fresco.cafe/maraz-cafe/"
+      },
+      {
+        "check": "post_id_in_render",
+        "status": "PASS",
+        "detail": "Found class post-10940 in HTML",
+        "evidence": "post_id=10940"
+      },
+      {
+        "check": "no_raw_shortcode",
+        "status": "PASS",
+        "detail": "No raw shortcode in HTML",
+        "evidence": ""
+      },
+      {
+        "check": "canonical_url",
+        "status": "PASS",
+        "detail": "canonical=https://fresco.cafe/maraz-cafe/",
+        "evidence": "https://fresco.cafe/maraz-cafe/"
+      },
+      {
+        "check": "no_noindex",
+        "status": "PASS",
+        "detail": "robots meta: index, follow",
+        "evidence": ""
+      }
+    ],
+    "seo": [
+      {
+        "check": "seo_title_has_keyphrase",
+        "status": "PASS",
+        "detail": "title='מארז טעימות קפה: איך לבחור קפה שמתאים בדיוק לטעם שלכם - Fresco'",
+        "evidence": ""
+      },
+      {
+        "check": "seo_title_length",
+        "status": "PASS",
+        "detail": "len=62",
+        "evidence": ""
+      },
+      {
+        "check": "meta_description_has_keyphrase",
+        "status": "PASS",
+        "detail": "desc='מדריך מעשי לבחירת מארז טעימות קפה: איך להשוות טעמים, לבחור שיטת הכנה, ולהזמין קפ'",
+        "evidence": ""
+      },
+      {
+        "check": "meta_description_length",
+        "status": "PASS",
+        "detail": "len=103",
+        "evidence": ""
+      },
+      {
+        "check": "single_h1",
+        "status": "PASS",
+        "detail": "h1='מדריך: מארז טעימות קפה'",
+        "evidence": ""
+      },
+      {
+        "check": "h2_structure",
+        "status": "PASS",
+        "detail": "h2_count=3",
+        "evidence": ""
+      },
+      {
+        "check": "keyphrase_in_intro",
+        "status": "PASS",
+        "detail": "keyphrase=found in first 500 chars",
+        "evidence": ""
+      },
+      {
+        "check": "internal_links",
+        "status": "PASS",
+        "detail": "internal_link_count=5",
+        "evidence": "['https://fresco.cafe/', 'https://fresco.cafe/shop/', 'https://fresco.cafe/category/articles/']"
+      },
+      {
+        "check": "image_alt_text",
+        "status": "PASS",
+        "detail": "images=1, missing_alt=0",
+        "evidence": ""
+      }
+    ],
+    "aeo": [
+      {
+        "check": "faq_or_qa_block",
+        "status": "PASS",
+        "detail": "faq_heading=found, h3_present=True",
+        "evidence": ""
+      },
+      {
+        "check": "direct_answer_near_top",
+        "status": "PASS",
+        "detail": "first_para_len=183",
+        "evidence": ""
+      },
+      {
+        "check": "brand_entity_present",
+        "status": "PASS",
+        "detail": "Fresco brand name found in body",
+        "evidence": ""
+      },
+      {
+        "check": "structured_sections",
+        "status": "PASS",
+        "detail": "h2_count=3",
+        "evidence": ""
+      },
+      {
+        "check": "schema_markup",
+        "status": "NOT_CHECKED",
+        "detail": "Schema markup verification requires live Yoast schema endpoint or WP REST",
+        "evidence": ""
+      }
+    ],
+    "reader": [
+      {
+        "check": "hebrew_content_present",
+        "status": "PASS",
+        "detail": "Hebrew characters found",
+        "evidence": ""
+      },
+      {
+        "check": "cta_link_present",
+        "status": "PASS",
+        "detail": "cta_urls_expected=['https://fresco.cafe/product-category/coffee/', 'https://fresco.cafe/shop/'], found=yes",
+        "evidence": ""
+      },
+      {
+        "check": "content_minimum_length",
+        "status": "PASS",
+        "detail": "word_count_approx=207",
+        "evidence": ""
+      },
+      {
+        "check": "no_generic_ai_tone",
+        "status": "NOT_CHECKED",
+        "detail": "Requires human editorial review",
+        "evidence": ""
+      },
+      {
+        "check": "native_hebrew_quality",
+        "status": "NOT_CHECKED",
+        "detail": "Requires human editorial review",
+        "evidence": ""
+      },
+      {
+        "check": "practical_buying_guidance",
+        "status": "NOT_CHECKED",
+        "detail": "Requires human editorial review",
+        "evidence": ""
+      }
+    ],
+    "technical_render": [
+      {
+        "check": "header_maamarim_nav",
+        "status": "PASS",
+        "detail": "מאמרים found in header nav",
+        "evidence": ""
+      },
+      {
+        "check": "archive_grid_style_in_head",
+        "status": "PASS",
+        "detail": "Grid style tag found",
+        "evidence": ""
+      },
+      {
+        "check": "no_css_in_body",
+        "status": "PASS",
+        "detail": "No unexpected inline style in body",
+        "evidence": ""
+      },
+      {
+        "check": "desktop_render",
+        "status": "NOT_CHECKED",
+        "detail": "Requires browser verification",
+        "evidence": ""
+      },
+      {
+        "check": "mobile_render",
+        "status": "NOT_CHECKED",
+        "detail": "Requires browser verification",
+        "evidence": ""
+      }
+    ],
+    "measurement": [
+      {
+        "check": "publish_date_recorded",
+        "status": "PASS",
+        "detail": "publish_date_utc=2026-06-19T00:00:00Z",
+        "evidence": ""
+      },
+      {
+        "check": "article_url_recorded",
+        "status": "PASS",
+        "detail": "url=https://fresco.cafe/maraz-cafe/",
+        "evidence": ""
+      },
+      {
+        "check": "focus_keyphrase_recorded",
+        "status": "PASS",
+        "detail": "keyphrase=מארז טעימות קפה",
+        "evidence": ""
+      },
+      {
+        "check": "gsc_indexing_check",
+        "status": "NOT_CHECKED",
+        "detail": "Requires operator credentials (GSC/GA4/WC REST)",
+        "evidence": ""
+      },
+      {
+        "check": "ga4_session_baseline",
+        "status": "NOT_CHECKED",
+        "detail": "Requires operator credentials (GSC/GA4/WC REST)",
+        "evidence": ""
+      },
+      {
+        "check": "woocommerce_cta_revenue",
+        "status": "NOT_CHECKED",
+        "detail": "Requires operator credentials (GSC/GA4/WC REST)",
+        "evidence": ""
+      }
+    ],
+    "improvement_recommendations": [
+      {
+        "priority": "low",
+        "action": "Verify Article/FAQPage schema markup via Yoast or Google Rich Results Test"
+      }
+    ]
+  }
+}
