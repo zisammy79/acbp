@@ -1,0 +1,22 @@
+{
+    "status": "APPLIED",
+    "category_update_http": 200,
+    "public_before": {
+        "http": 200,
+        "raw_css_visible": true,
+        "has_intro": true,
+        "has_maraz": true,
+        "has_page_content": true,
+        "has_style_in_head": false
+    },
+    "public_after": {
+        "http": 200,
+        "raw_css_visible": false,
+        "has_intro": true,
+        "has_maraz": true,
+        "has_page_content": true,
+        "has_style_in_head": false
+    },
+    "published_posts_in_category": 1,
+    "grid_css_source": "acb-site-connector wp_head after deploy; description CSS removed"
+}

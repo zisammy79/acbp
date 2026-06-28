@@ -1,0 +1,6 @@
+PUBLIC VERIFY after CSS cleanup
+raw_css_visible=False
+intro=True
+maraz=True
+article_count=1
+head_acb_style=False

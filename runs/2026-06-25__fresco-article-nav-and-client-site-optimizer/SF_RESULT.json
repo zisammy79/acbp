@@ -2,54 +2,46 @@
   "sf_result": {
     "run_id": "2026-06-25__fresco-article-nav-and-client-site-optimizer",
     "branch": "feature/fresco-lighthouse-completion",
-    "status": "PASS_WITH_WARNINGS",
-    "slice": "articles_presentation",
-    "archive_title": {
-      "visible_h1": "מאמרים",
-      "browser_title": "ארכיון מאמרים - Fresco",
-      "browser_title_fixed": false,
-      "fix_pending": "acb-site-connector v1.2.1 deploy"
+    "status": "PASS_WITH_LIMITATIONS",
+    "slice": "visible_css_regression_fix",
+    "root_cause": "CSS embedded in category 97 description by fresco_articles_presentation_apply.php; WordPress rendered style rules as visible text",
+    "regression_fix": {
+      "raw_css_removed_from_public": true,
+      "category_description_cleaned": true,
+      "grid_css_moved_to": "acb-site-connector/includes/class-fresco-articles-presentation.php wp_head",
+      "connector_deployed": false,
+      "connector_zip": "build/acb-site-connector-live-replacement-1.2.1.zip",
+      "connector_zip_sha256": "f7b589dc22adc7a2f7263ab6afd4d2c4133e719e9ed3d7c3ac83acddf0f44524",
+      "live_connector_version": "1.2.0"
     },
-    "archive_grid": {
-      "applied": true,
-      "method": "category_97_description_scoped_css",
-      "columns": "3 desktop / 2 tablet / 1 mobile",
-      "articles_visible": ["מארז קפה", "גידול וקטיף קפה"]
+    "category_97": {
+      "id": 97,
+      "published_posts": 1,
+      "description_has_css": false
     },
-    "gidul_page_9987": {
-      "type": "page",
-      "category_97_taxonomy": "not_applicable",
-      "archive_representation": "curated_grid_card",
-      "menu_item_id": 11012,
-      "content_unchanged": true
-    },
-    "header_dropdown": {
-      "parent_menu_item_id": 10362,
-      "children": [
-        {"id": 11011, "title": "מארז קפה", "object_id": 10940},
-        {"id": 11012, "title": "גידול וקטיף קפה", "object_id": 9987}
-      ],
-      "public_submenu_verified": true
+    "public_verification": {
+      "archive_http": 200,
+      "raw_css_visible": false,
+      "intro_visible": true,
+      "post_10940_in_archive": true,
+      "grid_style_in_head": false
     },
     "wordpress_objects_changed": [
-      "category/97 description",
-      "menu-item/10362 classes",
-      "menu-item/11011 created",
-      "menu-item/11012 created"
+      "category/97 description (CSS removed)"
     ],
     "files_changed": [
       "acb-site-connector/includes/class-fresco-articles-presentation.php",
-      "acb-site-connector/acb-site-connector.php",
+      "scripts/fresco_articles_archive_css_cleanup.php",
       "scripts/fresco_articles_presentation_apply.php",
       "scripts/lib/client_site_optimizer_bootstrap.php"
     ],
     "tests": [
-      {"case": "client_site_optimizer", "result": "16/16 PASS"}
+      {"case": "client_site_optimizer", "result": "16/16 PASS"},
+      {"case": "php -l changed files", "result": "PASS"}
     ],
     "secrets_printed": false,
-    "post_10939_trash": true,
-    "post_10940_content_unchanged": true,
-    "rollback": "evidence/fresco_articles_presentation_rollback.md",
-    "next_gate": "Deploy connector v1.2.1 for Yoast title; purge Elementor/cache if header stale"
+    "unauthorized_writes": false,
+    "rollback": "evidence/fresco_articles_presentation_rollback.md + restore category from category_97_presentation_before.json",
+    "next_gate": "Upload connector v1.2.1 zip; purge cache; verify grid + Yoast title"
   }
 }

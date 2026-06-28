@@ -1,32 +1,20 @@
-# BEFORE / AFTER — Articles Presentation
+# BEFORE / AFTER — Visible CSS regression fix
 
-## Archive title
-
-| | Before | After |
-|---|--------|-------|
-| `<title>` | ארכיון מאמרים - Fresco | ארכיון מאמרים - Fresco (unchanged — Yoast; connector deploy pending) |
-| Visible H1 | קטגוריה: מאמרים | מאמרים (CSS-scoped via category description) |
-
-## Archive layout
+## Category 97 description
 
 | | Before | After |
 |---|--------|-------|
-| Layout | single column loop | responsive grid (`acb-articles-archive-grid`) |
-| Articles shown | מארז קפה only | מארז קפה + גידול וקטיף קפה |
+| Content | Hebrew intro + **raw CSS rules as visible text** + manual grid HTML | Clean Hebrew intro + HTML link to page 9987 only |
+| CSS storage | In term description (regression) | None in description |
+| Grid source | Description-embedded (broken) | `acb-site-connector` `wp_head` (pending deploy) |
 
-## Page 9987
-
-| | Before | After |
-|---|--------|-------|
-| Type | page (publish) | unchanged |
-| Category 97 taxonomy | not applicable | archive card + menu link (pages lack post categories) |
-| Content | 14,612 chars | unchanged |
-
-## Header menu 10362
+## Public archive
 
 | | Before | After |
 |---|--------|-------|
-| Children | 0 | 2 (11011 מארז קפה, 11012 גידול וקטיף קפה) |
-| Classes | default | `menu-item-has-children` |
+| Visible CSS text | yes | **no** |
+| Intro | yes | yes |
+| Posts in loop | hidden by `display:none` in description CSS | **1 post visible** (`מארז קפה`) |
+| Grid layout | broken manual cards | single column until connector deploy |
 
-Evidence: `category_97_presentation_before.json`, `category_97_presentation_after.json`, `menu_10362_presentation_after.json`
+Evidence: `articles_archive_visible_css_before.txt`, `articles_archive_grid_after.txt`

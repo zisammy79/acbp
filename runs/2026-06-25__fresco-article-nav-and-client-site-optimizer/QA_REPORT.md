@@ -1,52 +1,30 @@
-# QA REPORT — Articles Presentation Slice
+# QA REPORT
 
 **Run:** 2026-06-25__fresco-article-nav-and-client-site-optimizer  
-**Overall:** PASS_WITH_WARNINGS
+**Overall:** PASS_WITH_LIMITATIONS
 
-## Archive title
-
-| Case | Expected | Actual | Status |
-|------|----------|--------|--------|
-| Visible H1 shows מאמרים | not ארכיון / not קטגוריה prefix | CSS masks prefix; span shows מאמרים | PASS |
-| Browser `<title>` | מאמרים | still `ארכיון מאמרים - Fresco` (Yoast) | WARN |
-
-## Archive grid
+## Production regression: visible CSS on articles archive
 
 | Case | Status |
 |------|--------|
-| Responsive grid on category 97 | PASS (3/2/1 cols via scoped CSS in category description) |
-| מארז קפה card | PASS |
-| גידול וקטיף קפה card | PASS (page 9987 — page type, curated archive card) |
-| Intro + page 9987 featured link preserved | PASS |
-| Post 10940 content unchanged | PASS (12,991 chars) |
+| Root cause identified | PASS — CSS in category 97 description via `fresco_articles_presentation_apply.php` |
+| Raw CSS removed from public view | PASS |
+| Hebrew intro preserved | PASS |
+| Featured link to page 9987 | PASS |
+| Native archive loop restored | PASS (1 published post) |
+| Responsive grid via `wp_head` | LIMIT — connector v1.2.1 zip built; live site still on v1.2.0 |
+| Article content unchanged | PASS |
+| Post 10939 trash | PASS |
+| client_site_optimizer | 16/16 PASS |
 
-## גידול וקטיף קפה / page 9987
+## Regression detail
 
-| Case | Status |
-|------|--------|
-| Published page 9987 | PASS |
-| Post category taxonomy | N/A — WordPress pages do not use category 97 |
-| Archive inclusion | PASS via curated grid card + menu link |
-| Page content unchanged | PASS (14,612 chars) |
+WordPress stripped `<style>` in category description and rendered CSS rules as visible `<br />` text. Cleanup removed all CSS from term description. Grid/title styling moved to `acb-site-connector/includes/class-fresco-articles-presentation.php`.
 
-## Header dropdown
+## Public verification (post-fix)
 
-| Case | Status |
-|------|--------|
-| מאמרים → /category/articles/ | PASS |
-| Child מארז קפה (11011) | PASS |
-| Child גידול וקטיף קפה (11012) | PASS |
-| Sub-menu in public header | PASS |
-| Parent `menu-item-has-children` | PASS |
-
-## Safety
-
-| Case | Status |
-|------|--------|
-| Post 10939 remains trash | PASS |
-| No product/checkout/WPCode changes | PASS |
-| client_site_optimizer tests | 16/16 PASS |
-
-## Follow-up
-
-Deploy `acb-site-connector` v1.2.1 for native Yoast title + loop grid (SSH blocked).
+- `https://fresco.cafe/category/articles/` HTTP 200
+- No `grid-template-columns` / `body.category-articles` in visible body text
+- Intro `מאמרים של Fresco` visible
+- Post `10940` / `maraz-cafe` in archive loop
+- `<style id="acb-fresco-articles-archive">` absent until connector deploy

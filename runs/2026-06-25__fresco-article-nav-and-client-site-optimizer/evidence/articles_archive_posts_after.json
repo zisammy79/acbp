@@ -1,0 +1,312 @@
+[
+    {
+        "id": 10940,
+        "date": "2026-06-18T20:24:36",
+        "date_gmt": "2026-06-18T18:24:36",
+        "guid": {
+            "rendered": "https://fresco.cafe/?p=10940"
+        },
+        "modified": "2026-06-25T14:27:37",
+        "modified_gmt": "2026-06-25T12:27:37",
+        "slug": "maraz-cafe",
+        "status": "publish",
+        "type": "post",
+        "link": "https://fresco.cafe/maraz-cafe/",
+        "title": {
+            "rendered": "מארז קפה"
+        },
+        "content": {
+            "rendered": "\t\t<div data-elementor-type=\"wp-post\" data-elementor-id=\"10940\" class=\"elementor elementor-10940\" data-elementor-post-type=\"post\">\n\t\t\t\t<div class=\"elementor-element elementor-element-71367966 e-flex e-con-boxed e-con e-parent\" data-id=\"71367966\" data-element_type=\"container\" data-e-type=\"container\">\n\t\t\t\t\t<div class=\"e-con-inner\">\n\t\t\t\t<div class=\"elementor-element elementor-element-43231b93 elementor-widget elementor-widget-text-editor\" data-id=\"43231b93\" data-element_type=\"widget\" data-e-type=\"widget\" data-widget_type=\"text-editor.default\">\n\t\t\t\t<div class=\"elementor-widget-container\">\n\t\t\t\t\t\t\t\t\t<p><style>\n  /* Fresco Cafe Brand Colors & Base Styles */<br />  :root {<br />      --fresco-light: #fdf8f6;<br />      --fresco-border: #f2e8e5;<br />      --fresco-accent: #a36b5e;<br />      --fresco-dark: #3d2616;<br />      --fresco-text: #333333;<br />      --fresco-whatsapp: #25D366;<br />  }</p>\n<p>  .fresco-guide-container {<br />      max-width: 850px;<br />      margin: 0 auto;<br />      font-family: 'Heebo', system-ui, -apple-system, sans-serif;<br />      color: var(--fresco-text);<br />      line-height: 1.7;<br />      direction: rtl;<br />  }</p>\n<p>  .fresco-guide-container h2 {<br />      color: var(--fresco-dark);<br />      margin-top: 2.5em;<br />      margin-bottom: 0.8em;<br />      font-weight: 800;<br />      font-size: 1.8rem;<br />      border-bottom: 3px solid var(--fresco-border);<br />      padding-bottom: 10px;<br />  }</p>\n<p>  .fresco-guide-container h3 {<br />      color: var(--fresco-dark);<br />      margin-top: 1.8em;<br />      font-weight: 700;<br />      font-size: 1.4rem;<br />  }</p>\n<p>  .fresco-guide-container p {<br />      margin-bottom: 1.4em;<br />      font-size: 1.05rem;<br />  }</p>\n<p>  .fresco-guide-container a {<br />      color: var(--fresco-accent);<br />      text-decoration: underline;<br />      font-weight: 600;<br />      transition: color 0.2s ease;<br />  }</p>\n<p>  .fresco-guide-container a:hover {<br />      color: var(--fresco-dark);<br />  }</p>\n<p>  .fresco-guide-container ul {<br />      margin-bottom: 1.5em;<br />      padding-right: 1.5em;<br />      list-style-type: disc;<br />  }</p>\n<p>  .fresco-guide-container li {<br />      margin-bottom: 0.5em;<br />  }</p>\n<p>  .fresco-box-summary {<br />      background-color: #fdf8f6;<br />      border-right: 4px solid var(--fresco-accent);<br />      padding: 24px;<br />      border-radius: 12px;<br />      margin: 30px 0;<br />      box-shadow: 0 2px 10px rgba(0,0,0,0.03);<br />  }</p>\n<p>  .fresco-box-summary h3 {<br />      margin-top: 0;<br />      color: var(--fresco-accent);<br />  }</p>\n<p>  .fresco-box-tip {<br />      background-color: #fffbeb;<br />      border: 1px solid #fde68a;<br />      border-right: 4px solid #f59e0b;<br />      padding: 24px;<br />      border-radius: 12px;<br />      margin: 40px 0;<br />  }</p>\n<p>  .fresco-box-tip h3 {<br />      margin-top: 0;<br />      color: #92400e;<br />      display: flex;<br />      align-items: center;<br />      gap: 8px;<br />  }</p>\n<p>  .fresco-table-container {<br />      overflow-x: auto;<br />      margin: 30px 0;<br />      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);<br />      border-radius: 12px;<br />  }</p>\n<p>  .fresco-table {<br />      width: 100%;<br />      border-collapse: collapse;<br />      text-align: right;<br />      background: white;<br />  }</p>\n<p>  .fresco-table th {<br />      background: var(--fresco-dark);<br />      color: white;<br />      padding: 16px;<br />      font-weight: 600;<br />  }</p>\n<p>  .fresco-table td {<br />      padding: 16px;<br />      border-bottom: 1px solid var(--fresco-border);<br />  }</p>\n<p>  .fresco-table tr:hover td {<br />      background-color: var(--fresco-light);<br />  }</p>\n<p>  .fresco-faq-item {<br />      background: white;<br />      border: 1px solid var(--fresco-border);<br />      padding: 20px;<br />      border-radius: 10px;<br />      margin-bottom: 15px;<br />      box-shadow: 0 2px 5px rgba(0,0,0,0.02);<br />  }</p>\n<p>  .fresco-faq-item h3 {<br />      margin-top: 0;<br />      margin-bottom: 10px;<br />      font-size: 1.2rem;<br />  }</p>\n<p>  .fresco-faq-item p {<br />      margin-bottom: 0;<br />  }</p>\n<p>  .fresco-cta-section {<br />      background-color: var(--fresco-dark);<br />      color: white;<br />      padding: 40px 20px;<br />      border-radius: 16px;<br />      text-align: center;<br />      margin-top: 50px;<br />  }</p>\n<p>  .fresco-cta-section h2 {<br />      color: white;<br />      border-bottom: none;<br />      margin-top: 0;<br />  }</p>\n<p>  .fresco-btn-group {<br />      display: flex;<br />      gap: 15px;<br />      justify-content: center;<br />      margin-top: 25px;<br />      flex-wrap: wrap;<br />  }</p>\n<p>  .fresco-btn {<br />      display: inline-block;<br />      padding: 14px 28px;<br />      border-radius: 50px;<br />      font-weight: bold;<br />      text-decoration: none !important;<br />      transition: transform 0.2s, opacity 0.2s;<br />  }</p>\n<p>  .fresco-btn:hover {<br />      transform: translateY(-2px);<br />      opacity: 0.9;<br />  }</p>\n<p>  .fresco-btn-primary {<br />      background-color: var(--fresco-light);<br />      color: var(--fresco-dark) !important;<br />  }</p>\n<p>  .fresco-btn-whatsapp {<br />      background-color: var(--fresco-whatsapp);<br />      color: white !important;<br />      display: flex;<br />      align-items: center;<br />      gap: 8px;<br />  }<br /></style>\n</p>\n<div junction=\"true\" depth=\"3\">\n<p><!-- Hero Image (With Exact Keyword in ALT) --></p>\n<figure style=\"margin: 0 0 30px 0; text-align: center;\" uatype=\"figure\"><img decoding=\"async\" style=\"border-radius: 16px; width: 100%; object-fit: cover; box-shadow: 0 4px 20px rgba(0,0,0,0.1);\" src=\"https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&amp;fit=crop&amp;w=1200&amp;q=80\" alt=\"מארז טעימות קפה עם פולי קפה איכותיים\" uatype=\"img\"></figure>\n<p><!-- Main Title --></p>\n<h2 style=\"color: var(--fresco-dark); margin-bottom: 10px; font-weight: 800; font-size: 2.4rem; text-align: center; line-height: 1.2;\" havetext=\"true\" uatype=\"h2\">המדריך המלא בכדי להפיק את המרב</h2><h2 style=\"color: var(--fresco-dark); margin-bottom: 10px; font-weight: 800; font-size: 2.4rem; text-align: center; line-height: 1.2;\" havetext=\"true\" uatype=\"h2\">ממארז טעימות הקפה שלכם</h2>\n<p style=\"color: var(--fresco-accent); font-size: 1.3rem; text-align: center; font-weight: 600;\" havetext=\"true\">גלו עולמות של טעם, ארומה ואיכות בקופסה אחת</p>\n<p><!-- Summary Box (Contains exact focus keyphrase in the first list item for Yoast) --></p>\n<div junction=\"true\" depth=\"4\">\n<h3 uatype=\"h3\"><b havetext=\"true\">תקציר המדריך</b></h3>\n<ul junction=\"true\" depth=\"5\">\n<li havetext=\"true\" uatype=\"li\"><strong havetext=\"true\">מה זה</strong>&nbsp;<strong havetext=\"true\">מארז טעימות קפה?</strong> זוהי קופסת התנסות הכוללת מספר סוגי תערובות קפה, כולן נקלות בפרסקו.</li>\n<li havetext=\"true\" uatype=\"li\"><strong havetext=\"true\">למי הוא מתאים?</strong> למי שרוצה לגלות את פרופיל הטעם האישי שלו ולמחפשי מתנה מקורית.</li>\n<li havetext=\"true\" uatype=\"li\"><strong havetext=\"true\">מהו סוד הטעם?</strong> עומק הקלייה, בחירת סוג הקפה המרכיבים את התערובת וטריות הקפה.</li>\n</ul>\n</div>\n<p><!-- Table of Contents --></p>\n<div style=\"background: white; border: 1px solid var(--fresco-border); padding: 24px; border-radius: 12px; margin-bottom: 40px;\" junction=\"true\" depth=\"4\">\n<h6 style=\"margin-top: 0; font-size: 1.2rem; color: var(--fresco-text);\" uatype=\"h6\"><b havetext=\"true\"><br></b></h6><h6 style=\"margin-top: 0; font-size: 1.2rem; color: var(--fresco-text);\" uatype=\"h6\"><b havetext=\"true\">תוכן עניינים:</b></h6>\n<ul style=\"color: var(--fresco-accent); font-weight: 600; list-style-type: none; padding-right: 0;\" junction=\"true\" depth=\"5\">\n<li style=\"margin-bottom: 10px;\" uatype=\"li\"><a href=\"#what-is-it\" havetext=\"true\" uatype=\"a\">מה מסתתר בתוך מארז טעימות קפה?</a></li>\n<li style=\"margin-bottom: 10px;\" uatype=\"li\"><a href=\"#how-to-taste\" havetext=\"true\" uatype=\"a\">איך לטעום ולהשוות כמו מקצוענים</a></li>\n<li style=\"margin-bottom: 10px;\" uatype=\"li\"><a href=\"#best-practices\" havetext=\"true\" uatype=\"a\">טיפ הזהב לטריות ומיצוי מושלם</a></li>\n<li uatype=\"li\"><a href=\"#faq\" havetext=\"true\" uatype=\"a\">שאלות נפוצות על הקופסה</a></li>\n</ul>\n</div>\n<p><!-- Exact Focus Keyword in Subheading --></p>\n<h2 havetext=\"true\" uatype=\"h2\">המסע שלכם מתחיל כאן &#8211; מה מסתתר בתוך מארז טעימות קפה?</h2>\n<p havetext=\"true\">עולם הקפה המיוחד עשיר ומגוון כמו עולם היין. בנוסף, כל חווה, כל שיטת עיבוד וכל פרופיל קלייה יוצרים כוס קפה בעלת אופי שונה לחלוטין. רכישת <strong havetext=\"true\">מארז טעימות קפה</strong> נועדה בדיוק כדי לפתור את ההתלבטות – זוהי חבילת התנסות המאפשרת לכם לצאת למסע קולינרי בלי לצאת מהמטבח.</p>\n<p havetext=\"true\">המארז אידיאלי כי הקפה טרי ואתם יכולים לבחור את הקפה &#8211; טחון או בפולים, בהתאם למכשיר שאיתו אתם מכינים את המשקה שלכם, או לחלופין, אם אתם מחפשים <a href=\"https://fresco.cafe/product-category/%d7%9e%d7%90%d7%a8%d7%96%d7%99-%d7%a9%d7%99/\" havetext=\"true\" uatype=\"a\">מארז שי יוקרתי</a> לחובבי קפה מושבעים. לכן, במקום להמר על שקית גדולה מראש, אתם מקבלים את ההזדמנות להשוות טעמים זה לצד זה ולהחליט מה באמת מדבר אל החיך שלכם.</p>\n<p><!-- Content Split Section --></p>\n<div style=\"display: flex; gap: 20px; align-items: center; background: var(--fresco-light); padding: 20px; border-radius: 12px; margin: 30px 0; flex-wrap: wrap;\" junction=\"true\" depth=\"4\">\n<p><!-- Image with relevant ALT --> <img decoding=\"async\" style=\"border-radius: 8px; width: 100%; max-width: 250px; object-fit: cover;\" src=\"https://images.unsplash.com/photo-1559525839-b184a4d698c7?auto=format&amp;fit=crop&amp;w=400&amp;q=80\" alt=\"פולי קפה מתוך מארז טעימות של פרסקו\" data-wp-editing=\"1\" uatype=\"img\"></p>\n<div style=\"flex: 1; min-width: 250px;\" junction=\"true\" depth=\"5\">\n<h2 style=\"margin-top: 0;\" havetext=\"true\" uatype=\"h2\">מה מחכה לכם במארז של Fresco?</h2>\n<p havetext=\"true\"><a href=\"https://fresco.cafe/product/%d7%9e%d7%90%d7%a8%d7%96-%d7%93%d7%95%d7%92%d7%9e%d7%90%d7%95%d7%aa-%d7%a7%d7%a4%d7%94/\" havetext=\"true\" uatype=\"a\">מארז הדוגמאות שלנו</a> נארז בקפידה רגע לפני המשלוח, וכולל לרוב שילוב מרתק של</p>\n<ul style=\"margin-bottom: 0;\" junction=\"true\" depth=\"6\">\n<li havetext=\"true\" uatype=\"li\"><strong havetext=\"true\">תערובות קלאסיות:</strong> קפה בעל גוף מלא, יציבות מושלמת ורמיזות של שוקולד מריר.</li>\n<li havetext=\"true\" uatype=\"li\"><strong havetext=\"true\">תערובות מזנים נבחרים:</strong> קפה בעל טעמים פירותיים ופרחוניים מובהקים.</li>\n<li havetext=\"true\" uatype=\"li\"><strong havetext=\"true\">משקל מותאם:</strong>&nbsp;כמויות מדויקות שיספיקו לכם להתנסות אמיתית.</li>\n</ul>\n</div>\n</div>\n<h2 havetext=\"true\" uatype=\"h2\"><span style=\"\" havetext=\"true\">איך לטעום ולהשוות כמו מקצוענים</span></h2>\n<p havetext=\"true\">כדי להעריך באמת את ההבדלים בין הסוגים השונים שבמארז, אנו ממליצים לערוך טעימה השוואתית (קאפינג) או פשוט להכין שתי כוסות&nbsp;<span style=\"font-size: 1rem;\" havetext=\"true\">במקביל</span><span style=\"font-size: 1rem;\" havetext=\"true\">, בשיטות חליטה זהות. ככל שתשמרו על משתנים קבועים כמו טמפרטורת המים ודרך ההכנה, כך ההבדלים בטעם התערובות עצמן יבלטו יותר.</span></p>\n<div>\n<table uatype=\"table\">\n<thead>\n<tr uatype=\"tr\">\n<th style=\"width: 25%;\" havetext=\"true\" uatype=\"th\">פרמטר בטעימה</th>\n<th havetext=\"true\" uatype=\"th\">מה לחפש בכוס שלכם?</th>\n</tr>\n</thead>\n<tbody junction=\"true\" depth=\"4\">\n<tr uatype=\"tr\">\n<td uatype=\"td\"><strong havetext=\"true\">ארומה (ניחוח)</strong></td>\n<td havetext=\"true\" uatype=\"td\">הריחו את הקפה מיד לאחר הטחינה, ושוב לאחר מזיגת המים. חפשו תווים של פרחים, תבלינים, אגוזים או שוקולד.</td>\n</tr>\n<tr uatype=\"tr\">\n<td uatype=\"td\"><strong havetext=\"true\">חומציות</strong></td>\n<td havetext=\"true\" uatype=\"td\">אל תחששו מהמילה. בקפה איכותי, מדובר ברעננות פירותית שנותנת חיים וברק למשקה.</td>\n</tr>\n<tr uatype=\"tr\">\n<td uatype=\"td\"><strong havetext=\"true\">גוף</strong></td>\n<td havetext=\"true\" uatype=\"td\">התחושה של המשקה בפה. האם הוא קליל וצלול כמו תה? עסיסי? או אולי סמיך וסירופי?</td>\n</tr>\n<tr uatype=\"tr\">\n<td uatype=\"td\"><strong havetext=\"true\">סיומת</strong></td>\n<td havetext=\"true\" uatype=\"td\">הטעם שנשאר בחיך לאחר הלגימה. סיומת ארוכה ונעימה מעידה לרוב על קלייה מוקפדת ואיכותית.</td>\n</tr>\n</tbody>\n</table>\n</div>\n<div junction=\"true\" depth=\"4\">\n<h2 uatype=\"h2\"><span style=\"\" havetext=\"true\">טיפ הזהב שלנו לטריות מקסימלית</span></h2>\n<p havetext=\"true\">מיתוס נפוץ הוא שכדאי להניח לקפה טחון &quot;לשבת&quot; קצת כדי לבחון כיצד טעמו משתנה. <strong havetext=\"true\">למעשה, ההיפך הוא הנכון!</strong></p>\n<p style=\"margin-bottom: 0;\" havetext=\"true\">החל מהרגע שבו הפולים נטחנים, הם מתחילים להתחמצן ולאבד את השמנים האתריים המיוחדים שלהם. כתוצאה מכך, כדי ליהנות מחוויה עשירה באמת, <strong havetext=\"true\">שתו את הקפה סמוך ככל האפשר לזמן הטחינה</strong>. אם אין לכם מטחנה, בעת ההזמנה אנו נטחן את הקפה במיוחד עבורכם ונארוז אותו באטימות מלאה.</p>\n</div>\n<h2 uatype=\"h2\">&nbsp;</h2>\n<h2 havetext=\"true\" uatype=\"h2\">שאלות נפוצות על המארז</h2>\n<div>\n<h4 uatype=\"h4\"><b havetext=\"true\">כמה זמן הקפה נשאר טרי לאחר הפתיחה?</b></h4>\n<p havetext=\"true\">כדי ליהנות מפרופיל הטעם המקסימלי, אנו ממליצים לצרוך את הקפה תוך שבועיים עד שלושה מרגע פתיחת השקית. בנוסף, הקפידו לסגור היטב את פס האטימה, ושמרו את הקפה בארון קריר ויבש.</p>\n</div>\n<div>\n<h4 uatype=\"h4\"><b havetext=\"true\">מה ההבדל בין קפה מארץ מקור אחת לתערובת?</b></h4>\n<p havetext=\"true\">קפה מארץ מקור אחת מגיע מאזור גידול ספציפי ומאופיין בטעמים ייחודיים ובולטים לאותו אזור. לעומת זאת, תערובת היא שילוב של פולים ממספר אזורים, שמטרתו ליצור פרופיל טעם מאוזן ויציב (מושלם לאספרסו עם חלב).</p>\n</div>\n<p><!-- Final CTA Section with Focus Keyword --></p>\n<div junction=\"true\" depth=\"4\">\n<h4 uatype=\"h4\"><b havetext=\"true\">מוכנים לגלות את הקפה הבא שלכם?</b></h4>\n<h4 uatype=\"h4\"><span style=\"color: var(--fresco-border); font-size: 1.1rem;\" havetext=\"true\">אל תתפשרו על קפה גנרי. הזמינו עכשיו </span><strong style=\"color: var(--fresco-border); font-size: 1.1rem;\" havetext=\"true\">מארז טעימות קפה</strong><span style=\"color: var(--fresco-border); font-size: 1.1rem;\" havetext=\"true\"> של <b havetext=\"true\">fresco </b>וצאו למסע חושי עשיר מביתכם הנוח.</span></h4>\n<div><a href=\"https://fresco.cafe/product/%d7%9e%d7%90%d7%a8%d7%96-%d7%93%d7%95%d7%92%d7%9e%d7%90%d7%95%d7%aa-%d7%a7%d7%a4%d7%94/\" havetext=\"true\" uatype=\"a\"> הזמינו מארז טעימות </a> <!-- Outbound External Link for Yoast SEO --> <a href=\"https://wa.me/972502371797\" target=\"_blank\" rel=\"noopener noreferrer\" havetext=\"true\" uatype=\"a\"> התייעצו איתנו בוואטסאפ </a></div>\n</div>\n</div>\n<p><!-- End of fresco-guide-container --><!-- /wp:html --></p>\t\t\t\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t",
+            "protected": false
+        },
+        "excerpt": {
+            "rendered": "<p>המדריך המעשי לקפה טחון: הבדל מפולים, התאמת טחינה למקינטה/אספרסו/פילטר, ומה לבחור להזמנה ראשונה.</p>\n",
+            "protected": false
+        },
+        "author": 247,
+        "featured_media": 10961,
+        "comment_status": "closed",
+        "ping_status": "open",
+        "sticky": false,
+        "template": "",
+        "format": "standard",
+        "meta": {
+            "footnotes": ""
+        },
+        "categories": [
+            97
+        ],
+        "tags": [],
+        "class_list": [
+            "post-10940",
+            "post",
+            "type-post",
+            "status-publish",
+            "format-standard",
+            "has-post-thumbnail",
+            "hentry",
+            "category-articles"
+        ],
+        "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v27.5 - https://yoast.com/product/yoast-seo-wordpress/ -->\n<title>מארז טעימות קפה: המדריך המלא לטעימה והשוואה | Fresco</title>\n<meta name=\"description\" content=\"מחפשים מארז טעימות קפה? המדריך המלא של Fresco יסביר לכם איך לטעום, להשוות, ולשמור על טריות מקסימלית של הפולים. היכנסו לכל טיפי הזהב\" />\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://fresco.cafe/maraz-cafe/\" />\n<meta property=\"og:locale\" content=\"he_IL\" />\n<meta property=\"og:type\" content=\"article\" />\n<meta property=\"og:title\" content=\"מארז טעימות קפה: המדריך המלא לטעימה והשוואה | Fresco\" />\n<meta property=\"og:description\" content=\"מחפשים מארז טעימות קפה? המדריך המלא של Fresco יסביר לכם איך לטעום, להשוות, ולשמור על טריות מקסימלית של הפולים. היכנסו לכל טיפי הזהב\" />\n<meta property=\"og:url\" content=\"https://fresco.cafe/maraz-cafe/\" />\n<meta property=\"og:site_name\" content=\"Fresco\" />\n<meta property=\"article:published_time\" content=\"2026-06-18T18:24:36+00:00\" />\n<meta property=\"article:modified_time\" content=\"2026-06-25T12:27:37+00:00\" />\n<meta property=\"og:image\" content=\"https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618085829.jpg\" />\n\t<meta property=\"og:image:width\" content=\"867\" />\n\t<meta property=\"og:image:height\" content=\"650\" />\n\t<meta property=\"og:image:type\" content=\"image/jpeg\" />\n<meta name=\"author\" content=\"shaul\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" />\n<meta name=\"twitter:label1\" content=\"נכתב על יד\" />\n\t<meta name=\"twitter:data1\" content=\"shaul\" />\n\t<meta name=\"twitter:label2\" content=\"זמן קריאה מוערך\" />\n\t<meta name=\"twitter:data2\" content=\"4 דקות\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"Article\",\"@id\":\"https:\\/\\/fresco.cafe\\/maraz-cafe\\/#article\",\"isPartOf\":{\"@id\":\"https:\\/\\/fresco.cafe\\/maraz-cafe\\/\"},\"author\":{\"name\":\"shaul\",\"@id\":\"https:\\/\\/fresco.cafe\\/#\\/schema\\/person\\/37536d51e887364857de40462ef04e25\"},\"headline\":\"מארז קפה\",\"datePublished\":\"2026-06-18T18:24:36+00:00\",\"dateModified\":\"2026-06-25T12:27:37+00:00\",\"mainEntityOfPage\":{\"@id\":\"https:\\/\\/fresco.cafe\\/maraz-cafe\\/\"},\"wordCount\":8,\"publisher\":{\"@id\":\"https:\\/\\/fresco.cafe\\/#organization\"},\"image\":{\"@id\":\"https:\\/\\/fresco.cafe\\/maraz-cafe\\/#primaryimage\"},\"thumbnailUrl\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2026\\/06\\/acb-m12-featured-20260618085829.jpg\",\"articleSection\":[\"מאמרים\"],\"inLanguage\":\"he-IL\"},{\"@type\":\"WebPage\",\"@id\":\"https:\\/\\/fresco.cafe\\/maraz-cafe\\/\",\"url\":\"https:\\/\\/fresco.cafe\\/maraz-cafe\\/\",\"name\":\"מארז טעימות קפה: המדריך המלא לטעימה והשוואה | Fresco\",\"isPartOf\":{\"@id\":\"https:\\/\\/fresco.cafe\\/#website\"},\"primaryImageOfPage\":{\"@id\":\"https:\\/\\/fresco.cafe\\/maraz-cafe\\/#primaryimage\"},\"image\":{\"@id\":\"https:\\/\\/fresco.cafe\\/maraz-cafe\\/#primaryimage\"},\"thumbnailUrl\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2026\\/06\\/acb-m12-featured-20260618085829.jpg\",\"datePublished\":\"2026-06-18T18:24:36+00:00\",\"dateModified\":\"2026-06-25T12:27:37+00:00\",\"description\":\"מחפשים מארז טעימות קפה? המדריך המלא של Fresco יסביר לכם איך לטעום, להשוות, ולשמור על טריות מקסימלית של הפולים. היכנסו לכל טיפי הזהב\",\"breadcrumb\":{\"@id\":\"https:\\/\\/fresco.cafe\\/maraz-cafe\\/#breadcrumb\"},\"inLanguage\":\"he-IL\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https:\\/\\/fresco.cafe\\/maraz-cafe\\/\"]}]},{\"@type\":\"ImageObject\",\"inLanguage\":\"he-IL\",\"@id\":\"https:\\/\\/fresco.cafe\\/maraz-cafe\\/#primaryimage\",\"url\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2026\\/06\\/acb-m12-featured-20260618085829.jpg\",\"contentUrl\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2026\\/06\\/acb-m12-featured-20260618085829.jpg\",\"width\":867,\"height\":650,\"caption\":\"צילום: Diana ✨ (Pexels)\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/fresco.cafe\\/maraz-cafe\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"דף הבית\",\"item\":\"https:\\/\\/fresco.cafe\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"מארז קפה\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/fresco.cafe\\/#website\",\"url\":\"https:\\/\\/fresco.cafe\\/\",\"name\":\"Fresco\",\"description\":\"מכירת קפה, מידע אודות פרסקו\",\"publisher\":{\"@id\":\"https:\\/\\/fresco.cafe\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/fresco.cafe\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"he-IL\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/fresco.cafe\\/#organization\",\"name\":\"Fresco\",\"url\":\"https:\\/\\/fresco.cafe\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"he-IL\",\"@id\":\"https:\\/\\/fresco.cafe\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2020\\/03\\/לוגו.png\",\"contentUrl\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2020\\/03\\/לוגו.png\",\"width\":1587,\"height\":825,\"caption\":\"Fresco\"},\"image\":{\"@id\":\"https:\\/\\/fresco.cafe\\/#\\/schema\\/logo\\/image\\/\"}},{\"@type\":\"Person\",\"@id\":\"https:\\/\\/fresco.cafe\\/#\\/schema\\/person\\/37536d51e887364857de40462ef04e25\",\"name\":\"shaul\",\"image\":{\"@type\":\"ImageObject\",\"inLanguage\":\"he-IL\",\"@id\":\"https:\\/\\/secure.gravatar.com\\/avatar\\/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g\",\"url\":\"https:\\/\\/secure.gravatar.com\\/avatar\\/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g\",\"contentUrl\":\"https:\\/\\/secure.gravatar.com\\/avatar\\/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g\",\"caption\":\"shaul\"},\"url\":\"https:\\/\\/fresco.cafe\\/author\\/shaul\\/\"}]}</script>\n<!-- / Yoast SEO plugin. -->",
+        "yoast_head_json": {
+            "title": "מארז טעימות קפה: המדריך המלא לטעימה והשוואה | Fresco",
+            "description": "מחפשים מארז טעימות קפה? המדריך המלא של Fresco יסביר לכם איך לטעום, להשוות, ולשמור על טריות מקסימלית של הפולים. היכנסו לכל טיפי הזהב",
+            "robots": {
+                "index": "index",
+                "follow": "follow",
+                "max-snippet": "max-snippet:-1",
+                "max-image-preview": "max-image-preview:large",
+                "max-video-preview": "max-video-preview:-1"
+            },
+            "canonical": "https://fresco.cafe/maraz-cafe/",
+            "og_locale": "he_IL",
+            "og_type": "article",
+            "og_title": "מארז טעימות קפה: המדריך המלא לטעימה והשוואה | Fresco",
+            "og_description": "מחפשים מארז טעימות קפה? המדריך המלא של Fresco יסביר לכם איך לטעום, להשוות, ולשמור על טריות מקסימלית של הפולים. היכנסו לכל טיפי הזהב",
+            "og_url": "https://fresco.cafe/maraz-cafe/",
+            "og_site_name": "Fresco",
+            "article_published_time": "2026-06-18T18:24:36+00:00",
+            "article_modified_time": "2026-06-25T12:27:37+00:00",
+            "og_image": [
+                {
+                    "width": 867,
+                    "height": 650,
+                    "url": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618085829.jpg",
+                    "type": "image/jpeg"
+                }
+            ],
+            "author": "shaul",
+            "twitter_card": "summary_large_image",
+            "twitter_misc": {
+                "נכתב על יד": "shaul",
+                "זמן קריאה מוערך": "4 דקות"
+            },
+            "schema": {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "Article",
+                        "@id": "https://fresco.cafe/maraz-cafe/#article",
+                        "isPartOf": {
+                            "@id": "https://fresco.cafe/maraz-cafe/"
+                        },
+                        "author": {
+                            "name": "shaul",
+                            "@id": "https://fresco.cafe/#/schema/person/37536d51e887364857de40462ef04e25"
+                        },
+                        "headline": "מארז קפה",
+                        "datePublished": "2026-06-18T18:24:36+00:00",
+                        "dateModified": "2026-06-25T12:27:37+00:00",
+                        "mainEntityOfPage": {
+                            "@id": "https://fresco.cafe/maraz-cafe/"
+                        },
+                        "wordCount": 8,
+                        "publisher": {
+                            "@id": "https://fresco.cafe/#organization"
+                        },
+                        "image": {
+                            "@id": "https://fresco.cafe/maraz-cafe/#primaryimage"
+                        },
+                        "thumbnailUrl": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618085829.jpg",
+                        "articleSection": [
+                            "מאמרים"
+                        ],
+                        "inLanguage": "he-IL"
+                    },
+                    {
+                        "@type": "WebPage",
+                        "@id": "https://fresco.cafe/maraz-cafe/",
+                        "url": "https://fresco.cafe/maraz-cafe/",
+                        "name": "מארז טעימות קפה: המדריך המלא לטעימה והשוואה | Fresco",
+                        "isPartOf": {
+                            "@id": "https://fresco.cafe/#website"
+                        },
+                        "primaryImageOfPage": {
+                            "@id": "https://fresco.cafe/maraz-cafe/#primaryimage"
+                        },
+                        "image": {
+                            "@id": "https://fresco.cafe/maraz-cafe/#primaryimage"
+                        },
+                        "thumbnailUrl": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618085829.jpg",
+                        "datePublished": "2026-06-18T18:24:36+00:00",
+                        "dateModified": "2026-06-25T12:27:37+00:00",
+                        "description": "מחפשים מארז טעימות קפה? המדריך המלא של Fresco יסביר לכם איך לטעום, להשוות, ולשמור על טריות מקסימלית של הפולים. היכנסו לכל טיפי הזהב",
+                        "breadcrumb": {
+                            "@id": "https://fresco.cafe/maraz-cafe/#breadcrumb"
+                        },
+                        "inLanguage": "he-IL",
+                        "potentialAction": [
+                            {
+                                "@type": "ReadAction",
+                                "target": [
+                                    "https://fresco.cafe/maraz-cafe/"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "@type": "ImageObject",
+                        "inLanguage": "he-IL",
+                        "@id": "https://fresco.cafe/maraz-cafe/#primaryimage",
+                        "url": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618085829.jpg",
+                        "contentUrl": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618085829.jpg",
+                        "width": 867,
+                        "height": 650,
+                        "caption": "צילום: Diana ✨ (Pexels)"
+                    },
+                    {
+                        "@type": "BreadcrumbList",
+                        "@id": "https://fresco.cafe/maraz-cafe/#breadcrumb",
+                        "itemListElement": [
+                            {
+                                "@type": "ListItem",
+                                "position": 1,
+                                "name": "דף הבית",
+                                "item": "https://fresco.cafe/"
+                            },
+                            {
+                                "@type": "ListItem",
+                                "position": 2,
+                                "name": "מארז קפה"
+                            }
+                        ]
+                    },
+                    {
+                        "@type": "WebSite",
+                        "@id": "https://fresco.cafe/#website",
+                        "url": "https://fresco.cafe/",
+                        "name": "Fresco",
+                        "description": "מכירת קפה, מידע אודות פרסקו",
+                        "publisher": {
+                            "@id": "https://fresco.cafe/#organization"
+                        },
+                        "potentialAction": [
+                            {
+                                "@type": "SearchAction",
+                                "target": {
+                                    "@type": "EntryPoint",
+                                    "urlTemplate": "https://fresco.cafe/?s={search_term_string}"
+                                },
+                                "query-input": {
+                                    "@type": "PropertyValueSpecification",
+                                    "valueRequired": true,
+                                    "valueName": "search_term_string"
+                                }
+                            }
+                        ],
+                        "inLanguage": "he-IL"
+                    },
+                    {
+                        "@type": "Organization",
+                        "@id": "https://fresco.cafe/#organization",
+                        "name": "Fresco",
+                        "url": "https://fresco.cafe/",
+                        "logo": {
+                            "@type": "ImageObject",
+                            "inLanguage": "he-IL",
+                            "@id": "https://fresco.cafe/#/schema/logo/image/",
+                            "url": "https://fresco.cafe/wp-content/uploads/2020/03/לוגו.png",
+                            "contentUrl": "https://fresco.cafe/wp-content/uploads/2020/03/לוגו.png",
+                            "width": 1587,
+                            "height": 825,
+                            "caption": "Fresco"
+                        },
+                        "image": {
+                            "@id": "https://fresco.cafe/#/schema/logo/image/"
+                        }
+                    },
+                    {
+                        "@type": "Person",
+                        "@id": "https://fresco.cafe/#/schema/person/37536d51e887364857de40462ef04e25",
+                        "name": "shaul",
+                        "image": {
+                            "@type": "ImageObject",
+                            "inLanguage": "he-IL",
+                            "@id": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g",
+                            "url": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g",
+                            "contentUrl": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g",
+                            "caption": "shaul"
+                        },
+                        "url": "https://fresco.cafe/author/shaul/"
+                    }
+                ]
+            }
+        },
+        "_links": {
+            "self": [
+                {
+                    "href": "https://fresco.cafe/wp-json/wp/v2/posts/10940",
+                    "targetHints": {
+                        "allow": [
+                            "GET"
+                        ]
+                    }
+                }
+            ],
+            "collection": [
+                {
+                    "href": "https://fresco.cafe/wp-json/wp/v2/posts"
+                }
+            ],
+            "about": [
+                {
+                    "href": "https://fresco.cafe/wp-json/wp/v2/types/post"
+                }
+            ],
+            "author": [
+                {
+                    "embeddable": true,
+                    "href": "https://fresco.cafe/wp-json/wp/v2/users/247"
+                }
+            ],
+            "replies": [
+                {
+                    "embeddable": true,
+                    "href": "https://fresco.cafe/wp-json/wp/v2/comments?post=10940"
+                }
+            ],
+            "version-history": [
+                {
+                    "count": 7,
+                    "href": "https://fresco.cafe/wp-json/wp/v2/posts/10940/revisions"
+                }
+            ],
+            "predecessor-version": [
+                {
+                    "id": 11009,
+                    "href": "https://fresco.cafe/wp-json/wp/v2/posts/10940/revisions/11009"
+                }
+            ],
+            "wp:featuredmedia": [
+                {
+                    "embeddable": true,
+                    "href": "https://fresco.cafe/wp-json/wp/v2/media/10961"
+                }
+            ],
+            "wp:attachment": [
+                {
+                    "href": "https://fresco.cafe/wp-json/wp/v2/media?parent=10940"
+                }
+            ],
+            "wp:term": [
+                {
+                    "taxonomy": "category",
+                    "embeddable": true,
+                    "href": "https://fresco.cafe/wp-json/wp/v2/categories?post=10940"
+                },
+                {
+                    "taxonomy": "post_tag",
+                    "embeddable": true,
+                    "href": "https://fresco.cafe/wp-json/wp/v2/tags?post=10940"
+                }
+            ],
+            "curies": [
+                {
+                    "name": "wp",
+                    "href": "https://api.w.org/{rel}",
+                    "templated": true
+                }
+            ]
+        }
+    }
+]

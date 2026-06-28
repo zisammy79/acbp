@@ -63,6 +63,17 @@ class ACB_Fresco_Articles_Presentation {
 
     public static function archive_css(): string {
         return <<<'CSS'
+body.category-articles .page-header .entry-title {
+  font-size: 0;
+  line-height: 0;
+  color: transparent;
+}
+body.category-articles .page-header .entry-title span {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.2;
+  display: block;
+  color: inherit;
+}
 body.category-articles .page-content {
   display: grid;
   gap: 24px;

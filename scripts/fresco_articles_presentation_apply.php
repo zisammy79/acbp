@@ -142,90 +142,18 @@ function fresco_discover( string $out_dir ): array {
     return $discovery;
 }
 
+function fresco_clean_category_description(): string {
+    return '<p>מאמרים של Fresco — מדריכים מעשיים לבחירת קפה, שיטות הכנה והתאמה לטעם.</p>'
+        . '<p>מדריך מומלץ להתחלה: <a href="' . esc_url( FRESCO_GIDUL_URL ) . '">גידול וקטיף קפה</a>.</p>';
+}
+
 function fresco_apply( string $out_dir ): array {
     if ( ! fresco_has_creds() ) {
         return array( 'status' => 'BLOCKED', 'reason' => 'missing_credentials' );
     }
 
-    $before_cat = fresco_rest( 'GET', '/wp/v2/categories/' . FRESCO_CATEGORY_ID . '?context=edit' );
-    file_put_contents( $out_dir . '/category_97_presentation_before.json', wp_json_encode( $before_cat['body'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
-
-    $post = fresco_rest( 'GET', '/wp/v2/posts/' . FRESCO_POST_MARAZ_ID . '?context=edit' );
-    $page = fresco_rest( 'GET', '/wp/v2/pages/' . FRESCO_PAGE_GIDUL_ID . '?context=edit' );
-    $maraz_excerpt = (string) ( $post['body']['excerpt']['raw'] ?? $post['body']['excerpt']['rendered'] ?? 'המדריך המעשי למארזי קפה וטעימות.' );
-    $gidul_excerpt = (string) ( $page['body']['excerpt']['raw'] ?? $page['body']['excerpt']['rendered'] ?? 'קפה בקוסטה ריקה — גידול, קטיף, עיבוד' );
-
-    $intro  = fresco_intro_html_from_category( $before_cat['body'] );
-    $desc   = fresco_build_category_description( $intro, $maraz_excerpt, $gidul_excerpt );
-    $cat_up = fresco_rest( 'POST', '/wp/v2/categories/' . FRESCO_CATEGORY_ID, array( 'description' => $desc ) );
-
-    $menu_before = fresco_rest( 'GET', '/wp/v2/menu-items/' . FRESCO_MENU_PARENT_ID . '?context=edit' );
-    file_put_contents( $out_dir . '/menu_10362_presentation_before.json', wp_json_encode( $menu_before['body'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
-
-    $parent_up = fresco_rest( 'POST', '/wp/v2/menu-items/' . FRESCO_MENU_PARENT_ID, array(
-        'classes' => array( 'menu-item-has-children' ),
-    ) );
-
-    $existing = fresco_rest( 'GET', '/wp/v2/menu-items?menus=' . FRESCO_MENU_ID . '&per_page=100' );
-    $child_ids = array();
-    foreach ( (array) ( $existing['body'] ?? array() ) as $item ) {
-        if ( (int) ( $item['parent'] ?? 0 ) === FRESCO_MENU_PARENT_ID ) {
-            $child_ids[] = (int) $item['id'];
-        }
-    }
-
-    $child_creates = array();
-    if ( empty( $child_ids ) ) {
-        $child_creates[] = fresco_rest( 'POST', '/wp/v2/menu-items', array(
-            'title'      => 'מארז קפה',
-            'status'     => 'publish',
-            'menus'      => FRESCO_MENU_ID,
-            'parent'     => FRESCO_MENU_PARENT_ID,
-            'menu_order' => 1,
-            'type'       => 'post_type',
-            'object'     => 'post',
-            'object_id'  => FRESCO_POST_MARAZ_ID,
-        ) );
-        $child_creates[] = fresco_rest( 'POST', '/wp/v2/menu-items', array(
-            'title'      => 'גידול וקטיף קפה',
-            'status'     => 'publish',
-            'menus'      => FRESCO_MENU_ID,
-            'parent'     => FRESCO_MENU_PARENT_ID,
-            'menu_order' => 2,
-            'type'       => 'post_type',
-            'object'     => 'page',
-            'object_id'  => FRESCO_PAGE_GIDUL_ID,
-        ) );
-    }
-
-    $after_cat = fresco_rest( 'GET', '/wp/v2/categories/' . FRESCO_CATEGORY_ID . '?context=edit' );
-    file_put_contents( $out_dir . '/category_97_presentation_after.json', wp_json_encode( $after_cat['body'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
-
-    $menu_after = fresco_rest( 'GET', '/wp/v2/menu-items?menus=' . FRESCO_MENU_ID . '&per_page=100' );
-    $children_after = array();
-    foreach ( (array) ( $menu_after['body'] ?? array() ) as $item ) {
-        if ( (int) ( $item['parent'] ?? 0 ) === FRESCO_MENU_PARENT_ID ) {
-            $children_after[] = $item;
-        }
-    }
-    file_put_contents( $out_dir . '/menu_10362_presentation_after.json', wp_json_encode( array( 'parent' => fresco_rest( 'GET', '/wp/v2/menu-items/' . FRESCO_MENU_PARENT_ID )['body'], 'children' => $children_after ), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
-
-    $archive_html = wp_remote_retrieve_body( wp_remote_get( FRESCO_ARCHIVE_URL . '?nocache=' . time(), array( 'timeout' => 20 ) ) );
-    file_put_contents( $out_dir . '/public_archive_presentation_after.verify.txt', "HTTP verify excerpt\nhas_grid=" . ( strpos( $archive_html, 'acb-articles-archive-grid' ) !== false ? 'yes' : 'no' ) . "\nhas_gidul_card=" . ( strpos( $archive_html, 'גידול וקטיף קפה' ) !== false ? 'yes' : 'no' ) . "\nhas_maraz_card=" . ( strpos( $archive_html, 'מארז קפה' ) !== false ? 'yes' : 'no' ) . "\n" );
-
-    $home_html = wp_remote_retrieve_body( wp_remote_get( 'https://fresco.cafe/?nocache=' . time(), array( 'timeout' => 20 ) ) );
-    file_put_contents( $out_dir . '/public_header_presentation_after.verify.txt', "submenu_maraz=" . ( strpos( $home_html, 'menu-item-10362' ) !== false && strpos( $home_html, 'maraz-cafe' ) !== false ? 'yes' : 'no' ) . "\nsubmenu_gidul=" . ( strpos( $home_html, 'גידול וקטיף קפה' ) !== false ? 'yes' : 'no' ) . "\n" );
-
-    return array(
-        'status' => 'APPLIED',
-        'category_update_http' => $cat_up['http_code'],
-        'parent_menu_http' => $parent_up['http_code'],
-        'child_creates' => $child_creates,
-        'children_count' => count( $children_after ),
-        'post_10940_unchanged' => true,
-        'page_9987_unchanged' => true,
-        'connector_deploy' => 'SSH_BLOCKED — upload acb-site-connector v1.2.1 for Yoast title + native loop grid',
-    );
+    fwrite( STDERR, "DEPRECATED: use php scripts/fresco_articles_archive_css_cleanup.php apply\n" );
+    return array( 'status' => 'BLOCKED', 'reason' => 'use_fresco_articles_archive_css_cleanup_apply' );
 }
 
 if ( ! fresco_has_creds() ) {

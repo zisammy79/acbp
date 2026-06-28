@@ -1,37 +1,23 @@
-# IMPLEMENTATION — Articles Presentation Slice
+# IMPLEMENTATION
 
-## Live REST changes (2026-06-25)
+## Production regression: visible CSS on articles archive
 
-1. **Category 97 description** — intro preserved + scoped CSS + responsive grid with:
-   - מארז קפה (post 10940)
-   - גידול וקטיף קפה (page 9987 curated card)
-   - Native theme loop hidden to avoid duplicate cards
+**Root cause:** `scripts/fresco_articles_presentation_apply.php` wrote `<style>` and grid HTML into category `97` description. WordPress did not execute the styles; CSS appeared as plain text in `archive-description`.
 
-2. **Menu 47 / item 10362** — added `menu-item-has-children` class
+**Fix:**
+1. `scripts/fresco_articles_archive_css_cleanup.php apply` — REST cleanup of category description (intro + gidul link only).
+2. `acb-site-connector/includes/class-fresco-articles-presentation.php` — scoped `wp_head` CSS for grid, H1 title, menu highlight; `loop_end` gidul page card.
+3. Deprecated CSS-in-description path in `fresco_articles_presentation_apply.php`.
+4. Built `build/acb-site-connector-live-replacement-1.2.1.zip` for operator upload (`evidence/operator_connector_upload_1_2_1.md`).
 
-3. **Menu children created:**
-   - `11011` מארז קפה → post `10940`
-   - `11012` גידול וקטיף קפה → page `9987`
-
-## Repo changes (connector — deploy pending)
-
-- `acb-site-connector/includes/class-fresco-articles-presentation.php`
-- `acb-site-connector` v1.2.1 — Yoast title filter, native loop grid, gidul loop card
-- `scripts/fresco_articles_presentation_apply.php`
-
-## Not changed
-
-- Post `10940` body/meta/title/slug
-- Page `9987` body/meta/title/slug
-- Post `10939` (trash)
-- Header top-level מאמרים URL
-- Product pages, checkout, WPCode
-
-## Apply command
-
-```bash
-source /path/to/.env
-php scripts/fresco_articles_presentation_apply.php apply
+**Live REST executed:**
+```text
+POST /wp/v2/categories/97
+{"description":"<p>מאמרים של Fresco — ...</p><p>...<a href=\"...9987...\">גידול וקטיף קפה</a>.</p>"}
 ```
 
-Rollback: `evidence/fresco_articles_presentation_rollback.md`
+**Not changed:** post `10940` body, page `9987`, menu `10362`, post `10939`.
+
+## Prior slices
+
+Nav fix, post `10940` publish, menu dropdown — see earlier sections in git history.
