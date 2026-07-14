@@ -299,48 +299,24 @@ class ACB_Pairing_Manager {
         }
     }
 
+    /**
+     * Encrypt/decrypt delegate to the shared ACB_Crypto_Helper
+     * (includes/security/class-acb-crypto-helper.php, ACBP-SEC1). This is
+     * a pure extraction: encrypt()/decrypt() there are byte-for-byte the
+     * same algorithm and envelope (base64(iv + raw AES-256-CBC cipher),
+     * key derived from AUTH_KEY/wp_salt('auth') via sha256) that used to
+     * live here as private methods — zero behavior change, so already-
+     * stored connector-key ciphertext keeps decrypting exactly as before.
+     */
     private static function encrypt_api_key( string $api_key ) {
-        if ( ! function_exists( 'openssl_encrypt' ) ) {
-            return new WP_Error( 'acb_crypto_unavailable', 'Encryption unavailable on this server.' );
-        }
-
-        $key = self::get_crypto_key();
-        $iv_length = openssl_cipher_iv_length( 'aes-256-cbc' );
-        $iv = random_bytes( $iv_length );
-
-        $cipher = openssl_encrypt( $api_key, 'aes-256-cbc', $key, OPENSSL_RAW_DATA, $iv );
-        if ( $cipher === false ) {
-            return new WP_Error( 'acb_crypto_failed', 'Failed to encrypt API key.' );
-        }
-
-        return base64_encode( $iv . $cipher );
+        return ACB_Crypto_Helper::encrypt( $api_key );
     }
 
     private static function decrypt_api_key( string $payload ) {
-        if ( ! function_exists( 'openssl_decrypt' ) ) {
-            return new WP_Error( 'acb_crypto_unavailable', 'Decryption unavailable on this server.' );
-        }
-
-        $raw = base64_decode( $payload, true );
-        if ( $raw === false ) {
-            return new WP_Error( 'acb_crypto_failed', 'Failed to decode API key.' );
-        }
-
-        $iv_length = openssl_cipher_iv_length( 'aes-256-cbc' );
-        $iv = substr( $raw, 0, $iv_length );
-        $cipher = substr( $raw, $iv_length );
-
-        $key = self::get_crypto_key();
-        $plain = openssl_decrypt( $cipher, 'aes-256-cbc', $key, OPENSSL_RAW_DATA, $iv );
-        if ( $plain === false ) {
-            return new WP_Error( 'acb_crypto_failed', 'Failed to decrypt API key.' );
-        }
-
-        return $plain;
+        return ACB_Crypto_Helper::decrypt( $payload );
     }
 
     private static function get_crypto_key(): string {
-        $base = defined( 'AUTH_KEY' ) ? AUTH_KEY : wp_salt( 'auth' );
-        return hash( 'sha256', $base, true );
+        return ACB_Crypto_Helper::get_crypto_key();
     }
 }

@@ -69,6 +69,8 @@ final class Autonomous_Content_Bot {
      * Load required files
      */
     private function load_dependencies() {
+        require_once ACB_PLUGIN_DIR . 'includes/security/class-acb-crypto-helper.php';
+
         error_log('ACB: Loading includes/class-content-state.php');
         require_once ACB_PLUGIN_DIR . 'includes/class-content-state.php';
         error_log('ACB: Loaded includes/class-content-state.php');
