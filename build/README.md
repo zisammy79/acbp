@@ -39,9 +39,15 @@ Product runtime code only:
   compat harness), `runs/`, `tools/`, `docs/`,
   factory policy files, agent configs, deploy scripts, debug/minimal
   activation-troubleshooting variants (`autonomous-content-bot-debug.php`,
-  `autonomous-content-bot-minimal.php`, `acb-error-detector.php`,
+  `autonomous-content-bot-minimal.php`,
   `check-requirements.php`, `publish_content.php`), `.env*`, `.qa/`,
   `.wp-env.json`, release zips/checksums.
+- Correction (ACBP-S2b, per ACBP-S2 verification W4): `acb-error-detector.php`
+  is **In** — the S1 manifest miscategorized it as a debug variant, but the
+  main loader hard-requires it (`autonomous-content-bot.php:160`); it is
+  loader-required product runtime code, and its omission made the S1/S2
+  parent zips fatal on install. `verify-release.sh` now enforces runtime
+  require resolution to prevent recurrence.
 
 ### Recorded exception (updated by the de-Fresco load-path slice, ACBP-S2)
 

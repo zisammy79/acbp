@@ -54,7 +54,11 @@ FAIL=0
 # current plugin loaders and are explicitly deferred to the de-Fresco slice
 # (see build/README.md); the patterns below target factory, ops, debug and
 # customer-ops artifacts, not those classes.
-EXCLUDE_RE='(^|/)(scripts/|runs/|tools/|docs/|\.env|\.qa|\.claude|\.codex|\.cursor|\.githooks|\.agents|AGENTS\.md|AI_CONSTITUTION|CLAUDE\.md|GEMINI\.md|PROTOCOL\.md|CURSOR_EFFICIENCY|autonomous-content-bot-debug\.php|autonomous-content-bot-minimal\.php|acb-error-detector\.php|check-requirements\.php|publish_content\.php|fresco_[a-z0-9_]*\.(php|sh|json)|deploy-[a-z-]*\.sh|\.sql|\.sql\.gz)'
+# acb-error-detector.php is intentionally NOT excluded: it is
+# loader-required product runtime code (autonomous-content-bot.php:160);
+# the S1 manifest miscategorized it as a debug variant, which made the
+# packaged parent plugin fatal on install (ACBP-S2 verification W4).
+EXCLUDE_RE='(^|/)(scripts/|runs/|tools/|docs/|\.env|\.qa|\.claude|\.codex|\.cursor|\.githooks|\.agents|AGENTS\.md|AI_CONSTITUTION|CLAUDE\.md|GEMINI\.md|PROTOCOL\.md|CURSOR_EFFICIENCY|autonomous-content-bot-debug\.php|autonomous-content-bot-minimal\.php|check-requirements\.php|publish_content\.php|fresco_[a-z0-9_]*\.(php|sh|json)|deploy-[a-z-]*\.sh|\.sql|\.sql\.gz)'
 
 # Secret shapes that must never appear inside shipped zip contents.
 SECRET_RES=(
@@ -136,6 +140,39 @@ check_zip() { # $1 zip, $2 manifest, $3 zip prefix to strip ('' if none), $4 lab
 
 check_zip "$PARENT_ZIP" "$REPO_ROOT/build/manifest-parent.txt" "autonomous-content-bot/" parent
 check_zip "$CONNECTOR_ZIP" "$REPO_ROOT/build/manifest-connector.txt" "" connector
+
+# 6. runtime require resolution (added after ACBP-S2 verification W4, which
+#    found the packaged parent plugin fataling on a require the manifest
+#    omitted): every literal `require/require_once/include/include_once
+#    <PATH_CONST> . '<relative>'` target in the shipped php files must
+#    resolve to a file inside the zip. Dynamic targets (variable-based,
+#    typically is_readable/file_exists-guarded, e.g. the customer-module
+#    registries and the AEO module loop) are exempt from resolution but
+#    counted and reported. Any unresolved literal target fails the verify.
+check_requires() { # $1 extracted plugin root dir, $2 path constant, $3 label
+  local root="$1" const="$2" label="$3"
+  local resolved=0 unresolved=0 dynamic=0 f target n
+  while IFS= read -r -d '' f; do
+    while IFS= read -r target; do
+      [ -n "$target" ] || continue
+      if [ -f "$root/$target" ]; then
+        resolved=$((resolved + 1))
+      else
+        unresolved=$((unresolved + 1))
+        echo "FAIL [$label] unresolved require target: $target (in ${f#"$root"/})"
+      fi
+    done < <(grep -hoE "(require|include)(_once)?[[:space:](]*${const}[[:space:]]*\.[[:space:]]*'[^']+'" "$f" 2>/dev/null | sed -E "s/.*'([^']+)'\$/\1/")
+    n="$(grep -cE "(require|include)(_once)?[[:space:](]*\\\$[A-Za-z_]" "$f" 2>/dev/null || true)"
+    dynamic=$((dynamic + n))
+  done < <(find "$root" -name '*.php' -print0)
+  if [ "$unresolved" -eq 0 ]; then
+    echo "PASS [$label] all $resolved literal ${const}-relative require targets resolve inside the zip ($dynamic dynamic/guarded requires exempt)"
+  else
+    FAIL=1
+  fi
+}
+check_requires "$TMP/parent/autonomous-content-bot" "ACB_PLUGIN_DIR" parent
+check_requires "$TMP/connector/acb-site-connector" "ACB_CONNECTOR_DIR" connector
 
 # 4. reproducibility: two fresh consecutive builds must be byte-identical
 if [ "$DO_REPRO" -eq 1 ]; then

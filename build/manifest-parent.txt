@@ -1,3 +1,4 @@
+acb-error-detector.php
 assets/css/admin.css
 assets/css/aeo-admin.css
 assets/css/frontend.css
