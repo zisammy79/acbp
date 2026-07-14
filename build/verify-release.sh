@@ -19,6 +19,13 @@
 #      customer strings (fresco / fresco.cafe) in entry names or file
 #      contents. Customer pack zips are customer-specific by definition
 #      and are exempt from this single check.
+#   8. WARN-only, new in ACBP-REL1 (not a hard gate): each customer pack's
+#      declared compatibility floor (`Requires Product Version:` /
+#      `Requires Connector Version:` header) is compared against the
+#      actually-built parent/connector version; a floor higher than the
+#      built version prints a WARN line but does not fail the build.
+#      Skipped (not failed) when php is unavailable, matching the php -l
+#      lint check's SKIP convention.
 #
 # Usage: build/verify-release.sh [--dist <dir>] [--no-repro]
 set -euo pipefail
@@ -42,6 +49,12 @@ done
 
 plugin_version() {
   git show "HEAD:$1" | sed -n 's/^[[:space:]*]*Version:[[:space:]]*\([0-9][0-9a-zA-Z.-]*\).*/\1/p' | head -1
+}
+# Reads a pack's declared compatibility-floor header line, e.g.:
+#   pack_header_field acb-customer-pack-fresco/acb-customer-pack-fresco.php "Requires Product Version"
+pack_header_field() {
+  local path="$1" field="$2"
+  git show "HEAD:$path" | sed -n "s/^[[:space:]*]*${field}:[[:space:]]*\\([0-9][0-9a-zA-Z.-]*\\).*/\\1/p" | head -1
 }
 PARENT_VERSION="$(plugin_version autonomous-content-bot.php)"
 CONNECTOR_VERSION="$(plugin_version acb-site-connector/acb-site-connector.php)"
@@ -176,6 +189,32 @@ check_customer_strings() { # $1 label (extraction dir + listing already exist)
 }
 check_customer_strings parent
 check_customer_strings connector
+
+# 8. compatibility-floor check (ACBP-REL1, new discipline — WARN, not FAIL).
+# Each pack declares the minimum product/connector version it assumes.
+# If that declared floor is higher than what is actually being built,
+# warn (this is an authoring-mistake signal, not a safety/provenance
+# gate like check 7, so it must never fail the build by itself).
+check_compat_floor() { # $1 pack path, $2 field name, $3 built version, $4 label
+  local pack_path="$1" field="$2" built="$3" label="$4"
+  if ! command -v php >/dev/null 2>&1; then
+    echo "SKIP [$label] php not available — compatibility-floor check not run"
+    return
+  fi
+  local floor
+  floor="$(pack_header_field "$pack_path" "$field")"
+  if [ -z "$floor" ]; then
+    echo "SKIP [$label] no '$field:' header declared — compatibility-floor check not applicable"
+    return
+  fi
+  if php -r 'exit(version_compare($argv[1], $argv[2], ">") ? 0 : 1);' "$floor" "$built"; then
+    echo "WARN [$label] declared floor $floor ($field) is above the built version $built — pack may assume capability this build does not have"
+  else
+    echo "PASS [$label] declared floor $floor ($field) is satisfied by the built version $built"
+  fi
+}
+check_compat_floor "acb-customer-pack-fresco/acb-customer-pack-fresco.php" "Requires Product Version" "$PARENT_VERSION" pack-fresco
+check_compat_floor "acb-connector-pack-fresco/acb-connector-pack-fresco.php" "Requires Connector Version" "$CONNECTOR_VERSION" connector-pack-fresco
 
 # 6. runtime require resolution (added after ACBP-S2 verification W4, which
 #    found the packaged parent plugin fataling on a require the manifest

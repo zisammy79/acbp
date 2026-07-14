@@ -4,6 +4,7 @@
  * Plugin URI:  https://po-m.site
  * Description: Fresco customer pack for the ACB Site Connector. Registers the Fresco articles presentation module purely through the connector's customer-module registry filter. The connector ships no Fresco code; installing this pack alongside it restores identical Fresco behavior.
  * Version: 1.0.0
+ * Requires Connector Version: 1.3.0
  * Author: Parent Ops
  * License: Proprietary
  * Text Domain: acb-connector-pack-fresco
