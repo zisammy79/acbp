@@ -131,7 +131,10 @@ class ACB_Publication_Gate {
 
         $run = ACB_Article_Run::get( $run_id );
         if ( $run ) {
-            ACB_Delivery_Accounting::record_article_delivery( (int) $run['customer_id'], $run_id );
+            $delivery = ACB_Delivery_Accounting::record_article_delivery( (int) $run['customer_id'], $run_id );
+            if ( is_wp_error( $delivery ) ) {
+                acb_log( 'warning', 'Delivery accounting blocked for run ' . $run_id . ': ' . $delivery->get_error_message() );
+            }
         }
     }
 }

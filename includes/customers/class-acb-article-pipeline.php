@@ -20,6 +20,14 @@ class ACB_Article_Pipeline {
             return new WP_Error( 'acb_run_missing', 'Article run not found.' );
         }
 
+        $customer_id     = (int) $run['customer_id'];
+        $settings        = get_option( 'acb_settings', array() );
+        $article_overrides = array(
+            'min_internal_links' => (int) ( $payload['min_internal_links'] ?? 4 ),
+        );
+        $effective_config = ACB_Article_Pipeline_Config::resolve( $customer_id, $article_overrides );
+        $effective_values = $effective_config['values'];
+
         $title   = sanitize_text_field( $payload['title'] ?? $run['title'] );
         $content = (string) ( $payload['content'] ?? '' );
         $meta    = is_array( $payload['meta'] ?? null ) ? $payload['meta'] : array();
@@ -29,6 +37,7 @@ class ACB_Article_Pipeline {
         }
 
         $artifacts = $run['artifacts'];
+        $artifacts['effective_config'] = $effective_config;
         $artifacts['article_brief'] = $payload['brief'] ?? ( $artifacts['article_brief'] ?? array() );
         $artifacts['research_packet'] = $payload['research_packet'] ?? ( $artifacts['research_packet'] ?? array(
             'sources' => $payload['sources'] ?? array(),
@@ -44,7 +53,7 @@ class ACB_Article_Pipeline {
         $artifacts['article_revision'] = array(
             'revision_hash' => $revision_hash,
             'content_hash'  => $content_hash,
-            'language'      => 'he',
+            'language'      => sanitize_text_field( (string) ( $effective_values['content_language'] ?? 'he' ) ),
             'created_at'    => gmdate( 'c' ),
         );
         ACB_Article_Run::merge_artifacts( $run_id, $artifacts );
@@ -59,6 +68,14 @@ class ACB_Article_Pipeline {
         }
         $content = $hebrew['edited_html'];
         ACB_Article_Run::set_stage( $run_id, ACB_Article_Run::STAGE_HEBREW_EDIT );
+
+        $word_gate = ACB_Article_Pipeline_Config::evaluate_word_count( $content, $effective_values );
+        $artifacts['word_count_gate'] = $word_gate;
+        if ( $word_gate['status'] !== 'pass' ) {
+            ACB_Article_Run::merge_artifacts( $run_id, $artifacts );
+            ACB_Article_Run::update( $run_id, array( 'workflow_status' => 'blocked', 'pipeline_status' => ACB_Article_Run::STAGE_DRAFT ) );
+            return new WP_Error( 'acb_word_count_failed', implode( '; ', $word_gate['errors'] ) );
+        }
 
         $claims = self::build_claim_ledger( $content, $payload );
         $artifacts['claim_ledger'] = $claims;
@@ -84,16 +101,22 @@ class ACB_Article_Pipeline {
         }
         ACB_Article_Run::set_stage( $run_id, ACB_Article_Run::STAGE_AEO );
 
-        $images = self::validate_image_manifest( $payload['image_manifest'] ?? array() );
+        $images = ACB_Article_Pipeline_Config::evaluate_image_manifest(
+            is_array( $payload['image_manifest'] ?? null ) ? $payload['image_manifest'] : array(),
+            $effective_values,
+            is_array( $settings ) ? $settings : array()
+        );
         $artifacts['image_manifest'] = $images;
         if ( ! $images['passed'] ) {
             ACB_Article_Run::merge_artifacts( $run_id, $artifacts );
             ACB_Article_Run::update( $run_id, array( 'workflow_status' => 'blocked', 'pipeline_status' => ACB_Article_Run::STAGE_IMAGES ) );
-            return new WP_Error( 'acb_images_failed', implode( '; ', $images['errors'] ) );
+            $code = ! empty( $images['blocker'] ) ? $images['blocker'] : 'acb_images_failed';
+            return new WP_Error( $code, implode( '; ', $images['errors'] ) );
         }
         ACB_Article_Run::set_stage( $run_id, ACB_Article_Run::STAGE_IMAGES );
 
-        $links = self::validate_internal_links( $content, (int) ( $payload['min_internal_links'] ?? 4 ) );
+        $min_links = (int) ( $effective_values['internal_link_minimum'] ?? 4 );
+        $links = self::validate_internal_links( $content, $min_links );
         $artifacts['internal_link_plan'] = $links;
         if ( ! $links['passed'] ) {
             ACB_Article_Run::merge_artifacts( $run_id, $artifacts );
@@ -107,18 +130,20 @@ class ACB_Article_Pipeline {
             'checked_at'   => gmdate( 'c' ),
             'stages'       => array(
                 'hebrew_edit' => $hebrew['passed'],
+                'word_count'  => $word_gate['status'] === 'pass',
                 'fact_check'  => empty( $unsupported ),
                 'seo_aeo'     => $seo['passed'],
                 'images'      => $images['passed'],
                 'links'       => $links['passed'],
             ),
             'policy_versions' => array(
-                'quality_policy' => '2026-06-18',
+                'quality_policy' => ACB_Article_Pipeline_Config::VERSION,
                 'hebrew_policy'  => '2026-06-18',
-                'image_policy'   => '2026-06-18',
+                'image_policy'   => '2026-06-19',
                 'seo_policy'     => '2026-06-18',
                 'aeo_policy'     => '2026-06-18',
             ),
+            'effective_config_checksum' => $effective_config['effective_config_checksum'],
         );
 
         ACB_Article_Run::update(
@@ -134,11 +159,12 @@ class ACB_Article_Pipeline {
         );
 
         return array(
-            'run_id'        => $run_id,
-            'content'       => $content,
-            'title'         => $title,
-            'meta'          => $meta,
-            'quality_report'=> $quality_report,
+            'run_id'         => $run_id,
+            'content'        => $content,
+            'title'          => $title,
+            'meta'           => $meta,
+            'quality_report' => $quality_report,
+            'effective_config' => $effective_config,
         );
     }
 
@@ -197,33 +223,6 @@ class ACB_Article_Pipeline {
             'errors' => $errors,
             'title'  => $seo_title,
             'description' => $seo_desc,
-        );
-    }
-
-    private static function validate_image_manifest( array $manifest ): array {
-        if ( empty( $manifest ) ) {
-            return array(
-                'passed'  => true,
-                'errors'  => array(),
-                'note'    => 'No in-body images required for this article; featured image optional at publish.',
-                'images'  => array(),
-            );
-        }
-
-        $errors = array();
-        foreach ( $manifest as $image ) {
-            if ( empty( $image['source'] ) || empty( $image['license'] ) ) {
-                $errors[] = 'Image missing source or license.';
-            }
-            if ( empty( $image['alt_he'] ) ) {
-                $errors[] = 'Image missing Hebrew alt text.';
-            }
-        }
-
-        return array(
-            'passed' => empty( $errors ),
-            'errors' => $errors,
-            'images' => $manifest,
         );
     }
 

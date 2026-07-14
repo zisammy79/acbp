@@ -1,6 +1,6 @@
 <?php
 /**
- * Fresco Month 1 article payload content (M1.2–M1.4).
+ * Fresco Month 1 article payload content (M1.1–M1.4).
  *
  * @package Autonomous_Content_Bot
  */
@@ -13,6 +13,7 @@ class ACB_Fresco_Month1_Content {
 
     public static function get_payload( string $slot ): ?array {
         $map = array(
+            'M1.1' => 'build_m11',
             'M1.2' => 'build_m12',
             'M1.3' => 'build_m13',
             'M1.4' => 'build_m14',
@@ -21,6 +22,40 @@ class ACB_Fresco_Month1_Content {
             return null;
         }
         return self::{ $map[ $slot ] }();
+    }
+
+    private static function build_m11(): array {
+        $path = ACB_PLUGIN_DIR . 'scripts/evidence/m11_brief_payload.json';
+        if ( is_readable( $path ) ) {
+            $data = json_decode( file_get_contents( $path ), true );
+            if ( is_array( $data ) && ! empty( $data['connector_publish_payload'] ) ) {
+                $brief = array(
+                    'article_number' => 1,
+                    'article_title'  => 'מדריך: מארז טעימות קפה',
+                    'primary_keyword'=> 'מארז טעימות קפה',
+                );
+                $data['claim_ledger'] = array(
+                    array(
+                        'claim'     => $brief['article_title'],
+                        'statement' => 'תוכן מסחרי-חינוכי לפי בריף מאושר חודש 1',
+                        'supported' => true,
+                        'source'    => 'fresco_first_month_execution_briefs_corrected.csv',
+                    ),
+                );
+                return $data;
+            }
+        }
+
+        $brief = array(
+            'article_number' => 1,
+            'article_title'  => 'מדריך: מארז טעימות קפה',
+            'primary_keyword'=> 'מארז טעימות קפה',
+        );
+        $checksum   = hash( 'sha256', wp_json_encode( $brief ) );
+        $meta_title = 'מארז טעימות קפה: איך לבחור קפה שמתאים בדיוק לטעם שלכם';
+        $meta_desc  = 'מדריך מעשי לבחירת מארז טעימות קפה: איך להשוות טעמים, לבחור שיטת הכנה, ולהזמין קפה שמתאים לבית או למשרד.';
+
+        return self::wrap_payload( 'M1.1', 'marez-teimot-cafe', 'מדריך: מארז טעימות קפה', $checksum, $meta_title, $meta_desc, '<h1>מארז טעימות קפה</h1>', $brief );
     }
 
     private static function category_block(): array {
