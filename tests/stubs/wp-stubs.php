@@ -168,6 +168,66 @@ function is_category( $category = '' ) { return false; }
 function get_bloginfo( $show = '' ) { return 'Test Site'; }
 function is_wp_error( $thing ) { return $thing instanceof WP_Error; }
 
+// ---------------------------------------------------------------- admin-screen primitives
+// (users/caps/nonces/notices/output helpers — added for ACBP-UX1 Delivery
+// Runs admin-screen harness; not exercised by the pre-existing load-set
+// fixtures, additive only.)
+$GLOBALS['acb_test_current_user_can'] = true;
+$GLOBALS['acb_test_current_user_id']  = 1;
+$GLOBALS['acb_test_valid_nonce']      = 'test-valid-nonce';
+$GLOBALS['acb_test_settings_errors']  = array();
+
+function current_user_can( $capability, ...$args ) { return (bool) $GLOBALS['acb_test_current_user_can']; }
+function get_current_user_id() { return (int) $GLOBALS['acb_test_current_user_id']; }
+
+function wp_verify_nonce( $nonce, $action = -1 ) {
+    return ( is_string( $nonce ) && $nonce === $GLOBALS['acb_test_valid_nonce'] ) ? 1 : false;
+}
+function wp_create_nonce( $action = -1 ) { return $GLOBALS['acb_test_valid_nonce']; }
+function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $echo = true ) {
+    $field = '<input type="hidden" name="' . $name . '" value="' . $GLOBALS['acb_test_valid_nonce'] . '" />';
+    if ( $echo ) { echo $field; }
+    return $field;
+}
+function check_admin_referer( $action = -1, $query_arg = '_wpnonce' ) { return true; }
+
+class ACB_Test_WP_Die_Exception extends RuntimeException {}
+function wp_die( $message = '', $title = '', $args = array() ) {
+    throw new ACB_Test_WP_Die_Exception( is_string( $message ) ? $message : '' );
+}
+
+function add_settings_error( $setting, $code, $message, $type = 'error' ) {
+    $GLOBALS['acb_test_settings_errors'][] = compact( 'setting', 'code', 'message', 'type' );
+}
+function settings_errors( $setting = '' ) {
+    foreach ( $GLOBALS['acb_test_settings_errors'] as $e ) {
+        if ( $setting === '' || $e['setting'] === $setting ) {
+            $class = ( $e['type'] === 'error' ) ? 'notice-error' : 'notice-success';
+            echo '<div class="notice ' . $class . '"><p>' . $e['message'] . '</p></div>';
+        }
+    }
+}
+
+function selected( $a, $b = true, $echo = true ) {
+    $result = ( (string) $a === (string) $b ) ? " selected='selected'" : '';
+    if ( $echo ) { echo $result; }
+    return $result;
+}
+function checked( $a, $b = true, $echo = true ) {
+    $result = ( (string) $a === (string) $b ) ? " checked='checked'" : '';
+    if ( $echo ) { echo $result; }
+    return $result;
+}
+function submit_button( $text = 'Save Changes', $type = 'primary', $name = 'submit', $wrap = true, $other = null ) {
+    echo '<button type="submit" name="' . $name . '" class="button button-' . $type . '">' . $text . '</button>';
+}
+function sanitize_title( $title ) {
+    $title = strtolower( trim( (string) $title ) );
+    $title = preg_replace( '/[^a-z0-9]+/', '-', $title );
+    return trim( (string) $title, '-' );
+}
+function wp_unslash( $value ) { return $value; }
+
 // ---------------------------------------------------------------- WP_Error
 if ( ! class_exists( 'WP_Error' ) ) {
     class WP_Error {
@@ -202,6 +262,8 @@ class ACB_Test_WPDB {
     public $last_error = '';
     /** Seedable customer rows: id => associative row array. */
     public $customers = array();
+    /** Seedable acb_article_runs rows: id => associative row array (raw DB shape: *_json string fields). */
+    public $runs = array();
 
     public function get_charset_collate() { return 'DEFAULT CHARACTER SET utf8mb4'; }
     public function prepare( $query, ...$args ) {
@@ -210,19 +272,53 @@ class ACB_Test_WPDB {
         return vsprintf( $query, $args );
     }
     public function get_row( $query = null, $output = OBJECT, $y = 0 ) {
-        if ( preg_match( '/WHERE id = (\d+)/i', (string) $query, $m ) ) {
+        $query = (string) $query;
+        if ( strpos( $query, 'acb_article_runs' ) !== false && preg_match( '/WHERE id = (\d+)/i', $query, $m ) ) {
+            $row = $this->runs[ (int) $m[1] ] ?? null;
+            if ( $row === null ) { return null; }
+            return $output === ARRAY_A ? $row : (object) $row;
+        }
+        if ( preg_match( '/WHERE id = (\d+)/i', $query, $m ) ) {
             $row = $this->customers[ (int) $m[1] ] ?? null;
             if ( $row === null ) { return null; }
             return $output === ARRAY_A ? $row : (object) $row;
         }
         return null;
     }
-    public function get_results( $query = null, $output = OBJECT ) { return array(); }
+    public function get_results( $query = null, $output = OBJECT ) {
+        $query = (string) $query;
+        if ( strpos( $query, 'acb_article_runs' ) !== false ) {
+            $rows = array_values( $this->runs );
+            usort( $rows, static function ( $a, $b ) {
+                return ( (int) ( $b['id'] ?? 0 ) ) <=> ( (int) ( $a['id'] ?? 0 ) );
+            } );
+            return $output === ARRAY_A ? $rows : array_map( static function ( $r ) { return (object) $r; }, $rows );
+        }
+        return array();
+    }
     public function get_var( $query = null, $x = 0, $y = 0 ) { return null; }
     public function get_col( $query = null, $x = 0 ) { return array(); }
     public function query( $query ) { return 0; }
-    public function insert( $table, $data, $format = null ) { $this->insert_id++; return 1; }
-    public function update( $table, $data, $where, $format = null, $where_format = null ) { return 1; }
+    public function insert( $table, $data, $format = null ) {
+        $this->insert_id++;
+        if ( strpos( (string) $table, 'acb_article_runs' ) !== false ) {
+            $data['id'] = $this->insert_id;
+            $this->runs[ $this->insert_id ] = $data;
+        }
+        return 1;
+    }
+    public function update( $table, $data, $where, $format = null, $where_format = null ) {
+        $table = (string) $table;
+        if ( strpos( $table, 'acb_article_runs' ) !== false && isset( $where['id'] ) && isset( $this->runs[ $where['id'] ] ) ) {
+            $this->runs[ $where['id'] ] = array_merge( $this->runs[ $where['id'] ], $data );
+            return 1;
+        }
+        if ( strpos( $table, 'acb_customers' ) !== false && isset( $where['id'] ) && isset( $this->customers[ $where['id'] ] ) ) {
+            $this->customers[ $where['id'] ] = array_merge( $this->customers[ $where['id'] ], $data );
+            return 1;
+        }
+        return 1;
+    }
     public function delete( $table, $where, $where_format = null ) { return 1; }
     public function esc_like( $text ) { return addcslashes( (string) $text, '_%\\' ); }
 }
