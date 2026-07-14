@@ -17,14 +17,32 @@ class ACB_Customer_Site_Guard {
 
     const PARENT_HOST = 'po-m.site';
 
-    const FRESCO_CUSTOMER_ID = 6;
-
-    const FRESCO_HOST = 'fresco.cafe';
-
     const PARENT_CONTROL_PLANE_URL = 'https://po-m.site';
 
+    /**
+     * Option holding per-customer identity pins:
+     * customer id => array( 'host', 'site_url', 'connector_prefix' ).
+     * Seeded by the ACB_Customer_Modules one-time migration on existing
+     * installs; empty on fresh installs. Filterable via
+     * 'acb_customer_site_pins'.
+     */
+    const PINS_OPTION = 'acb_customer_site_pins';
+
+    /**
+     * @deprecated 2.1.0-de-fresco Legacy customer pins retained only as
+     * compatibility aliases for not-yet-swept consumer classes. All guard
+     * decision logic now reads configuration via pins(); these constants
+     * are scheduled for removal with the customer content sweep slice.
+     */
+    const FRESCO_CUSTOMER_ID = 6;
+
+    /** @deprecated 2.1.0-de-fresco See FRESCO_CUSTOMER_ID deprecation note. */
+    const FRESCO_HOST = 'fresco.cafe';
+
+    /** @deprecated 2.1.0-de-fresco See FRESCO_CUSTOMER_ID deprecation note. */
     const FRESCO_SITE_URL = 'https://fresco.cafe';
 
+    /** @deprecated 2.1.0-de-fresco See FRESCO_CUSTOMER_ID deprecation note. */
     const CONNECTOR_PREFIX = 'https://fresco.cafe/wp-json/acb-connector/v1/';
 
     /**
@@ -36,6 +54,32 @@ class ACB_Customer_Site_Guard {
         'קוסטה-ריקה',
         'קפה-מקוסטה',
     );
+
+    /**
+     * Configured customer identity pins (customer id => pin array).
+     */
+    public static function pins(): array {
+        $pins = get_option( self::PINS_OPTION, array() );
+        if ( ! is_array( $pins ) ) {
+            $pins = array();
+        }
+        $normalized = array();
+        foreach ( $pins as $customer_id => $pin ) {
+            if ( is_array( $pin ) ) {
+                $normalized[ (int) $customer_id ] = $pin;
+            }
+        }
+        $filtered = apply_filters( 'acb_customer_site_pins', $normalized );
+        return is_array( $filtered ) ? $filtered : array();
+    }
+
+    /**
+     * Configured pin for one customer, or null when none is configured.
+     */
+    public static function pin_for( int $customer_id ): ?array {
+        $pins = self::pins();
+        return isset( $pins[ $customer_id ] ) && is_array( $pins[ $customer_id ] ) ? $pins[ $customer_id ] : null;
+    }
 
     /**
      * Build required scan identity snapshot for a customer.
@@ -68,9 +112,11 @@ class ACB_Customer_Site_Guard {
         $expected_host = self::expected_customer_host( $customer_id, $snapshot );
         $violations    = array();
 
-        if ( $customer_id === self::FRESCO_CUSTOMER_ID ) {
-            if ( self::host_from_url( $snapshot['customer_site_url'] ) !== self::FRESCO_HOST ) {
-                $violations[] = 'Fresco customer record site_url is not https://fresco.cafe';
+        $pin = self::pin_for( $customer_id );
+        if ( is_array( $pin ) && '' !== (string) ( $pin['site_url'] ?? '' ) ) {
+            $pinned_host = self::host_from_url( (string) $pin['site_url'] );
+            if ( self::host_from_url( $snapshot['customer_site_url'] ) !== $pinned_host ) {
+                $violations[] = sprintf( 'Customer %d record site_url host is not %s', $customer_id, $pinned_host );
             }
         }
 
@@ -92,7 +138,7 @@ class ACB_Customer_Site_Guard {
 
         $connector = (string) ( $context['connector_target_url'] ?? '' );
         if ( $connector !== '' && ! self::connector_target_allowed( $connector ) ) {
-            $violations[] = 'connector_target_url must target https://fresco.cafe/wp-json/acb-connector/v1/';
+            $violations[] = 'connector_target_url must target a configured customer connector endpoint';
         }
 
         $media_target = (string) ( $context['media_upload_target_url'] ?? $snapshot['media_upload_target_url'] ?? $snapshot['publication_target_url'] );
@@ -196,17 +242,25 @@ class ACB_Customer_Site_Guard {
     }
 
     /**
-     * Validate Fresco customer record and return guard artifact or block.
+     * Validate a pinned customer record and return guard artifact or block.
+     *
+     * @deprecated 2.1.0-de-fresco Retained for not-yet-swept callers; use
+     * validate_before_generation() with an explicit context. Now reads the
+     * configured pin for the customer instead of hardcoded values.
      */
     public static function validate_fresco_customer( int $customer_id = self::FRESCO_CUSTOMER_ID ) {
-        return self::validate_before_generation(
-            $customer_id,
-            array(
-                'scan_base_url'          => self::FRESCO_SITE_URL,
-                'publication_target_url' => self::FRESCO_SITE_URL,
-                'connector_target_url'   => self::CONNECTOR_PREFIX . 'status',
-            )
-        );
+        $pin      = self::pin_for( $customer_id );
+        $site_url = is_array( $pin ) ? (string) ( $pin['site_url'] ?? '' ) : '';
+        $prefix   = is_array( $pin ) ? (string) ( $pin['connector_prefix'] ?? '' ) : '';
+        $context  = array();
+        if ( $site_url !== '' ) {
+            $context['scan_base_url']          = $site_url;
+            $context['publication_target_url'] = $site_url;
+        }
+        if ( $prefix !== '' ) {
+            $context['connector_target_url'] = rtrim( $prefix, '/' ) . '/status';
+        }
+        return self::validate_before_generation( $customer_id, $context );
     }
 
     public static function build_artifact(
@@ -244,10 +298,18 @@ class ACB_Customer_Site_Guard {
         );
     }
 
-    public static function connector_target_allowed( string $url ): bool {
+    public static function connector_target_allowed( string $url, ?int $customer_id = null ): bool {
         $normalized = strtolower( rtrim( $url, '/' ) );
-        $prefix     = strtolower( rtrim( self::CONNECTOR_PREFIX, '/' ) );
-        return strpos( $normalized, $prefix ) === 0;
+        foreach ( self::pins() as $pin_customer_id => $pin ) {
+            if ( null !== $customer_id && (int) $pin_customer_id !== $customer_id ) {
+                continue;
+            }
+            $prefix = strtolower( rtrim( (string) ( $pin['connector_prefix'] ?? '' ), '/' ) );
+            if ( '' !== $prefix && strpos( $normalized, $prefix ) === 0 ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static function is_benchmark_url( string $url, string $role = '' ): bool {
@@ -276,11 +338,22 @@ class ACB_Customer_Site_Guard {
         return false;
     }
 
+    /**
+     * Keep only URLs whose host matches a configured customer pin.
+     * (Name retained for not-yet-swept consumer classes.)
+     */
     public static function filter_fresco_internal_links( array $urls ): array {
+        $pinned_hosts = array();
+        foreach ( self::pins() as $pin ) {
+            $host = strtolower( (string) ( $pin['host'] ?? '' ) );
+            if ( $host !== '' ) {
+                $pinned_hosts[ $host ] = true;
+            }
+        }
         $filtered = array();
         foreach ( $urls as $url ) {
             $host = self::host_from_url( (string) $url );
-            if ( $host === self::FRESCO_HOST ) {
+            if ( $host !== '' && isset( $pinned_hosts[ $host ] ) ) {
                 $filtered[] = $url;
             }
         }
@@ -303,8 +376,9 @@ class ACB_Customer_Site_Guard {
     }
 
     private static function expected_customer_host( int $customer_id, array $snapshot ): string {
-        if ( $customer_id === self::FRESCO_CUSTOMER_ID ) {
-            return self::FRESCO_HOST;
+        $pin = self::pin_for( $customer_id );
+        if ( is_array( $pin ) && '' !== (string) ( $pin['host'] ?? '' ) ) {
+            return strtolower( (string) $pin['host'] );
         }
         return self::host_from_url( (string) ( $snapshot['customer_site_url'] ?? '' ) );
     }
