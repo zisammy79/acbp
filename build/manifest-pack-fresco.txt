@@ -1,0 +1,8 @@
+acb-customer-pack-fresco/acb-customer-pack-fresco.php
+acb-customer-pack-fresco/includes/class-acb-fresco-knowledge.php
+acb-customer-pack-fresco/includes/class-acb-fresco-month1-content.php
+acb-customer-pack-fresco/includes/class-acb-fresco-premium-content-method.php
+acb-customer-pack-fresco/includes/class-acb-fresco-premium-quality-gate.php
+acb-customer-pack-fresco/includes/class-acb-fresco-research-packet.php
+acb-customer-pack-fresco/includes/class-acb-fresco-section-plan.php
+acb-customer-pack-fresco/includes/customer-module-definitions.php

@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
 # verify-release.sh — release artifact verification for the Autonomous
-# Content Bot parent plugin and the ACB Site Connector.
+# Content Bot parent plugin, the ACB Site Connector, and the Fresco
+# customer pack plugins.
 #
 # Product-owned tooling. Self-contained: bash + git + unzip + sha256sum
 # (+ php for lint when available).
 #
-# Asserts:
+# Asserts (all four artifacts unless noted):
 #   1. Zip <-> manifest exact bidirectional match (every zip entry is a
 #      manifest entry and vice versa).
 #   2. Zero factory / ops / debug / customer-ops paths inside the zips.
 #   3. Zero secret-shaped strings inside the zip contents.
 #   4. Reproducibility: two consecutive clean builds are byte-identical
 #      (skip with --no-repro).
-#   5. php -l on every .php inside both zips, when php is available.
+#   5. php -l on every .php inside the zips, when php is available.
+#   6. Runtime require resolution for every literal path-constant require.
+#   7. PRODUCT zips only (hard gate since ACBP-S3): zero case-insensitive
+#      customer strings (fresco / fresco.cafe) in entry names or file
+#      contents. Customer pack zips are customer-specific by definition
+#      and are exempt from this single check.
 #
 # Usage: build/verify-release.sh [--dist <dir>] [--no-repro]
 set -euo pipefail
@@ -39,21 +45,26 @@ plugin_version() {
 }
 PARENT_VERSION="$(plugin_version autonomous-content-bot.php)"
 CONNECTOR_VERSION="$(plugin_version acb-site-connector/acb-site-connector.php)"
+PACK_FRESCO_VERSION="$(plugin_version acb-customer-pack-fresco/acb-customer-pack-fresco.php)"
+CONNECTOR_PACK_FRESCO_VERSION="$(plugin_version acb-connector-pack-fresco/acb-connector-pack-fresco.php)"
 PARENT_ZIP="$DIST/autonomous-content-bot-${PARENT_VERSION}.zip"
 CONNECTOR_ZIP="$DIST/acb-site-connector-${CONNECTOR_VERSION}.zip"
+PACK_FRESCO_ZIP="$DIST/acb-customer-pack-fresco-${PACK_FRESCO_VERSION}.zip"
+CONNECTOR_PACK_FRESCO_ZIP="$DIST/acb-connector-pack-fresco-${CONNECTOR_PACK_FRESCO_VERSION}.zip"
 [ -f "$PARENT_ZIP" ] || { echo "ERROR: missing $PARENT_ZIP (run build/build-release.sh first)" >&2; exit 1; }
 [ -f "$CONNECTOR_ZIP" ] || { echo "ERROR: missing $CONNECTOR_ZIP" >&2; exit 1; }
+[ -f "$PACK_FRESCO_ZIP" ] || { echo "ERROR: missing $PACK_FRESCO_ZIP" >&2; exit 1; }
+[ -f "$CONNECTOR_PACK_FRESCO_ZIP" ] || { echo "ERROR: missing $CONNECTOR_PACK_FRESCO_ZIP" >&2; exit 1; }
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 FAIL=0
 
-# Paths that must never appear inside a shipped product zip.
-# Note: hyphenated Fresco *class* files (class-acb-fresco-*.php,
-# class-fresco-articles-presentation.php) are load-bearing requires of the
-# current plugin loaders and are explicitly deferred to the de-Fresco slice
-# (see build/README.md); the patterns below target factory, ops, debug and
-# customer-ops artifacts, not those classes.
+# Paths that must never appear inside a shipped zip (all four artifacts).
+# The former recorded exception for hyphenated Fresco class files is GONE:
+# since ACBP-S3 those classes live only in the customer pack artifacts and
+# the product zips are additionally held to the hard customer-string gate
+# below (check 7).
 # acb-error-detector.php is intentionally NOT excluded: it is
 # loader-required product runtime code (autonomous-content-bot.php:160);
 # the S1 manifest miscategorized it as a debug variant, which made the
@@ -140,6 +151,31 @@ check_zip() { # $1 zip, $2 manifest, $3 zip prefix to strip ('' if none), $4 lab
 
 check_zip "$PARENT_ZIP" "$REPO_ROOT/build/manifest-parent.txt" "autonomous-content-bot/" parent
 check_zip "$CONNECTOR_ZIP" "$REPO_ROOT/build/manifest-connector.txt" "" connector
+check_zip "$PACK_FRESCO_ZIP" "$REPO_ROOT/build/manifest-pack-fresco.txt" "" pack-fresco
+check_zip "$CONNECTOR_PACK_FRESCO_ZIP" "$REPO_ROOT/build/manifest-connector-pack-fresco.txt" "" connector-pack-fresco
+
+# 7. customer-string gate — PRODUCT zips only (flipped from the former
+#    allowlist to a hard FAIL by ACBP-S3): zero case-insensitive matches
+#    of the customer string (fresco, which subsumes fresco.cafe) in either
+#    entry names or extracted file contents. Pack zips are exempt from
+#    this single check (they are the customer artifact) but are subject
+#    to every other gate above and below.
+check_customer_strings() { # $1 label (extraction dir + listing already exist)
+  local label="$1" exdir="$TMP/$1" listing="$TMP/$1.entries.raw"
+  local name_hits content_hits
+  name_hits="$(grep -iE 'fresco' "$listing" || true)"
+  content_hits="$(grep -RIliE 'fresco' "$exdir" || true)"
+  if [ -n "$name_hits" ] || [ -n "$content_hits" ]; then
+    FAIL=1
+    echo "FAIL [$label] customer strings found inside PRODUCT zip (hard gate):"
+    [ -z "$name_hits" ] || printf '  entry name: %s\n' $name_hits
+    [ -z "$content_hits" ] || printf '  content:    %s\n' $content_hits
+  else
+    echo "PASS [$label] zero customer strings (fresco|fresco.cafe, case-insensitive) in entries and contents"
+  fi
+}
+check_customer_strings parent
+check_customer_strings connector
 
 # 6. runtime require resolution (added after ACBP-S2 verification W4, which
 #    found the packaged parent plugin fataling on a require the manifest
@@ -173,13 +209,15 @@ check_requires() { # $1 extracted plugin root dir, $2 path constant, $3 label
 }
 check_requires "$TMP/parent/autonomous-content-bot" "ACB_PLUGIN_DIR" parent
 check_requires "$TMP/connector/acb-site-connector" "ACB_CONNECTOR_DIR" connector
+check_requires "$TMP/pack-fresco/acb-customer-pack-fresco" "ACB_CUSTOMER_PACK_FRESCO_DIR" pack-fresco
+check_requires "$TMP/connector-pack-fresco/acb-connector-pack-fresco" "ACB_CONNECTOR_PACK_FRESCO_DIR" connector-pack-fresco
 
 # 4. reproducibility: two fresh consecutive builds must be byte-identical
 if [ "$DO_REPRO" -eq 1 ]; then
   "$REPO_ROOT/build/build-release.sh" --out "$TMP/repro1" >/dev/null
   "$REPO_ROOT/build/build-release.sh" --out "$TMP/repro2" >/dev/null
   R_OK=1
-  for z in "autonomous-content-bot-${PARENT_VERSION}.zip" "acb-site-connector-${CONNECTOR_VERSION}.zip"; do
+  for z in "autonomous-content-bot-${PARENT_VERSION}.zip" "acb-site-connector-${CONNECTOR_VERSION}.zip" "acb-customer-pack-fresco-${PACK_FRESCO_VERSION}.zip" "acb-connector-pack-fresco-${CONNECTOR_PACK_FRESCO_VERSION}.zip"; do
     h1="$(sha256sum "$TMP/repro1/$z" | cut -d' ' -f1)"
     h2="$(sha256sum "$TMP/repro2/$z" | cut -d' ' -f1)"
     hd="$(sha256sum "$DIST/$z" | cut -d' ' -f1)"

@@ -1,11 +1,14 @@
 # Release build tooling
 
-Product-owned, self-contained release tooling for the two shipped plugins:
+Product-owned, self-contained release tooling for the four shipped plugins
+(two PRODUCT artifacts, two Fresco CUSTOMER PACK artifacts):
 
 | Artifact | Manifest | Source of version |
 |---|---|---|
-| `autonomous-content-bot-<ver>.zip` (parent plugin) | `build/manifest-parent.txt` | `Version:` header of `autonomous-content-bot.php` |
-| `acb-site-connector-<ver>.zip` (customer-site connector) | `build/manifest-connector.txt` | `Version:` header of `acb-site-connector/acb-site-connector.php` |
+| `autonomous-content-bot-<ver>.zip` (parent plugin, PRODUCT) | `build/manifest-parent.txt` | `Version:` header of `autonomous-content-bot.php` |
+| `acb-site-connector-<ver>.zip` (customer-site connector, PRODUCT) | `build/manifest-connector.txt` | `Version:` header of `acb-site-connector/acb-site-connector.php` |
+| `acb-customer-pack-fresco-<ver>.zip` (parent-side Fresco pack) | `build/manifest-pack-fresco.txt` | `Version:` header of `acb-customer-pack-fresco/acb-customer-pack-fresco.php` |
+| `acb-connector-pack-fresco-<ver>.zip` (connector-side Fresco pack) | `build/manifest-connector-pack-fresco.txt` | `Version:` header of `acb-connector-pack-fresco/acb-connector-pack-fresco.php` |
 
 ## Usage
 
@@ -15,7 +18,7 @@ build/build-release.sh --allow-dirty-audited "<reason>"   # audited override
 build/verify-release.sh           # full verification incl. double-build reproducibility
 ```
 
-Output goes to `build/dist/` (gitignored): both zips plus `.sha256` sidecars.
+Output goes to `build/dist/` (gitignored): all four zips plus `.sha256` sidecars.
 
 ## Guarantees
 
@@ -25,9 +28,14 @@ Output goes to `build/dist/` (gitignored): both zips plus `.sha256` sidecars.
 - Byte-reproducible: normalized mtimes (HEAD commit timestamp), sorted
   entries, `zip -X`, `TZ=UTC`. Two consecutive builds are byte-identical;
   `verify-release.sh` enforces this.
-- `verify-release.sh` asserts exact bidirectional zip↔manifest match, zero
-  factory/ops/debug/customer-ops paths, zero secret-shaped strings, and
+- `verify-release.sh` asserts, for all four artifacts: exact bidirectional
+  zip↔manifest match, zero factory/ops/debug/customer-ops paths, zero
+  secret-shaped strings, runtime require-resolution, reproducibility, and
   lints every shipped `.php` when `php` is available.
+- **Customer-string hard gate (ACBP-S3)**: the two PRODUCT zips must
+  contain zero case-insensitive `fresco`/`fresco.cafe` matches in entry
+  names or file contents. The former allowlist exception is deleted. The
+  pack zips are exempt from this single check only.
 
 ## Manifest policy
 
@@ -49,40 +57,34 @@ Product runtime code only:
   parent zips fatal on install. `verify-release.sh` now enforces runtime
   require resolution to prevent recurrence.
 
-### Recorded exception (updated by the de-Fresco load-path slice, ACBP-S2)
+### Customer pack extraction (ACBP-S3) — no product exceptions remain
 
-Three customer-flavored classes still ship, but are now **load-gated by
-the customer-module registry** (no unconditional customer requires remain
-in either loader):
+The ACBP-S2 "recorded exception" (three gated Fresco classes still
+shipping inside the product zips) is resolved: all Fresco-specific code
+and strings now live exclusively in the two customer pack artifacts.
 
-- `includes/customers/class-acb-fresco-month1-content.php` — loads only
-  when the `fresco` module is enabled in the `acb_customer_modules`
-  option (registry: `includes/class-acb-customer-modules.php`,
-  definitions: `includes/customers/customer-module-definitions.php`);
-- `acb-site-connector/includes/class-fresco-articles-presentation.php` —
-  loads only when enabled in `acb_connector_customer_modules`
-  (registry: `class-acb-connector-customer-modules.php`);
-- `includes/customers/class-acb-fresco-premium-content-method.php` —
-  optional class, loaded on demand through the registry only when the
-  module is enabled; `class_exists()` remains the guard at the call site
-  (`class-acb-customer-article-generator.php`).
+- Parent pack `acb-customer-pack-fresco/`: month1 content, premium
+  content method, premium quality gate (previously unshipped), research
+  packet and section plan sources, campaign knowledge (data-only filter
+  payloads), and the fresco module definitions. Registers itself purely
+  through the `acb_customer_module_definitions` registry filter
+  (`base_dir` + `files`/`optional_classes`/`provides`).
+- Connector pack `acb-connector-pack-fresco/`: articles presentation +
+  fresco module definitions, registered through
+  `acb_connector_customer_module_definitions`.
 
-A one-time idempotent migration (audit options
-`acb_customer_modules_migrated` / `acb_connector_customer_modules_migrated`)
-auto-enables the module set on installs where current Fresco usage is
-detected (parent: customer record 6 with site_url host `fresco.cafe`;
-connector: `home_url()` host is `fresco.cafe`/`www.fresco.cafe`) and seeds
-the site-guard pins option `acb_customer_site_pins`. Fresh installs get no
-modules enabled and ship zero active customer configuration.
+The one-time idempotent migration lives in the pack DEFINITIONS now:
+with the pack installed, detection/auto-enable/pin-seeding behave exactly
+as in ACBP-S2 (parent: customer record 6 with site_url host fresco.cafe;
+connector: `home_url()` host fresco.cafe/www.fresco.cafe; seeds
+`acb_customer_site_pins`). A fresco-configured install WITHOUT the pack
+surfaces the module as unavailable (options
+`acb_customer_modules_unavailable` / `acb_connector_customer_modules_unavailable`)
+and never fatals. Fresh installs get no modules enabled and ship zero
+active customer configuration.
 
-`includes/customers/class-acb-fresco-premium-quality-gate.php` (referenced
-by no shipped file, per ACBP-S1 V4/D1) has been **removed from the parent
-manifest** and no longer ships. Physical extraction of the remaining gated
-classes to a separate customer-pack artifact is ACBP-S3. Customer-name
-strings inside gated class bodies and generated-content classes
-(`includes/content/class-acb-premium-content-method.php`,
-`class-acb-premium-content-quality-gate.php`, admin portal heading) remain
-pending the content-sweep slice.
+The PRODUCT zips are enforced customer-string-free by the hard gate in
+`verify-release.sh` (check 7).
 
 ## OPEN_QUESTIONS
 

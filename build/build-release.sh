@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # build-release.sh — canonical, reproducible release builder for the
-# Autonomous Content Bot parent plugin and the ACB Site Connector.
+# Autonomous Content Bot parent plugin, the ACB Site Connector, and the
+# Fresco customer pack plugins (parent-side and connector-side).
 #
 # Product-owned tooling. Self-contained: bash + git + zip + sha256sum.
 #
@@ -46,8 +47,11 @@ cd "$REPO_ROOT"
 
 MANIFEST_PARENT="$REPO_ROOT/build/manifest-parent.txt"
 MANIFEST_CONNECTOR="$REPO_ROOT/build/manifest-connector.txt"
-[ -f "$MANIFEST_PARENT" ] || { echo "ERROR: missing $MANIFEST_PARENT" >&2; exit 1; }
-[ -f "$MANIFEST_CONNECTOR" ] || { echo "ERROR: missing $MANIFEST_CONNECTOR" >&2; exit 1; }
+MANIFEST_PACK_FRESCO="$REPO_ROOT/build/manifest-pack-fresco.txt"
+MANIFEST_CONNECTOR_PACK_FRESCO="$REPO_ROOT/build/manifest-connector-pack-fresco.txt"
+for m in "$MANIFEST_PARENT" "$MANIFEST_CONNECTOR" "$MANIFEST_PACK_FRESCO" "$MANIFEST_CONNECTOR_PACK_FRESCO"; do
+  [ -f "$m" ] || { echo "ERROR: missing $m" >&2; exit 1; }
+done
 
 for tool in git zip sha256sum; do
   command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required tool not found: $tool" >&2; exit 1; }
@@ -79,8 +83,12 @@ plugin_version() { # $1 = path in HEAD
 }
 PARENT_VERSION="$(plugin_version autonomous-content-bot.php)"
 CONNECTOR_VERSION="$(plugin_version acb-site-connector/acb-site-connector.php)"
+PACK_FRESCO_VERSION="$(plugin_version acb-customer-pack-fresco/acb-customer-pack-fresco.php)"
+CONNECTOR_PACK_FRESCO_VERSION="$(plugin_version acb-connector-pack-fresco/acb-connector-pack-fresco.php)"
 [ -n "$PARENT_VERSION" ] || { echo "ERROR: could not parse parent plugin Version header" >&2; exit 1; }
 [ -n "$CONNECTOR_VERSION" ] || { echo "ERROR: could not parse connector Version header" >&2; exit 1; }
+[ -n "$PACK_FRESCO_VERSION" ] || { echo "ERROR: could not parse customer pack Version header" >&2; exit 1; }
+[ -n "$CONNECTOR_PACK_FRESCO_VERSION" ] || { echo "ERROR: could not parse connector pack Version header" >&2; exit 1; }
 
 # ---- clean export of committed tree ----------------------------------------
 TMP="$(mktemp -d)"
@@ -111,6 +119,8 @@ stage_from_manifest() { # $1 = manifest, $2 = stage root, $3 = zip top prefix ('
 
 stage_from_manifest "$MANIFEST_PARENT" "$TMP/stage-parent" "autonomous-content-bot/"
 stage_from_manifest "$MANIFEST_CONNECTOR" "$TMP/stage-connector" ""
+stage_from_manifest "$MANIFEST_PACK_FRESCO" "$TMP/stage-pack-fresco" ""
+stage_from_manifest "$MANIFEST_CONNECTOR_PACK_FRESCO" "$TMP/stage-connector-pack-fresco" ""
 
 # ---- deterministic zip ------------------------------------------------------
 make_zip() { # $1 = stage dir, $2 = output zip
@@ -122,17 +132,26 @@ make_zip() { # $1 = stage dir, $2 = output zip
 mkdir -p "$OUT_DIR"
 PARENT_ZIP="$OUT_DIR/autonomous-content-bot-${PARENT_VERSION}.zip"
 CONNECTOR_ZIP="$OUT_DIR/acb-site-connector-${CONNECTOR_VERSION}.zip"
-rm -f "$PARENT_ZIP" "$CONNECTOR_ZIP" "$PARENT_ZIP.sha256" "$CONNECTOR_ZIP.sha256"
+PACK_FRESCO_ZIP="$OUT_DIR/acb-customer-pack-fresco-${PACK_FRESCO_VERSION}.zip"
+CONNECTOR_PACK_FRESCO_ZIP="$OUT_DIR/acb-connector-pack-fresco-${CONNECTOR_PACK_FRESCO_VERSION}.zip"
+for z in "$PARENT_ZIP" "$CONNECTOR_ZIP" "$PACK_FRESCO_ZIP" "$CONNECTOR_PACK_FRESCO_ZIP"; do
+  rm -f "$z" "$z.sha256"
+done
 
 make_zip "$TMP/stage-parent" "$PARENT_ZIP"
 make_zip "$TMP/stage-connector" "$CONNECTOR_ZIP"
+make_zip "$TMP/stage-pack-fresco" "$PACK_FRESCO_ZIP"
+make_zip "$TMP/stage-connector-pack-fresco" "$CONNECTOR_PACK_FRESCO_ZIP"
 
-( cd "$OUT_DIR" && sha256sum "$(basename "$PARENT_ZIP")" > "$(basename "$PARENT_ZIP").sha256" )
-( cd "$OUT_DIR" && sha256sum "$(basename "$CONNECTOR_ZIP")" > "$(basename "$CONNECTOR_ZIP").sha256" )
+for z in "$PARENT_ZIP" "$CONNECTOR_ZIP" "$PACK_FRESCO_ZIP" "$CONNECTOR_PACK_FRESCO_ZIP"; do
+  ( cd "$OUT_DIR" && sha256sum "$(basename "$z")" > "$(basename "$z").sha256" )
+done
 
 echo "BUILD OK"
-echo "  head:      $HEAD_SHA"
-echo "  epoch:     $SOURCE_DATE_EPOCH"
-echo "  parent:    $PARENT_ZIP"
-echo "  connector: $CONNECTOR_ZIP"
-cat "$PARENT_ZIP.sha256" "$CONNECTOR_ZIP.sha256" | sed 's/^/  sha256: /'
+echo "  head:           $HEAD_SHA"
+echo "  epoch:          $SOURCE_DATE_EPOCH"
+echo "  parent:         $PARENT_ZIP"
+echo "  connector:      $CONNECTOR_ZIP"
+echo "  pack:           $PACK_FRESCO_ZIP"
+echo "  connector-pack: $CONNECTOR_PACK_FRESCO_ZIP"
+cat "$PARENT_ZIP.sha256" "$CONNECTOR_ZIP.sha256" "$PACK_FRESCO_ZIP.sha256" "$CONNECTOR_PACK_FRESCO_ZIP.sha256" | sed 's/^/  sha256: /'

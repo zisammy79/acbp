@@ -104,8 +104,6 @@ includes/customers/class-acb-customer-suggestions.php
 includes/customers/class-acb-customers-rest.php
 includes/customers/class-acb-delivery-accounting.php
 includes/customers/class-acb-delivery-policy.php
-includes/customers/class-acb-fresco-month1-content.php
-includes/customers/class-acb-fresco-premium-content-method.php
 includes/customers/class-acb-m12-candidate-loader.php
 includes/customers/class-acb-pairing-manager.php
 includes/customers/class-acb-publication-gate.php
@@ -113,7 +111,6 @@ includes/customers/class-acb-quota-manager.php
 includes/customers/class-acb-remote-connector.php
 includes/customers/class-acb-yoast-readability-gate.php
 includes/customers/class-acb-yoast-seo-gate.php
-includes/customers/customer-module-definitions.php
 includes/llm-providers/class-anthropic-client.php
 includes/llm-providers/class-base-llm-provider.php
 includes/llm-providers/class-google-client.php
