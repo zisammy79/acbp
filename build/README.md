@@ -44,16 +44,24 @@ Product runtime code only:
 
 ### Recorded exception (deferred to the de-Fresco slice)
 
-The following customer-flavored **classes remain in the manifests** because
-the current plugin loaders `require_once` them unconditionally — removing
-them breaks activation. They are scheduled for extraction/config-driven
-replacement in the next slice:
+The following customer-flavored **classes remain in the manifests**.
+Independent verification (ACBP-S1 V4/D1) established their exact load
+status — corrected here from the original over-broad "all unconditionally
+required" claim:
 
-- `includes/customers/class-acb-fresco-month1-content.php`
-- `includes/customers/class-acb-fresco-premium-content-method.php`
-- `includes/customers/class-acb-fresco-premium-quality-gate.php`
-- `acb-site-connector/includes/class-fresco-articles-presentation.php`
-  (required at `acb-site-connector.php:24`)
+- hard loader requires (removal breaks activation):
+  `includes/customers/class-acb-fresco-month1-content.php`
+  (`autonomous-content-bot.php:270`) and
+  `acb-site-connector/includes/class-fresco-articles-presentation.php`
+  (`acb-site-connector.php:24`);
+- soft dependency via `class_exists()`
+  (`class-acb-customer-article-generator.php:50-52`):
+  `includes/customers/class-acb-fresco-premium-content-method.php`;
+- shipped but referenced by NO shipped file:
+  `includes/customers/class-acb-fresco-premium-quality-gate.php` —
+  first candidate to leave the manifest in the de-Fresco slice.
+All four are scheduled for extraction/config-driven replacement in the
+de-Fresco slice.
 
 ## OPEN_QUESTIONS
 
