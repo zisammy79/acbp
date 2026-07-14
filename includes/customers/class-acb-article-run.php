@@ -79,6 +79,23 @@ class ACB_Article_Run {
         return $row ? self::hydrate_row( $row ) : null;
     }
 
+    /**
+     * Get all article runs across all customers, newest first.
+     *
+     * Read-only accessor for the Delivery Runs admin screen (ACBP-UX1).
+     * No filtering at the query layer — callers filter the returned set
+     * (customer/status scale for this admin surface does not warrant
+     * additional WHERE-clause branching).
+     */
+    public static function get_all(): array {
+        global $wpdb;
+
+        $table = $wpdb->prefix . ACB_Article_Run_DB::TABLE_RUNS;
+        $rows  = $wpdb->get_results( "SELECT * FROM {$table} ORDER BY id DESC", ARRAY_A );
+
+        return array_map( array( __CLASS__, 'hydrate_row' ), $rows ?: array() );
+    }
+
     public static function get_for_customer( int $customer_id, ?string $roadmap_slot = null ): array {
         global $wpdb;
 
