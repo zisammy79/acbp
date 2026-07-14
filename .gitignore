@@ -5,3 +5,37 @@
 
 # Local QA scratch
 .qa/
+
+# Client-site ops secrets (never commit)
+.env
+.env.*
+!.env.production.example
+.env.production
+.secrets/
+*.sql
+*.sql.gz
+*.tgz
+*.tar.gz
+# Sensitive artifact name patterns (negate committed policy docs below)
+*secret*
+*token*
+*password*
+*license*
+!**/SECRET_HANDLING.md
+!**/MISSING_OPERATOR_INPUTS.md
+!.env.production.example
+
+# Bytecode / cache junk
+__pycache__/
+*.pyc
+
+# Release build output (canonical build tooling)
+/build/dist/
+
+# Key material shapes (never commit)
+*.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*credentials*
