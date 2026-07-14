@@ -14,8 +14,6 @@
  * Requires PHP: 7.4
  */
 
-error_log('Autonomous Content Bot plugin file is being executed.');
-
 // Prevent direct access
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
