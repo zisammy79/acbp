@@ -1,0 +1,9 @@
+acb-site-connector/acb-site-connector.php
+acb-site-connector/admin/class-connector-settings-page.php
+acb-site-connector/includes/class-connector-auth.php
+acb-site-connector/includes/class-connector-pairing.php
+acb-site-connector/includes/class-connector-publication-validator.php
+acb-site-connector/includes/class-connector-publisher.php
+acb-site-connector/includes/class-connector-rest.php
+acb-site-connector/includes/class-connector-scanner.php
+acb-site-connector/includes/class-fresco-articles-presentation.php

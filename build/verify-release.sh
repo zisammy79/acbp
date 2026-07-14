@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+# verify-release.sh — release artifact verification for the Autonomous
+# Content Bot parent plugin and the ACB Site Connector.
+#
+# Product-owned tooling. Self-contained: bash + git + unzip + sha256sum
+# (+ php for lint when available).
+#
+# Asserts:
+#   1. Zip <-> manifest exact bidirectional match (every zip entry is a
+#      manifest entry and vice versa).
+#   2. Zero factory / ops / debug / customer-ops paths inside the zips.
+#   3. Zero secret-shaped strings inside the zip contents.
+#   4. Reproducibility: two consecutive clean builds are byte-identical
+#      (skip with --no-repro).
+#   5. php -l on every .php inside both zips, when php is available.
+#
+# Usage: build/verify-release.sh [--dist <dir>] [--no-repro]
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
+DIST="$REPO_ROOT/build/dist"
+DO_REPRO=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dist) shift; DIST="$1" ;;
+    --no-repro) DO_REPRO=0 ;;
+    *) echo "ERROR: unknown argument: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+for tool in git unzip sha256sum; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required tool not found: $tool" >&2; exit 1; }
+done
+
+plugin_version() {
+  git show "HEAD:$1" | sed -n 's/^[[:space:]*]*Version:[[:space:]]*\([0-9][0-9a-zA-Z.-]*\).*/\1/p' | head -1
+}
+PARENT_VERSION="$(plugin_version autonomous-content-bot.php)"
+CONNECTOR_VERSION="$(plugin_version acb-site-connector/acb-site-connector.php)"
+PARENT_ZIP="$DIST/autonomous-content-bot-${PARENT_VERSION}.zip"
+CONNECTOR_ZIP="$DIST/acb-site-connector-${CONNECTOR_VERSION}.zip"
+[ -f "$PARENT_ZIP" ] || { echo "ERROR: missing $PARENT_ZIP (run build/build-release.sh first)" >&2; exit 1; }
+[ -f "$CONNECTOR_ZIP" ] || { echo "ERROR: missing $CONNECTOR_ZIP" >&2; exit 1; }
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+FAIL=0
+
+# Paths that must never appear inside a shipped product zip.
+# Note: hyphenated Fresco *class* files (class-acb-fresco-*.php,
+# class-fresco-articles-presentation.php) are load-bearing requires of the
+# current plugin loaders and are explicitly deferred to the de-Fresco slice
+# (see build/README.md); the patterns below target factory, ops, debug and
+# customer-ops artifacts, not those classes.
+EXCLUDE_RE='(^|/)(scripts/|runs/|tools/|docs/|\.env|\.qa|\.claude|\.codex|\.cursor|\.githooks|\.agents|AGENTS\.md|AI_CONSTITUTION|CLAUDE\.md|GEMINI\.md|PROTOCOL\.md|CURSOR_EFFICIENCY|autonomous-content-bot-debug\.php|autonomous-content-bot-minimal\.php|acb-error-detector\.php|check-requirements\.php|publish_content\.php|fresco_[a-z0-9_]*\.(php|sh|json)|deploy-[a-z-]*\.sh|\.sql|\.sql\.gz)'
+
+# Secret shapes that must never appear inside shipped zip contents.
+SECRET_RES=(
+  'AKIA[0-9A-Z]{16}'
+  'ASIA[0-9A-Z]{16}'
+  'gh[pousr]_[A-Za-z0-9]{20,}'
+  'github_pat_[A-Za-z0-9_]{20,}'
+  'sk-[A-Za-z0-9_-]{20,}'
+  'AIza[0-9A-Za-z_-]{35}'
+  'xox[baprs]-[A-Za-z0-9-]{10,}'
+  'BEGIN [A-Z ]*PRIVATE KEY'
+)
+
+check_zip() { # $1 zip, $2 manifest, $3 zip prefix to strip ('' if none), $4 label
+  local zipf="$1" manifest="$2" prefix="$3" label="$4"
+  local exdir="$TMP/$label" listing="$TMP/$label.entries" expected="$TMP/$label.expected"
+
+  unzip -q "$zipf" -d "$exdir"
+  unzip -Z1 "$zipf" | grep -v '/$' | LC_ALL=C sort > "$listing.raw"
+  if [ -n "$prefix" ]; then
+    sed "s|^$prefix||" "$listing.raw" | LC_ALL=C sort > "$listing"
+  else
+    cp "$listing.raw" "$listing"
+  fi
+  grep -vE '^\s*(#|$)' "$manifest" | LC_ALL=C sort > "$expected"
+
+  # 1. bidirectional manifest match
+  local only_zip only_manifest
+  only_zip="$(comm -23 "$listing" "$expected" || true)"
+  only_manifest="$(comm -13 "$listing" "$expected" || true)"
+  if [ -n "$only_zip" ] || [ -n "$only_manifest" ]; then
+    FAIL=1
+    [ -z "$only_zip" ] || { echo "FAIL [$label] entries in zip but not in manifest:"; printf '  %s\n' $only_zip; }
+    [ -z "$only_manifest" ] || { echo "FAIL [$label] manifest entries missing from zip:"; printf '  %s\n' $only_manifest; }
+  else
+    echo "PASS [$label] zip <-> manifest exact match ($(wc -l < "$expected") entries)"
+  fi
+
+  # 2. excluded path patterns
+  local bad
+  bad="$(grep -E "$EXCLUDE_RE" "$listing.raw" || true)"
+  if [ -n "$bad" ]; then
+    FAIL=1
+    echo "FAIL [$label] factory/ops/debug/customer-ops paths inside zip:"
+    printf '  %s\n' $bad
+  else
+    echo "PASS [$label] zero factory/ops/debug/customer-ops paths"
+  fi
+
+  # 3. secret shapes in contents
+  local hits=""
+  for re in "${SECRET_RES[@]}"; do
+    h="$(grep -RInE -e "$re" "$exdir" || true)"
+    [ -z "$h" ] || hits="$hits$h"$'\n'
+  done
+  if [ -n "${hits//[$'\n ']/}" ]; then
+    FAIL=1
+    echo "FAIL [$label] secret-shaped strings inside zip contents:"
+    printf '%s\n' "$hits" | head -10
+  else
+    echo "PASS [$label] zero secret-shaped strings"
+  fi
+
+  # 5. php lint
+  if command -v php >/dev/null 2>&1; then
+    local lint_fail=0 f
+    while IFS= read -r -d '' f; do
+      php -l "$f" >/dev/null 2>&1 || { lint_fail=1; echo "FAIL [$label] php -l: $f"; }
+    done < <(find "$exdir" -name '*.php' -print0)
+    if [ "$lint_fail" -eq 0 ]; then
+      echo "PASS [$label] php -l clean on all $(find "$exdir" -name '*.php' | wc -l) php files ($(php -v | head -1 | cut -d' ' -f1-2))"
+    else
+      FAIL=1
+    fi
+  else
+    echo "SKIP [$label] php not available — lint not run"
+  fi
+}
+
+check_zip "$PARENT_ZIP" "$REPO_ROOT/build/manifest-parent.txt" "autonomous-content-bot/" parent
+check_zip "$CONNECTOR_ZIP" "$REPO_ROOT/build/manifest-connector.txt" "" connector
+
+# 4. reproducibility: two fresh consecutive builds must be byte-identical
+if [ "$DO_REPRO" -eq 1 ]; then
+  "$REPO_ROOT/build/build-release.sh" --out "$TMP/repro1" >/dev/null
+  "$REPO_ROOT/build/build-release.sh" --out "$TMP/repro2" >/dev/null
+  R_OK=1
+  for z in "autonomous-content-bot-${PARENT_VERSION}.zip" "acb-site-connector-${CONNECTOR_VERSION}.zip"; do
+    h1="$(sha256sum "$TMP/repro1/$z" | cut -d' ' -f1)"
+    h2="$(sha256sum "$TMP/repro2/$z" | cut -d' ' -f1)"
+    hd="$(sha256sum "$DIST/$z" | cut -d' ' -f1)"
+    if [ "$h1" = "$h2" ] && [ "$h1" = "$hd" ]; then
+      echo "PASS [repro] $z byte-identical across dist + 2 rebuilds ($h1)"
+    else
+      FAIL=1
+      echo "FAIL [repro] $z hashes differ: dist=$hd rebuild1=$h1 rebuild2=$h2"
+    fi
+  done
+fi
+
+if [ "$FAIL" -ne 0 ]; then
+  echo "VERIFY FAILED"
+  exit 1
+fi
+echo "VERIFY OK"
