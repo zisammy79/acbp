@@ -117,6 +117,7 @@ includes/llm-providers/class-base-llm-provider.php
 includes/llm-providers/class-google-client.php
 includes/llm-providers/class-openai-client.php
 includes/llm-providers/interface-llm-provider.php
+includes/security/class-acb-crypto-helper.php
 includes/social-providers/class-facebook-provider.php
 includes/social-providers/class-instagram-provider.php
 includes/social-providers/class-linkedin-provider.php
