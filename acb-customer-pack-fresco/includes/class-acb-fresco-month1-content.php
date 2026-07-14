@@ -25,8 +25,8 @@ class ACB_Fresco_Month1_Content {
     }
 
     private static function build_m11(): array {
-        $path = ACB_PLUGIN_DIR . 'scripts/evidence/m11_brief_payload.json';
-        if ( is_readable( $path ) ) {
+        $path = defined( 'ACB_PLUGIN_DIR' ) ? ACB_PLUGIN_DIR . 'scripts/evidence/m11_brief_payload.json' : '';
+        if ( $path !== '' && is_readable( $path ) ) {
             $data = json_decode( file_get_contents( $path ), true );
             if ( is_array( $data ) && ! empty( $data['connector_publish_payload'] ) ) {
                 $brief = array(

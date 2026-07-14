@@ -14,8 +14,8 @@ class ACB_Fresco_Premium_Quality_Gate {
     const GATE_VERSION = '2026-06-18-fresco-premium-gate-v1';
 
     public static function evaluate( string $html, array $seo_meta, array $options = array() ): array {
-        $file = ACB_PLUGIN_DIR . 'includes/content/class-acb-premium-content-quality-gate.php';
-        if ( is_readable( $file ) ) {
+        $file = defined( 'ACB_PLUGIN_DIR' ) ? ACB_PLUGIN_DIR . 'includes/content/class-acb-premium-content-quality-gate.php' : '';
+        if ( $file !== '' && is_readable( $file ) ) {
             require_once $file;
         }
         if ( class_exists( 'ACB_Premium_Content_Quality_Gate' ) ) {

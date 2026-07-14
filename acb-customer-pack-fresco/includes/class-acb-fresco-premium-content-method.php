@@ -117,6 +117,11 @@ class ACB_Fresco_Premium_Content_Method {
     }
 
     private static function load_universal_dependencies(): void {
+        // Parent-plugin universal content classes; absent when the pack is
+        // activated standalone (every call site class_exists()-guards).
+        if ( ! defined( 'ACB_PLUGIN_DIR' ) ) {
+            return;
+        }
         foreach ( array(
             ACB_PLUGIN_DIR . 'includes/content/class-acb-gemini-cli-runner.php',
             ACB_PLUGIN_DIR . 'includes/content/class-acb-content-language-profile.php',

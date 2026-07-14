@@ -12,6 +12,8 @@
  * - acb_connector_customer_modules          list of enabled module ids
  *   (filterable via 'acb_connector_customer_modules').
  * - acb_connector_customer_modules_migrated one-time migration audit record.
+ * - acb_connector_customer_modules_unavailable status record for enabled
+ *   modules whose definition is not registered (missing customer pack).
  *
  * @package ACB_Site_Connector
  */
@@ -26,11 +28,16 @@ class ACB_Connector_Customer_Modules {
 
     const MIGRATED_OPTION = 'acb_connector_customer_modules_migrated';
 
+    const UNAVAILABLE_OPTION = 'acb_connector_customer_modules_unavailable';
+
     const DEFINITIONS_FILE = 'includes/customers/customer-module-definitions.php';
 
     /**
      * Module definitions: module id => definition array with keys:
-     * - files        connector-relative php files loaded when enabled.
+     * - base_dir     optional absolute directory relative file paths
+     *                resolve against (customer packs point this at their
+     *                own plugin directory); defaults to ACB_CONNECTOR_DIR.
+     * - files        base-relative php files loaded when enabled.
      * - detect       callable(): bool — one-time upgrade detection.
      * - seed_options option name => value, written once when detected.
      */
@@ -66,9 +73,25 @@ class ACB_Connector_Customer_Modules {
     }
 
     /**
+     * Base directory a module's relative file paths resolve against.
+     */
+    private static function module_base( array $definition ): string {
+        $base = (string) ( $definition['base_dir'] ?? '' );
+        if ( $base !== '' ) {
+            return rtrim( $base, '/\\' ) . '/';
+        }
+        return ACB_CONNECTOR_DIR;
+    }
+
+    /**
      * Load every file of every enabled module.
      *
-     * @return array Loaded connector-relative paths.
+     * Enabled modules with no registered definition (for example a
+     * configured customer whose pack plugin is not installed) are
+     * surfaced as unavailable — never fatal — via UNAVAILABLE_OPTION
+     * and unavailable_modules().
+     *
+     * @return array Loaded base-relative paths.
      */
     public static function load_enabled(): array {
         $loaded      = array();
@@ -77,15 +100,54 @@ class ACB_Connector_Customer_Modules {
             if ( ! isset( $definitions[ $module_id ] ) || ! is_array( $definitions[ $module_id ] ) ) {
                 continue;
             }
+            $base = self::module_base( $definitions[ $module_id ] );
             foreach ( (array) ( $definitions[ $module_id ]['files'] ?? array() ) as $relative ) {
-                $path = ACB_CONNECTOR_DIR . (string) $relative;
+                $path = $base . (string) $relative;
                 if ( is_readable( $path ) ) {
                     require_once $path;
                     $loaded[] = (string) $relative;
                 }
             }
         }
+        self::record_unavailable( self::unavailable_modules( $definitions ) );
         return $loaded;
+    }
+
+    /**
+     * Enabled module ids that have no registered definition (missing pack).
+     */
+    public static function unavailable_modules( ?array $definitions = null ): array {
+        if ( $definitions === null ) {
+            $definitions = self::definitions();
+        }
+        $unavailable = array();
+        foreach ( self::enabled_modules() as $module_id ) {
+            if ( ! isset( $definitions[ $module_id ] ) || ! is_array( $definitions[ $module_id ] ) ) {
+                $unavailable[] = $module_id;
+            }
+        }
+        return $unavailable;
+    }
+
+    /**
+     * Keep the unavailable-modules status option accurate (no churn writes).
+     */
+    private static function record_unavailable( array $unavailable ): void {
+        $current = get_option( self::UNAVAILABLE_OPTION );
+        if ( empty( $unavailable ) ) {
+            if ( $current !== false ) {
+                delete_option( self::UNAVAILABLE_OPTION );
+            }
+            return;
+        }
+        $status = array(
+            'modules'     => array_values( $unavailable ),
+            'reason'      => 'enabled_module_has_no_registered_definition',
+            'recorded_at' => gmdate( 'c' ),
+        );
+        if ( ! is_array( $current ) || ( $current['modules'] ?? null ) !== $status['modules'] ) {
+            update_option( self::UNAVAILABLE_OPTION, $status );
+        }
     }
 
     /**

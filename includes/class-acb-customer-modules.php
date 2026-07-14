@@ -11,6 +11,8 @@
  * - acb_customer_modules          list of enabled module ids (filterable
  *                                 via 'acb_customer_modules').
  * - acb_customer_modules_migrated one-time migration audit record.
+ * - acb_customer_modules_unavailable status record for enabled modules
+ *   whose definition is not registered (missing customer pack).
  * - definition-declared seed options (for example customer site pins)
  *   written once by the migration when a module is detected.
  *
@@ -27,15 +29,24 @@ class ACB_Customer_Modules {
 
     const MIGRATED_OPTION = 'acb_customer_modules_migrated';
 
+    const UNAVAILABLE_OPTION = 'acb_customer_modules_unavailable';
+
     const DEFINITIONS_FILE = 'includes/customers/customer-module-definitions.php';
 
     /**
      * Module definitions: module id => definition array with keys:
-     * - files            plugin-relative php files loaded when enabled
+     * - base_dir         optional absolute directory all relative file
+     *                    paths of this module resolve against (customer
+     *                    packs point this at their own plugin directory);
+     *                    defaults to ACB_PLUGIN_DIR.
+     * - files            base-relative php files loaded when enabled
      *                    (in definition order, at the loader position the
      *                    old hard requires occupied).
-     * - optional_classes class name => plugin-relative file, loaded only on
+     * - optional_classes class name => base-relative file, loaded only on
      *                    demand via load_optional_class().
+     * - provides         capability id => class name; generic product code
+     *                    resolves customer-supplied implementations through
+     *                    provider_class() without naming any class.
      * - detect           callable(): bool — one-time upgrade detection used
      *                    by maybe_migrate().
      * - seed_options     option name => value, written once by the
@@ -73,9 +84,25 @@ class ACB_Customer_Modules {
     }
 
     /**
+     * Base directory a module's relative file paths resolve against.
+     */
+    private static function module_base( array $definition ): string {
+        $base = (string) ( $definition['base_dir'] ?? '' );
+        if ( $base !== '' ) {
+            return rtrim( $base, '/\\' ) . '/';
+        }
+        return ACB_PLUGIN_DIR;
+    }
+
+    /**
      * Load every file of every enabled module.
      *
-     * @return array Loaded plugin-relative paths.
+     * Enabled modules with no registered definition (for example a
+     * configured customer whose pack plugin is not installed) are
+     * surfaced as unavailable — never fatal — via UNAVAILABLE_OPTION
+     * and unavailable_modules().
+     *
+     * @return array Loaded base-relative paths.
      */
     public static function load_enabled(): array {
         $loaded      = array();
@@ -84,15 +111,82 @@ class ACB_Customer_Modules {
             if ( ! isset( $definitions[ $module_id ] ) || ! is_array( $definitions[ $module_id ] ) ) {
                 continue;
             }
+            $base = self::module_base( $definitions[ $module_id ] );
             foreach ( (array) ( $definitions[ $module_id ]['files'] ?? array() ) as $relative ) {
-                $path = ACB_PLUGIN_DIR . (string) $relative;
+                $path = $base . (string) $relative;
                 if ( is_readable( $path ) ) {
                     require_once $path;
                     $loaded[] = (string) $relative;
                 }
             }
         }
+        self::record_unavailable( self::unavailable_modules( $definitions ) );
         return $loaded;
+    }
+
+    /**
+     * Enabled module ids that have no registered definition (missing pack).
+     */
+    public static function unavailable_modules( ?array $definitions = null ): array {
+        if ( $definitions === null ) {
+            $definitions = self::definitions();
+        }
+        $unavailable = array();
+        foreach ( self::enabled_modules() as $module_id ) {
+            if ( ! isset( $definitions[ $module_id ] ) || ! is_array( $definitions[ $module_id ] ) ) {
+                $unavailable[] = $module_id;
+            }
+        }
+        return $unavailable;
+    }
+
+    /**
+     * Keep the unavailable-modules status option accurate (no churn writes).
+     */
+    private static function record_unavailable( array $unavailable ): void {
+        $current = get_option( self::UNAVAILABLE_OPTION );
+        if ( empty( $unavailable ) ) {
+            if ( $current !== false ) {
+                delete_option( self::UNAVAILABLE_OPTION );
+            }
+            return;
+        }
+        $status = array(
+            'modules'     => array_values( $unavailable ),
+            'reason'      => 'enabled_module_has_no_registered_definition',
+            'recorded_at' => gmdate( 'c' ),
+        );
+        if ( ! is_array( $current ) || ( $current['modules'] ?? null ) !== $status['modules'] ) {
+            update_option( self::UNAVAILABLE_OPTION, $status );
+        }
+    }
+
+    /**
+     * Resolve a customer-supplied capability implementation to a class name.
+     *
+     * Generic product code calls this instead of naming customer classes.
+     * Returns null when no enabled module provides the capability (for
+     * example when the customer pack is not installed).
+     */
+    public static function provider_class( string $capability ): ?string {
+        $definitions = self::definitions();
+        foreach ( self::enabled_modules() as $module_id ) {
+            if ( ! isset( $definitions[ $module_id ] ) || ! is_array( $definitions[ $module_id ] ) ) {
+                continue;
+            }
+            $provides = (array) ( $definitions[ $module_id ]['provides'] ?? array() );
+            if ( ! isset( $provides[ $capability ] ) ) {
+                continue;
+            }
+            $class = (string) $provides[ $capability ];
+            if ( $class === '' ) {
+                continue;
+            }
+            if ( class_exists( $class ) || self::load_optional_class( $class ) ) {
+                return $class;
+            }
+        }
+        return null;
     }
 
     /**
@@ -112,7 +206,7 @@ class ACB_Customer_Modules {
             }
             $optional = (array) ( $definitions[ $module_id ]['optional_classes'] ?? array() );
             if ( isset( $optional[ $class_name ] ) ) {
-                $path = ACB_PLUGIN_DIR . (string) $optional[ $class_name ];
+                $path = self::module_base( $definitions[ $module_id ] ) . (string) $optional[ $class_name ];
                 if ( is_readable( $path ) ) {
                     require_once $path;
                 }
