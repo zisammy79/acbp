@@ -216,6 +216,43 @@ check_compat_floor() { # $1 pack path, $2 field name, $3 built version, $4 label
 check_compat_floor "acb-customer-pack-fresco/acb-customer-pack-fresco.php" "Requires Product Version" "$PARENT_VERSION" pack-fresco
 check_compat_floor "acb-connector-pack-fresco/acb-connector-pack-fresco.php" "Requires Connector Version" "$CONNECTOR_VERSION" connector-pack-fresco
 
+# 9. parent-side minimum-connector-version self-consistency (ACBP-REL1
+#    verification finding Z2 — hard gate, unlike check 8 above). The
+#    parent hardcodes ACB_Remote_Connector::MIN_CONNECTOR_VERSION and
+#    refuses pairing/scan/publish from any connector reporting a lower
+#    ACB_CONNECTOR_VERSION (see includes/customers/class-acb-remote-connector.php).
+#    If a future connector version bump ever drops CONNECTOR_VERSION
+#    below the parent's own floor, this build would silently ship two
+#    artifacts that refuse to talk to each other. That is a real
+#    provenance/safety defect, not an authoring-mistake warning, so it
+#    FAILS the build.
+check_min_connector_version() {
+  local guard="$REPO_ROOT/includes/customers/class-acb-remote-connector.php"
+  if [ ! -f "$guard" ]; then
+    FAIL=1
+    echo "FAIL [min-connector-version] $guard not found — cannot verify the parent's connector-version floor"
+    return
+  fi
+  local floor
+  floor="$(grep -oE "MIN_CONNECTOR_VERSION[[:space:]]*=[[:space:]]*'[^']+'" "$guard" | grep -oE "'[^']+'" | tr -d "'")"
+  if [ -z "$floor" ]; then
+    FAIL=1
+    echo "FAIL [min-connector-version] could not extract MIN_CONNECTOR_VERSION from $guard"
+    return
+  fi
+  if ! command -v php >/dev/null 2>&1; then
+    echo "SKIP [min-connector-version] php not available — cannot compare $floor against $CONNECTOR_VERSION"
+    return
+  fi
+  if php -r 'exit(version_compare($argv[1], $argv[2], ">=") ? 0 : 1);' "$CONNECTOR_VERSION" "$floor"; then
+    echo "PASS [min-connector-version] built connector $CONNECTOR_VERSION satisfies the parent's own MIN_CONNECTOR_VERSION floor ($floor)"
+  else
+    FAIL=1
+    echo "FAIL [min-connector-version] built connector $CONNECTOR_VERSION is BELOW the parent's own MIN_CONNECTOR_VERSION floor ($floor) — the parent would refuse to pair with this connector build"
+  fi
+}
+check_min_connector_version
+
 # 6. runtime require resolution (added after ACBP-S2 verification W4, which
 #    found the packaged parent plugin fataling on a require the manifest
 #    omitted): every literal `require/require_once/include/include_once

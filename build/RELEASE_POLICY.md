@@ -50,6 +50,36 @@ Bump size (both artifacts, same cycle):
   confined to one artifact still gets a patch bump on that artifact
   alone (no pairing requirement).
 
+### Rule 1a — before ANY connector version change, re-check the parent's floor
+
+The parent hardcodes a **separate, second** version gate that Rule 1's
+paired-bump discipline does not by itself protect:
+`ACB_Remote_Connector::MIN_CONNECTOR_VERSION`
+(`includes/customers/class-acb-remote-connector.php`). The parent
+refuses to scan or publish through any connector whose self-reported
+`ACB_CONNECTOR_VERSION` falls below this constant (HTTP 426). This is
+independent of the pack-vs-product compatibility floors in Rule 2 below
+— it is a **parent-vs-connector** check, hardcoded as a PHP constant,
+not a declared header.
+
+**Before setting a new connector `Version:`, always confirm:**
+`new_connector_version >= ACB_Remote_Connector::MIN_CONNECTOR_VERSION`.
+If a change intentionally *raises* `MIN_CONNECTOR_VERSION` itself (a
+genuine Rule-1 shared-contract break), that is a MAJOR paired bump and
+the new parent must ship together with a connector already at or above
+the new floor — never raise the floor above the connector version being
+released in the same cycle.
+
+This is now machine-enforced: `build/verify-release.sh` check 9
+compares the built `Version:` of `acb-site-connector.php` against
+`MIN_CONNECTOR_VERSION` and **fails the build** (not a warning — unlike
+Rule 2's pack floors, a connector build the parent would refuse to pair
+with is a real defect, not an authoring hint) if the built connector
+version is below the parent's own floor. This closes the gap identified
+in ACBP-REL1 independent verification (finding Z2): a future connector
+bump can no longer silently regress below the parent's hardcoded
+minimum without the build itself catching it.
+
 ## Rule 2 — packs are independent, but each declares a floor
 
 Customer pack versions (`acb-customer-pack-fresco`,
