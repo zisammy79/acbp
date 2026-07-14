@@ -1,5 +1,87 @@
 # Changelog - Autonomous Content Bot
 
+## Version 2.2.0 (parent) / 1.3.0 (ACB Site Connector) - 2026-07-15
+
+`Version:` headers were frozen at `2.1.0` / `1.2.1` for roughly five
+months while this work shipped; this entry documents everything since
+the last dated entry below (`2.1.0 - 2026-02-20`), derived from git
+history (commit hashes cited are spot-checkable in this repo). Both
+customer-pack artifacts (`acb-customer-pack-fresco`,
+`acb-connector-pack-fresco`) ship for the first time in this window and
+stay at their initial `1.0.0` — see `build/RELEASE_POLICY.md`.
+
+### 🧩 Customer & pipeline architecture (undocumented until now)
+- Customer manager, pairing manager (API-key pairing + rotation), and
+  remote-connector client added on the parent side, including a hard
+  minimum-connector-version gate (`ACB_Remote_Connector::MIN_CONNECTOR_VERSION`).
+- Article-run lifecycle (`ACB_Article_Run`) and the Fresco Lighthouse
+  Month 1 pipeline foundation landed (`0e2e6cd`, `ba97335`, `4d7b571`,
+  `5774db0`), including brief-checksum tracking for seeded/unpublished
+  runs.
+- AEO lifecycle hardening: audit table + upgrade hooks, lifecycle state
+  transitions, schema/keyword/format score enhancements, background
+  crawler + async scan flow, Discovery dashboard, critique-agent pipeline
+  wiring, review-queue improve/publish actions, and async promotion pack
+  flow (`b10b101` through `0e24161`, the "INC-0..9" series), plus a
+  crawler stabilization hotfix and security-endpoint-list update
+  (`da2db5a`).
+- Customer scan workflow completed (`0b4ff94`, "Complete Slice 6 customer
+  scan workflow").
+
+### 🏗️ Canonical, reproducible release tooling (ACBP-S1)
+- Added `build/build-release.sh` / `build/verify-release.sh`: clean
+  checkout via `git archive HEAD`, dirty-tree refusal, product manifests,
+  manifest↔zip match, factory/ops/debug path exclusion, secret-shape
+  scan, double-build byte-reproducibility, and `php -l` on every shipped
+  file (`30e4581`). Corrected a load-status defect found in independent
+  verification (`fcb25d9`).
+
+### 🔌 De-Fresco load path (ACBP-S2)
+- Replaced hardcoded Fresco `require`s in both the parent and connector
+  loaders with a customer-module registry filter
+  (`acb_customer_module_definitions` /
+  `acb_connector_customer_module_definitions`) (`8f6d564`).
+- Customer identity pins moved from hardcoded constants to
+  option-seeded configuration (`0c9fe56`).
+- **Install-defect fix (ACBP-S2b)**: `acb-error-detector.php` is
+  loader-required product runtime code
+  (`autonomous-content-bot.php`) that the original S1 manifest
+  miscategorized as a debug-only variant, making the packaged parent
+  plugin fatal on a clean install; it now ships correctly, and
+  `verify-release.sh` gained a runtime require-resolution gate to catch
+  this class of defect going forward (`e21980e`).
+
+### 📦 Customer pack extraction (ACBP-S3)
+- All Fresco-specific classes, strings, and module definitions moved out
+  of the product into two standalone customer pack plugins,
+  `acb-customer-pack-fresco` and `acb-connector-pack-fresco`, registered
+  purely through the registry filters above; the product ships zero
+  Fresco code (`f013028`).
+- Every customer literal swept from generic product code (`4172e91`).
+- The customer-string check in `verify-release.sh` was flipped from a
+  recorded allowlist exception to a hard FAIL gate on the two PRODUCT
+  zips (`5e14705`).
+- A fresco-configured install without the pack installed surfaces the
+  module as unavailable and never fatals (fixture C contract,
+  `ea2de78`); a dangling `FRESCO_*` constant reference in a diagnostic
+  script found in independent verification was repaired (`8470d90`).
+
+### 🖥️ Delivery Runs dashboard (ACBP-UX1)
+- New read-only admin screen: Delivery Runs list, filters, and detail
+  view (`28f6b98`).
+- Action handlers: advance (routes through the existing
+  `ACB_Customer_M12_Pipeline::execute()` entry point, mapped per stage,
+  no new pipeline logic), retry, and gate-checked approve, all
+  nonce/capability-guarded (`6221f24`).
+- `ACB_Article_Run::get_all()` read accessor added to support the list
+  view (`f336cef`).
+
+### 🔧 Release management foundation (ACBP-REL1, this entry)
+- `build/RELEASE_POLICY.md` and `build/RELEASE_PROCESS.md` added.
+- Compatibility-floor declaration (`Requires Product Version:` /
+  `Requires Connector Version:`) added to both customer packs, checked
+  (warn-only) by `build/verify-release.sh`.
+
 ## Version 2.1.0 - 2026-02-20
 
 ### 🔧 Updates
