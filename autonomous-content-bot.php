@@ -280,6 +280,7 @@ final class Autonomous_Content_Bot {
         require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-client-site-optimizer.php';
         require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-client-rest.php';
         require_once ACB_PLUGIN_DIR . 'includes/admin/class-acb-client-portal.php';
+        require_once ACB_PLUGIN_DIR . 'includes/admin/class-acb-runs-page.php';
         require_once ACB_PLUGIN_DIR . 'includes/agents/class-hebrew-editorial-agent.php';
     }
 
@@ -535,6 +536,10 @@ final class Autonomous_Content_Bot {
 
         if ( class_exists( 'ACB_Client_Portal' ) ) {
             ACB_Client_Portal::register_menu();
+        }
+
+        if ( class_exists( 'ACB_Runs_Page' ) ) {
+            ACB_Runs_Page::register_menu();
         }
     }
 

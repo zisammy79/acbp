@@ -9,6 +9,7 @@ includes/admin/class-acb-client-portal.php
 includes/admin/class-acb-content-cockpit.php
 includes/admin/class-acb-customers-page.php
 includes/admin/class-acb-onboarding-wizard.php
+includes/admin/class-acb-runs-page.php
 includes/admin/class-content-planner-page.php
 includes/aeo/class-acb-audit-table.php
 includes/aeo/class-acb-background-crawler.php
