@@ -70,9 +70,34 @@ function delete_option( $name ) {
     unset( $GLOBALS['acb_test_options'][ $name ] );
     return true;
 }
-function get_transient( $name ) { return false; }
-function set_transient( $name, $value, $expiration = 0 ) { return true; }
-function delete_transient( $name ) { return true; }
+// In-memory transient store with real expiration semantics (needed by
+// ACBP-SEC1's pairing rate limiter fixture; previously a no-op that never
+// actually stored anything, since no fixture exercised transients before
+// this slice).
+$GLOBALS['acb_test_transients'] = array(); // name => array('value'=>.., 'expires_at'=>0|timestamp)
+
+function get_transient( $name ) {
+    if ( ! array_key_exists( $name, $GLOBALS['acb_test_transients'] ) ) {
+        return false;
+    }
+    $entry = $GLOBALS['acb_test_transients'][ $name ];
+    if ( $entry['expires_at'] !== 0 && $entry['expires_at'] < time() ) {
+        unset( $GLOBALS['acb_test_transients'][ $name ] );
+        return false;
+    }
+    return $entry['value'];
+}
+function set_transient( $name, $value, $expiration = 0 ) {
+    $GLOBALS['acb_test_transients'][ $name ] = array(
+        'value'      => $value,
+        'expires_at' => $expiration > 0 ? time() + (int) $expiration : 0,
+    );
+    return true;
+}
+function delete_transient( $name ) {
+    unset( $GLOBALS['acb_test_transients'][ $name ] );
+    return true;
+}
 
 // ---------------------------------------------------------------- hooks
 function add_filter( $tag, $callback, $priority = 10, $accepted_args = 1 ) {
@@ -129,6 +154,8 @@ function wp_strip_all_tags( $text, $remove_breaks = false ) {
     return trim( $text );
 }
 function sanitize_key( $key ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) ); }
+function sanitize_email( $email ) { return filter_var( trim( (string) $email ), FILTER_SANITIZE_EMAIL ) ?: ''; }
+function sanitize_textarea_field( $str ) { return trim( strip_tags( (string) $str ) ); }
 function absint( $value ) { return abs( (int) $value ); }
 function esc_url( $url ) { return (string) $url; }
 function esc_url_raw( $url ) { return (string) $url; }
@@ -282,6 +309,18 @@ class ACB_Test_WPDB {
             $row = $this->customers[ (int) $m[1] ] ?? null;
             if ( $row === null ) { return null; }
             return $output === ARRAY_A ? $row : (object) $row;
+        }
+        // ACB_Pairing_Manager (ACBP-SEC1 fixture) looks customers up by
+        // pairing_token_hash / api_key_hash rather than id.
+        if ( preg_match( "/WHERE pairing_token_hash = '([0-9a-f]+)'/i", $query, $m )
+            || preg_match( "/WHERE api_key_hash = '([0-9a-f]+)'/i", $query, $m ) ) {
+            $field = ( stripos( $query, 'pairing_token_hash' ) !== false ) ? 'pairing_token_hash' : 'api_key_hash';
+            foreach ( $this->customers as $row ) {
+                if ( isset( $row[ $field ] ) && $row[ $field ] === $m[1] ) {
+                    return $output === ARRAY_A ? $row : (object) $row;
+                }
+            }
+            return null;
         }
         return null;
     }

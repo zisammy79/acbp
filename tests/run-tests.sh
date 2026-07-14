@@ -9,6 +9,10 @@
 # fixture-runs-data / fixture-runs-actions (ACBP-UX1): Delivery Runs admin
 # screen — list/filter/detail/empty-state render, state-badge mapping,
 # action-handler nonce+capability auth, and pipeline call-map evidence.
+# fixture-sec1-crypto / fixture-sec1-ratelimit (ACBP-SEC1): provider-API-key
+# encryption at rest (round trip, legacy-plaintext migration-on-save,
+# decrypt-on-use), connector-key path zero-behavior-change after the
+# crypto-helper extraction, and the /acb/v1/pair failed-exchange rate limit.
 # Exit 0 when every fixture passes, 1 otherwise.
 set -u
 
@@ -16,7 +20,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v php >/dev/null 2>&1 || { echo "ERROR: php-cli is required" >&2; exit 1; }
 
 FAIL=0
-for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions; do
+for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit; do
   echo "==== $fixture ===="
   php -d display_errors=1 -d error_log=/dev/null \
     "$TESTS_DIR/$fixture.php"
