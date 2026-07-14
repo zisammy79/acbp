@@ -4,7 +4,7 @@
  * Plugin URI:  https://po-m.site
  * Description: Fresco customer pack for the Autonomous Content Bot parent plugin. Registers the Fresco customer module (content, premium method, research/section-plan sources, campaign knowledge) purely through the product's customer-module registry filters. The product ships no Fresco code; installing this pack alongside it restores identical Fresco behavior.
  * Version: 1.0.0
- * Requires Product Version: 2.2.0
+ * Requires Product Version: 9.9.9
  * Author: Parent Ops
  * License: Proprietary
  * Text Domain: acb-customer-pack-fresco
