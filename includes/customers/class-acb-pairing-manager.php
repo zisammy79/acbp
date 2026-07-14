@@ -14,6 +14,16 @@ class ACB_Pairing_Manager {
     const OPTION_API_KEYS = 'acb_customer_api_keys';
 
     /**
+     * Bounded transient-based throttle on failed pairing-token exchange
+     * attempts (ACBP-SEC1 AC-S4). /acb/v1/pair is necessarily
+     * unauthenticated (bootstrap exchange, no API key exists yet), so this
+     * is additive abuse-visibility only — the token/hash/expiry/single-use
+     * design itself (exchange_token_attempt()) is unchanged.
+     */
+    const PAIR_RATE_LIMIT_MAX_ATTEMPTS = 5;
+    const PAIR_RATE_LIMIT_WINDOW_SECONDS = 900;
+
+    /**
      * Generate a pairing token for a customer.
      */
     public static function generate_pairing_token( int $customer_id ) {
@@ -40,9 +50,39 @@ class ACB_Pairing_Manager {
     }
 
     /**
-     * Exchange pairing token for API key.
+     * Exchange pairing token for API key. Rate-limit wrapper around
+     * exchange_token_attempt() (ACBP-SEC1 AC-S4): before the token/hash/
+     * expiry/single-use checks run at all, rejects with a 429 WP_Error if
+     * the calling source has already accrued PAIR_RATE_LIMIT_MAX_ATTEMPTS
+     * failed exchanges within the rolling window. A failed attempt
+     * increments the counter; a successful exchange resets it. The
+     * underlying pairing-flow logic is unchanged (moved verbatim into
+     * exchange_token_attempt()).
      */
     public static function exchange_token( string $pairing_token, string $site_url, string $connector_version ) {
+        $source = self::pairing_rate_limit_source();
+
+        $throttled = self::pairing_rate_limit_check( $source );
+        if ( is_wp_error( $throttled ) ) {
+            return $throttled;
+        }
+
+        $result = self::exchange_token_attempt( $pairing_token, $site_url, $connector_version );
+
+        if ( is_wp_error( $result ) ) {
+            self::pairing_rate_limit_record_failure( $source );
+        } else {
+            self::pairing_rate_limit_reset( $source );
+        }
+
+        return $result;
+    }
+
+    /**
+     * Original exchange_token() body, unchanged (ACBP-SEC1: additive
+     * rate-limiting only, no redesign of the pairing flow itself).
+     */
+    private static function exchange_token_attempt( string $pairing_token, string $site_url, string $connector_version ) {
         global $wpdb;
 
         $pairing_token = trim( $pairing_token );
@@ -297,6 +337,47 @@ class ACB_Pairing_Manager {
             unset( $all[ $customer_id ] );
             update_option( self::OPTION_API_KEYS, $all );
         }
+    }
+
+    /**
+     * Best-effort source signal for the pairing rate limiter: the
+     * connecting IP. No WP_REST_Request is threaded through this static
+     * method, so this reads $_SERVER directly (same directness as this
+     * class's existing global $wpdb usage). Falls back to a constant
+     * bucket if unavailable rather than skipping the limit entirely.
+     */
+    private static function pairing_rate_limit_source(): string {
+        $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+        return $ip !== '' ? $ip : 'unknown';
+    }
+
+    private static function pairing_rate_limit_transient_key( string $source ): string {
+        return 'acb_pair_fail_' . md5( $source );
+    }
+
+    /**
+     * @return true|WP_Error
+     */
+    private static function pairing_rate_limit_check( string $source ) {
+        $count = (int) get_transient( self::pairing_rate_limit_transient_key( $source ) );
+        if ( $count >= self::PAIR_RATE_LIMIT_MAX_ATTEMPTS ) {
+            return new WP_Error(
+                'acb_pair_rate_limited',
+                'Too many failed pairing attempts. Please try again later.',
+                array( 'status' => 429 )
+            );
+        }
+        return true;
+    }
+
+    private static function pairing_rate_limit_record_failure( string $source ): void {
+        $key = self::pairing_rate_limit_transient_key( $source );
+        $count = (int) get_transient( $key );
+        set_transient( $key, $count + 1, self::PAIR_RATE_LIMIT_WINDOW_SECONDS );
+    }
+
+    private static function pairing_rate_limit_reset( string $source ): void {
+        delete_transient( self::pairing_rate_limit_transient_key( $source ) );
     }
 
     /**
