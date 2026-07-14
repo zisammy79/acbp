@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # run-tests.sh — product php-cli compat harness (no WordPress install, no
-# network). Fixture A: fresco-configured upgrade compat contract.
+# network). Fixture A': fresco-configured upgrade compat contract with the
+# customer packs installed (load-set equivalence under the oldpath->packpath
+# mapping + swept-literal output equivalence).
 # Fixture B: unconfigured install loads zero customer-module classes.
+# Fixture C: fresco-configured install WITHOUT the pack — module surfaced
+# as unavailable, never fatal.
 # Exit 0 when every fixture passes, 1 otherwise.
 set -u
 
@@ -9,7 +13,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v php >/dev/null 2>&1 || { echo "ERROR: php-cli is required" >&2; exit 1; }
 
 FAIL=0
-for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector; do
+for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector; do
   echo "==== $fixture ===="
   php -d display_errors=1 -d error_log=/dev/null \
     "$TESTS_DIR/$fixture.php"

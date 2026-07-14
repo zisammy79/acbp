@@ -163,6 +163,82 @@ function acb_registry_connector_classes(): array {
     );
 }
 
+/**
+ * ACBP-S3 physical extraction path mapping: pre-pack product path =>
+ * customer-pack path. This is the explicit oldpath->packpath table used
+ * to prove fixture A' load-set equivalence against the recorded S2
+ * fixture-A baseline, and it is emitted verbatim as run evidence.
+ */
+function acb_pack_path_mapping(): array {
+    return array(
+        'includes/customers/class-acb-fresco-month1-content.php'
+            => 'acb-customer-pack-fresco/includes/class-acb-fresco-month1-content.php',
+        'includes/customers/class-acb-fresco-premium-content-method.php'
+            => 'acb-customer-pack-fresco/includes/class-acb-fresco-premium-content-method.php',
+        'includes/customers/class-acb-fresco-premium-quality-gate.php'
+            => 'acb-customer-pack-fresco/includes/class-acb-fresco-premium-quality-gate.php',
+        'includes/customers/customer-module-definitions.php'
+            => 'acb-customer-pack-fresco/includes/customer-module-definitions.php',
+        'acb-site-connector/includes/class-fresco-articles-presentation.php'
+            => 'acb-connector-pack-fresco/includes/class-fresco-articles-presentation.php',
+        'acb-site-connector/includes/customers/customer-module-definitions.php'
+            => 'acb-connector-pack-fresco/includes/customer-module-definitions.php',
+    );
+}
+
+/** Map a loaded pack path back to its pre-pack product path. */
+function acb_map_pack_path_to_old( string $path ): string {
+    $reverse = array_flip( acb_pack_path_mapping() );
+    return $reverse[ $path ] ?? $path;
+}
+
+/**
+ * Loaded customers class files including parent-pack class files, each
+ * pack path mapped back to its pre-pack product path (fixture A').
+ */
+function acb_loaded_parent_customer_classes_mapped(): array {
+    $root    = acb_repo_root() . '/';
+    $reverse = array_flip( acb_pack_path_mapping() );
+    $found   = array();
+    foreach ( get_included_files() as $file ) {
+        $relative = substr( $file, strlen( $root ) );
+        if ( strpos( $file, $root . 'includes/customers/class-' ) === 0 ) {
+            $found[] = $relative;
+        } elseif ( isset( $reverse[ $relative ] )
+            && strpos( $reverse[ $relative ], 'includes/customers/class-' ) === 0 ) {
+            // Moved class file loaded from the parent pack: count it under
+            // its pre-pack product path (pack-support classes that never
+            // existed in the product are intentionally not counted).
+            $found[] = $reverse[ $relative ];
+        }
+    }
+    sort( $found );
+    return $found;
+}
+
+/**
+ * Loaded connector class files including connector-pack class files,
+ * each pack path mapped back to its pre-pack product path (fixture A').
+ */
+function acb_loaded_connector_classes_mapped(): array {
+    $root    = acb_repo_root() . '/';
+    $reverse = array_flip( acb_pack_path_mapping() );
+    $found   = array();
+    foreach ( get_included_files() as $file ) {
+        $relative = substr( $file, strlen( $root ) );
+        if ( strpos( $file, $root . 'acb-site-connector/' ) === 0
+            && strpos( basename( $file ), 'class-' ) === 0 ) {
+            $found[] = $relative;
+        } elseif ( isset( $reverse[ $relative ] )
+            && strpos( $reverse[ $relative ], 'acb-site-connector/' ) === 0
+            && strpos( basename( $file ), 'class-' ) === 0 ) {
+            $found[] = $reverse[ $relative ];
+        }
+    }
+    sort( $found );
+    return $found;
+}
+
 /** Former hardcoded site-guard pins (must match migrated config exactly). */
 function acb_expected_seeded_pins(): array {
     return array(

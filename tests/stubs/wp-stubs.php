@@ -120,6 +120,14 @@ function wp_parse_url( $url, $component = -1 ) { return parse_url( $url, $compon
 // ---------------------------------------------------------------- misc
 function wp_json_encode( $data, $options = 0, $depth = 512 ) { return json_encode( $data, $options, $depth ); }
 function sanitize_text_field( $str ) { return trim( strip_tags( (string) $str ) ); }
+function wp_strip_all_tags( $text, $remove_breaks = false ) {
+    $text = preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $text );
+    $text = strip_tags( $text );
+    if ( $remove_breaks ) {
+        $text = preg_replace( '/[\r\n\t ]+/', ' ', $text );
+    }
+    return trim( $text );
+}
 function sanitize_key( $key ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) ); }
 function absint( $value ) { return abs( (int) $value ); }
 function esc_url( $url ) { return (string) $url; }
