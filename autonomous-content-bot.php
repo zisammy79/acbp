@@ -1383,13 +1383,19 @@ final class Autonomous_Content_Bot {
     public function sanitize_settings( $input ) {
         $sanitized = array();
 
-        // API Keys - sanitize as text
-        $sanitized['openai_api_key'] = sanitize_text_field( $input['openai_api_key'] ?? '' );
-        $sanitized['anthropic_api_key'] = sanitize_text_field( $input['anthropic_api_key'] ?? '' );
-        $sanitized['google_api_key'] = sanitize_text_field( $input['google_api_key'] ?? '' );
-        $sanitized['image_api_key'] = sanitize_text_field( $input['image_api_key'] ?? '' );
-        $sanitized['pexels_api_key'] = sanitize_text_field( $input['pexels_api_key'] ?? '' );
-        $sanitized['unsplash_api_key'] = sanitize_text_field( $input['unsplash_api_key'] ?? '' );
+        // API Keys - sanitize as text, then encrypt at rest (ACBP-SEC1
+        // AC-S1). The form round-trips the decrypted plaintext value into
+        // this field on every save (see render_api_key_field()), so
+        // re-encrypting here on every save also transparently migrates any
+        // legacy-plaintext value that was already stored: the very next
+        // settings save re-persists it in the versioned-ciphertext
+        // envelope.
+        $sanitized['openai_api_key'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['openai_api_key'] ?? '' ) );
+        $sanitized['anthropic_api_key'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['anthropic_api_key'] ?? '' ) );
+        $sanitized['google_api_key'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['google_api_key'] ?? '' ) );
+        $sanitized['image_api_key'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['image_api_key'] ?? '' ) );
+        $sanitized['pexels_api_key'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['pexels_api_key'] ?? '' ) );
+        $sanitized['unsplash_api_key'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['unsplash_api_key'] ?? '' ) );
 
         // Image settings
         $sanitized['enable_image_fallback'] = ! empty( $input['enable_image_fallback'] );
@@ -1950,7 +1956,11 @@ final class Autonomous_Content_Bot {
 
     public function render_api_key_field( $args ) {
         $key = $args['key'];
-        $value = $this->options[ $key ] ?? '';
+        // Stored value may be versioned ciphertext (ACBP-SEC1 AC-S1) or,
+        // for a not-yet-migrated install, legacy plaintext; either way
+        // decrypt_or_plaintext() returns the usable plaintext key for
+        // display/editing. sanitize_settings() re-encrypts it on save.
+        $value = ACB_Crypto_Helper::decrypt_or_plaintext( $this->options[ $key ] ?? '' );
         $provider = $args['provider'];
         ?>
         <input type="password"

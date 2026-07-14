@@ -77,24 +77,31 @@ class ACB_LLM_Client {
      * Register all available providers
      */
     private function register_providers() {
-        // Register OpenAI provider
+        // Register OpenAI provider. decrypt_or_plaintext() handles both
+        // the versioned ciphertext written by sanitize_settings() (ACBP-
+        // SEC1 AC-S1) and a raw plaintext key passed in directly (e.g. the
+        // onboarding wizard's connection-test path, which never went
+        // through storage) — either way this yields the usable key.
         $openai = new ACB_OpenAI_Client();
-        if ( ! empty( $this->options['openai_api_key'] ) ) {
-            $openai->set_api_key( $this->options['openai_api_key'] );
+        $openai_key = ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['openai_api_key'] ?? '' );
+        if ( ! empty( $openai_key ) ) {
+            $openai->set_api_key( $openai_key );
         }
         $this->providers['openai'] = $openai;
 
         // Register Anthropic provider
         $anthropic = new ACB_Anthropic_Client();
-        if ( ! empty( $this->options['anthropic_api_key'] ) ) {
-            $anthropic->set_api_key( $this->options['anthropic_api_key'] );
+        $anthropic_key = ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['anthropic_api_key'] ?? '' );
+        if ( ! empty( $anthropic_key ) ) {
+            $anthropic->set_api_key( $anthropic_key );
         }
         $this->providers['anthropic'] = $anthropic;
 
         // Register Google provider
         $google = new ACB_Google_Client();
-        if ( ! empty( $this->options['google_api_key'] ) ) {
-            $google->set_api_key( $this->options['google_api_key'] );
+        $google_key = ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['google_api_key'] ?? '' );
+        if ( ! empty( $google_key ) ) {
+            $google->set_api_key( $google_key );
         }
         $this->providers['google'] = $google;
     }
@@ -376,11 +383,11 @@ class ACB_LLM_Client {
      */
     public function generate_image( string $prompt, array $params = array() ) {
         $provider = $this->options['image_provider'] ?? 'openai';
-        $api_key = $this->options['image_api_key'] ?? '';
+        $api_key = ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['image_api_key'] ?? '' );
 
         // Fall back to main OpenAI key if image key not set
         if ( empty( $api_key ) && $provider === 'openai' ) {
-            $api_key = $this->options['openai_api_key'] ?? '';
+            $api_key = ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['openai_api_key'] ?? '' );
         }
 
         if ( empty( $api_key ) ) {

@@ -257,7 +257,7 @@ class ACB_Image_Generation_Agent extends ACB_Base_Agent {
      * @throws Exception On failure
      */
     private function generate_image_gemini( string $prompt ) {
-        $api_key = $this->options['google_api_key'] ?? '';
+        $api_key = ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['google_api_key'] ?? '' );
 
         if ( empty( $api_key ) ) {
             throw new Exception( 'Google API key not configured for Gemini image generation' );
@@ -337,7 +337,7 @@ class ACB_Image_Generation_Agent extends ACB_Base_Agent {
         $search_query = $this->extract_search_keywords( $prompt, $state );
 
         // Try Pexels first
-        $pexels_key = $this->options['pexels_api_key'] ?? '';
+        $pexels_key = ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['pexels_api_key'] ?? '' );
         if ( ! empty( $pexels_key ) ) {
             try {
                 $this->debug( 'Trying Pexels API fallback' );
@@ -348,7 +348,7 @@ class ACB_Image_Generation_Agent extends ACB_Base_Agent {
         }
 
         // Try Unsplash as second fallback
-        $unsplash_key = $this->options['unsplash_api_key'] ?? '';
+        $unsplash_key = ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['unsplash_api_key'] ?? '' );
         if ( ! empty( $unsplash_key ) ) {
             try {
                 $this->debug( 'Trying Unsplash API fallback' );

@@ -224,8 +224,13 @@ class ACB_Customer_Stock_Images {
     }
 
     private static function fetch_stock_photo( string $query, array $settings, array $exclude_ids ) {
-        $pexels_key   = (string) ( $settings['pexels_api_key'] ?? '' );
-        $unsplash_key = (string) ( $settings['unsplash_api_key'] ?? '' );
+        // Provider is actually called here (HTTP request) — decrypt on use
+        // (ACBP-SEC1 AC-S1). Everywhere else in this file only checks
+        // presence/emptiness, which is unaffected by ciphertext vs.
+        // plaintext (both are non-empty strings), so is left as a raw
+        // option read.
+        $pexels_key   = ACB_Crypto_Helper::decrypt_or_plaintext( (string) ( $settings['pexels_api_key'] ?? '' ) );
+        $unsplash_key = ACB_Crypto_Helper::decrypt_or_plaintext( (string) ( $settings['unsplash_api_key'] ?? '' ) );
 
         if ( $pexels_key !== '' ) {
             $photo = self::search_pexels( $query, $pexels_key, $exclude_ids );
