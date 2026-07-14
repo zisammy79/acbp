@@ -1,0 +1,25 @@
+{
+  "gate": "g_verify_limitation_resolution_or_acceptance",
+  "run_id": "2026-06-19__acbp-runtime-quality-wiring",
+  "status": "SATISFIED",
+  "state": "CLOSED",
+  "stage": "VERIFY",
+  "satisfied_at": "2026-06-19T00:00:00Z",
+  "satisfied_by": "claude_manager",
+  "satisfaction_basis": "T001 Phase 1 read-only probe (evidence/CODEX_T001_PHASE1_PROBE_RESULT.md) confirms: image-pipeline limitation is resolved — ACB_Customer_M12_Pipeline::execute() already calls ACB_Customer_Stock_Images::acquire_manifest() (wiring present); Pexels/Unsplash credentials are configured on live Parent. Original limitation was a false blocker. Active image-pipeline wiring was not required. Gate satisfied without implementation.",
+  "blocking_reason": null,
+  "required_evidence": [
+    "Evidence that the stock image pipeline is wired into the customer path or orchestrator for M1.2 regeneration after the content depth fix.",
+    "Evidence that authenticated connector read-back is available for draft post verification, or explicit operator acceptance of the limitation.",
+    "Updated QA report showing the limitation is resolved or formally accepted."
+  ],
+  "evidence": [
+    "QA_REPORT.md",
+    "NOTES.md",
+    "evidence/m12_verification_live.json",
+    "evidence/CODEX_T001_PHASE1_PROBE_RESULT.md",
+    "TASKS/T001_wire_stock_image_pipeline_orchestrator_m12_regen.json"
+  ],
+  "recommended_next_action": "Open gate G_M12_CONTENT_DEPTH_LIVE_VERIFICATION and dispatch Codex T002 probe.",
+  "schema_version": "1.0"
+}

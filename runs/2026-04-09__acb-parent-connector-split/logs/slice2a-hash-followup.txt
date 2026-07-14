@@ -1,0 +1,2 @@
+has_api_key=no
+has_api_key_hash=yes

@@ -1,0 +1,35 @@
+{
+  "gate_version": "2026-06-19-aeo-reader-v1",
+  "checked_at": "2026-06-18T15:39:14+00:00",
+  "seo": {
+    "focus_keyphrase": "מארז טעימות קפה",
+    "seo_title_present": true,
+    "meta_description_present": true,
+    "keyphrase_in_title_or_seo_title": true,
+    "keyphrase_in_intro": true,
+    "keyphrase_in_heading_or_natural_synonym": true,
+    "internal_links_fresco_only": true,
+    "image_alt_relevance": true,
+    "status": "pass"
+  },
+  "aeo": {
+    "direct_answer_present": true,
+    "faq_present": true,
+    "clear_sections": true,
+    "summary_or_takeaway_present": true,
+    "question_answer_coverage": true,
+    "status": "pass"
+  },
+  "reader_friendly": {
+    "word_count": 1126,
+    "passive_voice_percent": 8.2,
+    "long_sentence_percent": 23.5,
+    "subheading_distribution": "pass",
+    "paragraph_length": "pass",
+    "transition_flow": "pass",
+    "status": "pass"
+  },
+  "passed": true,
+  "status": "pass",
+  "yoast_ui_source": "acb_deterministic"
+}

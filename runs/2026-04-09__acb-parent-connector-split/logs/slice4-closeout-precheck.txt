@@ -1,0 +1,13 @@
+[2026-05-18T18:56:51Z] Step 0 precheck
+runs/2026-04-09__acb-parent-connector-split/logs/slice4-live-db-readback.txt
+runs/2026-04-09__acb-parent-connector-split/logs/slice4-live-e2e-rerun.txt
+runs/2026-04-09__acb-parent-connector-split/logs/slice4-live-leak-check.txt
+runs/2026-04-09__acb-parent-connector-split/logs/slice4-live-postcheck.txt
+runs/2026-04-09__acb-parent-connector-split/logs/slice4-live-status-check.txt
+runs/2026-04-09__acb-parent-connector-split/logs/slice4-live-version-check.txt
+56:            'edit_url'    => admin_url( 'post.php?post=' . (int) $post_id . '&action=edit' ),
+5: * Version: 1.1.0
+15:define( 'ACB_CONNECTOR_VERSION', '1.1.0' );
+18:    const MIN_CONNECTOR_VERSION = '1.0.0';
+30:        return version_compare( $installed, self::MIN_CONNECTOR_VERSION, '>=' );
+163:                self::MIN_CONNECTOR_VERSION

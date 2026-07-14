@@ -1,0 +1,196 @@
+{
+  "id": 247,
+  "name": "shaul",
+  "url": "",
+  "description": "",
+  "link": "https://fresco.cafe/author/shaul/",
+  "slug": "shaul",
+  "avatar_urls": {
+    "24": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=24&d=mm&r=g",
+    "48": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=48&d=mm&r=g",
+    "96": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g"
+  },
+  "meta": [],
+  "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v27.5 - https://yoast.com/product/yoast-seo-wordpress/ -->\n<title>shaul, מחבר ב-Fresco</title>\n<!-- מנהל שים לב: דף זה לא מציג תיאור מטא בגלל שאין לו תיאור. ניתן לכתוב תיאור ספציפי לעמוד זה או לגשת לתפריט [Yoast SEO - הגדרות] וליצור תיאור גנרי. -->\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://fresco.cafe/author/shaul/\" />\n<meta property=\"og:locale\" content=\"he_IL\" />\n<meta property=\"og:type\" content=\"profile\" />\n<meta property=\"og:title\" content=\"shaul, מחבר ב-Fresco\" />\n<meta property=\"og:url\" content=\"https://fresco.cafe/author/shaul/\" />\n<meta property=\"og:site_name\" content=\"Fresco\" />\n<meta property=\"og:image\" content=\"https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=500&d=mm&r=g\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"ProfilePage\",\"@id\":\"https:\\/\\/fresco.cafe\\/author\\/shaul\\/\",\"url\":\"https:\\/\\/fresco.cafe\\/author\\/shaul\\/\",\"name\":\"shaul, מחבר ב-Fresco\",\"isPartOf\":{\"@id\":\"https:\\/\\/fresco.cafe\\/#website\"},\"breadcrumb\":{\"@id\":\"https:\\/\\/fresco.cafe\\/author\\/shaul\\/#breadcrumb\"},\"inLanguage\":\"he-IL\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https:\\/\\/fresco.cafe\\/author\\/shaul\\/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/fresco.cafe\\/author\\/shaul\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"דף הבית\",\"item\":\"https:\\/\\/fresco.cafe\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"ארכיון עבור shaul\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/fresco.cafe\\/#website\",\"url\":\"https:\\/\\/fresco.cafe\\/\",\"name\":\"Fresco\",\"description\":\"מכירת קפה, מידע אודות פרסקו\",\"publisher\":{\"@id\":\"https:\\/\\/fresco.cafe\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/fresco.cafe\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"he-IL\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/fresco.cafe\\/#organization\",\"name\":\"Fresco\",\"url\":\"https:\\/\\/fresco.cafe\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"he-IL\",\"@id\":\"https:\\/\\/fresco.cafe\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2020\\/03\\/לוגו.png\",\"contentUrl\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2020\\/03\\/לוגו.png\",\"width\":1587,\"height\":825,\"caption\":\"Fresco\"},\"image\":{\"@id\":\"https:\\/\\/fresco.cafe\\/#\\/schema\\/logo\\/image\\/\"}},{\"@type\":\"Person\",\"@id\":\"https:\\/\\/fresco.cafe\\/#\\/schema\\/person\\/37536d51e887364857de40462ef04e25\",\"name\":\"shaul\",\"image\":{\"@type\":\"ImageObject\",\"inLanguage\":\"he-IL\",\"@id\":\"https:\\/\\/secure.gravatar.com\\/avatar\\/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g\",\"url\":\"https:\\/\\/secure.gravatar.com\\/avatar\\/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g\",\"contentUrl\":\"https:\\/\\/secure.gravatar.com\\/avatar\\/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g\",\"caption\":\"shaul\"},\"mainEntityOfPage\":{\"@id\":\"https:\\/\\/fresco.cafe\\/author\\/shaul\\/\"}}]}</script>\n<!-- / Yoast SEO plugin. -->",
+  "yoast_head_json": {
+    "title": "shaul, מחבר ב-Fresco",
+    "robots": {
+      "index": "index",
+      "follow": "follow",
+      "max-snippet": "max-snippet:-1",
+      "max-image-preview": "max-image-preview:large",
+      "max-video-preview": "max-video-preview:-1"
+    },
+    "canonical": "https://fresco.cafe/author/shaul/",
+    "og_locale": "he_IL",
+    "og_type": "profile",
+    "og_title": "shaul, מחבר ב-Fresco",
+    "og_url": "https://fresco.cafe/author/shaul/",
+    "og_site_name": "Fresco",
+    "og_image": [
+      {
+        "url": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=500&d=mm&r=g",
+        "type": "",
+        "width": "",
+        "height": ""
+      }
+    ],
+    "twitter_card": "summary_large_image",
+    "schema": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "ProfilePage",
+          "@id": "https://fresco.cafe/author/shaul/",
+          "url": "https://fresco.cafe/author/shaul/",
+          "name": "shaul, מחבר ב-Fresco",
+          "isPartOf": {
+            "@id": "https://fresco.cafe/#website"
+          },
+          "breadcrumb": {
+            "@id": "https://fresco.cafe/author/shaul/#breadcrumb"
+          },
+          "inLanguage": "he-IL",
+          "potentialAction": [
+            {
+              "@type": "ReadAction",
+              "target": [
+                "https://fresco.cafe/author/shaul/"
+              ]
+            }
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://fresco.cafe/author/shaul/#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "דף הבית",
+              "item": "https://fresco.cafe/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "ארכיון עבור shaul"
+            }
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://fresco.cafe/#website",
+          "url": "https://fresco.cafe/",
+          "name": "Fresco",
+          "description": "מכירת קפה, מידע אודות פרסקו",
+          "publisher": {
+            "@id": "https://fresco.cafe/#organization"
+          },
+          "potentialAction": [
+            {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://fresco.cafe/?s={search_term_string}"
+              },
+              "query-input": {
+                "@type": "PropertyValueSpecification",
+                "valueRequired": true,
+                "valueName": "search_term_string"
+              }
+            }
+          ],
+          "inLanguage": "he-IL"
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://fresco.cafe/#organization",
+          "name": "Fresco",
+          "url": "https://fresco.cafe/",
+          "logo": {
+            "@type": "ImageObject",
+            "inLanguage": "he-IL",
+            "@id": "https://fresco.cafe/#/schema/logo/image/",
+            "url": "https://fresco.cafe/wp-content/uploads/2020/03/לוגו.png",
+            "contentUrl": "https://fresco.cafe/wp-content/uploads/2020/03/לוגו.png",
+            "width": 1587,
+            "height": 825,
+            "caption": "Fresco"
+          },
+          "image": {
+            "@id": "https://fresco.cafe/#/schema/logo/image/"
+          }
+        },
+        {
+          "@type": "Person",
+          "@id": "https://fresco.cafe/#/schema/person/37536d51e887364857de40462ef04e25",
+          "name": "shaul",
+          "image": {
+            "@type": "ImageObject",
+            "inLanguage": "he-IL",
+            "@id": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g",
+            "url": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g",
+            "contentUrl": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g",
+            "caption": "shaul"
+          },
+          "mainEntityOfPage": {
+            "@id": "https://fresco.cafe/author/shaul/"
+          }
+        }
+      ]
+    }
+  },
+  "is_super_admin": true,
+  "woocommerce_meta": {
+    "variable_product_tour_shown": "",
+    "activity_panel_inbox_last_read": "",
+    "activity_panel_reviews_last_read": "",
+    "categories_report_columns": "",
+    "coupons_report_columns": "",
+    "customers_report_columns": "",
+    "orders_report_columns": "",
+    "products_report_columns": "",
+    "revenue_report_columns": "",
+    "taxes_report_columns": "",
+    "variations_report_columns": "",
+    "dashboard_sections": "",
+    "dashboard_chart_type": "",
+    "dashboard_chart_interval": "",
+    "dashboard_leaderboard_rows": "",
+    "order_attribution_install_banner_dismissed": "",
+    "scheduled_updates_promotion_notice_dismissed": "",
+    "homepage_layout": "",
+    "homepage_stats": "",
+    "task_list_tracked_started_tasks": "",
+    "android_app_banner_dismissed": "",
+    "launch_your_store_tour_hidden": "yes",
+    "coming_soon_banner_dismissed": ""
+  },
+  "elementor_introduction": {
+    "e-editor-one-notice-pointer": true,
+    "e-ai-product-image-unification": true,
+    "ai-get-started-announcement": true,
+    "yoast-introduction-editor-v2": true
+  },
+  "_links": {
+    "self": [
+      {
+        "href": "https://fresco.cafe/wp-json/wp/v2/users/247",
+        "targetHints": {
+          "allow": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ]
+        }
+      }
+    ],
+    "collection": [
+      {
+        "href": "https://fresco.cafe/wp-json/wp/v2/users"
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "task_id": "T002B",
+  "run_id": "2026-06-19__acbp-runtime-quality-wiring",
+  "project_alias": "acbp",
+  "agent": "codex",
+  "agent_role": "verifier",
+  "stage": "VERIFY",
+  "task_type": "VERIFICATION_PROBE",
+  "title": "M1.2 post identity reconciliation — locate and confirm post 10940 on fresco.cafe",
+  "description": "Read-only probe to confirm that post 10940 exists on fresco.cafe (not po-m.site), determine its current word count, and resolve the ambiguity between the 304-word and 1057-word evidence snapshots.",
+  "blocker_from": "T002",
+  "blocker_classification": "TARGET_IDENTITY_MISMATCH",
+  "allowed_edit_paths": [
+    "runs/2026-06-19__acbp-runtime-quality-wiring/evidence/"
+  ],
+  "blocked_paths": [
+    "autonomous-content-bot.php",
+    "includes/",
+    "scripts/",
+    "config/projects.json",
+    "wp-config.php"
+  ],
+  "required_artifacts": [
+    "evidence/CODEX_T002B_POST_IDENTITY_RESULT.md"
+  ],
+  "context_refs": [
+    "evidence/CODEX_T002_CONTENT_DEPTH_VERIFY_RESULT.md",
+    "evidence/CODEX_T001_PHASE1_PROBE_RESULT.md",
+    "runs/2026-06-19__acbp-m12-image-readback/evidence/m12_image_readback_live.json",
+    "includes/customers/class-acb-connector-readback.php",
+    "includes/customers/class-acb-customer-site-guard.php"
+  ],
+  "dispatched_at": "2026-06-19T00:00:00Z",
+  "dispatched_by": "claude_manager",
+  "operator_approved_at": "2026-06-19T00:00:00Z",
+  "status": "BLOCKED",
+  "block_classification": "BLOCKED_AUTH_REQUIRED",
+  "block_reason": "fresco.cafe is a separate server (not hosted on po-m.site). Unauthenticated REST GET to https://fresco.cafe/wp-json/wp/v2/posts/10940 returned 401 (post exists as draft but requires authentication). Parent WP has no readback credentials configured (filter_returned_creds=EMPTY, option_readback_user=NOT_SET). Superseded by T002C.",
+  "key_evidence": {
+    "fresco_on_same_server": false,
+    "multisite_detected": false,
+    "rest_401_received": true,
+    "post_exists_inferred": true,
+    "content_hash_eq_readback_hash": "3aee396d96cbf9aa4eb49b80e7997b10bd044b39cbf54e802ef450b15ae58659",
+    "filter_configured": false,
+    "fallback_option_set": false
+  },
+  "phase": 1,
+  "phase1_scope": "READ_ONLY",
+  "prompt_artifact": "manager/CODEX_T002B_POST_IDENTITY_PROBE_PROMPT.md",
+  "prompt_sha256": "d3bc8049cbbccda5f72cd16980551ed80e5e797ff3798c6905eb7c0be7fb94e7",
+  "completed_at": "2026-06-19T00:00:00Z",
+  "superseded_by": "T002C",
+  "result_ref": "evidence/CODEX_T002B_POST_IDENTITY_RESULT.md"
+}

@@ -1,0 +1,17 @@
+[2026-05-19T16:10:59Z] Slice5 contract fix check
+No syntax errors detected in includes/customers/class-acb-remote-connector.php
+18:    const MIN_CONNECTOR_VERSION = '1.1.0';
+30:        return version_compare( $installed, self::MIN_CONNECTOR_VERSION, '>=' );
+129:            return new WP_Error( 'acb_edit_url_missing', 'Publish response missing edit_url.' );
+181:                self::MIN_CONNECTOR_VERSION
+218:                'acb_version_mismatch',
+222:                    self::MIN_CONNECTOR_VERSION
+227:                    'minimum_version' => self::MIN_CONNECTOR_VERSION,
+287:In Slice 5, scan/publish are hard-gated:
+288:- `call_scan()` blocks when connector version is below `MIN_CONNECTOR_VERSION` (`1.1.0`)
+289:- `call_publish()` blocks when connector version is below `MIN_CONNECTOR_VERSION` (`1.1.0`)
+291:- Parent returns internal error `acb_version_mismatch` (status `426`) when blocked.
+301:`acb_edit_url_missing`.
+316:| `acb_edit_url_missing` | — | Publish response missing required `edit_url` | Parent (internal WP_Error) |
+317:| `acb_version_mismatch` | 426 | Connector version below required minimum | Parent (internal WP_Error) |
+343:- Slice 5 delivered: `MIN_CONNECTOR_VERSION` set to `1.1.0` and hard version gating enabled in scan/publish

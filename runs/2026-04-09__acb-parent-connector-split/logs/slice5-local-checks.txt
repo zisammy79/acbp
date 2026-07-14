@@ -1,0 +1,17 @@
+[2026-05-19T08:11:57Z] Slice5 local checks
+No syntax errors detected in includes/customers/class-acb-remote-connector.php
+18:    const MIN_CONNECTOR_VERSION = '1.1.0';
+30:        return version_compare( $installed, self::MIN_CONNECTOR_VERSION, '>=' );
+41:        $version_gate = self::enforce_min_connector_version( $customer_id, $customer );
+96:        $version_gate = self::enforce_min_connector_version( $customer_id, $customer );
+129:            return new WP_Error( 'acb_publish_invalid_response', 'Publish response missing edit_url.' );
+181:                self::MIN_CONNECTOR_VERSION
+202:    private static function enforce_min_connector_version( int $customer_id, array $customer ) {
+218:                'acb_connector_version_blocked',
+222:                    self::MIN_CONNECTOR_VERSION
+227:                    'minimum_version' => self::MIN_CONNECTOR_VERSION,
+287:In Slice 5, scan/publish are hard-gated:
+291:- Parent returns internal error `acb_connector_version_blocked` (status `426`) when blocked.
+301:`acb_publish_invalid_response`.
+316:| `acb_publish_invalid_response` | — | Publish response missing required `edit_url` | Parent (internal WP_Error) |
+317:| `acb_connector_version_blocked` | 426 | Connector version below required minimum | Parent (internal WP_Error) |

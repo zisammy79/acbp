@@ -1,0 +1,5 @@
+$ rg -n "Slice 3" PROTOCOL.md
+331:- Slice 3 delivered: connector post_id + edit_url + published_at persisted to suggestion record
+
+$ rg -n "connector_post_id|connector_edit_url|connector_published_at" PROTOCOL.md
+332:  (`acb_customer_suggestions` columns: `connector_post_id`, `connector_edit_url`, `connector_published_at`)

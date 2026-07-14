@@ -1,0 +1,7 @@
+{
+    "code": "acb_unauthorized",
+    "message": "Invalid or missing API key.",
+    "data": {
+        "status": 401
+    }
+}

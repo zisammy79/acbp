@@ -1,0 +1,36 @@
+{
+  "run_id": "2026-06-25__fresco-cheetah-shipos-rest-cutover",
+  "prior_run": "2026-06-25__fresco-cheetah-shipos-acbp",
+  "client": "Fresco",
+  "site_url": "https://fresco.cafe",
+  "objective": "REST cutover — install/configure ShipOS",
+  "status": "BLOCKED_NEEDS_OPERATOR_INPUTS",
+  "phase_reached": 1,
+  "write_mode": false,
+  "production_writes_performed": false,
+  "operator_inputs": {
+    "env_production_exists": false,
+    "missing_count": 9,
+    "missing_names": [
+      "WP_ADMIN_USER",
+      "WP_APP_PASSWORD",
+      "SHIPOS_LICENSE_KEY",
+      "CHEETAH_CUSTOMER_NUMBER",
+      "CHEETAH_TOKEN",
+      "MANUAL_BACKUP_CONFIRMED",
+      "WRITE_APPROVED",
+      "INSTALL_PLUGIN_APPROVED",
+      "CONFIGURE_PLUGIN_APPROVED"
+    ],
+    "prompt_artifact": "MISSING_OPERATOR_INPUTS.md"
+  },
+  "blockers": [
+    ".env.production missing",
+    "operator inputs incomplete — see MISSING_OPERATOR_INPUTS.md"
+  ],
+  "evidence_files": [
+    "MISSING_OPERATOR_INPUTS.md",
+    "PREFLIGHT_REPORT.md",
+    "NO_WRITE_CONFIRMATION.md"
+  ]
+}

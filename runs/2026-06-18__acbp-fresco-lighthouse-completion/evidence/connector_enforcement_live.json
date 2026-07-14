@@ -1,0 +1,16 @@
+{
+  "live_connector_version": "1.1.0",
+  "source_connector_version": "1.2.0",
+  "customer_id": 6,
+  "rows": [
+    {"case": "missing_run_id", "http_code": 200, "post_id": 10943, "expected": "reject"},
+    {"case": "unknown_run_id", "http_code": 200, "post_id": 10944, "expected": "reject"},
+    {"case": "missing_token", "http_code": 200, "post_id": 10945, "expected": "reject"},
+    {"case": "invalid_token", "http_code": 200, "post_id": 10946, "expected": "reject"},
+    {"case": "hash_mismatch", "http_code": 200, "post_id": 10947, "expected": "reject"},
+    {"case": "valid_authorized_draft", "http_code": 200, "post_id": 10948, "expected": "allow"},
+    {"case": "public_no_auth", "http_code": 401, "error_code": "acb_unauthorized", "expected": "reject"}
+  ],
+  "disposable_source_1_2_0": "acb-site-connector/includes/class-connector-publisher.php requires acb_run_id + acb_publication_auth (static)",
+  "result": "FAIL on live 1.1.0 — metadata enforcement not active"
+}

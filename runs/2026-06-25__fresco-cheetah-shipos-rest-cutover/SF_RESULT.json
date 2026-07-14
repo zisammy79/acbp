@@ -1,0 +1,16 @@
+{
+  "sf_result": {
+    "run_id": "2026-06-25__fresco-cheetah-shipos-rest-cutover",
+    "branch": "feature/fresco-lighthouse-completion",
+    "commit": "309d822",
+    "status": "BLOCKED_NEEDS_OPERATOR_INPUTS",
+    "phase_reached": 1,
+    "production_writes_performed": false,
+    "operator_prompt_created": true,
+    "operator_prompt_path": "runs/2026-06-25__fresco-cheetah-shipos-rest-cutover/MISSING_OPERATOR_INPUTS.md",
+    "check_inputs_command": "python3 tools/acbp_wp_site_ops/acbp_wp_site_ops.py check-inputs --site fresco --run-dir runs/2026-06-25__fresco-cheetah-shipos-rest-cutover --env-file .env.production",
+    "missing_count": 9,
+    "secrets_printed": false,
+    "next_gate": "Fill .env.production per MISSING_OPERATOR_INPUTS.md; rerun check-inputs until INPUT_CHECK_PASS"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "status": "YOAST_UI_CONFIRMATION_REQUIRED",
+  "checklist": [
+    {
+      "step": 1,
+      "action": "Open draft editor",
+      "url": "https://fresco.cafe/wp-admin/post.php?post=10939&action=edit"
+    },
+    {
+      "step": 2,
+      "action": "Confirm focus keyphrase",
+      "value": "מארז טעימות קפה"
+    },
+    {
+      "step": 3,
+      "action": "Confirm SEO title and meta description are present"
+    },
+    {
+      "step": 4,
+      "action": "Confirm readability passive <=10% and long sentences <=25%"
+    },
+    {
+      "step": 5,
+      "action": "Confirm opening and CTA feel warmer and useful"
+    },
+    {
+      "step": 6,
+      "action": "Confirm no code or punctuation artifacts"
+    },
+    {
+      "step": 7,
+      "action": "Keep status as draft"
+    }
+  ]
+}

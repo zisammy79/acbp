@@ -1,0 +1,23 @@
+117:        if ( $action === 'check_connection' ) {
+119:            $result = ACB_Remote_Connector::call_status( $customer_id );
+123:                    'acb_customers_check',
+140:            add_settings_error( 'acb_customers', 'acb_customers_check', $message, 'success' );
+303:                <input type="hidden" name="acb_customers_action" value="check_connection" />
+117:        if ( $action === 'check_connection' ) {
+303:                <input type="hidden" name="acb_customers_action" value="check_connection" />
+305:                <?php submit_button( __( 'Check Connection', 'autonomous-content-bot' ), 'secondary' ); ?>
+196:            <?php wp_nonce_field( 'acb_customers_action', 'acb_customers_nonce' ); ?>
+197:            <input type="hidden" name="acb_customers_action" value="create" />
+227:            <?php wp_nonce_field( 'acb_customers_action', 'acb_customers_nonce' ); ?>
+228:            <input type="hidden" name="acb_customers_action" value="update" />
+289:            <?php wp_nonce_field( 'acb_customers_action', 'acb_customers_nonce' ); ?>
+290:            <input type="hidden" name="acb_customers_action" value="generate_token" />
+295:            <?php wp_nonce_field( 'acb_customers_action', 'acb_customers_nonce' ); ?>
+296:            <input type="hidden" name="acb_customers_action" value="rotate_key" />
+302:                <?php wp_nonce_field( 'acb_customers_action', 'acb_customers_nonce' ); ?>
+303:                <input type="hidden" name="acb_customers_action" value="check_connection" />
+300:        <?php if ( ! empty( $customer['site_url'] ) ) : ?>
+65:        if ( $action === 'create' ) {
+79:        if ( $action === 'update' ) {
+94:        if ( $action === 'generate_token' ) {
+105:        if ( $action === 'rotate_key' ) {

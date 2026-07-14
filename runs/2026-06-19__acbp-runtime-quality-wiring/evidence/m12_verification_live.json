@@ -1,0 +1,48 @@
+{
+  "success": false,
+  "roadmap_slot": "M1.2",
+  "run_id": 2,
+  "pipeline_error": "acb_word_count_failed",
+  "pipeline_message": "Word count 304 is below minimum 800.; Section headings present without substantive body depth.",
+  "effective_config_present": true,
+  "min_word_count": 800,
+  "word_count_gate": {
+    "word_count": 304,
+    "min_word_count": 800,
+    "max_word_count": 1500,
+    "status": "fail",
+    "blocking": true,
+    "content_hash": "f1c3f01c0fc542257cd8ff15442309f0424cf376b9c11585aeb223ee6bbfb543",
+    "errors": [
+      "Word count 304 is below minimum 800.",
+      "Section headings present without substantive body depth."
+    ]
+  },
+  "image_gate": {
+    "passed": true,
+    "blocker": null,
+    "errors": [],
+    "note": "Pipeline stopped at word-count gate; image gate not re-evaluated on this failed pass."
+  },
+  "delivery_can_record": "acb_word_count_gate_failed",
+  "month_summary_before": {
+    "year_month": "2026-06",
+    "articles_completed": 4,
+    "articles_target": 4
+  },
+  "reconcile": {
+    "corrected": 4,
+    "remaining": 0,
+    "corrections": [
+      {"run_id": 1, "reason": "acb_word_count_gate_failed"},
+      {"run_id": 2, "reason": "acb_word_count_gate_failed"},
+      {"run_id": 3, "reason": "acb_word_count_gate_failed"},
+      {"run_id": 4, "reason": "acb_word_count_gate_failed"}
+    ]
+  },
+  "month_summary_after": {
+    "year_month": "2026-06",
+    "articles_completed": 0,
+    "articles_target": 4
+  }
+}

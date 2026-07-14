@@ -1,0 +1,16 @@
+[2026-05-20T13:21:42Z] V1 lint
+No syntax errors detected in includes/aeo/class-content-gap-analyzer.php
+No syntax errors detected in includes/customers/class-acb-customer-scans.php
+No syntax errors detected in includes/admin/class-acb-customers-page.php
+[2026-05-20T13:21:42Z] V2 static markers
+1068:    public static function analyze_scan_posts( array $posts ): array {
+108:        $opportunities = ACB_Content_Gap_Analyzer::analyze_scan_posts( $posts );
+157:        if ( $action === 'run_scan' ) {
+356:                <input type="hidden" name="acb_customers_action" value="run_scan" />
+176:        if ( $action === 'approve_suggestion' ) {
+182:        if ( $action === 'dismiss_suggestion' ) {
+420:                    <input type="hidden" name="acb_customers_action" value="approve_suggestion" />
+427:                    <input type="hidden" name="acb_customers_action" value="dismiss_suggestion" />
+178:            ACB_Customer_Suggestions::update_status( $suggestion_id, ACB_Customer_Suggestions::STATUS_APPROVED );
+184:            ACB_Customer_Suggestions::update_status( $suggestion_id, ACB_Customer_Suggestions::STATUS_DISMISSED );
+374:        $triageable = array( ACB_Customer_Suggestions::STATUS_SUGGESTED );

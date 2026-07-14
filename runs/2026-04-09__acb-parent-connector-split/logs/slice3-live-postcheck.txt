@@ -1,0 +1,4 @@
+$ ssh root@po-m.site 'wp --path=/var/www/html --allow-root eval "$want = array(\"connector_post_id\",\"connector_edit_url\",\"connector_published_at\"); global $wpdb; $cols = $wpdb->get_results(\"DESCRIBE {$wpdb->prefix}acb_customer_suggestions\", ARRAY_A); $names = array_column($cols, \"Field\"); foreach ($want as $col) { echo $col . \": \" . (in_array($col, $names, true) ? \"PRESENT\" : \"MISSING\") . \"\n\"; }"'
+connector_post_id: PRESENT
+connector_edit_url: PRESENT
+connector_published_at: PRESENT

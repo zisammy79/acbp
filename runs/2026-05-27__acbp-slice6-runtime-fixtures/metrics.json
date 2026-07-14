@@ -1,0 +1,41 @@
+{
+  "run_id": "2026-05-27__acbp-slice6-runtime-fixtures",
+  "project_alias": "acbp",
+  "created_at": "2026-05-27T20:15:11Z",
+  "stage": "BLOCKED",
+  "plan_approved": true,
+  "active_writer": null,
+  "v1": "PASS",
+  "v2": "PASS",
+  "v3": "PASS",
+  "v4": "PASS",
+  "v5": "DEFERRED",
+  "v6": "DEFERRED",
+  "v7": "DEFERRED",
+  "v8": "PASS",
+  "v8_final_error_code": "acb_version_mismatch",
+  "fixtures_created": [
+    ".qa/fixtures/setup-customer-id4.php",
+    ".qa/fixtures/v3-duplicate-guard-payload.json",
+    ".qa/fixtures/v4-scan-posts-payload.json",
+    ".qa/fixtures/setup-customer-id5.php",
+    ".qa/fixtures/v8-gate-check.php"
+  ],
+  "commands_run": [
+    "git status --short",
+    "git diff -- .qa/fixtures",
+    "git diff -- runs/2026-05-27__acbp-slice6-runtime-fixtures",
+    "grep -R \"acb_customer_invalid\\|customer_invalid\\|customer_id\\|customer.*valid\\|valid.*customer\" -n autonomous-content-bot.php includes .qa 2>/dev/null",
+    "docker compose -f .qa/docker-compose.yml run --rm wpcli wp eval-file /var/www/html/wp-content/plugins/autonomous-content-bot/.qa/fixtures/setup-customer-id5.php --allow-root",
+    "docker compose -f .qa/docker-compose.yml run --rm wpcli wp eval-file /var/www/html/wp-content/plugins/autonomous-content-bot/.qa/fixtures/v8-gate-check.php --allow-root"
+  ],
+  "artifacts_updated": [
+    "runs/2026-05-27__acbp-slice6-runtime-fixtures/QA_REPORT.md",
+    "runs/2026-05-27__acbp-slice6-runtime-fixtures/NOTES.md",
+    "runs/2026-05-27__acbp-slice6-runtime-fixtures/metrics.json"
+  ],
+  "fixture_runtime_result": "PARTIAL_VERIFIED",
+  "remaining_blockers": [
+    "V5-V7 deferred pending valid admin HTTP/session validation path"
+  ]
+}

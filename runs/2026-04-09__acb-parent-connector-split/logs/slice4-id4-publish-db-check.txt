@@ -1,0 +1,107 @@
+Autonomous Content Bot plugin file is being executed.
+ACB: Loading includes/class-content-state.php
+ACB: Loaded includes/class-content-state.php
+ACB: Loading includes/llm-providers/interface-llm-provider.php
+ACB: Loaded includes/llm-providers/interface-llm-provider.php
+ACB: Loading includes/llm-providers/class-base-llm-provider.php
+ACB: Loaded includes/llm-providers/class-base-llm-provider.php
+ACB: Loading includes/llm-providers/class-openai-client.php
+ACB: Loaded includes/llm-providers/class-openai-client.php
+ACB: Loading includes/llm-providers/class-anthropic-client.php
+ACB: Loaded includes/llm-providers/class-anthropic-client.php
+ACB: Loading includes/llm-providers/class-google-client.php
+ACB: Loaded includes/llm-providers/class-google-client.php
+ACB: Loading includes/class-llm-client.php
+ACB: Loaded includes/class-llm-client.php
+ACB: Loading includes/class-base-agent.php
+ACB: Loaded includes/class-base-agent.php
+ACB: Loading includes/class-orchestrator.php
+ACB: Loaded includes/class-orchestrator.php
+ACB: Loading includes/agents/class-content-analysis-agent.php
+ACB: Loaded includes/agents/class-content-analysis-agent.php
+ACB: Loading includes/agents/class-topic-selection-agent.php
+ACB: Loaded includes/agents/class-topic-selection-agent.php
+ACB: Loading includes/agents/class-seo-analysis-agent.php
+ACB: Loaded includes/agents/class-seo-analysis-agent.php
+ACB: Loading includes/agents/class-article-generation-agent.php
+ACB: Loaded includes/agents/class-article-generation-agent.php
+ACB: Loading includes/agents/class-fact-checking-agent.php
+ACB: Loaded includes/agents/class-fact-checking-agent.php
+ACB: Loading includes/agents/class-image-prompt-agent.php
+ACB: Loaded includes/agents/class-image-prompt-agent.php
+ACB: Loading includes/agents/class-image-generation-agent.php
+ACB: Loaded includes/agents/class-image-generation-agent.php
+ACB: Loading includes/agents/class-content-critique-agent.php
+ACB: Loaded includes/agents/class-content-critique-agent.php
+ACB: Loading includes/agents/class-wordpress-publisher-agent.php
+ACB: Loaded includes/agents/class-wordpress-publisher-agent.php
+ACB: Loading includes/agents/class-analytics-agent.php
+ACB: Loaded includes/agents/class-analytics-agent.php
+ACB: Loading includes/agents/class-content-refresh-agent.php
+ACB: Loaded includes/agents/class-content-refresh-agent.php
+ACB: Loading includes/agents/class-internal-linking-agent.php
+ACB: Loaded includes/agents/class-internal-linking-agent.php
+ACB: Loading includes/agents/class-social-promotion-agent.php
+ACB: Loaded includes/agents/class-social-promotion-agent.php
+ACB: Loading includes/agents/class-serp-strategy-agent.php
+ACB: Loaded includes/agents/class-serp-strategy-agent.php
+ACB: Loading includes/agents/class-content-brief-agent.php
+ACB: Loaded includes/agents/class-content-brief-agent.php
+ACB: Loading includes/agents/class-competitor-analysis-agent.php
+ACB: Loaded includes/agents/class-competitor-analysis-agent.php
+ACB: Loading acb-error-detector.php
+ACB: Loaded acb-error-detector.php
+ACB: Loading includes/class-content-planner.php
+ACB: Loaded includes/class-content-planner.php
+ACB: Loading includes/class-google-ads-client.php
+ACB: Loaded includes/class-google-ads-client.php
+ACB: Loading includes/admin/class-content-planner-page.php
+ACB: Loaded includes/admin/class-content-planner-page.php
+ACB: Loading includes/class-schema-generator.php
+ACB: Loaded includes/class-schema-generator.php
+ACB: Loading includes/aeo/class-aeo-module.php
+ACB: Loaded includes/aeo/class-aeo-module.php
+ACB: Loading includes/customers/class-acb-customer-db.php
+ACB: Loaded includes/customers/class-acb-customer-db.php
+ACB: Loading includes/customers/class-acb-customer-manager.php
+ACB: Loaded includes/customers/class-acb-customer-manager.php
+ACB: Loading includes/customers/class-acb-quota-manager.php
+ACB: Loaded includes/customers/class-acb-quota-manager.php
+ACB: Loading includes/customers/class-acb-customer-suggestions.php
+ACB: Loaded includes/customers/class-acb-customer-suggestions.php
+ACB: Loading includes/customers/class-acb-pairing-manager.php
+ACB: Loaded includes/customers/class-acb-pairing-manager.php
+ACB: Loading includes/customers/class-acb-customers-rest.php
+ACB: Loaded includes/customers/class-acb-customers-rest.php
+ACB: Loading includes/customers/class-acb-customer-scan-adapter.php
+ACB: Loaded includes/customers/class-acb-customer-scan-adapter.php
+ACB: Loading includes/customers/class-acb-customer-scans.php
+ACB: Loaded includes/customers/class-acb-customer-scans.php
+ACB: Loading includes/customers/class-acb-remote-connector.php
+ACB: Loaded includes/customers/class-acb-remote-connector.php
+ACB: Loading includes/admin/class-acb-customers-page.php
+ACB: Loaded includes/admin/class-acb-customers-page.php
+create_suggestion_ok: yes
+suggestion_id: 4
+WordPress database error You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'year_month, articles_generated, last_updated)
+                 VALUES (4, '2026-' at line 1 for query INSERT INTO wp_acb_usage_log (customer_id, year_month, articles_generated, last_updated)
+                 VALUES (4, '2026-05', 1, '2026-05-18 21:38:07')
+                 ON DUPLICATE KEY UPDATE
+                 articles_generated = articles_generated + 1,
+                 last_updated = VALUES(last_updated) made by include('phar:///usr/bin/wp/php/boot-phar.php'), include('phar:///usr/bin/wp/vendor/wp-cli/wp-cli/php/wp-cli.php'), WP_CLI\bootstrap, WP_CLI\Bootstrap\LaunchRunner->process, WP_CLI\Runner->start, WP_CLI\Runner->do_early_invoke, WP_CLI\Runner->run_command_and_exit, WP_CLI\Runner->run_command, WP_CLI\Dispatcher\Subcommand->invoke, call_user_func, WP_CLI\Dispatcher\CommandFactory::WP_CLI\Dispatcher\{closure}, call_user_func, Eval_Command->__invoke, eval, ReflectionMethod->invoke, ACB_Orchestrator->publish_to_customer, ACB_Quota_Manager::increment
+publish_ok: yes
+response_post_id: 829
+response_edit_url: https://www.asi2000s.com/wp-admin/post.php?post=829&action=edit
+response_created_at: 2026-05-18T19:38:07+00:00
+response_edit_url_non_null: yes
+response_edit_url_pattern_ok: yes
+state_published_post_id: 829
+db_row_found: yes
+db_connector_post_id: 829
+db_connector_edit_url: https://www.asi2000s.com/wp-admin/post.php?post=829&action=edit
+db_connector_published_at: 2026-05-18 19:38:07
+db_post_id_present: yes
+db_published_at_present: yes
+db_edit_url_present: yes
+db_edit_url_matches_response: yes
+db_post_id_matches_response: yes

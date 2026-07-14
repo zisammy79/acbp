@@ -1,0 +1,10 @@
+{
+  "classification": "SSH_TIMEOUT",
+  "dns_v4": ["104.21.51.128", "172.67.180.155"],
+  "dns_v6": ["2606:4700:3037::6815:3380", "2606:4700:3031::ac43:b49b"],
+  "ssh_4_result": "connect to 104.21.51.128:22 and 172.67.180.155:22 Connection timed out",
+  "jump_via_po_m": "ssh from po-m.site to fresco.cafe:22 Connection timed out",
+  "deploy_attempt_1": "ACB_SSH_OPTIONS=-4 scp hung/timed out (no deploy)",
+  "deploy_attempt_2": "direct ssh -4 cleanup/disposition Connection timed out",
+  "note": "fresco.cafe resolves to Cloudflare edge; port 22 not reachable from operator network"
+}

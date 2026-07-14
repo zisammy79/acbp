@@ -1,0 +1,322 @@
+{
+    "success": false,
+    "branch": "",
+    "commit": "",
+    "customer_id": 6,
+    "run_id": 2,
+    "dry_run": true,
+    "error_code": "IMAGE_PIPELINE_NOT_WIRED",
+    "error_message": "Image manifest is required but empty.",
+    "result": {
+        "customer_site_guard": {
+            "customer_id": 6,
+            "expected_customer_host": "fresco.cafe",
+            "scan_base_url": "https://fresco.cafe",
+            "publication_target": "https://fresco.cafe",
+            "parent_control_plane_url": "https://po-m.site",
+            "identity": {
+                "customer_id": 6,
+                "customer_site_url": "https://fresco.cafe",
+                "parent_site_url": "https://po-m.site",
+                "scan_base_url": "https://fresco.cafe",
+                "publication_target_url": "https://fresco.cafe",
+                "parent_control_plane_url": "https://po-m.site"
+            },
+            "scanned_url_hosts": [],
+            "internal_link_hosts": [],
+            "woocommerce_api_hosts": [],
+            "customer_image_hosts": [],
+            "connector_target_url": "https://fresco.cafe/wp-json/acb-connector/v1/status",
+            "passed": true,
+            "violations": [],
+            "checked_at": "2026-06-18T08:40:23+00:00"
+        },
+        "research_packet": {
+            "packet_version": "2026-06-19-m12-research-v1",
+            "built_at": "2026-06-18T08:40:23+00:00",
+            "reader_intent": "לעזור לקונה ביתי לבחור קפה טחון מתאים לשיטת ההכנה שלו ב-Fresco",
+            "primary_keyword": "קפה טחון",
+            "core_questions": [
+                "מה ההבדל בין פולים לקפה טחון?",
+                "איזו טחינה מתאימה למקינטה, אספרסו ופילטר?",
+                "איך שומרים על טריות אחרי פתיחת האריזה?",
+                "מה כדאי להזמין ראשון ב-Fresco?"
+            ],
+            "outline": [
+                "פתיחה עם תשובה ישירה",
+                "למה טריות הטחינה חשובה",
+                "התאמת טחינה לכל שיטת הכנה",
+                "פולים מול קפה טחון",
+                "טעויות נפוצות",
+                "שאלות נפוצות",
+                "CTA מסחרי לבחירה ב-Fresco"
+            ],
+            "fresco_facts": {
+                "site": "https://fresco.cafe",
+                "category": "מאמרים",
+                "cta_targets": [
+                    "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/",
+                    "https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/"
+                ],
+                "products": [],
+                "knowledge_items": []
+            },
+            "required_internal_links": [
+                "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/",
+                "https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/",
+                "https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/",
+                "https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/"
+            ],
+            "cta_target": "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/",
+            "material_claims": [
+                {
+                    "claim": "קפה טחון דורש התאמת טחינה לשיטת ההכנה",
+                    "supported": true,
+                    "source": "fresco_first_month_execution_briefs_corrected.csv"
+                },
+                {
+                    "claim": "טריות הטחינה משפיעה על טעם וארומה",
+                    "supported": true,
+                    "source": "approved_fresco_brief_m1_2"
+                }
+            ],
+            "unresolved_client_facts": [
+                "Exact stock/SKU availability per grind level not verified from live scan."
+            ],
+            "sources": [
+                {
+                    "type": "approved_brief",
+                    "ref": "fresco_first_month_execution_briefs_corrected.csv",
+                    "checksum": "77aa9937e679b2adc239296f7bb0e3a4351a078a4e6ca73a7cc9f1707a6c050d"
+                },
+                {
+                    "type": "seed_outline",
+                    "ref": "acb_fresco_month1_content_m12"
+                }
+            ],
+            "external_research": "NOT_WIRED",
+            "seed_word_count": 304,
+            "seo": {
+                "title": "קפה טחון טרי: איך לבחור טחינה נכונה לכל שיטת הכנה",
+                "description": "המדריך המעשי לקפה טחון: הבדל מפולים, התאמת טחינה למקינטה/אספרסו/פילטר, ומה לבחור להזמנה ראשונה.",
+                "meta": {
+                    "_yoast_wpseo_title": "קפה טחון טרי: איך לבחור טחינה נכונה לכל שיטת הכנה",
+                    "_yoast_wpseo_metadesc": "המדריך המעשי לקפה טחון: הבדל מפולים, התאמת טחינה למקינטה/אספרסו/פילטר, ומה לבחור להזמנה ראשונה."
+                }
+            }
+        },
+        "section_plan": null,
+        "generation": {
+            "provider": "openai",
+            "model": "gpt-4o",
+            "model_resolution": {
+                "stage": "hebrew_article_generation",
+                "provider": "openai",
+                "model": "gpt-4o",
+                "global_power_model": "claude-s…0514",
+                "scope_mismatch": true,
+                "scope_mismatch_code": "MODEL_PROVIDER_SCOPE_MISMATCH",
+                "max_output_tokens": 12000,
+                "temperature": 0.55,
+                "retry_limit": 3,
+                "resolved_at": "2026-06-18T08:40:24+00:00",
+                "runtime_model": "gpt-4o"
+            },
+            "section_plan": {
+                "plan_version": "2026-06-19-m12-section-plan-v1",
+                "target_word_count": 1100,
+                "min_word_count": 800,
+                "max_word_count": 1500,
+                "section_budget_sum": 1285,
+                "sections": [
+                    {
+                        "heading": "פתיחה — תשובה ישירה",
+                        "purpose": "תשובה ישירה לשאלה מהו קפה טחון ולמי הוא מתאים",
+                        "target_words": 110,
+                        "required_facts": [
+                            "קפה טחון דורש התאמת טחינה לשיטת ההכנה"
+                        ],
+                        "internal_links": [
+                            "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/"
+                        ],
+                        "generic_guidance": false,
+                        "unresolved_ok": false
+                    },
+                    {
+                        "heading": "למה קפה טחון שונה מפולים שלמים",
+                        "purpose": "הבדלים בטריות, ארומה ונוחות",
+                        "target_words": 145,
+                        "required_facts": [
+                            "טריות הטחינה משפיעה על טעם וארומה"
+                        ],
+                        "internal_links": [
+                            "https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/"
+                        ],
+                        "generic_guidance": false,
+                        "unresolved_ok": false
+                    },
+                    {
+                        "heading": "איך לבחור רמת טחינה לפי שיטת הכנה",
+                        "purpose": "מקינטה, אספרסו, פילטר, פרנץ׳ פרס",
+                        "target_words": 200,
+                        "required_facts": [],
+                        "internal_links": [
+                            "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/",
+                            "https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/"
+                        ],
+                        "generic_guidance": false,
+                        "unresolved_ok": false
+                    },
+                    {
+                        "heading": "מה לבחור ב-Fresco — מוצרים וקטגוריות",
+                        "purpose": "הכוונה מסחרית לפי קטלוג Fresco בלבד",
+                        "target_words": 200,
+                        "required_facts": [],
+                        "internal_links": [
+                            "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/",
+                            "https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/",
+                            "https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/"
+                        ],
+                        "generic_guidance": true,
+                        "unresolved_ok": true
+                    },
+                    {
+                        "heading": "טריות, אחסון והזמנה חכמה",
+                        "purpose": "טיפים מעשיים לשמירה על טעם",
+                        "target_words": 150,
+                        "required_facts": [],
+                        "internal_links": [
+                            "https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/"
+                        ],
+                        "generic_guidance": false,
+                        "unresolved_ok": false
+                    },
+                    {
+                        "heading": "טעויות נפוצות בבחירת קפה טחון",
+                        "purpose": "מה להימנע ממנו בבית",
+                        "target_words": 145,
+                        "required_facts": [],
+                        "internal_links": [],
+                        "generic_guidance": false,
+                        "unresolved_ok": false
+                    },
+                    {
+                        "heading": "שאלות נפוצות",
+                        "purpose": "3–5 שאלות ותשובות קצרות",
+                        "target_words": 230,
+                        "required_facts": [],
+                        "internal_links": [
+                            "https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/"
+                        ],
+                        "generic_guidance": false,
+                        "unresolved_ok": false
+                    },
+                    {
+                        "heading": "סיכום וקריאה לפעולה",
+                        "purpose": "CTA מסחרי ל-Fresco",
+                        "target_words": 105,
+                        "required_facts": [],
+                        "internal_links": [
+                            "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/"
+                        ],
+                        "generic_guidance": false,
+                        "unresolved_ok": false
+                    }
+                ],
+                "research_packet_version": "2026-06-19-m12-research-v1",
+                "built_at": "2026-06-18T08:40:23+00:00"
+            },
+            "prompt_version": "2026-06-19-m12-section-writer-v2",
+            "output_budget": 12000,
+            "generation_attempts": 8,
+            "expansion_attempts": 0,
+            "invocations": [
+                {
+                    "type": "section",
+                    "section_index": 0,
+                    "heading": "פתיחה — תשובה ישירה",
+                    "target_words": 110,
+                    "invoked_at": "2026-06-18T08:40:28+00:00"
+                },
+                {
+                    "type": "section",
+                    "section_index": 1,
+                    "heading": "למה קפה טחון שונה מפולים שלמים",
+                    "target_words": 145,
+                    "invoked_at": "2026-06-18T08:40:33+00:00"
+                },
+                {
+                    "type": "section",
+                    "section_index": 2,
+                    "heading": "איך לבחור רמת טחינה לפי שיטת הכנה",
+                    "target_words": 200,
+                    "invoked_at": "2026-06-18T08:40:43+00:00"
+                },
+                {
+                    "type": "section",
+                    "section_index": 3,
+                    "heading": "מה לבחור ב-Fresco — מוצרים וקטגוריות",
+                    "target_words": 200,
+                    "invoked_at": "2026-06-18T08:40:48+00:00"
+                },
+                {
+                    "type": "section",
+                    "section_index": 4,
+                    "heading": "טריות, אחסון והזמנה חכמה",
+                    "target_words": 150,
+                    "invoked_at": "2026-06-18T08:40:53+00:00"
+                },
+                {
+                    "type": "section",
+                    "section_index": 5,
+                    "heading": "טעויות נפוצות בבחירת קפה טחון",
+                    "target_words": 145,
+                    "invoked_at": "2026-06-18T08:40:58+00:00"
+                },
+                {
+                    "type": "section",
+                    "section_index": 6,
+                    "heading": "שאלות נפוצות",
+                    "target_words": 230,
+                    "invoked_at": "2026-06-18T08:41:03+00:00"
+                },
+                {
+                    "type": "section",
+                    "section_index": 7,
+                    "heading": "סיכום וקריאה לפעולה",
+                    "target_words": 105,
+                    "invoked_at": "2026-06-18T08:41:06+00:00"
+                }
+            ],
+            "input_refs": {
+                "research_packet_version": "2026-06-19-m12-research-v1",
+                "section_plan_version": "2026-06-19-m12-section-plan-v1",
+                "brief_checksum": "77aa9937e679b2adc239296f7bb0e3a4351a078a4e6ca73a7cc9f1707a6c050d"
+            },
+            "content_hash": "cb490d97eea0fa2a87c60d02e3631d95da79496d2e6da2b2f04d3a6aa0132da2",
+            "word_count": 1070,
+            "html": "<h1>מדריך: קפה טחון</h1>\n\n```html\n<h2>מהו קפה טחון ולמי הוא מתאים?</h2>\n<p>קפה טחון הוא תוצר של טחינת פולי קפה שלמים, מה שמאפשר להכין משקאות קפה בדרכים מגוונות. הטחינה מאפשרת למים לחלחל בין חלקיקי הקפה ולחלץ מהם את הטעמים והארומות. התאמת רמת הטחינה לשיטת ההכנה היא קריטית, שכן טחינה גסה מדי עלולה להוביל למשקה חלש, בעוד שטחינה דקה מדי יכולה להפוך את הקפה למריר. </p>\n<p>קפה טחון מתאים לאנשים שמעדיפים נוחות ומהירות בהכנת הקפה שלהם, ללא הצורך במטחנה ביתית. בנוסף, הוא מתאים לאלו שמחפשים טעמים עשירים ומורכבים, המתקבלים כתוצאה מהטריות שבטחינה. למי שמתחיל את דרכו בעולם הקפה הטחון, מומלץ לבדוק את <a href=\"https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/\">מוצרי הקפה שלנו</a> כדי למצוא את ההתאמה המושלמת לשיטת ההכנה המועדפת.</p>\n```\n\n```html\n<h2>למה קפה טחון שונה מפולים שלמים</h2>\n<p>קפה טחון מציע חוויית שתייה שונה לחלוטין מפולים שלמים, בעיקר בשל ההבדלים בטריות, ארומה ונוחות השימוש. כאשר קפה נטחן, הוא נחשף לאוויר ולחות, מה שמוביל לאובדן מהיר יותר של טריותו בהשוואה לפולים שלמים. תהליך הטחינה משחרר את השמנים הארומטיים והטעמים הייחודיים של הקפה, אך גם חושף אותם לחמצון מהיר. כתוצאה מכך, קפה טחון מאבד מהארומה והטעם שלו באופן מהיר יותר מאשר פולים שלא נטחנים.</p>\n<p>יתרון נוסף של קפה טחון הוא הנוחות. הוא חוסך את הצורך במטחנה בבית ומאפשר הכנה מהירה ונוחה של הקפה. זהו פתרון מושלם למי שמחפש נוחות ומהירות בהכנת הקפה היומיומי. עם זאת, חשוב לבחור את סוג הטחינה המתאים לשיטת ההכנה שלכם, ולשמור על הקפה הטחון באריזה אטומה כדי לשמר את הטריות ככל האפשר. למידע נוסף על קפה קלוי וטחון, בקרו ב<a href=\"https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/\">Fresco</a>.</p>\n```\n\n<h2>איך לבחור רמת טחינה לפי שיטת הכנה</h2>\n<p>בחירת רמת הטחינה הנכונה לקפה היא חלק מהותי בהכנת כוס קפה מושלמת. כל שיטת הכנה דורשת רמת טחינה שונה כדי להבטיח שהקפה יפיק את הטעמים והארומות המיטביים שלו. בואו נבחן את ההתאמות הנדרשות לכל שיטה.</p>\n\n<h3>מקינטה</h3>\n<p>כאשר מכינים קפה במקינטה, חשוב לבחור בטחינה בינונית עד גסה. טחינה עדינה מדי עלולה לגרום לחסימה במקינטה ולפגוע בזרימת המים. טחינה גסה מדי, לעומת זאת, תוביל לקפה חלש. למידע נוסף על מקינטה, ניתן לבדוק את <a href=\"https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/\">החנות שלנו</a>.</p>\n\n<h3>אספרסו</h3>\n<p>הכנת אספרסו דורשת טחינה עדינה מאוד. השימוש בטחינה עדינה מאפשר למים החמים לעבור דרך הקפה בלחץ גבוה, ולחלץ את הטעמים העשירים והמרוכזים. טחינה גסה מדי לא תפיק את התוצאה הרצויה ותגרום לקפה מימי וחסר טעם.</p>\n\n<h3>פילטר</h3>\n<p>לשיטת הפילטר, מומלץ להשתמש בטחינה בינונית. טחינה זו מאפשרת למים לזרום בקצב הנכון, ומספקת איזון טוב בין זמן המגע עם הקפה לבין הפקת הטעמים. רמת טחינה זו תתאים גם למכונות קפה פילטר ביתיות.</p>\n\n<h3>פרנץ' פרס</h3>\n<p>בפרנץ' פרס יש להשתמש בטחינה גסה. טחינה זו מאפשרת למים לשהות זמן רב יותר במגע עם הקפה, מה שמוביל למיצוי מלא של הטעמים. טחינה עדינה מדי תגרום למשקעים בכוס ולתחושת בוץ.</p>\n\n<p>למידע נוסף על סוגי קפה קלוי ואפשרויות רכישה, בקרו בקטגוריית <a href=\"https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/\">קפה קלוי</a> באתר שלנו.</p>\n\n```html\n<h2>מה לבחור ב-Fresco — מוצרים וקטגוריות</h2>\n<p>כאשר אתם מחפשים קפה טחון ב-Fresco, חשוב להתאים את סוג הטחינה לשיטת ההכנה המועדפת עליכם. ישנם סוגים שונים של טחינות המיועדות למקינטה, אספרסו ופילטר, וכל אחת מהן דורשת רמת טחינה שונה כדי להפיק את המירב מהקפה שלכם.</p>\n\n<p>ב-Fresco תוכלו למצוא מגוון רחב של קפה קלוי וטחון <a href=\"https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/\">כאן</a>, המתאים לכל שיטת הכנה. אם אתם חדשים בתחום או מחפשים לנסות משהו חדש, מומלץ להתחיל עם המוצר הפופולרי שלנו, <a href=\"https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/\">פנג'יאה</a>, שהוא קפה טחון איכותי שמתאים למגוון רחב של שיטות הכנה.</p>\n\n<p>חשוב לזכור שטריות הטחינה משפיעה באופן ישיר על הטעם והארומה של הקפה. לכן, מומלץ לשמור על האריזה סגורה היטב לאחר הפתיחה ולהשתמש בקפה תוך זמן קצר. למידע נוסף על שמירת טריות הקפה ושאלות נוספות, ניתן לעיין ב<a href=\"https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/\">שאלות ותשובות</a> שבאתר.</p>\n```\n\n```html\n<h2>טריות, אחסון והזמנה חכמה</h2>\n<p>שמירה על טריות הקפה הטחון היא מפתח לחוויית שתייה איכותית. לאחר פתיחת האריזה, יש לאחסן את הקפה בכלי אטום לאוויר ובמקום קריר וחשוך כדי לשמור על הטעם והארומה. ככל שהקפה טרי יותר, כך הטעמים והארומות נשמרים טוב יותר. <a href=\"https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/\">למידע נוסף על אחסון נכון</a>.</p>\n<p>הזמנה חכמה של קפה טחון כוללת התאמת כמות ההזמנה לצריכה האישית כך שהקפה לא יעמוד זמן רב מדי לאחר פתיחת האריזה. חשוב גם לבחור את דרגת הטחינה המתאימה לשיטת ההכנה המועדפת עליכם, בין אם מדובר במקינטה, אספרסו או פילטר. כך תוכלו להבטיח שכל כוס קפה תהיה טעימה ומספקת.</p>\n<p>הזמנת קפה ב-<a href=\"https://fresco.cafe/\">Fresco</a> מאפשרת לכם ליהנות ממגוון רחב של קפה טחון טרי, עם אפשרות לבחור את דרגת הטחינה המתאימה. כך תוכלו להבטיח שכל כוס קפה תהיה טעימה ומספקת. </p>\n```\n\n```html\n<h2>טעויות נפוצות בבחירת קפה טחון</h2>\n<p>בחירת קפה טחון לבית עשויה להיות משימה מאתגרת, במיוחד כאשר לא מכירים את ההבדלים בין סוגי הטחינות השונות. אחת הטעויות הנפוצות ביותר היא בחירת טחינה שאינה מתאימה לשיטת ההכנה. לדוגמה, טחינה גסה מדי לאספרסו תוביל למשקה חלש וחסר טעם, בעוד שטחינה דקה מדי לקפה פילטר תגרום למשקה מריר מדי.</p>\n\n<p>טעות נוספת היא אחסון לא נכון של הקפה אחרי פתיחת האריזה. יש לשמור את הקפה במקום קריר ויבש כדי לשמור על טריותו. חשיפה לאוויר ולחות פוגעת בטעם ובארומה של הקפה. למידע נוסף על שמירה על טריות, ניתן למצוא ב<a href=\"https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/\">שאלות ותשובות</a> באתר שלנו.</p>\n\n<p>לבסוף, רבים אינם מודעים לכך שטריות הטחינה משפיעה באופן ישיר על הטעם והארומה של הקפה. לכן, מומלץ לרכוש קפה טחון בכמויות קטנות ולהשתמש בו תוך זמן קצר. למידע נוסף על הקפה והמוצרים שלנו ניתן לבקר ב<a href=\"https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/\">חנות</a> שלנו.</p>\n```\n\n```html\n<h2>שאלות נפוצות</h2>\n<ul>\n    <li>\n        <h3>מה ההבדל בין פולים לקפה טחון?</h3>\n        <p>ההבדל העיקרי בין פולים לקפה טחון הוא בתהליך העיבוד. פולי הקפה הם הצורה הגולמית, לפני הטחינה, ומאפשרים לשמור על טריות מקסימלית עד רגע הטחינה. קפה טחון, לעומת זאת, כבר עבר את תהליך הטחינה ולכן חשוף יותר לאובדן טריות, אך נוח יותר לשימוש מיידי.</p>\n    </li>\n    <li>\n        <h3>איזו טחינה מתאימה למקינטה, אספרסו ופילטר?</h3>\n        <p>לכל שיטת הכנה יש טחינה מתאימה. מקינטה דורשת טחינה בינונית עד דקה, אספרסו דורש טחינה דקה מאוד, ואילו קפה פילטר דורש טחינה גסה יותר. התאמת הטחינה לשיטת ההכנה היא קריטית להפקת הטעם והארומה הטובים ביותר.</p>\n    </li>\n    <li>\n        <h3>איך שומרים על טריות אחרי פתיחת האריזה?</h3>\n        <p>כדי לשמור על טריות הקפה הטחון לאחר פתיחת האריזה, מומלץ לאחסן אותו בכלי אטום לאוויר ובמקום קריר ויבש. טריות הטחינה משפיעה ישירות על הטעם והארומה של הקפה.</p>\n    </li>\n    <li>\n        <h3>מה כדאי להזמין ראשון ב-Fresco?</h3>\n        <p>אם אתם חדשים בעולמות הקפה, נסו להתחיל עם תערובת קלאסית כמו <a href=\"https://fresco.cafe/product/פנגיאה/\">פנגיאה</a> שהיא פופולרית בקרב חובבי קפה רבים. תוכלו גם למצוא מגוון רחב של מוצרים ב<a href=\"https://fresco.cafe/חנות/\">חנות שלנו</a>.</p>\n    </li>\n</ul>\n```\n\n```html\n<h2>סיכום וקריאה לפעולה</h2>\n<p>בחירת הקפה הטחון המתאים לשיטת ההכנה שלך יכולה לשפר באופן משמעותי את חוויית הקפה הביתית. טריות הטחינה משפיעה ישירות על הטעם והארומה, ולכן חשוב לבחור קפה איכותי שמתאים בדיוק לשיטה שלך. ב-Fresco, אנו מציעים מגוון רחב של קפה טחון שמתאים לכל סוגי ההכנה, ממקינטה ועד אספרסו ופילטר.</p>\n<p>אם אתה מחפש להתחיל את המסע שלך בעולם הקפה הטחון, אנו ממליצים לבדוק את מוצר הדגל שלנו, <a href=\"https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/\">פנג'יאה</a>, שמציע טעם עשיר וארומה נפלאה. בקרו ב<a href=\"https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/\">חנות שלנו</a> כדי לגלות עוד מוצרים מדהימים ולהזמין את הקפה שמתאים לך.</p>\n",
+            "invoked_at": "2026-06-18T08:41:06+00:00"
+        },
+        "hebrew_review": {
+            "passed": true,
+            "status": "pass",
+            "blocking_issues": [],
+            "quoted_examples": [],
+            "revision_recommendation": "approve",
+            "deterministic": {
+                "passed": true,
+                "errors": [],
+                "quoted_examples": [],
+                "word_count": 1070
+            },
+            "llm_review": {
+                "status": "skipped",
+                "reason": "REVIEW_PROVIDER_UNAVAILABLE"
+            },
+            "reviewed_at": "2026-06-18T08:41:07+00:00",
+            "review_prompt_version": "2026-06-19-m12-hebrew-review-v1"
+        },
+        "image_result": "IMAGE_UPLOAD_FAILED"
+    }
+}

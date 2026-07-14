@@ -1,0 +1,8 @@
+Slice 4 backup — 2026-04-13
+
+Command: ssh root@asi2000s.com 'wp --path=/var/www/html --allow-root plugin list 2>&1 | grep -i acb'
+Result: NOT RUN (SSH unreachable)
+Output:
+ERROR: command timed out after 30006 milliseconds
+
+Backup step not executed because SSH access to asi2000s.com was not available.

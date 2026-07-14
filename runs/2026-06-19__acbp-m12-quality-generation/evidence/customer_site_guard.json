@@ -1,0 +1,11 @@
+{
+  "customer_id": 6,
+  "expected_customer_host": "fresco.cafe",
+  "scan_base_url": "https://fresco.cafe",
+  "publication_target": "https://fresco.cafe",
+  "parent_control_plane_url": "https://po-m.site",
+  "connector_target_url": "https://fresco.cafe/wp-json/acb-connector/v1/status",
+  "internal_link_hosts": ["fresco.cafe"],
+  "passed": true,
+  "source": "evidence/customer_site_guard_live.json"
+}

@@ -1,0 +1,6 @@
+$ ssh root@po-m.site 'wp --path=/var/www/html --allow-root eval "$site_url = \"https://www.asi2000s.com\"; global $wpdb; $customer_table = $wpdb->prefix . \"acb_customers\"; $customer = $wpdb->get_row($wpdb->prepare(\"SELECT id FROM {$customer_table} WHERE site_url = %s LIMIT 1\", $site_url), ARRAY_A); if (!$customer) { echo \"CUSTOMER_NOT_FOUND\n\"; return; } $customer_id = (int) $customer[\"id\"]; $table = $wpdb->prefix . \"acb_customer_suggestions\"; $row = $wpdb->get_row($wpdb->prepare(\"SELECT id, status, connector_post_id, connector_edit_url, connector_published_at FROM {$table} WHERE customer_id = %d ORDER BY id DESC LIMIT 1\", $customer_id), ARRAY_A); if (!$row) { echo \"ROW_NOT_FOUND\n\"; return; } echo \"suggestion_id: \" . $row[\"id\"] . \"\n\"; echo \"status: \" . $row[\"status\"] . \"\n\"; echo \"connector_post_id: \" . ($row[\"connector_post_id\"] !== null ? $row[\"connector_post_id\"] : \"null\") . \"\n\"; echo \"connector_edit_url: \" . ($row[\"connector_edit_url\"] !== null ? \"present\" : \"null\") . \"\n\"; echo \"connector_published_at: \" . ($row[\"connector_published_at\"] !== null ? $row[\"connector_published_at\"] : \"null\") . \"\n\";"'
+suggestion_id: 2
+status: generated
+connector_post_id: 826
+connector_edit_url: null
+connector_published_at: 2026-04-13 16:04:18

@@ -1,0 +1,70 @@
+{
+  "run_id": "2026-06-19__acbp-runtime-quality-wiring",
+  "project_alias": "acbp",
+  "project_path": "/home/media/Downloads/acbp2-v14-cli",
+  "run_path": "/home/media/Downloads/acbp2-v14-cli/runs/2026-06-19__acbp-runtime-quality-wiring",
+  "manager": {
+    "tool": "claude",
+    "status": "WAITING_FOR_CODEX_T002C",
+    "last_update": "2026-06-19T00:00:00Z",
+    "active_stage": "VERIFY",
+    "active_gate": "G_M12_CONTENT_DEPTH_LIVE_VERIFICATION",
+    "closed_gates": [
+      "G_VERIFY_LIMITATION_RESOLUTION_OR_ACCEPTANCE"
+    ],
+    "recommended_next_action": "Dispatch Codex T002C authenticated readback probe (manager/CODEX_T002C_AUTHENTICATED_READBACK_PROMPT.md). Await result before any regeneration decision.",
+    "missing_state_backfilled": true,
+    "risky_controls_enabled": false
+  },
+  "tasks": {
+    "T001": {
+      "status": "PASS",
+      "classification": "NO_IMPLEMENTATION_REQUIRED",
+      "completed_at": "2026-06-19T00:00:00Z"
+    },
+    "T002": {
+      "status": "BLOCKED",
+      "block_reason": "TARGET_IDENTITY_MISMATCH — prompt directed Codex to po-m.site; post 10940 is on fresco.cafe",
+      "superseded_by": "T002B",
+      "completed_at": "2026-06-19T00:00:00Z"
+    },
+    "T002B": {
+      "status": "BLOCKED",
+      "block_reason": "BLOCKED_AUTH_REQUIRED — fresco.cafe is separate server; unauthenticated REST returned 401; Parent WP has no readback credentials",
+      "key_finding": "401 (not 404) confirms post 10940 exists as a draft on fresco.cafe",
+      "superseded_by": "T002C",
+      "completed_at": "2026-06-19T00:00:00Z"
+    },
+    "T002C": {
+      "status": "PENDING_OPERATOR_APPROVAL",
+      "phase": 1,
+      "prompt_ready": true,
+      "prompt_artifact": "manager/CODEX_T002C_AUTHENTICATED_READBACK_PROMPT.md"
+    }
+  },
+  "agents": {
+    "claude_manager": {
+      "state": "ACTIVE",
+      "task_id": "T002C",
+      "current_action": "AWAITING_T002C_DISPATCH_APPROVAL",
+      "tmux_target": "",
+      "last_activity": "2026-06-19T00:00:00Z"
+    },
+    "gemini": {
+      "state": "NOT_NEEDED",
+      "task_id": "",
+      "tmux_target": "",
+      "last_activity": ""
+    },
+    "codex": {
+      "state": "IDLE",
+      "task_id": "",
+      "tmux_target": "",
+      "last_activity": "2026-06-19T00:00:00Z"
+    }
+  },
+  "blockers": [
+    "G_M12_CONTENT_DEPTH_LIVE_VERIFICATION: UNSATISFIED — post 10940 on fresco.cafe requires authenticated readback; T002C probe required"
+  ],
+  "open_proposals": []
+}

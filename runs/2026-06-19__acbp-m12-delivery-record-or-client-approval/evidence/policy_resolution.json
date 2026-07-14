@@ -1,0 +1,12 @@
+{
+  "resolved_from": "ACB_Article_Pipeline_Config + ACB_Delivery_Accounting",
+  "post_state_policy": "approved_draft",
+  "publication_required": false,
+  "operator_approval_required": true,
+  "client_approval_required": false,
+  "approved_draft_counts_as_delivery": true,
+  "client_review_ready_counts_as_delivery": false,
+  "expected_decision_if_live_gates_unchanged": "DELIVERY_RECORDED",
+  "expected_month_transition": "0/4 to 1/4",
+  "note": "Derived from code; live confirmation blocked by SSH"
+}

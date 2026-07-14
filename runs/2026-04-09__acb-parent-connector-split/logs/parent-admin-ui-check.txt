@@ -1,0 +1,12 @@
+Manual UI verification (operator-provided)
+Date: 2026-04-11
+Site: https://po-m.site
+Page URL: https://po-m.site/wp-admin/admin.php?page=acb-customers&action=provision&id=3
+Customer/site checked: asi200s
+Check Connection button visible: yes
+Click submitted successfully: yes
+Result message: Connector is live. Version: 1.0.0. Last scan: never.
+Rendered status/details: none
+Any error shown: none
+Screenshots: captured (before click, after click)
+Verdict: PASS

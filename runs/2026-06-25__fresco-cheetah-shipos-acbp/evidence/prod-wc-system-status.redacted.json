@@ -1,0 +1,1456 @@
+{
+  "environment": {
+    "home_url": "https://fresco.cafe",
+    "site_url": "https://fresco.cafe",
+    "store_id": "fcb939a5-0ed9-4d1e-b8e9-1bb0a4936280",
+    "version": "10.7.0",
+    "log_directory": "/home/fresco/public_html/wp-content/uploads/wc-logs/",
+    "log_directory_writable": true,
+    "wp_version": "6.9.4",
+    "wp_multisite": false,
+    "wp_memory_limit": 1073741824,
+    "wp_debug_mode": false,
+    "wp_cron": true,
+    "wp_environment_type": "production",
+    "language": "he_IL",
+    "external_object_cache": null,
+    "server_info": "LiteSpeed",
+    "server_architecture": "Linux 4.18.0-553.123.2.el8_10.x86_64 x86_64",
+    "php_version": "7.4.33",
+    "php_post_max_size": 134217728,
+    "php_max_execution_time": 30,
+    "php_max_input_vars": 10000,
+    "curl_version": "7.61.1, OpenSSL/1.1.1k",
+    "suhosin_installed": false,
+    "max_upload_size": 33554432,
+    "mysql_version": "10.6.27",
+    "mysql_version_string": "10.6.27-MariaDB",
+    "default_timezone": "UTC",
+    "fsockopen_or_curl_enabled": true,
+    "soapclient_enabled": true,
+    "domdocument_enabled": true,
+    "gzip_enabled": true,
+    "mbstring_enabled": true,
+    "remote_post_successful": true,
+    "remote_post_response": 200,
+    "remote_get_successful": true,
+    "remote_get_response": 200
+  },
+  "database": {
+    "wc_database_version": "10.7.0",
+    "database_prefix": "wp_",
+    "maxmind_geoip_database": "",
+    "database_tables": {
+      "woocommerce": {
+        "wp_woocommerce_sessions": {
+          "data": "0.15",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_api_keys": {
+          "data": "0.00",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_attribute_taxonomies": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_downloadable_product_permissions": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_order_items": {
+          "data": "0.24",
+          "index": "0.13",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_order_itemmeta": {
+          "data": "2.10",
+          "index": "1.14",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_tax_rates": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_tax_rate_locations": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_shipping_zones": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_shipping_zone_locations": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_shipping_zone_methods": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_payment_tokens": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_payment_tokenmeta": {
+          "data": "0.01",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_log": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        }
+      },
+      "other": {
+        "wp_actionscheduler_actions": {
+          "data": "3.81",
+          "index": "2.63",
+          "engine": "MyISAM"
+        },
+        "wp_actionscheduler_claims": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_actionscheduler_groups": {
+          "data": "0.00",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_actionscheduler_logs": {
+          "data": "2.71",
+          "index": "1.47",
+          "engine": "MyISAM"
+        },
+        "wp_cmplz_cookiebanners": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_cmplz_cookies": {
+          "data": "0.02",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_cmplz_dnsmpd": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_cmplz_services": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_commentmeta": {
+          "data": "0.01",
+          "index": "0.02",
+          "engine": "MyISAM"
+        },
+        "wp_comments": {
+          "data": "0.73",
+          "index": "0.35",
+          "engine": "MyISAM"
+        },
+        "wp_e_events": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_e_notes": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_e_notes_users_relations": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_e_submissions": {
+          "data": "0.42",
+          "index": "0.45",
+          "engine": "MyISAM"
+        },
+        "wp_e_submissions_actions_log": {
+          "data": "0.09",
+          "index": "0.11",
+          "engine": "MyISAM"
+        },
+        "wp_e_submissions_values": {
+          "data": "0.60",
+          "index": "0.19",
+          "engine": "MyISAM"
+        },
+        "wp_flashy_carts": {
+          "data": "0.54",
+          "index": "0.05",
+          "engine": "MyISAM"
+        },
+        "wp_gglcptch_allowlist": {
+          "data": "0.02",
+          "index": "0.02",
+          "engine": "InnoDB"
+        },
+        "wp_gla_attribute_mapping_rules": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_gla_budget_recommendations": {
+          "data": "0.10",
+          "index": "0.12",
+          "engine": "MyISAM"
+        },
+        "wp_gla_merchant_issues": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_gla_shipping_rates": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_gla_shipping_times": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_links": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_litespeed_crawler": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_litespeed_crawler_blacklist": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_litespeed_url": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_litespeed_url_file": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_maspik_options": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_maspik_spam_logs": {
+          "data": "1.54",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_options": {
+          "data": "4.51",
+          "index": "0.14",
+          "engine": "MyISAM"
+        },
+        "wp_pimwick_gift_card": {
+          "data": "0.00",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_pimwick_gift_card_activity": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_pmpro_discount_codes": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_pmpro_discount_codes_levels": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_pmpro_discount_codes_uses": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_pmpro_memberships_categories": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_pmpro_memberships_pages": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_pmpro_memberships_users": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_pmpro_membership_levelmeta": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_pmpro_membership_levels": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_pmpro_membership_ordermeta": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_pmpro_membership_orders": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_postmeta": {
+          "data": "10.90",
+          "index": "3.36",
+          "engine": "MyISAM"
+        },
+        "wp_posts": {
+          "data": "1.89",
+          "index": "0.33",
+          "engine": "MyISAM"
+        },
+        "wp_redirection_404": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_redirection_groups": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_redirection_items": {
+          "data": "0.01",
+          "index": "0.02",
+          "engine": "MyISAM"
+        },
+        "wp_redirection_logs": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_rgbc_cheetah_woo_logger": {
+          "data": "0.02",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_site_mail_logs": {
+          "data": "0.01",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_site_mail_statuses": {
+          "data": "0.00",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_site_mail_suppressions": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_termmeta": {
+          "data": "0.00",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_terms": {
+          "data": "0.00",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_term_relationships": {
+          "data": "0.01",
+          "index": "0.02",
+          "engine": "MyISAM"
+        },
+        "wp_term_taxonomy": {
+          "data": "0.01",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_tm_taskmeta": {
+          "data": "0.02",
+          "index": "0.03",
+          "engine": "InnoDB"
+        },
+        "wp_tm_tasks": {
+          "data": "0.02",
+          "index": "0.02",
+          "engine": "InnoDB"
+        },
+        "wp_um_metadata": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_usermeta": {
+          "data": "0.73",
+          "index": "0.40",
+          "engine": "MyISAM"
+        },
+        "wp_users": {
+          "data": "0.04",
+          "index": "0.03",
+          "engine": "MyISAM"
+        },
+        "wp_wc_admin_notes": {
+          "data": "0.12",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_wc_admin_note_actions": {
+          "data": "0.06",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_wc_category_lookup": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wc_customer_lookup": {
+          "data": "0.07",
+          "index": "0.05",
+          "engine": "MyISAM"
+        },
+        "wp_wc_download_log": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wc_orders": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wc_orders_meta": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wc_order_addresses": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wc_order_coupon_lookup": {
+          "data": "0.02",
+          "index": "0.03",
+          "engine": "MyISAM"
+        },
+        "wp_wc_order_operational_data": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wc_order_product_lookup": {
+          "data": "0.21",
+          "index": "0.29",
+          "engine": "MyISAM"
+        },
+        "wp_wc_order_stats": {
+          "data": "0.12",
+          "index": "0.11",
+          "engine": "MyISAM"
+        },
+        "wp_wc_order_tax_lookup": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wc_product_attributes_lookup": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wc_product_download_directories": {
+          "data": "0.00",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_wc_product_meta_lookup": {
+          "data": "0.01",
+          "index": "0.03",
+          "engine": "MyISAM"
+        },
+        "wp_wc_rate_limits": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wc_reserved_stock": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wc_tax_rate_classes": {
+          "data": "0.00",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_wc_webhooks": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wfauditevents": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wfblockediplog": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wfblocks7": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wfconfig": {
+          "data": "3.63",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_wfcrawlers": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wffilechanges": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wffilemods": {
+          "data": "7.97",
+          "index": "0.98",
+          "engine": "MyISAM"
+        },
+        "wp_wfhits": {
+          "data": "0.58",
+          "index": "0.06",
+          "engine": "MyISAM"
+        },
+        "wp_wfhoover": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wfissues": {
+          "data": "0.04",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_wfknownfilelist": {
+          "data": "5.71",
+          "index": "0.30",
+          "engine": "MyISAM"
+        },
+        "wp_wflivetraffichuman": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wflocs": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wflogins": {
+          "data": "0.35",
+          "index": "0.07",
+          "engine": "MyISAM"
+        },
+        "wp_wfls_2fa_secrets": {
+          "data": "0.02",
+          "index": "0.02",
+          "engine": "InnoDB"
+        },
+        "wp_wfls_role_counts": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MEMORY"
+        },
+        "wp_wfls_settings": {
+          "data": "0.02",
+          "index": "0.00",
+          "engine": "InnoDB"
+        },
+        "wp_wfnotifications": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wfpendingissues": {
+          "data": "0.00",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_wfreversecache": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wfsecurityevents": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wfsnipcache": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wfstatus": {
+          "data": "0.16",
+          "index": "0.07",
+          "engine": "MyISAM"
+        },
+        "wp_wftrafficrates": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_wfwaffailures": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_bundled_itemmeta": {
+          "data": "0.07",
+          "index": "0.07",
+          "engine": "MyISAM"
+        },
+        "wp_woocommerce_bundled_items": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_yoast_indexable": {
+          "data": "0.05",
+          "index": "0.03",
+          "engine": "MyISAM"
+        },
+        "wp_yoast_indexable_hierarchy": {
+          "data": "0.00",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_yoast_migrations": {
+          "data": "0.00",
+          "index": "0.01",
+          "engine": "MyISAM"
+        },
+        "wp_yoast_primary_term": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        },
+        "wp_yoast_seo_links": {
+          "data": "0.02",
+          "index": "0.04",
+          "engine": "MyISAM"
+        },
+        "wp_yoast_seo_meta": {
+          "data": "0.00",
+          "index": "0.00",
+          "engine": "MyISAM"
+        }
+      }
+    },
+    "database_size": {
+      "data": 50.49000000000001,
+      "index": 13.379999999999992
+    }
+  },
+  "active_plugins": [
+    {
+      "plugin": "acb-site-connector-1.1.0/acb-site-connector.php",
+      "name": "ACB Site Connector",
+      "version": "1.2.0",
+      "version_latest": "1.2.0",
+      "url": "",
+      "author_name": "[present length=27]",
+      "author_url": "",
+      "network_activated": false
+    },
+    {
+      "plugin": "advanced-nocaptcha-recaptcha/advanced-nocaptcha-recaptcha.php",
+      "name": "CAPTCHA 4WP",
+      "version": "7.6.0",
+      "version_latest": "7.6.0",
+      "url": "https://captcha4wp.com/",
+      "author_name": "[present length=9]",
+      "author_url": "[present length=23]",
+      "network_activated": true
+    },
+    {
+      "plugin": "caspit-software-ltd_209/caspit-software-ltd_209.php",
+      "name": "Caspit for WooCommerce",
+      "version": "2.09",
+      "version_latest": "2.09",
+      "url": "https://www.caspitweb.biz/Home/WooCommerce/?#-2-",
+      "author_name": "[present length=20]",
+      "author_url": "[present length=25]",
+      "network_activated": false
+    },
+    {
+      "plugin": "cheetah-integration-wp/cheetah-integration-wp.php",
+      "name": "Cheetah Integration WP",
+      "version": "0.0.102",
+      "version_latest": "0.0.102",
+      "url": "https://plugins.rgbcode.com/index.php/downloads/chita-woocommerce-integration-wordpress-official-plugin/",
+      "author_name": "[present length=7]",
+      "author_url": "[present length=19]",
+      "network_activated": false
+    },
+    {
+      "plugin": "cities-shipping-zones-for-woocommerce/cities-shipping-zones-for-woocommerce.php",
+      "name": "ערים באזורי משלוח לווקומרס",
+      "version": "1.3.1",
+      "version_latest": "1.3.2",
+      "url": "https://www.condless.com/cities-shipping-zones-for-woocommerce/",
+      "author_name": "[present length=8]",
+      "author_url": "[present length=25]",
+      "network_activated": false
+    },
+    {
+      "plugin": "complianz-gdpr/complianz-gpdr.php",
+      "name": "Complianz | GDPR/CCPA Cookie Consent",
+      "version": "7.4.6",
+      "version_latest": "7.5.0",
+      "url": "https://www.wordpress.org/plugins/complianz-gdpr",
+      "author_name": "[present length=9]",
+      "author_url": "[present length=24]",
+      "network_activated": false
+    },
+    {
+      "plugin": "complianz-terms-conditions/complianz-terms-conditions.php",
+      "name": "Complianz - Terms and Conditions",
+      "version": "1.3.0",
+      "version_latest": "1.3.0",
+      "url": "https://wordpress.org/plugins/complianz-terms-conditions",
+      "author_name": "[present length=9]",
+      "author_url": "[present length=20]",
+      "network_activated": false
+    },
+    {
+      "plugin": "conditional-shipping-for-woocommerce/woo-conditional-shipping.php",
+      "name": "Conditional Shipping for WooCommerce",
+      "version": "3.6.1",
+      "version_latest": "3.6.1",
+      "url": "",
+      "author_name": "[present length=24]",
+      "author_url": "[present length=18]",
+      "network_activated": false
+    },
+    {
+      "plugin": "contact-forms-anti-spam/contact-forms-anti-spam.php",
+      "name": "Maspik - הגנת ספאם מתקדמת",
+      "version": "2.8.0",
+      "version_latest": "2.9.1",
+      "url": "https://wpmaspik.com/",
+      "author_name": "[present length=8]",
+      "author_url": "[present length=28]",
+      "network_activated": false
+    },
+    {
+      "plugin": "duplicate-page/duplicatepage.php",
+      "name": "Duplicate Page",
+      "version": "4.5.8",
+      "version_latest": "4.5.9",
+      "url": "https://duplicatepro.com/",
+      "author_name": "[present length=12]",
+      "author_url": "[present length=44]",
+      "network_activated": false
+    },
+    {
+      "plugin": "duracelltomi-google-tag-manager/duracelltomi-google-tag-manager-for-wordpress.php",
+      "name": "GTM4WP - A Google Tag Manager (GTM) plugin for WordPress",
+      "version": "1.22.3",
+      "version_latest": "1.22.3",
+      "url": "https://gtm4wp.com/",
+      "author_name": "[present length=13]",
+      "author_url": "[present length=19]",
+      "network_activated": false
+    },
+    {
+      "plugin": "elementor-pro/elementor-pro.php",
+      "name": "אלמנטור פרו",
+      "version": "4.0.4",
+      "version_latest": "4.1.2",
+      "url": "https://go.elementor.com/wp-dash-wp-plugins-author-uri/",
+      "author_name": "[present length=13]",
+      "author_url": "[present length=55]",
+      "network_activated": false
+    },
+    {
+      "plugin": "elementor/elementor.php",
+      "name": "אלמנטור",
+      "version": "4.0.7",
+      "version_latest": "4.1.4",
+      "url": "https://elementor.com/?utm_source=wp-plugins&#038;utm_campaign=plugin-uri&#038;utm_medium=wp-dash",
+      "author_name": "[present length=13]",
+      "author_url": "[present length=97]",
+      "network_activated": false
+    },
+    {
+      "plugin": "facebook-for-woocommerce/facebook-for-woocommerce.php",
+      "name": "Meta for WooCommerce",
+      "version": "3.6.3",
+      "version_latest": "3.7.1",
+      "url": "https://github.com/woocommerce/facebook-for-woocommerce/",
+      "author_name": "[redacted]",
+      "author_url": "[present length=21]",
+      "network_activated": false
+    },
+    {
+      "plugin": "google-captcha/google-captcha.php",
+      "name": "reCaptcha by BestWebSoft",
+      "version": "1.87",
+      "version_latest": "1.87",
+      "url": "https://bestwebsoft.com/products/wordpress/plugins/google-captcha/",
+      "author_name": "[present length=11]",
+      "author_url": "[present length=24]",
+      "network_activated": false
+    },
+    {
+      "plugin": "image-optimization/image-optimization.php",
+      "name": "אופטימיזציית תמונות - דחיסה, שנה גודל ואפטם את התמונות באתר שלך",
+      "version": "1.7.4",
+      "version_latest": "1.7.5",
+      "url": "https://go.elementor.com/wp-repo-description-tab-io-product-page/",
+      "author_name": "[present length=13]",
+      "author_url": "[present length=39]",
+      "network_activated": false
+    },
+    {
+      "plugin": "insert-headers-and-footers/ihaf.php",
+      "name": "WPCode Lite",
+      "version": "2.3.5",
+      "version_latest": "2.3.6",
+      "url": "https://www.wpcode.com/",
+      "author_name": "[redacted]",
+      "author_url": "[present length=23]",
+      "network_activated": false
+    },
+    {
+      "plugin": "litespeed-cache/litespeed-cache.php",
+      "name": "מטמון LiteSpeed",
+      "version": "7.8.1",
+      "version_latest": "7.8.1",
+      "url": "https://www.litespeedtech.com/products/cache-plugins/wordpress-acceleration",
+      "author_name": "[present length=22]",
+      "author_url": "[present length=29]",
+      "network_activated": false
+    },
+    {
+      "plugin": "loco-translate/loco.php",
+      "name": "Loco Translate",
+      "version": "2.8.4",
+      "version_latest": "2.8.5",
+      "url": "https://wordpress.org/plugins/loco-translate/",
+      "author_name": "[present length=12]",
+      "author_url": "[present length=37]",
+      "network_activated": false
+    },
+    {
+      "plugin": "pojo-accessibility/pojo-accessibility.php",
+      "name": "Ally - Web Accessibility &amp; Usability",
+      "version": "4.1.1",
+      "version_latest": "4.1.2",
+      "url": "https://elementor.com/",
+      "author_name": "[present length=13]",
+      "author_url": "[present length=22]",
+      "network_activated": false
+    },
+    {
+      "plugin": "post-types-order/post-types-order.php",
+      "name": "Post Types Order",
+      "version": "2.4.6",
+      "version_latest": "2.4.8",
+      "url": "http://www.nsp-code.com",
+      "author_name": "[present length=8]",
+      "author_url": "[present length=24]",
+      "network_activated": false
+    },
+    {
+      "plugin": "pw-gift-cards/pw-gift-cards.php",
+      "name": "‫PW WooCommerce Gift Cards Pro",
+      "version": "3.74",
+      "version_latest": "3.74",
+      "url": "",
+      "author_name": "[present length=12]",
+      "author_url": "[present length=23]",
+      "network_activated": false
+    },
+    {
+      "plugin": "really-simple-ssl/rlrsssl-really-simple-ssl.php",
+      "name": "Really Simple Security",
+      "version": "9.5.11",
+      "version_latest": "9.6.0",
+      "url": "https://really-simple-ssl.com",
+      "author_name": "[present length=22]",
+      "author_url": "[present length=38]",
+      "network_activated": true
+    },
+    {
+      "plugin": "redirection/redirection.php",
+      "name": "Redirection",
+      "version": "5.7.5",
+      "version_latest": "5.8.0",
+      "url": "https://redirection.me/",
+      "author_name": "[present length=11]",
+      "author_url": "",
+      "network_activated": false
+    },
+    {
+      "plugin": "updraftplus/updraftplus.php",
+      "name": "UpdraftPlus - Backup/Restore",
+      "version": "1.26.3",
+      "version_latest": "1.26.5",
+      "url": "https://updraftplus.com",
+      "author_name": "[present length=26]",
+      "author_url": "[present length=23]",
+      "network_activated": false
+    },
+    {
+      "plugin": "valuecard-loyalty/init.php",
+      "name": "Valuecard Loyalty Plugin",
+      "version": "2.2.86",
+      "version_latest": "2.2.86",
+      "url": "",
+      "author_name": "[present length=14]",
+      "author_url": "[present length=27]",
+      "network_activated": false
+    },
+    {
+      "plugin": "wc-free-shipping-per-package/wc-free-shipping-per-package.php",
+      "name": "Free Shipping Per Package for WooCommerce",
+      "version": "1.0.14",
+      "version_latest": "1.0.14",
+      "url": "https://wordpress.org/plugins/wc-free-shipping-per-package/",
+      "author_name": "[present length=15]",
+      "author_url": "[present length=27]",
+      "network_activated": false
+    },
+    {
+      "plugin": "woo-free-shipping-per-product/free-shippging-pre-product.php",
+      "name": "Free Shipping Per Product for WooCommerce",
+      "version": "1.3.4",
+      "version_latest": "1.3.4",
+      "url": "https://wpruby.com/",
+      "author_name": "[redacted]",
+      "author_url": "[present length=18]",
+      "network_activated": false
+    },
+    {
+      "plugin": "woo-tranzila-gateway/tranzila-gateway.php",
+      "name": "WooCommerce Tranzila Gateway",
+      "version": "1.0.8",
+      "version_latest": "1.0.8",
+      "url": "http://woothemes.com/woocommerce",
+      "author_name": "[present length=10]",
+      "author_url": "[present length=36]",
+      "network_activated": false
+    },
+    {
+      "plugin": "woo-update-manager/woo-update-manager.php",
+      "name": "WooCommerce.com Update Manager",
+      "version": "1.0.3",
+      "version_latest": "1.0.3",
+      "url": "",
+      "author_name": "[present length=10]",
+      "author_url": "[present length=24]",
+      "network_activated": false
+    },
+    {
+      "plugin": "woocommerce-gateway-gobit/woocommerce-gateway-gobit.php",
+      "name": "גוביט  - חיבור ווקומרס לטרנזילה",
+      "version": "6.0.9",
+      "version_latest": "6.0.9",
+      "url": "",
+      "author_name": "[present length=10]",
+      "author_url": "[present length=27]",
+      "network_activated": false
+    },
+    {
+      "plugin": "woocommerce-memberships/woocommerce-memberships.php",
+      "name": "WooCommerce Memberships",
+      "version": "1.28.1",
+      "version_latest": "1.28.3",
+      "url": "https://www.woocommerce.com/products/woocommerce-memberships/",
+      "author_name": "[present length=8]",
+      "author_url": "[present length=28]",
+      "network_activated": false
+    },
+    {
+      "plugin": "woocommerce-product-bundles/woocommerce-product-bundles.php",
+      "name": "WooCommerce Product Bundles",
+      "version": "6.8.0",
+      "version_latest": "8.5.9",
+      "url": "https://woocommerce.com/products/product-bundles/",
+      "author_name": "[present length=13]",
+      "author_url": "[present length=26]",
+      "network_activated": false
+    },
+    {
+      "plugin": "woocommerce-services/woocommerce-services.php",
+      "name": "WooCommerce Tax",
+      "version": "3.6.1",
+      "version_latest": "3.6.6",
+      "url": "https://woocommerce.com/",
+      "author_name": "[present length=11]",
+      "author_url": "[present length=24]",
+      "network_activated": false
+    },
+    {
+      "plugin": "woocommerce/woocommerce.php",
+      "name": "ווקומרס",
+      "version": "10.7.0",
+      "version_latest": "10.8.1",
+      "url": "https://woocommerce.com/",
+      "author_name": "[present length=13]",
+      "author_url": "[present length=23]",
+      "network_activated": false
+    },
+    {
+      "plugin": "wordfence/wordfence.php",
+      "name": "Wordfence Security",
+      "version": "8.2.0",
+      "version_latest": "8.2.2",
+      "url": "https://www.wordfence.com/",
+      "author_name": "[present length=9]",
+      "author_url": "[present length=26]",
+      "network_activated": true
+    },
+    {
+      "plugin": "wordpress-seo/wp-seo.php",
+      "name": "Yoast SEO",
+      "version": "27.5",
+      "version_latest": "27.9",
+      "url": "https://yoa.st/1uj",
+      "author_name": "[present length=10]",
+      "author_url": "[present length=18]",
+      "network_activated": false
+    },
+    {
+      "plugin": "wp-flashy-marketing-automation/flashy.php",
+      "name": "Wp Flashy Marketing Automation",
+      "version": "2.0.11",
+      "version_latest": "2.0.13",
+      "url": "https://flashy.app",
+      "author_name": "[redacted]",
+      "author_url": "[present length=18]",
+      "network_activated": false
+    },
+    {
+      "plugin": "wps-hide-login/wps-hide-login.php",
+      "name": "WPS הסתר התחברות",
+      "version": "1.9.18",
+      "version_latest": "1.9.18",
+      "url": "",
+      "author_name": "[present length=37]",
+      "author_url": "[present length=21]",
+      "network_activated": false
+    }
+  ],
+  "inactive_plugins": [
+    {
+      "plugin": "site-mailer/site-mailer.php",
+      "name": "Site Mailer - SMTP Replacement, Email API Deliverability & Email Log",
+      "version": "1.4.4",
+      "version_latest": "1.4.5",
+      "url": "https://elementor.com/",
+      "author_name": "[present length=13]",
+      "author_url": "[present length=39]",
+      "network_activated": false
+    },
+    {
+      "plugin": "wp-optimize/wp-optimize.php",
+      "name": "WP-Optimize - Clean, Compress, Cache",
+      "version": "4.5.3",
+      "version_latest": "4.5.5",
+      "url": "https://teamupdraft.com/wp-optimize",
+      "author_name": "[present length=26]",
+      "author_url": "[present length=152]",
+      "network_activated": false
+    }
+  ],
+  "dropins_mu_plugins": {
+    "dropins": [
+      {
+        "plugin": "maintenance.php",
+        "name": "maintenance.php"
+      }
+    ],
+    "mu_plugins": [
+      {
+        "plugin": "elementor-safe-mode.php",
+        "name": "Elementor Safe Mode",
+        "version": "1.0.0",
+        "url": "https://elementor.com/?utm_source=safe-mode&utm_campaign=plugin-uri&utm_medium=wp-dash",
+        "author_name": "[present length=13]",
+        "author_url": "[present length=86]"
+      },
+      {
+        "plugin": "automation-by-installatron.php",
+        "name": "WordPress automation by Installatron",
+        "version": "",
+        "url": "",
+        "author_name": "",
+        "author_url": ""
+      }
+    ]
+  },
+  "theme": {
+    "name": "Hello Elementor Child",
+    "version": "1.0.1",
+    "version_latest": 0,
+    "author_url": "[present length=22]",
+    "is_child_theme": true,
+    "is_block_theme": false,
+    "has_woocommerce_support": true,
+    "has_woocommerce_file": false,
+    "has_outdated_templates": false,
+    "overrides": [
+      {
+        "file": "wp-content/plugins/elementor-pro/modules/woocommerce/wc-templates/cart/mini-cart.php",
+        "version": "",
+        "core_version": "10.0.0"
+      }
+    ],
+    "parent_name": "Hello Elementor",
+    "parent_version": "3.4.7",
+    "parent_version_latest": "3.4.9",
+    "parent_author_url": "[present length=96]"
+  },
+  "settings": {
+    "api_enabled": false,
+    "force_ssl": false,
+    "currency": "ILS",
+    "currency_symbol": "&#8362;",
+    "currency_position": "left",
+    "thousand_separator": ",",
+    "decimal_separator": ".",
+    "number_of_decimals": 1,
+    "geolocation_enabled": false,
+    "taxonomies": {
+      "bundle": "bundle",
+      "external": "external",
+      "grouped": "grouped",
+      "pw-gift-card": "pw gift card",
+      "simple": "simple",
+      "variable": "variable"
+    },
+    "product_visibility_terms": {
+      "exclude-from-catalog": "exclude-from-catalog",
+      "exclude-from-search": "exclude-from-search",
+      "featured": "featured",
+      "outofstock": "outofstock",
+      "rated-1": "rated-1",
+      "rated-2": "rated-2",
+      "rated-3": "rated-3",
+      "rated-4": "rated-4",
+      "rated-5": "rated-5"
+    },
+    "woocommerce_com_connected": "yes",
+    "enforce_approved_download_dirs": false,
+    "order_datastore": "WC_Order_Data_Store_CPT",
+    "HPOS_enabled": false,
+    "HPOS_sync_enabled": false,
+    "enabled_features": [
+      "analytics",
+      "marketplace",
+      "order_attribution",
+      "site_visibility_badge",
+      "remote_logging",
+      "blueprint",
+      "point_of_sale"
+    ]
+  },
+  "security": {
+    "secure_connection": true,
+    "hide_errors": true
+  },
+  "pages": [
+    {
+      "page_name": "בסיס חנות",
+      "page_id": "",
+      "page_set": false,
+      "page_exists": false,
+      "page_visible": false,
+      "shortcode": "",
+      "block": "",
+      "shortcode_required": false,
+      "shortcode_present": false,
+      "block_present": false,
+      "block_required": false
+    },
+    {
+      "page_name": "סל קניות",
+      "page_id": "935",
+      "page_set": true,
+      "page_exists": true,
+      "page_visible": true,
+      "shortcode": "woocommerce_cart",
+      "block": "woocommerce/cart",
+      "shortcode_required": true,
+      "shortcode_present": true,
+      "block_present": false,
+      "block_required": true
+    },
+    {
+      "page_name": "תשלום",
+      "page_id": "931",
+      "page_set": true,
+      "page_exists": true,
+      "page_visible": true,
+      "shortcode": "woocommerce_checkout",
+      "block": "woocommerce/checkout",
+      "shortcode_required": true,
+      "shortcode_present": true,
+      "block_present": false,
+      "block_required": true
+    },
+    {
+      "page_name": "החשבון שלי",
+      "page_id": "7935",
+      "page_set": true,
+      "page_exists": true,
+      "page_visible": true,
+      "shortcode": "[woocommerce_my_account]",
+      "block": "",
+      "shortcode_required": true,
+      "shortcode_present": false,
+      "block_present": false,
+      "block_required": false
+    },
+    {
+      "page_name": "תנאי שימוש",
+      "page_id": "2111",
+      "page_set": true,
+      "page_exists": true,
+      "page_visible": true,
+      "shortcode": "",
+      "block": "",
+      "shortcode_required": false,
+      "shortcode_present": false,
+      "block_present": false,
+      "block_required": false
+    }
+  ],
+  "post_type_counts": [
+    {
+      "type": "ang_tokens",
+      "count": "1"
+    },
+    {
+      "type": "attachment",
+      "count": "252"
+    },
+    {
+      "type": "custom_css",
+      "count": "4"
+    },
+    {
+      "type": "elementor_library",
+      "count": "15"
+    },
+    {
+      "type": "elementor_snippet",
+      "count": "2"
+    },
+    {
+      "type": "nav_menu_item",
+      "count": "39"
+    },
+    {
+      "type": "oembed_cache",
+      "count": "4"
+    },
+    {
+      "type": "page",
+      "count": "30"
+    },
+    {
+      "type": "post",
+      "count": "15"
+    },
+    {
+      "type": "product",
+      "count": "47"
+    },
+    {
+      "type": "product_variation",
+      "count": "52"
+    },
+    {
+      "type": "revision",
+      "count": "32"
+    },
+    {
+      "type": "shop_coupon",
+      "count": "1072"
+    },
+    {
+      "type": "shop_order",
+      "count": "1505"
+    },
+    {
+      "type": "um_directory",
+      "count": "1"
+    },
+    {
+      "type": "um_form",
+      "count": "3"
+    },
+    {
+      "type": "wc_membership_plan",
+      "count": "1"
+    },
+    {
+      "type": "wc_user_membership",
+      "count": "77"
+    },
+    {
+      "type": "wcs_ruleset",
+      "count": "1"
+    },
+    {
+      "type": "wp_global_styles",
+      "count": "1"
+    },
+    {
+      "type": "wp_navigation",
+      "count": "1"
+    },
+    {
+      "type": "wpcode",
+      "count": "19"
+    }
+  ],
+  "logging": {
+    "logging_enabled": true,
+    "default_handler": "Automattic\\WooCommerce\\Internal\\Admin\\Logging\\LogHandlerFileV2",
+    "retention_period_days": 30,
+    "level_threshold": "",
+    "log_directory_size": "240 KB"
+  },
+  "wc_memberships": {
+    "is_payment_gateway": false,
+    "lifecycle_events": [
+      {
+        "name": "upgrade",
+        "time": 1777978867,
+        "version": "1.28.1",
+        "data": {
+          "from_version": "1.27.5"
+        }
+      },
+      {
+        "name": "upgrade",
+        "time": 1768820304,
+        "version": "1.27.5",
+        "data": {
+          "from_version": "1.27.3"
+        }
+      },
+      {
+        "name": "upgrade",
+        "time": 1762966902,
+        "version": "1.27.3",
+        "data": {
+          "from_version": "1.27.2"
+        }
+      },
+      {
+        "name": "upgrade",
+        "time": 1755013366,
+        "version": "1.27.2",
+        "data": {
+          "from_version": "1.27.1"
+        }
+      },
+      {
+        "name": "upgrade",
+        "time": 1746785658,
+        "version": "1.27.1",
+        "data": {
+          "from_version": "1.26.9"
+        }
+      },
+      {
+        "name": "upgrade",
+        "time": 1733008212,
+        "version": "1.26.9",
+        "data": {
+          "from_version": "1.26.5"
+        }
+      },
+      {
+        "name": "install",
+        "time": 1716819028,
+        "version": "1.26.5"
+      }
+    ],
+    "restriction_mode": "redirect",
+    "public_content": {
+      "total": 1,
+      "post_types": {
+        "page": 1
+      }
+    },
+    "discount_exclusions": {
+      "total": 0
+    },
+    "membership_plans": {
+      "count": {
+        "publish": 1
+      },
+      "info": {
+        "7823": {
+          "name": "test",
+          "members_count": 77,
+          "access_method": "signup",
+          "access_length": "unlimited",
+          "warnings": [],
+          "errors": []
+        }
+      }
+    }
+  }
+}

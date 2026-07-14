@@ -1,0 +1,15 @@
+{
+  "agent": "claude_manager",
+  "role": "supervisor_reviewer",
+  "run_id": "2026-06-19__acbp-runtime-quality-wiring",
+  "status": "ACTIVE",
+  "current_task_id": "T002",
+  "current_action": "AWAITING_OPERATOR_APPROVAL_T002C_DISPATCH",
+  "last_dispatched_at": "2026-06-19T00:00:00Z",
+  "last_completed_at": "2026-06-19T00:00:00Z",
+  "last_result_status": "T002_REVIEW_BLOCKED_T002B_PREPARED",
+  "tasks_completed": 1,
+  "tasks_blocked": 0,
+  "default_access": "read_only",
+  "schema_version": "1.0"
+}

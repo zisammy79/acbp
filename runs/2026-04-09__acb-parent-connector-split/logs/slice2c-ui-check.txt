@@ -1,0 +1,3 @@
+Manual UI check not run (no interactive browser in this environment).
+Server-side render verification performed instead; see:
+runs/2026-04-09__acb-parent-connector-split/logs/slice2c-render-check.txt

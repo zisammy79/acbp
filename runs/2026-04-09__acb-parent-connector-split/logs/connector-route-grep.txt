@@ -1,0 +1,16 @@
+27:        register_rest_route( 'acb-connector/v1', '/status', array(
+29:            'callback'            => array( __CLASS__, 'handle_status' ),
+55:    public static function handle_status( WP_REST_Request $request ) {
+        register_rest_route( 'acb-connector/v1', '/status', array(
+            'methods'             => 'GET',
+            'callback'            => array( __CLASS__, 'handle_status' ),
+            'permission_callback' => array( 'ACB_Connector_Auth', 'validate_request' ),
+        ) );
+    }
+57:        $last_article_at = null;
+59:            $last_article_at = $creds['last_article']['created_at'] ?? null;
+63:            'paired'            => ! empty( $creds['api_key'] ),
+64:            'customer_id'       => isset( $creds['customer_id'] ) ? (int) $creds['customer_id'] : null,
+65:            'connector_version' => ACB_CONNECTOR_VERSION,
+66:            'last_scan_at'      => $creds['last_scan_at'] ?? null,
+67:            'last_article_at'   => $last_article_at,

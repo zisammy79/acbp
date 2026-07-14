@@ -1,151 +1,134 @@
-# Autonomous Content Bot (ACB) � WordPress Plugin
+# Software Factory AI Policy Pack
 
-Autonomous Content Bot (ACB) is a WordPress plugin that automates the content lifecycle using LLMs. It generates **Gutenberg block�based** articles from selected topics, optionally produces images, enriches posts with internal links and table-of-contents, and can publish drafts or scheduled posts through a configurable, **agent-based pipeline**.
+This pack defines the repository harness for AI-assisted work.
 
----
+In this repo, the instruction files are not loose preferences. Together they act as the operating harness around each model: they determine what context is gathered, how work is staged, what evidence is preserved, and which approval gates must be passed before changes ship.
 
-## Key Capabilities
+The pack is optimized for the following harness fundamentals:
+- filesystem-first work, not chat-only memory
+- full-fidelity evidence when available: code, diffs, commands, traces, and results
+- plan before broad execution
+- minimal-surface-area changes
+- lightweight validation before expensive evaluation
+- human approval gates for non-trivial work
+- reusable artifacts so later runs can build on prior experience instead of re-deriving it
+- explicit baseline and evaluation framing when optimization is the goal
 
-- **Agent-based content pipeline** with a shared state object (`ACB_Content_State`) passed through sequential stages.
-- **Multi-provider LLM support** (selected via plugin settings):
-  - OpenAI: GPT-4o (power), GPT-4o Mini (speed)
-  - Anthropic: Claude Opus 4 (power), Claude 3.5 Haiku (speed)
-  - Google: Gemini 2.5 Pro (power), Gemini 2.0 Flash (speed)
-- **Gutenberg-native output** (block HTML), designed to work cleanly with WP editor workflows.
-- Optional modules (settings-driven), including:
-  - Analytics-driven topic iteration
-  - Content briefs and competitor/SERP strategy steps
-  - Fact checking
-  - Quality gate + review workflow
-  - Answer Engine Optimization (AEO) modules (schema, llms.txt, publishing guards, etc.)
-- Operational logging to file for debugging and traceability.
+## Software Factory Harness
 
----
+This repository follows the **Software Factory architecture**. Every non-trivial task should be executed inside a **Run Folder** in the `runs/` directory.
 
-## Architecture Overview
+### Quick Start (Harness)
 
-ACB is structured as a �pipeline orchestrator� plus specialized agents.
+1. **Start a new run**:
+   ```bash
+   ./scripts/sf init-run <task-slug>
+   ```
+   This creates a new folder in `runs/` and sets it as the current active run in `runs/CURRENT_RUN.txt`.
 
-### Core Design Patterns
+2. **Collect context**:
+   ```bash
+   ./scripts/sf_collect_context.sh
+   ```
 
-1. **Agent Pattern**  
-   Agents live in `includes/agents/` and implement a consistent interface via `ACB_Base_Agent`:
-   - `execute(ACB_Content_State): ACB_Content_State`
+3. **Verify current run**:
+   ```bash
+   ./scripts/sf validate-run
+   ```
 
-2. **Strategy Pattern (LLM Providers)**  
-   LLM providers implement `ACB_LLM_Provider` in `includes/llm-providers/`.
+4. **Run project checks**:
+   ```bash
+   ./scripts/sf smoke
+   ./scripts/sf test
+   ```
 
-3. **Factory Pattern**  
-   `ACB_LLM_Client` routes requests to the active provider and handles retry logic (including exponential backoff).
+### Run Folder Artifacts
 
-4. **State Container**  
-   `ACB_Content_State` carries pipeline data across all stages (~40 properties).
+- `SPEC.md`: Mission brief and acceptance criteria.
+- `PLAN.md`: Approved execution plan.
+- `NOTES.md`: Trade-offs and decisions.
+- `QA_REPORT.md`: Verification evidence.
+- `mailbox/`: Coordination point for parallel agents (Claude, Gemini, Codex, Cursor).
 
-### High-Level Pipeline
+### Development Stack
 
-Content Analysis ? Topic Selection ? SEO Analysis ? Article Generation ?  
-Image Prompt ? Image Generation ? Internal Linking ? TOC ? WordPress Publishing ? Social Promotion
+- **WordPress Environment**: Uses `.wp-env.json` and a custom Docker setup in `.qa/`.
+- **Requirements**: PHP 8.2+
+- **Commands**: See `./scripts/sf` for available project commands.
 
-> Optional phases are toggled via plugin settings (e.g., analytics, brief, competitor analysis, fact-checking, quality gate, review workflow).
+### Parallel Agent Protocol
 
----
+When working with multiple agents (Claude, Gemini, Codex, Cursor), use the `mailbox/` structure in the current run folder to coordinate:
+- **Claude**: Intake, Planning, Final Review. Writes to `mailbox/claude/`.
+- **Gemini**: Big-context analysis and discovery. Writes to `mailbox/gemini/`.
+- **Codex**: Implementation mechanic. Writes to `mailbox/codex/`.
+- **Cursor**: Micro-edits and local debugging.
 
-## Directory Structure (Quick Map)
+Each mailbox contains:
+- `STATUS.md`: Current agent status and intent.
+- `HANDOFF.md`: Information for the next agent in the chain.
+- `ARTIFACTS.md`: References to specific files or discovery results.
 
-- `autonomous-content-bot.php` � plugin entry point, hooks, menus
-- `includes/`
-  - `class-orchestrator.php` � pipeline coordinator
-  - `class-content-state.php` � pipeline state container
-  - `class-llm-client.php` � provider factory + retries/backoff
-  - `class-base-agent.php` � base agent contract
-  - `agents/` � pipeline agents (article generation, image generation, publisher, etc.)
-  - `llm-providers/` � provider adapters (OpenAI/Anthropic/Google)
-  - `aeo/` � AEO modules (schema, llms.txt, quality gate, review workflow, etc.)
-  - `admin/` � admin UI components (cockpit, wizard, planner)
-- `assets/`
-  - `css/`, `js/` � admin and frontend assets
+### Session Resume & Checkpointing
 
----
+- **Resume**: To resume a session, read `runs/CURRENT_RUN.txt` and the latest `STATUS.md` in the relevant mailbox.
+- **Checkpointing**: Use `precompact_snapshot.sh` (via hooks) to back up modified files before large context-compacting operations.
+- **Evidence**: All command outputs should be redirected to `runs/<run-id>/logs/` to preserve a full-fidelity audit trail.
+- **Merge/Reverify**: After implementation, use `scripts/sf validate-run` to ensure the harness state is consistent.
 
-## Requirements
+## Read order
 
-- WordPress (self-hosted)
-- PHP version compatible with your WordPress installation
-- At least one supported LLM provider API key
-- Ability for WordPress to write logs to:
-  - `wp-content/acb-logs/`
+1. `AI_CONSTITUTION.md` — canonical rules and factory stages
+2. Tool-specific file for the active tool:
+   - `CLAUDE.md`
+   - `AGENTS.md`
+   - `GEMINI.md`
+3. `.cursor/rules/00-software-factory.mdc` — Cursor-only project rule
 
-> Exact minimum WP/PHP versions depend on your deployment baseline. Keep them aligned with your hosting and WordPress version policy.
+If a tool-specific file conflicts with the constitution, follow the constitution.
 
----
+## Quick start
 
-## Installation
+### Intake and planning
+Use Claude to turn the request into a work order with scope, constraints, acceptance criteria, unknowns, and a concrete plan.
 
-### Option A � Install as a plugin folder
-1. Copy this repository into `wp-content/plugins/autonomous-content-bot/`
-2. Ensure the plugin folder is readable by the web server
-3. In WordPress Admin ? **Plugins**, activate **Autonomous Content Bot**
+### Discovery
+Use Gemini for repo-wide mapping, large-context reading, and grounded discovery artifacts. Discovery should preserve evidence paths and avoid collapsing everything into a vague summary.
 
-### Option B � Install from a ZIP release
-1. Build a ZIP (see �Development Commands� below)
-2. WordPress Admin ? **Plugins** ? **Add New** ? **Upload Plugin**
-3. Upload and activate
+### Build and verify
+Use Codex for approved implementation work, command execution, and concise evidence. Build should stay inside the approved plan, use small diffs, and verify each meaningful change.
 
----
+### Ship
+Return a clean handoff with what changed, what was verified, and what still needs human attention.
 
-## Configuration
+## Core files
 
-In WordPress Admin, open ACB settings (menu name may vary depending on your admin integration).
+- `AI_CONSTITUTION.md` — source of truth for operating rules
+- `CLAUDE.md` — intake, planning, review, and human-facing handoff
+- `AGENTS.md` — implementation and verification behavior for Codex
+- `GEMINI.md` — discovery and big-context analysis behavior for Gemini
+- `.cursor/rules/00-software-factory.mdc` — Cursor project rule
 
-Typical configuration:
-- Select LLM provider (OpenAI / Anthropic / Google)
-- Add API keys
-- Choose �power� vs �speed� model tier (where supported)
-- Enable/disable optional pipeline phases (AEO modules, analytics, review workflow, etc.)
+## Required posture for non-trivial work
 
-### Settings Storage
-- Main settings: WordPress option `acb_settings`
-- AEO settings: WordPress option `acb_aeo_settings`
+- start read-only when practical
+- inspect existing artifacts before proposing changes
+- prefer raw traces and concrete evidence over compressed anecdotes
+- leave behind reusable files such as `SPEC.md`, `PLAN.md`, `QA_REPORT.md`, `NOTES.md`, or task-specific discovery artifacts
+- separate facts, inferences, and open questions
+- keep approval checkpoints explicit
 
----
+## Placement
 
-## Usage
+Repo root:
+- `AI_CONSTITUTION.md`
+- `CLAUDE.md`
+- `AGENTS.md`
+- `GEMINI.md`
 
-1. Open the ACB dashboard (Admin UI cockpit).
-2. Configure provider + keys.
-3. Run a generation job:
-   - Choose a topic or allow topic selection logic (depending on enabled modules).
-4. Verify output:
-   - Draft post created in WordPress
-   - Gutenberg blocks render correctly
-   - Images attached and featured image set (if enabled)
-5. Review and publish according to your editorial workflow.
+Cursor:
+- `.cursor/rules/00-software-factory.mdc`
 
----
+## Notes
 
-## Admin Journey (v2.1.0)
-
-The plugin guides administrators through a 5-stage content lifecycle:
-
-1. **Discover** — Scan existing posts and pages for content gaps, view per-page AEO scores, manage targeted keywords, and branch into optimization or generation.
-2. **Plan** — Review recommended topics (with impact estimates) on the Content Planner, add items, and schedule generation.
-3. **Generate** — Run the agent pipeline via Quick Generate, Planner "Generate Now", or Manual Run.
-4. **Review** — Inspect quality gate results, view improvement suggestions, and approve/reject/request revision with explicit confirmation.
-5. **Promote** — Generate platform-specific social snippets. When social integrations are configured, send directly. Otherwise, use the **Promotion Pack** (copy-and-paste snippets for manual posting).
-
-An 8-step onboarding wizard runs on first activation to configure API keys, models, brand identity, and publishing preferences.
-
----
-
-## Output Format (Gutenberg Blocks)
-
-ACB generates content as Gutenberg block HTML. Example:
-
-```html
-<!-- wp:heading {"level":2} -->
-<h2>Section Title</h2>
-<!-- /wp:heading -->
-
-<!-- wp:paragraph -->
-<p>Content here...</p>
-<!-- /wp:paragraph -->
+Cursor is the exception: its project instructions belong in `.cursor/rules/`, not as a root markdown file.

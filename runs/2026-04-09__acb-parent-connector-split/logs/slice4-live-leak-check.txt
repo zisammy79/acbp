@@ -1,0 +1,5 @@
+Slice 4 live leak check — 2026-04-14
+
+Command: rg -n "TEST_TOKEN|legacytoken123|Bearer [a-zA-Z0-9]" runs/2026-04-09__acb-parent-connector-split/logs/slice4-live*
+Output:
+(no matches)

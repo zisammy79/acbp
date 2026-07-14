@@ -1,0 +1,93 @@
+
+        wp_send_json_success( array(
+            'message'     => implode( "\n", $diagnostics ),
+            'diagnostics' => $diagnostics,
+        ) );
+    }
+
+    /**
+     * Plugin activation
+     */
+    public function activate() {
+        error_log('Autonomous Content Bot activate method called.');
+        // Create log directory
+        $log_dir = WP_CONTENT_DIR . '/acb-logs';
+        if ( ! file_exists( $log_dir ) ) {
+            wp_mkdir_p( $log_dir );
+            // Add .htaccess to protect logs
+            file_put_contents( $log_dir . '/.htaccess', 'Deny from all' );
+        }
+
+        // Set default options
+        if ( ! get_option( 'acb_settings' ) ) {
+            update_option( 'acb_settings', $this->get_default_options() );
+        }
+
+        // Flush rewrite rules
+        flush_rewrite_rules();
+        if ( class_exists( 'ACB_Audit_Table' ) ) {
+            ACB_Audit_Table::create_table();
+            update_option( 'acb_db_version', '1.0' );
+        }
+        if ( class_exists( 'ACB_Customer_DB' ) ) {
+            ACB_Customer_DB::create_tables();
+            ACB_Customer_DB::update_table_version();
+        }
+        error_log('Autonomous Content Bot activate method finished.');
+    }
+
+    /**
+     * Plugin deactivation
+     */
+    public function deactivate() {
+        // Clear scheduled events
+        $timestamp = wp_next_scheduled( 'acb_generation_cron' );
+        if ( $timestamp ) {
+            wp_unschedule_event( $timestamp, 'acb_generation_cron' );
+        }
+        wp_clear_scheduled_hook( 'acb_background_crawl' );
+        wp_clear_scheduled_hook( 'acb_generate_promotion_pack' );
+        wp_clear_scheduled_hook( 'acb_daily_quota_rollover' );
+    }
+
+    /**
+     * Ensure AEO audit table exists and is up to date.
+     */
+    public function maybe_upgrade_aeo_db() {
+        if ( ! class_exists( 'ACB_Audit_Table' ) ) {
+            return;
+        }
+
+        if ( get_option( 'acb_db_version' ) !== '1.0' ) {
+            ACB_Audit_Table::create_table();
+            update_option( 'acb_db_version', '1.0' );
+        }
+    }
+
+    /**
+     * Ensure customer tables exist and are up to date.
+     */
+    public function maybe_upgrade_customers_db() {
+        if ( ! class_exists( 'ACB_Customer_DB' ) ) {
+            return;
+        }
+
+        if ( ACB_Customer_DB::get_table_version() !== ACB_Customer_DB::DB_VERSION ) {
+            ACB_Customer_DB::create_tables();
+            ACB_Customer_DB::update_table_version();
+        }
+    }
+
+    /**
+     * Log a message
+     *
+     * @param string $level   Log level
+     * @param string $message Message to log
+     */
+    public function log( $level, $message ) {
+        if ( empty( $this->options['enable_logging'] ) ) {
+            return;
+        }
+
+274:        add_action( 'plugins_loaded', array( $this, 'maybe_upgrade_customers_db' ) );
+2589:    public function maybe_upgrade_customers_db() {

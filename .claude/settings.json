@@ -1,0 +1,6 @@
+{
+  "project_name": "Autonomous Content Bot",
+  "harness_version": "1.0",
+  "run_folder_discipline": true,
+  "mailbox_enabled": true
+}

@@ -1,0 +1,7 @@
+{
+  "run": "2026-04-11__pom-create-customer-debug",
+  "date": "2026-04-11",
+  "stage": "discovery",
+  "target": "https://po-m.site",
+  "status": "in_progress"
+}

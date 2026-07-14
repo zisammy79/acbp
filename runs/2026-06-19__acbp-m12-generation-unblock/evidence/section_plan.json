@@ -1,0 +1,104 @@
+{
+  "plan_version": "2026-06-19-m12-section-plan-v1",
+  "target_word_count": 1100,
+  "min_word_count": 800,
+  "max_word_count": 1500,
+  "section_budget_sum": 1285,
+  "sections": [
+    {
+      "heading": "פתיחה — תשובה ישירה",
+      "purpose": "תשובה ישירה לשאלה מהו קפה טחון ולמי הוא מתאים",
+      "target_words": 110,
+      "required_facts": [
+        "קפה טחון דורש התאמת טחינה לשיטת ההכנה"
+      ],
+      "internal_links": [
+        "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/"
+      ],
+      "generic_guidance": false,
+      "unresolved_ok": false
+    },
+    {
+      "heading": "למה קפה טחון שונה מפולים שלמים",
+      "purpose": "הבדלים בטריות, ארומה ונוחות",
+      "target_words": 145,
+      "required_facts": [
+        "טריות הטחינה משפיעה על טעם וארומה"
+      ],
+      "internal_links": [
+        "https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/"
+      ],
+      "generic_guidance": false,
+      "unresolved_ok": false
+    },
+    {
+      "heading": "איך לבחור רמת טחינה לפי שיטת הכנה",
+      "purpose": "מקינטה, אספרסו, פילטר, פרנץ׳ פרס",
+      "target_words": 200,
+      "required_facts": [],
+      "internal_links": [
+        "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/",
+        "https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/"
+      ],
+      "generic_guidance": false,
+      "unresolved_ok": false
+    },
+    {
+      "heading": "מה לבחור ב-Fresco — מוצרים וקטגוריות",
+      "purpose": "הכוונה מסחרית לפי קטלוג Fresco בלבד",
+      "target_words": 200,
+      "required_facts": [],
+      "internal_links": [
+        "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/",
+        "https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/",
+        "https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/"
+      ],
+      "generic_guidance": true,
+      "unresolved_ok": true
+    },
+    {
+      "heading": "טריות, אחסון והזמנה חכמה",
+      "purpose": "טיפים מעשיים לשמירה על טעם",
+      "target_words": 150,
+      "required_facts": [],
+      "internal_links": [
+        "https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/"
+      ],
+      "generic_guidance": false,
+      "unresolved_ok": false
+    },
+    {
+      "heading": "טעויות נפוצות בבחירת קפה טחון",
+      "purpose": "מה להימנע ממנו בבית",
+      "target_words": 145,
+      "required_facts": [],
+      "internal_links": [],
+      "generic_guidance": false,
+      "unresolved_ok": false
+    },
+    {
+      "heading": "שאלות נפוצות",
+      "purpose": "3–5 שאלות ותשובות קצרות",
+      "target_words": 230,
+      "required_facts": [],
+      "internal_links": [
+        "https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/"
+      ],
+      "generic_guidance": false,
+      "unresolved_ok": false
+    },
+    {
+      "heading": "סיכום וקריאה לפעולה",
+      "purpose": "CTA מסחרי ל-Fresco",
+      "target_words": 105,
+      "required_facts": [],
+      "internal_links": [
+        "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/"
+      ],
+      "generic_guidance": false,
+      "unresolved_ok": false
+    }
+  ],
+  "research_packet_version": "2026-06-19-m12-research-v1",
+  "built_at": "2026-06-18T08:40:23+00:00"
+}

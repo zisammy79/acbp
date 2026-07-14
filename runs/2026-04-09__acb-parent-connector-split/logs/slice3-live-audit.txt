@@ -1,0 +1,29 @@
+$ ssh root@po-m.site 'wp --path=/var/www/html --allow-root eval "echo \"db_version: \" . get_option(\"acb_customers_db_version\", \"(missing)\") . \"\n\";"'
+db_version: 1.0
+
+$ ssh root@po-m.site 'wp --path=/var/www/html --allow-root eval "$want = array(\"connector_post_id\",\"connector_edit_url\",\"connector_published_at\"); global $wpdb; $cols = $wpdb->get_results(\"DESCRIBE {$wpdb->prefix}acb_customer_suggestions\", ARRAY_A); $names = array_column($cols, \"Field\"); foreach ($want as $col) { echo $col . \": \" . (in_array($col, $names, true) ? \"PRESENT\" : \"MISSING\") . \"\n\"; }"'
+connector_post_id: MISSING
+connector_edit_url: MISSING
+connector_published_at: MISSING
+
+$ ssh root@po-m.site 'grep -n "DB_VERSION\|connector_post_id\|connector_edit_url\|connector_published_at" /var/www/html/wp-content/plugins/autonomous-content-bot/includes/customers/class-acb-customer-db.php'
+19:    const DB_VERSION = '1.0';
+20:    const OPTION_DB_VERSION = 'acb_customers_db_version';
+95:        return (string) get_option( self::OPTION_DB_VERSION, '' );
+102:        update_option( self::OPTION_DB_VERSION, self::DB_VERSION );
+
+$ ssh root@po-m.site 'grep -n "update_connector_result" /var/www/html/wp-content/plugins/autonomous-content-bot/includes/customers/class-acb-customer-suggestions.php'
+<no matches>
+
+$ ssh root@po-m.site 'grep -n "update_connector_result\|published_post_id" /var/www/html/wp-content/plugins/autonomous-content-bot/includes/class-orchestrator.php'
+228:                $state->published_post_id,
+236:                'post_id'     => $state->published_post_id,
+428:        if ( empty( $state->published_post_id ) ) {
+446:            $results = $checker->analyze_and_save( $state->published_post_id, $content );
+464:                        'ID'          => $state->published_post_id,
+470:                    update_post_meta( $state->published_post_id, '_acb_quality_passed', 0 );
+471:                    update_post_meta( $state->published_post_id, '_acb_readability_failed', 1 );
+492:        if ( empty( $state->published_post_id ) ) {
+506:            if ( $workflow->requires_review( $state->published_post_id, $quality_result ) ) {
+509:                $workflow->submit_for_review( $state->published_post_id, $quality_result );
+518:                acb_log( 'info', sprintf( 'Post %d submitted for human review', $state->published_post_id ) );

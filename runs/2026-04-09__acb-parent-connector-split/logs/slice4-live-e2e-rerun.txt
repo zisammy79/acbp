@@ -1,0 +1,10 @@
+Slice 4 live E2E rerun — 2026-04-14
+
+Command: wp eval-file /tmp/slice4_publish.php (via ssh root@po-m.site)
+Output:
+customer_id: 3
+suggestion_id: 3
+publish_result: WP_ERROR: Customer not paired.
+
+Notes:
+- publish_to_customer() failed because QA customer is disconnected (no api_key_hash).

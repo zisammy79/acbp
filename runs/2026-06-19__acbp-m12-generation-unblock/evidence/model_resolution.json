@@ -1,0 +1,13 @@
+{
+  "stage": "hebrew_article_generation",
+  "provider": "openai",
+  "model": "gpt-4o",
+  "global_power_model": "claude-s\u20260514",
+  "scope_mismatch": true,
+  "scope_mismatch_code": "MODEL_PROVIDER_SCOPE_MISMATCH",
+  "max_output_tokens": 12000,
+  "temperature": 0.55,
+  "retry_limit": 3,
+  "resolved_at": "2026-06-18T08:40:24+00:00",
+  "runtime_model": "gpt-4o"
+}

@@ -1,0 +1,3 @@
+Slice 4 postcheck — 2026-04-13
+
+Summary: Local connector edit_url fix applied and zip built. Live deployment blocked due to SSH timeout to asi2000s.com. No backup, deploy, activation, /status, E2E publish, or DB readback executed.

@@ -1,0 +1,203 @@
+$ rg -n "TEST_TOKEN|legacytoken123|Bearer " runs/2026-04-09__acb-parent-connector-split
+runs/2026-04-09__acb-parent-connector-split/STAGE_C_IMPLEMENTATION_REPORT.md:43:- `curl -s -X GET http://localhost:8088/wp-json/acb-connector/v1/status -H "Authorization: Bearer <token>" | python3 -m json.tool`
+runs/2026-04-09__acb-parent-connector-split/STAGE_C_IMPLEMENTATION_REPORT.md:44:- `curl -s -X GET http://localhost:8088/wp-json/acb-connector/v1/status -H "Authorization: Bearer invalidtoken" | python3 -m json.tool`
+runs/2026-04-09__acb-parent-connector-split/STAGE_C_IMPLEMENTATION_REPORT.md:64:## Bearer Token Source (Redacted)
+runs/2026-04-09__acb-parent-connector-split/SLICE2_DECISIONS.md:284:Hashed values must not be assumed to substitute for a live Bearer token anywhere
+runs/2026-04-09__acb-parent-connector-split/SLICE2_SPEC.md:46:The connector needs to validate an incoming Bearer token from the parent. It does NOT
+runs/2026-04-09__acb-parent-connector-split/SLICE2_SPEC.md:114:2. `ACB_Connector_Auth::validate_request()` hashes incoming Bearer token before comparison
+runs/2026-04-09__acb-parent-connector-split/SLICE2_SPEC.md:121:9. After disconnect: connector rejects all Bearer tokens with 401
+runs/2026-04-09__acb-parent-connector-split/STAGE_C_VERIFICATION.md:90:  -H "Authorization: Bearer <BEARER_TOKEN>" \
+runs/2026-04-09__acb-parent-connector-split/STAGE_C_VERIFICATION.md:109:  -H "Authorization: Bearer invalidtoken" \
+runs/2026-04-09__acb-parent-connector-split/STAGE_C_BLOCKER_RESOLUTION_PLAN.md:22:- `curl .../wp-json/acb-connector/v1/status` returns `rest_no_route` 404 even with invalid Bearer token (route not registered at all)
+runs/2026-04-09__acb-parent-connector-split/STAGE_C_BLOCKER_RESOLUTION_PLAN.md:116:so curl with `Authorization: Bearer acb-qa-test-token-slice1` will pass auth.
+runs/2026-04-09__acb-parent-connector-split/QA_REPORT.md:189:- `rg -n "TEST_TOKEN" runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/QA_REPORT.md:190:- `rg -n "legacytoken123" runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/QA_REPORT.md:192:  - Result: PASS (only placeholder `TEST_TOKEN` appears; no literal fixture token)
+runs/2026-04-09__acb-parent-connector-split/REMOTE_REVERIFY_PLAN.md:51:  -H "Authorization: Bearer ${TOKEN}" \
+runs/2026-04-09__acb-parent-connector-split/REMOTE_REVERIFY_PLAN.md:78:  -H "Authorization: Bearer wrong-token-12345" \
+runs/2026-04-09__acb-parent-connector-split/REMOTE_REVERIFY_PLAN.md:105:  -H "Authorization: Bearer ${TOKEN}" \
+runs/2026-04-09__acb-parent-connector-split/SLICE3_STAGE_C_PACKET.md:545:rg -n "TEST_TOKEN|legacytoken123|Bearer " runs/2026-04-09__acb-parent-connector-split
+runs/2026-04-09__acb-parent-connector-split/SLICE3_STAGE_C_PACKET.md:547:**PASS:** Only placeholder `TEST_TOKEN` or documentation examples.
+runs/2026-04-09__acb-parent-connector-split/STAGE_C_PLAN.md:131:            'Authorization' => 'Bearer ' . $api_key,
+runs/2026-04-09__acb-parent-connector-split/SLICE2_STAGE_C_PACKET.md:126:// D1: Hash incoming Bearer token; compare against stored hash only.
+runs/2026-04-09__acb-parent-connector-split/SLICE2_STAGE_C_PACKET.md:178:Bearer token is valid (including after migration), credentials are cleared.
+runs/2026-04-09__acb-parent-connector-split/SLICE2_STAGE_C_PACKET.md:417:**Auth:** Bearer token required (same as scan/publish/status)
+runs/2026-04-09__acb-parent-connector-split/SLICE2_STAGE_C_PACKET.md:421:all Bearer tokens with 401. Does not contact the parent.
+runs/2026-04-09__acb-parent-connector-split/SLICE2_STAGE_C_PACKET.md:425:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/SLICE2_VERIFICATION.md:76:### V-2A.6 — Valid Bearer token still authenticates (existing pair)
+runs/2026-04-09__acb-parent-connector-split/SLICE2_VERIFICATION.md:81:  -H "Authorization: Bearer ${TOKEN}"
+runs/2026-04-09__acb-parent-connector-split/SLICE2_VERIFICATION.md:85:### V-2A.7 — Invalid Bearer token rejected
+runs/2026-04-09__acb-parent-connector-split/SLICE2_VERIFICATION.md:90:  -H "Authorization: Bearer wrong-token-xyz"
+runs/2026-04-09__acb-parent-connector-split/SLICE2_VERIFICATION.md:123:  -H "Authorization: Bearer ${TOKEN}" \
+runs/2026-04-09__acb-parent-connector-split/SLICE2_VERIFICATION.md:134:    -H "Authorization: Bearer ${TOKEN}")
+runs/2026-04-09__acb-parent-connector-split/SLICE2_VERIFICATION.md:366:  -H "Authorization: Bearer ${TOKEN}"
+runs/2026-04-09__acb-parent-connector-split/SLICE2_VERIFICATION.md:406:  -H "Authorization: Bearer ${TOKEN}"
+runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:46:**Method:** HTTP Bearer token
+runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:50:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:125:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:149:- `401 acb_unauthorized` — missing or invalid Bearer token
+runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:160:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:203:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:249:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:294:| `acb_unauthorized` | 401 | Missing or invalid Bearer token | Both plugins |
+runs/2026-04-09__acb-parent-connector-split/SLICE2_CLOSEOUT_REPORT.md:30:- `docker compose -f .qa/docker-compose.yml exec -T wp curl -s -D - -X POST http://localhost/wp-json/acb-connector/v1/disconnect -H "Authorization: Bearer ${TOKEN}"`
+runs/2026-04-09__acb-parent-connector-split/SLICE2_CLOSEOUT_REPORT.md:32:- `docker compose -f .qa/docker-compose.yml exec -T wp curl -s -D - http://localhost/wp-json/acb-connector/v1/status -H "Authorization: Bearer ${TOKEN}"`
+runs/2026-04-09__acb-parent-connector-split/SLICE2_CLOSEOUT_REPORT.md:33:- `docker compose -f .qa/docker-compose.yml exec -T wp curl -s -D - -X POST http://localhost/wp-json/acb-connector/v1/scan -H "Authorization: Bearer ${TOKEN}"`
+runs/2026-04-09__acb-parent-connector-split/SLICE2_CLOSEOUT_REPORT.md:34:- `docker compose -f .qa/docker-compose.yml exec -T wp curl -s -D - -X POST http://localhost/wp-json/acb-connector/v1/publish -H "Authorization: Bearer ${TOKEN}"`
+runs/2026-04-09__acb-parent-connector-split/SLICE2_CLOSEOUT_REPORT.md:43:- `rg -n "TEST_TOKEN|legacytoken123|Bearer " runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:60:  TEST_TOKEN="TEST_TOKEN"
+runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:63:    -H "Authorization: Bearer ${TEST_TOKEN}" \
+runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:74:    -H "Authorization: Bearer invalidtoken123" \
+runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:92:    '{"parent_url":"http://localhost:8088","customer_id":1,"api_key":"TEST_TOKEN","connected_at":"2026-04-11 00:00:00","last_scan_at":"2026-04-11T10:00:00+00:00","last_article":{"post_id":42,"title":"Test Article","created_at":"2026-04-11T11:00:00+00:00"}}' \
+runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:97:    -H "Authorization: Bearer TEST_TOKEN" \
+runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:146:- Replace `TEST_TOKEN` with whatever token value was set in Step 2.1
+runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:1:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:60:  TEST_TOKEN="TEST_TOKEN"
+runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:2:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:63:    -H "Authorization: Bearer ${TEST_TOKEN}" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:3:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:92:    '{"parent_url":"http://localhost:8088","customer_id":1,"api_key":"TEST_TOKEN","connected_at":"2026-04-11 00:00:00","last_scan_at":"2026-04-11T10:00:00+00:00","last_article":{"post_id":42,"title":"Test Article","created_at":"2026-04-11T11:00:00+00:00"}}' \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:4:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:97:    -H "Authorization: Bearer TEST_TOKEN" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:5:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:146:- Replace `TEST_TOKEN` with whatever token value was set in Step 2.1
+runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:6:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:1:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:60:  TEST_TOKEN="TEST_TOKEN"
+runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:7:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:2:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:63:    -H "Authorization: Bearer ${TEST_TOKEN}" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:8:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:3:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:92:    '{"parent_url":"http://localhost:8088","customer_id":1,"api_key":"TEST_TOKEN","connected_at":"2026-04-11 00:00:00","last_scan_at":"2026-04-11T10:00:00+00:00","last_article":{"post_id":42,"title":"Test Article","created_at":"2026-04-11T11:00:00+00:00"}}' \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:9:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:4:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:97:    -H "Authorization: Bearer TEST_TOKEN" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:10:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:5:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:146:- Replace `TEST_TOKEN` with whatever token value was set in Step 2.1
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:1:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:60:  TEST_TOKEN="TEST_TOKEN"
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:2:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:63:    -H "Authorization: Bearer ${TEST_TOKEN}" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:3:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:74:    -H "Authorization: Bearer invalidtoken123" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:4:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:92:    '{"parent_url":"http://localhost:8088","customer_id":1,"api_key":"TEST_TOKEN","connected_at":"2026-04-11 00:00:00","last_scan_at":"2026-04-11T10:00:00+00:00","last_article":{"post_id":42,"title":"Test Article","created_at":"2026-04-11T11:00:00+00:00"}}' \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:5:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:97:    -H "Authorization: Bearer TEST_TOKEN" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:6:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:146:- Replace `TEST_TOKEN` with whatever token value was set in Step 2.1
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:7:runs/2026-04-09__acb-parent-connector-split/STAGE_C_IMPLEMENTATION_REPORT.md:43:- `curl -s -X GET http://localhost:8088/wp-json/acb-connector/v1/status -H "Authorization: Bearer <token>" | python3 -m json.tool`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:8:runs/2026-04-09__acb-parent-connector-split/STAGE_C_IMPLEMENTATION_REPORT.md:44:- `curl -s -X GET http://localhost:8088/wp-json/acb-connector/v1/status -H "Authorization: Bearer invalidtoken" | python3 -m json.tool`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:9:runs/2026-04-09__acb-parent-connector-split/STAGE_C_IMPLEMENTATION_REPORT.md:64:## Bearer Token Source (Redacted)
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:10:runs/2026-04-09__acb-parent-connector-split/SLICE2_DECISIONS.md:284:Hashed values must not be assumed to substitute for a live Bearer token anywhere
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:11:runs/2026-04-09__acb-parent-connector-split/SLICE2_SPEC.md:46:The connector needs to validate an incoming Bearer token from the parent. It does NOT
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:12:runs/2026-04-09__acb-parent-connector-split/SLICE2_SPEC.md:114:2. `ACB_Connector_Auth::validate_request()` hashes incoming Bearer token before comparison
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:13:runs/2026-04-09__acb-parent-connector-split/SLICE2_SPEC.md:121:9. After disconnect: connector rejects all Bearer tokens with 401
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:14:runs/2026-04-09__acb-parent-connector-split/STAGE_C_VERIFICATION.md:90:  -H "Authorization: Bearer <BEARER_TOKEN>" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:15:runs/2026-04-09__acb-parent-connector-split/STAGE_C_VERIFICATION.md:109:  -H "Authorization: Bearer invalidtoken" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:16:runs/2026-04-09__acb-parent-connector-split/STAGE_C_BLOCKER_RESOLUTION_PLAN.md:22:- `curl .../wp-json/acb-connector/v1/status` returns `rest_no_route` 404 even with invalid Bearer token (route not registered at all)
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:17:runs/2026-04-09__acb-parent-connector-split/STAGE_C_BLOCKER_RESOLUTION_PLAN.md:116:so curl with `Authorization: Bearer acb-qa-test-token-slice1` will pass auth.
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:18:runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:57:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:19:runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:64:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:20:runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:76:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:21:runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:170:1. `GET acb-connector/v1/status` returns a valid JSON payload when called with a valid Bearer token
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:22:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:1:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:60:  TEST_TOKEN="TEST_TOKEN"
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:23:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:2:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:63:    -H "Authorization: Bearer ${TEST_TOKEN}" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:24:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:3:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:92:    '{"parent_url":"http://localhost:8088","customer_id":1,"api_key":"TEST_TOKEN","connected_at":"2026-04-11 00:00:00","last_scan_at":"2026-04-11T10:00:00+00:00","last_article":{"post_id":42,"title":"Test Article","created_at":"2026-04-11T11:00:00+00:00"}}' \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:25:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:4:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:97:    -H "Authorization: Bearer TEST_TOKEN" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:26:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:5:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:146:- Replace `TEST_TOKEN` with whatever token value was set in Step 2.1
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:27:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:6:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:1:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:60:  TEST_TOKEN="TEST_TOKEN"
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:28:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:7:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:2:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:63:    -H "Authorization: Bearer ${TEST_TOKEN}" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:29:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:8:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:3:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:92:    '{"parent_url":"http://localhost:8088","customer_id":1,"api_key":"TEST_TOKEN","connected_at":"2026-04-11 00:00:00","last_scan_at":"2026-04-11T10:00:00+00:00","last_article":{"post_id":42,"title":"Test Article","created_at":"2026-04-11T11:00:00+00:00"}}' \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:30:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:9:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:4:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:97:    -H "Authorization: Bearer TEST_TOKEN" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:31:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:10:runs/2026-04-09__acb-parent-connector-split/logs/slice2a-leak-check.txt:5:runs/2026-04-09__acb-parent-connector-split/READY_FOR_REVERIFY_PROMPT.md:146:- Replace `TEST_TOKEN` with whatever token value was set in Step 2.1
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:32:runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:182:a valid Bearer token, credentials are cleared. After clearing, subsequent calls
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:33:runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:378:Bearer tokens. Does not contact the parent.
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:34:runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:382:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:35:runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:27:- `curl -sS -D - -H "Authorization: Bearer INVALID_TOKEN" http://localhost:8088/wp-json/acb-connector/v1/status`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:36:runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:29:- `rg -n "TEST_TOKEN" runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:37:runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:30:- `rg -n "legacytoken123" runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:38:runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:48:- A literal fixture token string was found in `READY_FOR_REVERIFY_PROMPT.md` and replaced with the placeholder `TEST_TOKEN`.
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:96:runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:32:runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:182:a valid Bearer token, credentials are cleared. After clearing, subsequent calls
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:97:runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:33:runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:378:Bearer tokens. Does not contact the parent.
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:98:runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:34:runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:382:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:99:runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:35:runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:27:- `curl -sS -D - -H "Authorization: Bearer INVALID_TOKEN" http://localhost:8088/wp-json/acb-connector/v1/status`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:100:runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:36:runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:29:- `rg -n "TEST_TOKEN" runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:101:runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:37:runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:30:- `rg -n "legacytoken123" runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:102:runs/2026-04-09__acb-parent-connector-split/logs/slice2d-leak-check.txt:38:runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:48:- A literal fixture token string was found in `READY_FOR_REVERIFY_PROMPT.md` and replaced with the placeholder `TEST_TOKEN`.
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:103:runs/2026-04-09__acb-parent-connector-split/LIVE_VERIFICATION_ENABLEMENT.md:147:  -H "Authorization: Bearer acb-qa-test-token-slice1" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:104:runs/2026-04-09__acb-parent-connector-split/LIVE_VERIFICATION_ENABLEMENT.md:179:  -H "Authorization: Bearer invalidtoken123" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:105:runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:57:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:106:runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:64:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:107:runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:76:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:108:runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:170:1. `GET acb-connector/v1/status` returns a valid JSON payload when called with a valid Bearer token
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:109:runs/2026-04-09__acb-parent-connector-split/PLAN.md:79:`ACB_Connector_Auth::get_credentials()`. Requires auth (Bearer token).
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:110:runs/2026-04-09__acb-parent-connector-split/PLAN.md:114:Option B (hardened): Store `hash('sha256', $api_key)`. Incoming Bearer is hashed
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:111:runs/2026-04-09__acb-parent-connector-split/PLAN.md:136:| REST | `curl -s -X GET .../wp-json/acb-connector/v1/status -H "Authorization: Bearer <key>"` | After Step 2 |
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:112:runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:182:a valid Bearer token, credentials are cleared. After clearing, subsequent calls
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:113:runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:378:Bearer tokens. Does not contact the parent.
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:114:runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:382:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:115:runs/2026-04-09__acb-parent-connector-split/NOTES.md:60:- Bearer token validation in `ACB_Connector_Auth::validate_request()`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:116:runs/2026-04-09__acb-parent-connector-split/NOTES.md:92:  against the incoming Bearer token — unless we pre-hash both sides.]
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:117:runs/2026-04-09__acb-parent-connector-split/NOTES.md:136:- Method: HTTP Bearer token
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:118:runs/2026-04-09__acb-parent-connector-split/NOTES.md:137:- Header: `Authorization: Bearer <api_key>`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:119:runs/2026-04-09__acb-parent-connector-split/NOTES.md:200:- `acb_unauthorized` (401) — invalid/missing Bearer token
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:120:runs/2026-04-09__acb-parent-connector-split/NOTES.md:291:- Redacted a literal fixture token string from `READY_FOR_REVERIFY_PROMPT.md` (now placeholder `TEST_TOKEN`).
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:121:runs/2026-04-09__acb-parent-connector-split/QA_REPORT.md:189:- `rg -n "TEST_TOKEN" runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:122:runs/2026-04-09__acb-parent-connector-split/QA_REPORT.md:190:- `rg -n "legacytoken123" runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:123:runs/2026-04-09__acb-parent-connector-split/QA_REPORT.md:192:  - Result: PASS (only placeholder `TEST_TOKEN` appears; no literal fixture token)
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:124:runs/2026-04-09__acb-parent-connector-split/REMOTE_REVERIFY_PLAN.md:51:  -H "Authorization: Bearer ${TOKEN}" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:125:runs/2026-04-09__acb-parent-connector-split/REMOTE_REVERIFY_PLAN.md:78:  -H "Authorization: Bearer wrong-token-12345" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:126:runs/2026-04-09__acb-parent-connector-split/REMOTE_REVERIFY_PLAN.md:105:  -H "Authorization: Bearer ${TOKEN}" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:127:runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:46:**Method:** HTTP Bearer token
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:128:runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:50:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:129:runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:125:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:130:runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:149:- `401 acb_unauthorized` — missing or invalid Bearer token
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:131:runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:160:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:132:runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:203:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:133:runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:249:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:134:runs/2026-04-09__acb-parent-connector-split/PROTOCOL_CONTRACT_DRAFT.md:294:| `acb_unauthorized` | 401 | Missing or invalid Bearer token | Both plugins |
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:135:runs/2026-04-09__acb-parent-connector-split/SLICE2_FINAL_VERDICT.md:35:- `validate_request()` hashes the incoming Bearer token before comparison.
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:136:runs/2026-04-09__acb-parent-connector-split/SLICE2_FINAL_VERDICT.md:48:  (after disconnect: connector rejects all Bearer tokens with 401) are **not met**.
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:137:runs/2026-04-09__acb-parent-connector-split/SLICE2_FINAL_VERDICT.md:146:| 9 | After disconnect: connector rejects all Bearer tokens with 401 | **NOT MET** (2B missing) |
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:138:runs/2026-04-09__acb-parent-connector-split/SLICE2D_IMPLEMENTATION_REPORT.md:22:- `rg -n "TEST_TOKEN|legacytoken123|Bearer " runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:139:runs/2026-04-09__acb-parent-connector-split/SLICE2D_IMPLEMENTATION_REPORT.md:51:- `slice2d-leak-check.txt` shows only placeholder tokens (e.g., `TEST_TOKEN`) and documentation examples.
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:140:runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:27:- `curl -sS -D - -H "Authorization: Bearer INVALID_TOKEN" http://localhost:8088/wp-json/acb-connector/v1/status`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:141:runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:29:- `rg -n "TEST_TOKEN" runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:142:runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:30:- `rg -n "legacytoken123" runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:143:runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:48:- A literal fixture token string was found in `READY_FOR_REVERIFY_PROMPT.md` and replaced with the placeholder `TEST_TOKEN`.
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:144:runs/2026-04-09__acb-parent-connector-split/LIVE_VERIFICATION_ENABLEMENT.md:147:  -H "Authorization: Bearer acb-qa-test-token-slice1" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:145:runs/2026-04-09__acb-parent-connector-split/LIVE_VERIFICATION_ENABLEMENT.md:179:  -H "Authorization: Bearer invalidtoken123" \
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:146:runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:57:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:147:runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:64:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:148:runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:76:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:149:runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:170:1. `GET acb-connector/v1/status` returns a valid JSON payload when called with a valid Bearer token
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:150:runs/2026-04-09__acb-parent-connector-split/PLAN.md:79:`ACB_Connector_Auth::get_credentials()`. Requires auth (Bearer token).
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:151:runs/2026-04-09__acb-parent-connector-split/PLAN.md:114:Option B (hardened): Store `hash('sha256', $api_key)`. Incoming Bearer is hashed
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:152:runs/2026-04-09__acb-parent-connector-split/PLAN.md:136:| REST | `curl -s -X GET .../wp-json/acb-connector/v1/status -H "Authorization: Bearer <key>"` | After Step 2 |
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:153:runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:182:a valid Bearer token, credentials are cleared. After clearing, subsequent calls
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:154:runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:378:Bearer tokens. Does not contact the parent.
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:155:runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:382:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:156:runs/2026-04-09__acb-parent-connector-split/NOTES.md:60:- Bearer token validation in `ACB_Connector_Auth::validate_request()`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:157:runs/2026-04-09__acb-parent-connector-split/NOTES.md:92:  against the incoming Bearer token — unless we pre-hash both sides.]
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:158:runs/2026-04-09__acb-parent-connector-split/NOTES.md:136:- Method: HTTP Bearer token
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:159:runs/2026-04-09__acb-parent-connector-split/NOTES.md:137:- Header: `Authorization: Bearer <api_key>`
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:160:runs/2026-04-09__acb-parent-connector-split/NOTES.md:200:- `acb_unauthorized` (401) — invalid/missing Bearer token
+runs/2026-04-09__acb-parent-connector-split/logs/slice2-closeout-leak-check.txt:161:runs/2026-04-09__acb-parent-connector-split/NOTES.md:291:- Redacted a literal fixture token string from `READY_FOR_REVERIFY_PROMPT.md` (now placeholder `TEST_TOKEN`).
+runs/2026-04-09__acb-parent-connector-split/logs/slice2b-post-disconnect-401.txt:2:docker compose -f .qa/docker-compose.yml exec -T wp curl -s -D - http://localhost/wp-json/acb-connector/v1/status -H "Authorization: Bearer ${TOKEN}"
+runs/2026-04-09__acb-parent-connector-split/logs/slice2b-post-disconnect-401.txt:21:docker compose -f .qa/docker-compose.yml exec -T wp curl -s -D - -X POST http://localhost/wp-json/acb-connector/v1/scan -H "Authorization: Bearer ${TOKEN}"
+runs/2026-04-09__acb-parent-connector-split/logs/slice2b-post-disconnect-401.txt:39:docker compose -f .qa/docker-compose.yml exec -T wp curl -s -D - -X POST http://localhost/wp-json/acb-connector/v1/publish -H "Authorization: Bearer ${TOKEN}"
+runs/2026-04-09__acb-parent-connector-split/logs/slice2b-disconnect.txt:2:docker compose -f .qa/docker-compose.yml exec -T wp curl -s -D - -X POST http://localhost/wp-json/acb-connector/v1/disconnect -H "Authorization: Bearer ${TOKEN}"
+runs/2026-04-09__acb-parent-connector-split/logs/protocol-checks.txt:6:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/protocol-checks.txt:11:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/protocol-checks.txt:13:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/protocol-checks.txt:14:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/logs/protocol-checks.txt:15:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/NOTES.md:60:- Bearer token validation in `ACB_Connector_Auth::validate_request()`
+runs/2026-04-09__acb-parent-connector-split/NOTES.md:92:  against the incoming Bearer token — unless we pre-hash both sides.]
+runs/2026-04-09__acb-parent-connector-split/NOTES.md:136:- Method: HTTP Bearer token
+runs/2026-04-09__acb-parent-connector-split/NOTES.md:137:- Header: `Authorization: Bearer <api_key>`
+runs/2026-04-09__acb-parent-connector-split/NOTES.md:200:- `acb_unauthorized` (401) — invalid/missing Bearer token
+runs/2026-04-09__acb-parent-connector-split/NOTES.md:291:- Redacted a literal fixture token string from `READY_FOR_REVERIFY_PROMPT.md` (now placeholder `TEST_TOKEN`).
+runs/2026-04-09__acb-parent-connector-split/logs/slice2b-repeated-disconnect.txt:2:docker compose -f .qa/docker-compose.yml exec -T wp curl -s -D - -X POST http://localhost/wp-json/acb-connector/v1/disconnect -H "Authorization: Bearer ${TOKEN}"
+runs/2026-04-09__acb-parent-connector-split/PLAN.md:79:`ACB_Connector_Auth::get_credentials()`. Requires auth (Bearer token).
+runs/2026-04-09__acb-parent-connector-split/PLAN.md:114:Option B (hardened): Store `hash('sha256', $api_key)`. Incoming Bearer is hashed
+runs/2026-04-09__acb-parent-connector-split/PLAN.md:136:| REST | `curl -s -X GET .../wp-json/acb-connector/v1/status -H "Authorization: Bearer <key>"` | After Step 2 |
+runs/2026-04-09__acb-parent-connector-split/SLICE2_FINAL_VERDICT.md:35:- `validate_request()` hashes the incoming Bearer token before comparison.
+runs/2026-04-09__acb-parent-connector-split/SLICE2_FINAL_VERDICT.md:147:| 9 | After disconnect: connector rejects all Bearer tokens with 401 | **MET** |
+runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:57:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:64:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:76:Authorization: Bearer <api_key>
+runs/2026-04-09__acb-parent-connector-split/STAGE_C_PACKET.md:170:1. `GET acb-connector/v1/status` returns a valid JSON payload when called with a valid Bearer token
+runs/2026-04-09__acb-parent-connector-split/LIVE_VERIFICATION_ENABLEMENT.md:147:  -H "Authorization: Bearer acb-qa-test-token-slice1" \
+runs/2026-04-09__acb-parent-connector-split/LIVE_VERIFICATION_ENABLEMENT.md:179:  -H "Authorization: Bearer invalidtoken123" \
+runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:27:- `curl -sS -D - -H "Authorization: Bearer INVALID_TOKEN" http://localhost:8088/wp-json/acb-connector/v1/status`
+runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:29:- `rg -n "TEST_TOKEN" runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:30:- `rg -n "legacytoken123" runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/SLICE2A_IMPLEMENTATION_REPORT.md:48:- A literal fixture token string was found in `READY_FOR_REVERIFY_PROMPT.md` and replaced with the placeholder `TEST_TOKEN`.
+runs/2026-04-09__acb-parent-connector-split/SLICE2D_IMPLEMENTATION_REPORT.md:22:- `rg -n "TEST_TOKEN|legacytoken123|Bearer " runs/2026-04-09__acb-parent-connector-split`
+runs/2026-04-09__acb-parent-connector-split/SLICE2D_IMPLEMENTATION_REPORT.md:51:- `slice2d-leak-check.txt` shows only placeholder tokens (e.g., `TEST_TOKEN`) and documentation examples.
+runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:182:a valid Bearer token, credentials are cleared. After clearing, subsequent calls
+runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:378:Bearer tokens. Does not contact the parent.
+runs/2026-04-09__acb-parent-connector-split/SLICE2_PLAN.md:382:Authorization: Bearer <api_key>

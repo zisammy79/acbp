@@ -1,0 +1,5 @@
+Slice 4 leak check — 2026-04-13
+
+Command: rg -rn "TEST_TOKEN|legacytoken123|Bearer [a-zA-Z0-9]" acb-site-connector/
+Output:
+(no matches)

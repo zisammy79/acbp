@@ -1,0 +1,11 @@
+last_error:
+array(4) {
+  [0]=>
+  string(17) "wp_acb_aeo_audits"
+  [1]=>
+  string(21) "wp_acb_customer_scans"
+  [2]=>
+  string(27) "wp_acb_customer_suggestions"
+  [3]=>
+  string(16) "wp_acb_customers"
+}

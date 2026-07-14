@@ -1,0 +1,126 @@
+[
+  {
+    "id": 0,
+    "name": "מיקומים אשר אינם כלולים בהגדרת \"איזורים אחרים\"",
+    "order": 0,
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/shipping/zones/0",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/shipping/zones"
+        }
+      ],
+      "describedby": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/shipping/zones/0/locations"
+        }
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "name": "עמק יזרעאל",
+    "order": 0,
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/shipping/zones/3",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/shipping/zones"
+        }
+      ],
+      "describedby": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/shipping/zones/3/locations"
+        }
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "name": "אלון הגליל",
+    "order": 0,
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/shipping/zones/10",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/shipping/zones"
+        }
+      ],
+      "describedby": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/shipping/zones/10/locations"
+        }
+      ]
+    }
+  },
+  {
+    "id": 1,
+    "name": "ישראל",
+    "order": 1,
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/shipping/zones/1",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/shipping/zones"
+        }
+      ],
+      "describedby": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/shipping/zones/1/locations"
+        }
+      ]
+    }
+  }
+]

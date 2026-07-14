@@ -1,0 +1,24 @@
+{
+  "final_commit": "5774db0e40d11d62214accd69fb69e5e20a8e4b6",
+  "tree_checksum": "c7b66a52c924606a82252f973eb20594844995ad",
+  "tags": ["fresco-lighthouse-v1", "fresco-lighthouse-v1.1"],
+  "parent_artifact": "build/acbp-parent-5774db0.tar.gz",
+  "parent_artifact_sha256": "c2a470f90710eb84e7818d7fc1f15b3ae54b6f99d3e0950b90a5f41b25003f4f",
+  "connector_artifact": "build/acbp-connector-5774db0.tar.gz",
+  "connector_artifact_sha256": "a82ca30119fd816c8abc7a2939c42b15237cda6be613b61849a7651bf071bb98",
+  "connector_wp_zip": "build/acb-site-connector-live-replacement-1.2.0.zip",
+  "connector_wp_zip_sha256": "ead430f89eeeaa88b771b50512d968cf894bda924919417c453657e2d1d06364",
+  "connector_wp_zip_top_level": "acb-site-connector-1.1.0/",
+  "connector_wp_zip_primary_file": "acb-site-connector-1.1.0/acb-site-connector.php",
+  "repository_canonical_slug": "acb-site-connector/",
+  "active_live_basename": "acb-site-connector-1.1.0/acb-site-connector.php",
+  "inactive_duplicate_basename": "acb-site-connector/acb-site-connector.php",
+  "connector_wp_zip_superseded": [
+    "build/acb-site-connector-1.2.0.zip",
+    "build/acb-site-connector-1.2.0-replacement.zip"
+  ],
+  "connector_wp_zip_superseded_reason": "wrong_live_basename_target_caused_parallel_wp_install",
+  "live_local_match": true,
+  "live_parent_backup": "/var/www/html/wp-content/plugins/autonomous-content-bot.backup-20260618020626",
+  "connector_deploy_status": "blocked_fresco_ssh_unreachable"
+}

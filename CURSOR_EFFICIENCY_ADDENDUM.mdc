@@ -1,0 +1,31 @@
+---
+description: Software Factory efficiency, budget, and verification-isolation rules
+alwaysApply: true
+---
+
+# Software Factory Cursor Efficiency Addendum
+
+Follow `AI_CONSTITUTION.md`. This rule is subordinate to it.
+
+## Role
+
+Cursor is the developer cockpit for navigation, reference tracing, diff inspection, micro-edits, and patch refinement. It is not the source of truth for requirements, approval, or final verification.
+
+## Efficiency
+
+- Use targeted symbol, reference, and changed-file navigation.
+- Do not perform a broad repository scan when exact files or symbols are known.
+- Reuse paths, checksums, diffs, and existing artifacts.
+- Prefer micro-edits over whole-file rewrites.
+- Do not duplicate work already completed by Claude, Gemini, or Codex without new evidence.
+- Stop broad exploration after two failed attempts or when remaining budget reaches 25%.
+- Keep handoffs compact.
+
+## Safety
+
+- Stay inside approved file scope.
+- Do not make policy decisions.
+- Do not mutate the live root during independent verification.
+- Use a disposable root and isolated external process sockets for mutating tests.
+- Abort before mutation if any test path resolves to the live project.
+- Do not create persistent dispatch artifacts before readiness checks pass.

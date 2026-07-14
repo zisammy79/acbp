@@ -1,0 +1,16 @@
+ * Plugin Name: ACB Site Connector
+ * Version: 1.0.0
+define( 'ACB_CONNECTOR_VERSION', '1.0.0' );
+  adding: acb-site-connector/ (stored 0%)
+  adding: acb-site-connector/assets/ (stored 0%)
+  adding: acb-site-connector/assets/css/ (stored 0%)
+  adding: acb-site-connector/includes/ (stored 0%)
+  adding: acb-site-connector/includes/class-connector-scanner.php (deflated 66%)
+  adding: acb-site-connector/includes/class-connector-publisher.php (deflated 69%)
+  adding: acb-site-connector/includes/class-connector-rest.php (deflated 71%)
+  adding: acb-site-connector/includes/class-connector-auth.php (deflated 70%)
+  adding: acb-site-connector/includes/class-connector-pairing.php (deflated 64%)
+  adding: acb-site-connector/acb-site-connector.php (deflated 59%)
+  adding: acb-site-connector/admin/ (stored 0%)
+  adding: acb-site-connector/admin/class-connector-settings-page.php (deflated 71%)
+e525164d04c7ef6e4c5738b07d0af9b3d0d860b401a15f96121078768117f424  dist/acb-site-connector-1.0.0.zip

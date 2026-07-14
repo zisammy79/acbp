@@ -1,0 +1,47 @@
+{
+  "run_id": "2026-05-25__acbp-slice6-followup",
+  "project_alias": "acbp",
+  "project_name": "ACBP",
+  "project_path": "/home/media/Downloads/acbp2-v14-cli",
+  "run_path": "/home/media/Downloads/acbp2-v14-cli/runs/2026-05-25__acbp-slice6-followup",
+  "created_at": "2026-05-25T04:40:19Z",
+  "stage": "BLOCKED",
+  "plan_approved": true,
+  "active_writer": null,
+  "allowed_edit_paths": [],
+  "blocked_paths": [
+    ".env",
+    ".env.*",
+    "wp-config.php",
+    "secrets/",
+    "production/",
+    "node_modules/",
+    "vendor/",
+    "*.pem",
+    "*.key"
+  ],
+  "required_artifacts": [
+    "PLAN.md",
+    "QA_REPORT.md",
+    "NOTES.md",
+    "metrics.json"
+  ],
+  "agents": {
+    "claude": {
+      "role": "planner_reviewer",
+      "default_access": "read_only"
+    },
+    "gemini": {
+      "role": "repo_mapper_auditor",
+      "default_access": "read_only"
+    },
+    "codex": {
+      "role": "builder_verifier",
+      "default_access": "write_after_plan_approval"
+    },
+    "cursor": {
+      "role": "manual_ide_assist",
+      "default_access": "manual_only"
+    }
+  }
+}

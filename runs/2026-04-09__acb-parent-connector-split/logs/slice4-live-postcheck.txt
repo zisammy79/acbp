@@ -1,0 +1,14 @@
+Slice 4 live postcheck — 2026-04-14
+
+Customer check (via wp eval-file /tmp/slice4_customer_check.php):
+- customer_id: 3
+- status: disconnected
+- api_key_hash_present: no
+
+MIN_CONNECTOR_VERSION check (via wp eval-file /tmp/slice4_min_version.php):
+- min_connector_version: 1.0.0
+
+Summary:
+- Live status/version check blocked: customer not paired.
+- Live publish blocked: customer not paired.
+- DB readback shows null connector fields for latest suggestion.

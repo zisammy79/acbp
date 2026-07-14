@@ -1,0 +1,13 @@
+Slice 4 live DB readback — 2026-04-14
+
+Command: wp eval-file /tmp/slice4_db_readback.php (via ssh root@po-m.site)
+Output:
+suggestion_id: 3
+status: failed
+connector_post_id: null
+connector_edit_url_value: null
+connector_edit_url: null
+connector_published_at: null
+
+Notes:
+- No connector fields persisted because publish failed (customer not paired).

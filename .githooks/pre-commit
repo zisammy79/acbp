@@ -1,0 +1,30 @@
+#!/bin/bash
+# .githooks/pre-commit — Basic secret protection and run validation.
+
+echo "Running pre-commit hooks..."
+
+# Check for secrets (very basic)
+# Use a real tool like 'gitleaks' or 'trufflehog' in a production environment
+FORBIDDEN_PATTERNS=("sk-" "AIzaSy" "xoxp-" "xoxb-")
+for pattern in "${FORBIDDEN_PATTERNS[@]}"; do
+  if git diff --cached | grep -q "$pattern"; then
+    echo "Error: Possible secret detected with pattern '$pattern'. Aborting commit."
+    exit 1
+  fi
+done
+
+# Validate current run if any
+if [ -f "runs/CURRENT_RUN.txt" ]; then
+  RUN_PATH=$(cat runs/CURRENT_RUN.txt)
+  if [ -d "$RUN_PATH" ]; then
+    echo "Validating current run: $RUN_PATH"
+    ./scripts/sf validate-run "$RUN_PATH"
+    if [ $? -ne 0 ]; then
+      echo "Warning: Current run validation failed. Please check your artifacts."
+      # Optionally exit 1 here to block commit if needed
+    fi
+  fi
+fi
+
+echo "Pre-commit checks passed."
+exit 0

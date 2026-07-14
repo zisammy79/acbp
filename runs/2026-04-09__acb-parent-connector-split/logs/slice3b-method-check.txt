@@ -1,0 +1,5 @@
+$ rg -n "function update_connector_result" -A3 includes/customers/class-acb-customer-suggestions.php
+141:    public static function update_connector_result(
+142-        int $id,
+143-        int $connector_post_id,
+144-        string $connector_edit_url,

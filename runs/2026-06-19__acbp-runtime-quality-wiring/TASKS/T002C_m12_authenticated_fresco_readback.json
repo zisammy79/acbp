@@ -1,0 +1,41 @@
+{
+  "task_id": "T002C",
+  "run_id": "2026-06-19__acbp-runtime-quality-wiring",
+  "project_alias": "acbp",
+  "agent": "codex",
+  "agent_role": "verifier",
+  "stage": "VERIFY",
+  "task_type": "VERIFICATION_PROBE",
+  "title": "M1.2 authenticated fresco.cafe readback — confirm post 10940 word count via env-var credentials",
+  "description": "Read-only authenticated REST probe against https://fresco.cafe/wp-json/wp/v2/posts/10940?context=edit. Credentials sourced from environment variables or approved local secret source only. Confirm post exists, current status, word count, and whether content depth fix is visible. No mutation. No credential printing.",
+  "blocker_from": "T002B",
+  "blocker_classification": "BLOCKED_AUTH_REQUIRED",
+  "allowed_edit_paths": [
+    "runs/2026-06-19__acbp-runtime-quality-wiring/evidence/"
+  ],
+  "blocked_paths": [
+    "autonomous-content-bot.php",
+    "includes/",
+    "scripts/",
+    "config/projects.json",
+    "wp-config.php"
+  ],
+  "required_artifacts": [
+    "evidence/CODEX_T002C_AUTHENTICATED_READBACK_RESULT.md"
+  ],
+  "context_refs": [
+    "evidence/CODEX_T002B_POST_IDENTITY_RESULT.md",
+    "evidence/CODEX_T001_PHASE1_PROBE_RESULT.md",
+    "runs/2026-06-19__acbp-m12-image-readback/evidence/m12_image_readback_live.json"
+  ],
+  "credential_source_policy": "Environment variables or approved local secret file only. No hardcoded credentials. No credential values in output.",
+  "dispatched_at": null,
+  "dispatched_by": "claude_manager",
+  "status": "PENDING_OPERATOR_APPROVAL",
+  "phase": 1,
+  "phase1_scope": "READ_ONLY — authenticated REST GET only; no WP writes; no post update; no publish; no regeneration; no credential values in output",
+  "phase2_requires_operator_approval": true,
+  "prompt_artifact": "manager/CODEX_T002C_AUTHENTICATED_READBACK_PROMPT.md",
+  "completed_at": null,
+  "result_ref": null
+}

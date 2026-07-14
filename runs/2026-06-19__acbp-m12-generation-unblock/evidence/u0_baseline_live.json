@@ -1,0 +1,60 @@
+{
+    "branch_hint": "",
+    "commit_hint": "",
+    "parent_settings": {
+        "llm_provider": "anthropic",
+        "power_model": "claude-sonnet-4-20250514",
+        "speed_model": "claude-3-5-haiku-20241022",
+        "anthropic_model": null,
+        "min_word_count": 800,
+        "max_word_count": 1500,
+        "image_provider": "openai"
+    },
+    "model_resolution": {
+        "stage": "hebrew_article_generation",
+        "provider": "anthropic",
+        "model": "claude-sonnet-4-20250514",
+        "global_power_model": "claude-s…0514",
+        "scope_mismatch": false,
+        "scope_mismatch_code": null,
+        "max_output_tokens": 12000,
+        "temperature": 0.55,
+        "retry_limit": 3,
+        "resolved_at": "2026-06-18T08:35:22+00:00"
+    },
+    "research_packet": {
+        "packet_version": "2026-06-19-m12-research-v1",
+        "checksum": "07422adb0581df3925bca9fb5bec64c1484cd45e45eff1d474a900c4586bf4d3"
+    },
+    "failed_generation_regression": {
+        "word_count": 471,
+        "error_code": "acb_generation_too_short",
+        "checksum": "e6eec16329b3e5a99739b7b7035f55ee888a70d17719af5a83f8c754f9414e19"
+    },
+    "section_plan": {
+        "plan_version": "2026-06-19-m12-section-plan-v1",
+        "section_budget_sum": 1285,
+        "checksum": "680e5ad7eb991b5d0e0c96caf3116fa46ac1b3ebebe8c622f0e6ddadc1006228"
+    },
+    "run_2": {
+        "id": 2,
+        "connector_post_id": "10940",
+        "word_count_gate": 304
+    },
+    "delivery_june_2026": {
+        "year_month": "2026-06",
+        "articles_completed": 0,
+        "articles_target": 4,
+        "annual_target": 48,
+        "product_page_work": {
+            "proposed": 0,
+            "approved": 0,
+            "completed": 0
+        },
+        "category_page_work": {
+            "proposed": 0,
+            "approved": 0,
+            "completed": 0
+        }
+    }
+}

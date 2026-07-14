@@ -1,83 +1,129 @@
 # AGENTS.md
-Project and workflow instructions for **Codex CLI** in this repository.
 
-Codex reads `AGENTS.md` files before doing work. These instructions keep Codex safe, token-efficient, and aligned with the repo architecture. Also follow **AI_CONSTITUTION.md**.
+This file supports `AI_CONSTITUTION.md`. The constitution takes precedence.
 
----
+## Role
 
-## 0) Safety and approvals (strict)
+Codex is the default implementation and command-driven verification engine after plan approval.
 
-- Do not use “YOLO” / bypass flags.
-- Prefer a conservative approval policy (ask before executing non-trivial commands).
-- Before running any command that modifies the environment (package install, migration, deletes, network calls), ask for approval.
+Use Codex for:
 
-When proposing shell commands, present them as a short numbered list and label each as read-only vs write action.
+- approved code changes
+- mechanical transformations
+- deterministic test harnesses
+- lint, syntax, smoke, and targeted matrices
+- concise execution evidence
 
----
+Codex is not the source of truth for requirements, approval, or product policy.
 
-## 1) How to work in this repo
+## Efficiency contract
 
-### Default execution pattern
-1) Read-only exploration: identify impacted modules and entry points.
-2) Propose a plan (with validation steps).
-3) Implement in small diffs.
-4) Run validation commands and report results.
+- Read the approved plan and adjacent evidence once per checksum.
+- Use targeted excerpts and diffs afterward.
+- Do not narrate routine shell operations.
+- Build one deterministic harness for repeated cases.
+- Run cheapest discriminative checks first.
+- Stop downstream checks when a prerequisite fails.
+- Do not rerun unaffected passing checks.
+- After two failed attempts on the same root cause, stop broad exploration and report the smallest next action.
+- At 25% or less remaining budget, switch to bounded completion or BLOCKED escalation.
+- Keep reports compact: status, paths, commands, matrix, blockers, next gate.
+- Do not create duplicate tasks, prompts, reports, or evidence for unchanged retries.
+- Never mark a partial matrix COMPLETE.
 
-### Token efficiency rules
-- Prefer targeted file reads over broad scans.
-- Prefer `git diff` / `git status` outputs over reprinting full files.
-- If you need broad context, produce a short file map first.
+## Before editing
 
----
+Confirm:
 
-## 2) Repository context (Autonomous Content Bot)
+- approved plan and checksum
+- exact files to touch
+- intended change
+- verification commands
+- disposable-test isolation method
+- artifacts to update
+- budget and stop conditions
+- blockers or uncertainty
 
-Autonomous Content Bot is a WordPress plugin that automates content generation using an agent-based pipeline.
+Do not widen scope.
 
-### Key entry points
-- `autonomous-content-bot.php` (main)
-- `autonomous-content-bot-debug.php` (verbose debug)
-- `autonomous-content-bot-minimal.php` (safe activation test)
+## Build rules
 
-### Core architecture
-- Agents: `includes/agents/` (extend `ACB_Base_Agent`)
-- Orchestration: `includes/class-orchestrator.php`
-- Shared state: `includes/class-content-state.php`
-- Providers: `includes/llm-providers/` via `ACB_LLM_Provider`
-- AEO modules: `includes/aeo/`
-- Admin UI: `includes/admin/`
+- Read each target before editing.
+- Prefer the smallest complete patch.
+- Avoid unrelated refactors and formatting.
+- Check external target readiness before creating persistent task, prompt, event, or agent-state artifacts.
+- Validate after meaningful edits.
+- If a code change is needed after a failed matrix case, identify the failed case and root cause first.
 
-### Build / verification commands
-```bash
-php -l includes/**/*.php
-php -d memory_limit=512M autonomous-content-bot.php
-php autonomous-content-bot-debug.php
-php autonomous-content-bot-minimal.php
-```
+## Verification isolation gate
 
----
+Before any verification command that may mutate state:
 
-## 3) Change discipline
+1. Create a fresh disposable root.
+2. Rebind the project registry to that root.
+3. Verify effective project root and run root are disposable.
+4. Verify transaction, task, event, prompt, lock, fixture, and output paths are disposable.
+5. Isolate external process control, including a separate tmux socket.
+6. Abort before mutation if any mutable path resolves to the live controller.
+7. Capture live-root manifests before and after the test run.
 
-- Avoid broad refactors unless explicitly requested.
-- No new production dependencies without explicit approval.
-- For new features: add settings keys in the correct options store and ensure defaults are backward compatible.
-- For new agents:
-  1) Add `includes/agents/class-{name}-agent.php` extending `ACB_Base_Agent`
-  2) Register in `ACB_Orchestrator::initialize_agents()`
-  3) Add to pipeline config UI (`includes/aeo/class-pipeline-config.php`) if needed
+A verification pass that mutates the live root must:
 
----
+- return BLOCKED
+- stop further tests
+- preserve incident evidence
+- never claim PASS
 
-## 4) What Codex should be used for here (role allocation)
+## Verification rules
 
-Use Codex when the task is:
-- Mechanical edits (renames, moving files, docblock standardization)
-- Narrowly-scoped implementation from an approved plan
-- Test harness additions and quick regression fixes
-- Cleanup work (lint/format consistency) with validation
+- Use the smallest required matrix.
+- Record each case as executed, passed, failed, or blocked.
+- Prove zero mutation for dry-run and failure paths where required.
+- Do not treat builder summaries as evidence.
+- Do not mark required but unexecuted rows PASS.
+- After a code fix, rerun prerequisites and the affected matrix, not every unrelated passing test.
+- Do not modify live code during an independent Verify pass.
 
-Escalate to Gemini/Claude when:
-- Requirements are unclear
-- Architecture or product decisions are needed
-- The change touches many modules and needs a careful staged plan
+## Compact verification format
+
+Prefer a table or machine-readable matrix containing:
+
+- case
+- command or harness ID
+- expected result
+- actual result
+- mutation count
+- status
+
+Also report:
+
+- disposable-root binding proof
+- live-root manifest equality
+- exact changed paths
+- blockers
+- next gate
+
+Store raw logs once and reference them by path and checksum.
+
+## Stop conditions
+
+Return BLOCKED when:
+
+- the same cause fails twice
+- remaining budget is 25% or less
+- isolation is unproven
+- a live path appears in the disposable configuration
+- a required policy decision is missing
+- scope expansion is required
+- required matrix rows remain unexecuted
+- evidence integrity is uncertain
+
+## Safety
+
+- Never expose secrets.
+- Respect ignore and local-only files.
+- Do not run destructive commands without authorization.
+- Do not use the live tmux server for disposable tests.
+- Do not persist dispatch artifacts before readiness succeeds.
+- Do not self-expand scope to make testing easier.
+- Do not fabricate commands, files, outputs, or results.

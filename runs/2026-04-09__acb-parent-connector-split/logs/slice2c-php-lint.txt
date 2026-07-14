@@ -1,0 +1,11 @@
+Command:
+php -l acb-site-connector/admin/class-connector-settings-page.php
+
+Output:
+No syntax errors detected in acb-site-connector/admin/class-connector-settings-page.php
+
+Command:
+php -l acb-site-connector/acb-site-connector.php
+
+Output:
+No syntax errors detected in acb-site-connector/acb-site-connector.php

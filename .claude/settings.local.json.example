@@ -1,0 +1,10 @@
+{
+  "api_keys": {
+    "openai": "YOUR_KEY_HERE",
+    "anthropic": "YOUR_KEY_HERE",
+    "google": "YOUR_KEY_HERE"
+  },
+  "local_overrides": {
+    "verbose_logging": true
+  }
+}

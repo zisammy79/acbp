@@ -1,0 +1,22 @@
+{
+  "post_id": 10939,
+  "post_status": "draft",
+  "modified": "2026-06-18T15:39:24",
+  "yoast_write": {
+    "status": "written",
+    "results": {
+      "_yoast_wpseo_focuskw": {
+        "http_code": 200,
+        "ok": true
+      },
+      "_yoast_wpseo_title": {
+        "http_code": 200,
+        "ok": true
+      },
+      "_yoast_wpseo_metadesc": {
+        "http_code": 200,
+        "ok": true
+      }
+    }
+  }
+}

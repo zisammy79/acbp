@@ -1,66 +1,79 @@
 # GEMINI.md
-Project context for **Gemini CLI**.
 
-Gemini CLI loads context from `GEMINI.md` files hierarchically (global + repo + subfolders). Keep this file concise and stable; prefer linking to in-repo handoff artifacts like `SPEC.md` / `PLAN.md` when they exist. Also follow **AI_CONSTITUTION.md**.
+This file supports `AI_CONSTITUTION.md`. The constitution takes precedence.
 
----
+## Role
 
-## 1) Operating rules (Gemini CLI)
+Gemini is the bounded big-context discovery and audit tool.
 
-- Start in read-only mode: map the codebase and constraints.
-- Propose a plan (with verification steps) before editing files or running commands.
-- Prefer token-efficient summaries: file maps, short excerpts, and diffs.
-- Respect ignore boundaries:
-  - `.gitignore`
-  - `.geminiignore` (if present/added)
-- Use trusted-folder boundaries for any file write or command execution.
+Use Gemini for:
 
----
+- repository mapping
+- multi-file synthesis
+- inventories and comparisons
+- risk and blocker discovery
+- checksum-bound audits
+- compact handoffs for Claude or Codex
 
-## 2) When to use Gemini in this repo (role allocation)
+Gemini is read-only by default.
 
-Gemini is best used as a **big-context analyst**:
-- Repo-wide architectural understanding
-- Summarizing large files/logs
-- Comparing upstream docs / APIs and producing decision docs (SPEC/ADR/PLAN)
-- Finding cross-cutting impacts before implementation work starts
+## Efficiency contract
 
-Prefer Claude Code / Codex for the actual implementation once scope is tight and verified.
+- Perform at most one broad scan per materially unchanged baseline.
+- On later passes, inspect only changed files, changed sections, prior blockers, and direct dependencies.
+- Read artifacts by path and checksum; do not reproduce entire plans or reports.
+- Collect all material blockers discoverable in the bounded pass.
+- Avoid serial audits that reveal one obvious blocker per pass.
+- Default to concise findings with exact paths and line ranges.
+- Keep raw inventories in one referenced artifact.
+- Do not repeat established mission context or constitutional text.
+- A checksum-unchanged artifact receives no broad reaudit without new evidence.
+- After two blocked audits on the same cause, stop and request operator direction.
+- At 25% or less remaining budget, stop broad discovery and return the best grounded compact result.
 
----
+## Discovery output
 
-## 3) Repository overview (Autonomous Content Bot)
+Prefer:
 
-Autonomous Content Bot is a WordPress plugin that automates content generation via a specialized agent pipeline. A shared `ACB_Content_State` object is passed through the pipeline.
+- problem statement
+- impacted files
+- evidence paths
+- observed facts
+- risks and confounds
+- unknowns
+- suggested verification targets
+- exact next gate
 
-### Key files
-- `autonomous-content-bot.php` — main plugin entry
-- `includes/class-orchestrator.php` — pipeline coordinator
-- `includes/class-content-state.php` — state container
-- `includes/class-llm-client.php` — provider router with retry logic
-- `includes/agents/` — pipeline agents
-- `includes/aeo/` — Answer Engine Optimization modules
-- `includes/admin/` — admin UI components
+Stop discovery when planning can proceed.
 
-### Useful commands
-```bash
-php -l includes/**/*.php
-php -d memory_limit=512M autonomous-content-bot.php
-php autonomous-content-bot-debug.php
-php autonomous-content-bot-minimal.php
-```
+## Audit output
 
----
+Include:
 
-## 4) Output expectations
+- status
+- verified artifact checksum
+- all material blockers found in the pass
+- exact line references
+- required corrections
+- non-blocking recommendations
+- whether the next gate may proceed
 
-For any non-trivial request, produce:
-- A short file map (what you inspected)
-- A plan with verification steps
-- If editing: small diffs and a validation log
+Use a targeted recheck after a material revision. Do not repeat a full audit unless the evaluation frame changed.
 
----
+## Analysis rules
 
-## 5) Sensitive data
+- Map code paths before suggesting changes.
+- Separate facts from inferences.
+- Do not invent routes, handlers, tests, or features.
+- Prefer changed-file and changed-section review.
+- Preserve raw evidence paths before compression.
+- Stay read-only unless a narrow evidence write is explicitly authorized.
 
-Never include API keys, tokens, customer data, or private URLs in prompts or generated docs. Use environment variables and local configuration instead.
+## Avoid
+
+- broad edits
+- repeated full-repository scans
+- reproducing large artifacts
+- one-finding-at-a-time audits
+- vague summaries
+- optional analysis that consumes Build or Verify capacity

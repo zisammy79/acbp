@@ -1,52 +1,103 @@
 # CLAUDE.md
-Guidance for Claude Code (claude.ai/code) when working in this repository.
 
-This file is repo-scoped. Also follow the canonical rules in **AI_CONSTITUTION.md**.
+This file supports `AI_CONSTITUTION.md`. The constitution takes precedence.
 
----
+## Role
 
-## Operating Mode (strict)
+Claude is the default tool for:
 
-- **Default to Plan Mode for any non-trivial task.**
-- **Stage 0 Intake is mandatory**: gather requirements, ask questions, distill the mission, then propose a plan.
-- Never run autonomous loops. Stay in human control.
-- Validate changes with evidence (commands/tests).
-- Be token efficient: read the minimum required files; prefer diffs over file dumps.
+- Intake
+- planning
+- high-risk reasoning
+- final review and human-facing handoff
 
----
+Claude is not the default mechanic for repetitive implementation.
 
-## Stage 0 Intake Protocol (MANDATORY)
+## Efficiency contract
 
-Your first job is to turn the human request into a crisp work order.
+- Optimize for a completed, verified outcome, not maximum planning prose.
+- Use the lightest workflow appropriate to risk.
+- Read unchanged artifacts once per checksum.
+- Reference paths, checksums, line ranges, and diffs instead of repasting large content.
+- Default to one planning pass and targeted section-level revisions.
+- Do not regenerate a large `PLAN.md` when a bounded patch is sufficient.
+- Prefer a plan body under roughly 300 lines or 20 KB; move detailed schemas, matrices, and prompts to referenced appendices when required.
+- Reserve agent capacity for Build and independent Verify.
+- By default, allow one broad audit and one targeted recheck after a material checksum change.
+- After two blocked attempts on the same root cause, stop and request an operator decision.
+- At 25% or less remaining budget, stop broad reasoning and reduce to bounded completion or BLOCKED escalation.
+- Do not create a new evidence artifact for every conversation step.
 
-### Intake outputs (deliver in chat or as SPEC/PLAN files)
-1) Mission Brief (1–3 sentences)
-2) In-scope / Out-of-scope
-3) Constraints (security, WP compatibility, performance, time)
-4) Acceptance Criteria (testable)
-5) Unknowns / clarifying questions
-6) Definition of Done (repo checks)
+## Intake
 
-### Default Intake Questions (ask only what’s needed)
-- What exact user outcome should change (before/after)?
-- What is explicitly out of scope?
-- Any constraints: WP version, PHP version, hosting limits, performance or security requirements?
-- How will we verify success (tests, CLI commands, UI steps)?
-- What failure modes must be prevented?
+Produce:
 
-After Intake: produce a step-by-step plan with verification steps.
+- mission brief
+- scope and non-scope
+- constraints
+- acceptance criteria
+- unknowns
+- definition of done
+- risk tier
 
----
+Do not implement during Intake.
 
-## Project overview
+## Planning
 
-Autonomous Content Bot is a WordPress plugin that automates content generation using LLMs. It uses an agent-based pipeline where specialized agents handle tasks sequentially, passing a shared `ACB_Content_State` object through the pipeline.
+For non-trivial work, include:
 
-### Build & development commands
+- goal and assumptions
+- current baseline
+- evidence to inspect
+- file-touch scope
+- ordered steps
+- cheapest-to-most-expensive verification ladder
+- disposable-test isolation method
+- agent and token budget
+- broad-pass and retry limits
+- stop and escalation conditions
+- rollback
+- artifact updates
+- approval checkpoint
 
-```bash
-php -l includes/**/*.php
-php -d memory_limit=512M autonomous-content-bot.php
-php autonomous-content-bot-debug.php
-php autonomous-content-bot-minimal.php
-zip -r autonomous-content-bot-v1.1.0.zip autonomous-content-bot.php includes/ assets/ readme.txt -x "*.git*"
+Do not embed complete large artifacts in downstream prompts when the next tool can read them directly.
+
+## Revision discipline
+
+- Patch reviewed artifacts incrementally.
+- If an output limit is reached, switch to section-level edits or appendices.
+- Never retry the same oversized full-file response.
+- A checksum-unchanged plan does not require another broad audit.
+- A material checksum change requires only the smallest relevant recheck unless risk changed.
+
+## Final review
+
+Check:
+
+- implementation matches the approved plan
+- actual changed paths match scope
+- required tests ran
+- verification was isolated
+- builder claims are supported independently
+- evidence is accurate and non-duplicative
+- residual risks and operator actions are clear
+
+## Stop conditions
+
+Return BLOCKED instead of continuing when:
+
+- the same root cause has blocked two attempts
+- budget is at or below 25%
+- scope or policy authority is missing
+- verification isolation is unproven
+- live-root mutation occurred during Verify
+- required evidence is unreliable
+- required checks remain unexecuted
+
+## Guardrails
+
+- Never expose secrets or customer data.
+- Do not approve implementation internally.
+- Do not replace missing validation with polished prose.
+- Do not widen scope to simplify a test harness.
+- Keep reports concise: status, evidence, blockers, and next gate.

@@ -1,0 +1,22 @@
+Command:
+grep -c "api_key_hash\|POST /disconnect\|1.1.0" PROTOCOL.md
+
+Output:
+10
+
+Command:
+grep -n "1\.1\.0" PROTOCOL.md
+
+Output:
+6:- Minimum connector version: 1.1.0
+82:     "connector_version": "1.1.0"
+119:  "connector_version": "1.1.0",
+161:  "connector_version": "1.1.0",
+278:| ACB Site Connector | 1.1.0 |
+
+Command:
+grep -n "Version:\|ACB_CONNECTOR_VERSION" acb-site-connector/acb-site-connector.php
+
+Output:
+5: * Version: 1.1.0
+15:define( 'ACB_CONNECTOR_VERSION', '1.1.0' );

@@ -1,0 +1,365 @@
+{
+    "gate": "P0",
+    "read_only": true,
+    "branch": "",
+    "commit": "",
+    "working_tree": "clean",
+    "success": true,
+    "error_code": null,
+    "result": {
+        "gate": "P0",
+        "status": "baseline",
+        "post_id": 10939,
+        "post_status": "draft",
+        "title": "מדריך: מארז טעימות קפה",
+        "slug": "marez-teimot-cafe",
+        "content_hash": "1bd9a3c76950dd46e2aef93e3e6ad37f47e7d7a181bdb6a85129d0cac14d45fc",
+        "word_count": 1089,
+        "featured_media": 10967,
+        "embedded_media": [
+            10969
+        ],
+        "internal_links": [
+            "https://fresco.cafe/product/%d7%9e%d7%90%d7%a8%d7%96-%d7%93%d7%95%d7%92%d7%9e%d7%90%d7%95%d7%aa-%d7%a7%d7%a4%d7%94/",
+            "https://fresco.cafe/product-category/%d7%9e%d7%90%d7%a8%d7%96%d7%99-%d7%a9%d7%99/",
+            "https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/",
+            "https://fresco.cafe/שאלות-ותשובות/",
+            "https://fresco.cafe/%d7%9e%d7%93%d7%99%d7%a0%d7%99%d7%95%d7%aa-%d7%9e%d7%a9%d7%9c%d7%95%d7%97%d7%99%d7%9d/",
+            "https://fresco.cafe/חנות/"
+        ],
+        "yoast_meta_read": {
+            "focus_keyphrase": "",
+            "seo_title": "מארז טעימות קפה: איך לבחור מארז מתנה שבאמת מתאים",
+            "meta_description": "מדריך קצר לבחירת מארז טעימות קפה: מה כולל כל מארז, למי זה מתאים, איך לשמור על טריות ומה להזמין כמתנה.",
+            "linkdex": "",
+            "content_score": "",
+            "yoast_head_json": {
+                "title": "מארז טעימות קפה: איך לבחור מארז מתנה שבאמת מתאים",
+                "description": "מדריך קצר לבחירת מארז טעימות קפה: מה כולל כל מארז, למי זה מתאים, איך לשמור על טריות ומה להזמין כמתנה.",
+                "robots": {
+                    "index": "index",
+                    "follow": "follow",
+                    "max-snippet": "max-snippet:-1",
+                    "max-image-preview": "max-image-preview:large",
+                    "max-video-preview": "max-video-preview:-1"
+                },
+                "canonical": "https://fresco.cafe/?p=10939",
+                "og_locale": "he_IL",
+                "og_type": "article",
+                "og_title": "מארז טעימות קפה: איך לבחור מארז מתנה שבאמת מתאים",
+                "og_description": "מדריך קצר לבחירת מארז טעימות קפה: מה כולל כל מארז, למי זה מתאים, איך לשמור על טריות ומה להזמין כמתנה.",
+                "og_url": "https://fresco.cafe/?p=10939",
+                "og_site_name": "Fresco",
+                "article_published_time": "2026-06-18T05:04:40+00:00",
+                "article_modified_time": "2026-06-18T14:20:30+00:00",
+                "og_image": [
+                    {
+                        "width": 433,
+                        "height": 650,
+                        "url": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618141519.webp",
+                        "type": "image/webp"
+                    }
+                ],
+                "author": "shaul",
+                "twitter_card": "summary_large_image",
+                "twitter_misc": {
+                    "נכתב על יד": "shaul",
+                    "זמן קריאה מוערך": "7 דקות"
+                },
+                "schema": {
+                    "@context": "https://schema.org",
+                    "@graph": [
+                        {
+                            "@type": "Article",
+                            "@id": "https://fresco.cafe/?p=10939#article",
+                            "isPartOf": {
+                                "@id": "https://fresco.cafe/?p=10939"
+                            },
+                            "author": {
+                                "name": "shaul",
+                                "@id": "https://fresco.cafe/#/schema/person/37536d51e887364857de40462ef04e25"
+                            },
+                            "headline": "מדריך: מארז טעימות קפה",
+                            "datePublished": "2026-06-18T05:04:40+00:00",
+                            "dateModified": "2026-06-18T14:20:30+00:00",
+                            "mainEntityOfPage": {
+                                "@id": "https://fresco.cafe/?p=10939"
+                            },
+                            "wordCount": 18,
+                            "commentCount": 0,
+                            "publisher": {
+                                "@id": "https://fresco.cafe/#organization"
+                            },
+                            "image": {
+                                "@id": "https://fresco.cafe/?p=10939#primaryimage"
+                            },
+                            "thumbnailUrl": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618141519.webp",
+                            "articleSection": [
+                                "מאמרים"
+                            ],
+                            "inLanguage": "he-IL",
+                            "potentialAction": [
+                                {
+                                    "@type": "CommentAction",
+                                    "name": "Comment",
+                                    "target": [
+                                        "https://fresco.cafe/?p=10939#respond"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "@type": "WebPage",
+                            "@id": "https://fresco.cafe/?p=10939",
+                            "url": "https://fresco.cafe/?p=10939",
+                            "name": "מארז טעימות קפה: איך לבחור מארז מתנה שבאמת מתאים",
+                            "isPartOf": {
+                                "@id": "https://fresco.cafe/#website"
+                            },
+                            "primaryImageOfPage": {
+                                "@id": "https://fresco.cafe/?p=10939#primaryimage"
+                            },
+                            "image": {
+                                "@id": "https://fresco.cafe/?p=10939#primaryimage"
+                            },
+                            "thumbnailUrl": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618141519.webp",
+                            "datePublished": "2026-06-18T05:04:40+00:00",
+                            "dateModified": "2026-06-18T14:20:30+00:00",
+                            "description": "מדריך קצר לבחירת מארז טעימות קפה: מה כולל כל מארז, למי זה מתאים, איך לשמור על טריות ומה להזמין כמתנה.",
+                            "breadcrumb": {
+                                "@id": "https://fresco.cafe/?p=10939#breadcrumb"
+                            },
+                            "inLanguage": "he-IL",
+                            "potentialAction": [
+                                {
+                                    "@type": "ReadAction",
+                                    "target": [
+                                        "https://fresco.cafe/?p=10939"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "@type": "ImageObject",
+                            "inLanguage": "he-IL",
+                            "@id": "https://fresco.cafe/?p=10939#primaryimage",
+                            "url": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618141519.webp",
+                            "contentUrl": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618141519.webp",
+                            "width": 433,
+                            "height": 650,
+                            "caption": "צילום: Nhà văn (Pexels)"
+                        },
+                        {
+                            "@type": "BreadcrumbList",
+                            "@id": "https://fresco.cafe/?p=10939#breadcrumb",
+                            "itemListElement": [
+                                {
+                                    "@type": "ListItem",
+                                    "position": 1,
+                                    "name": "דף הבית",
+                                    "item": "https://fresco.cafe/"
+                                },
+                                {
+                                    "@type": "ListItem",
+                                    "position": 2,
+                                    "name": "מדריך: מארז טעימות קפה"
+                                }
+                            ]
+                        },
+                        {
+                            "@type": "WebSite",
+                            "@id": "https://fresco.cafe/#website",
+                            "url": "https://fresco.cafe/",
+                            "name": "Fresco",
+                            "description": "מכירת קפה, מידע אודות פרסקו",
+                            "publisher": {
+                                "@id": "https://fresco.cafe/#organization"
+                            },
+                            "potentialAction": [
+                                {
+                                    "@type": "SearchAction",
+                                    "target": {
+                                        "@type": "EntryPoint",
+                                        "urlTemplate": "https://fresco.cafe/?s={search_term_string}"
+                                    },
+                                    "query-input": {
+                                        "@type": "PropertyValueSpecification",
+                                        "valueRequired": true,
+                                        "valueName": "search_term_string"
+                                    }
+                                }
+                            ],
+                            "inLanguage": "he-IL"
+                        },
+                        {
+                            "@type": "Organization",
+                            "@id": "https://fresco.cafe/#organization",
+                            "name": "Fresco",
+                            "url": "https://fresco.cafe/",
+                            "logo": {
+                                "@type": "ImageObject",
+                                "inLanguage": "he-IL",
+                                "@id": "https://fresco.cafe/#/schema/logo/image/",
+                                "url": "https://fresco.cafe/wp-content/uploads/2020/03/לוגו.png",
+                                "contentUrl": "https://fresco.cafe/wp-content/uploads/2020/03/לוגו.png",
+                                "width": 1587,
+                                "height": 825,
+                                "caption": "Fresco"
+                            },
+                            "image": {
+                                "@id": "https://fresco.cafe/#/schema/logo/image/"
+                            }
+                        },
+                        {
+                            "@type": "Person",
+                            "@id": "https://fresco.cafe/#/schema/person/37536d51e887364857de40462ef04e25",
+                            "name": "shaul",
+                            "image": {
+                                "@type": "ImageObject",
+                                "inLanguage": "he-IL",
+                                "@id": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g",
+                                "url": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g",
+                                "contentUrl": "https://secure.gravatar.com/avatar/935782ea5fd8e1dbe565a301892c56ffebe1155fe59b2a97895b6a25510acd59?s=96&d=mm&r=g",
+                                "caption": "shaul"
+                            },
+                            "url": "https://fresco.cafe/author/shaul/"
+                        }
+                    ]
+                }
+            },
+            "raw_meta_keys": [
+                "footnotes",
+                "_elementor_edit_mode",
+                "_elementor_template_type",
+                "_elementor_data",
+                "_elementor_page_settings",
+                "_elementor_conditions"
+            ]
+        },
+        "plain_content_sample": "מדריך: מארז טעימות קפה\n\n```html\n\n\nמהו מארז טעימות קפה ולמי הוא מתאים\nמארז טעימות קפה הוא חבילה ייחודית הכוללת מגוון סוגי קפה בכמויות קטנות, המאפשרת לחובבי הקפה לגלות את הטעמים והארומות השונים לפני בחירה בהזמנה קבועה. מארז זה מתאים במיוחד לאנשים שמחפשים להכיר סוגי קפה חדשים. למי שמחפש מתנה מקורית לחובבי קפה, ולכאלה שרוצים להתנסות בטעמים שונים לפני התחייבות לרכישת שקיות גדולות יותר.\nבאתר Fresco, נית",
+        "customer_site_guard": {
+            "customer_id": 6,
+            "expected_customer_host": "fresco.cafe",
+            "scan_base_url": "https://fresco.cafe",
+            "publication_target": "https://fresco.cafe",
+            "media_upload_target": "https://fresco.cafe",
+            "parent_control_plane_url": "https://po-m.site",
+            "identity": {
+                "customer_id": 6,
+                "customer_site_url": "https://fresco.cafe",
+                "parent_site_url": "https://po-m.site",
+                "scan_base_url": "https://fresco.cafe",
+                "publication_target_url": "https://fresco.cafe",
+                "media_upload_target_url": "https://fresco.cafe",
+                "parent_control_plane_url": "https://po-m.site"
+            },
+            "scanned_url_hosts": [],
+            "internal_link_hosts": [],
+            "woocommerce_api_hosts": [],
+            "customer_image_hosts": [],
+            "connector_target_url": "",
+            "passed": true,
+            "violations": [],
+            "checked_at": "2026-06-18T14:45:09+00:00"
+        },
+        "delivery_summary": {
+            "year_month": "2026-06",
+            "articles_completed": 0,
+            "articles_target": 4,
+            "annual_target": 48,
+            "product_page_work": {
+                "proposed": 0,
+                "approved": 0,
+                "completed": 0
+            },
+            "category_page_work": {
+                "proposed": 0,
+                "approved": 0,
+                "completed": 0
+            }
+        },
+        "prior_hebrew_review": {
+            "passed": true,
+            "status": "pass",
+            "blocking": true,
+            "score": 95,
+            "summary": "המאמר עומד בדרישות הסף ונראה מוכן לפרסום. הוא מכיל את מספר המילים הנדרש, קישורים פנימיים מתאימים ותמונות. התוכן ברור ומספק מידע מקיף על מארזי טעימות קפה.",
+            "blocking_issues": [],
+            "non_blocking_issues": [
+                {
+                    "category": "style",
+                    "severity": "minor",
+                    "quote": "הכנת קפה טחון בבית",
+                    "reason": "התמונה מופיעה פעמיים עם אותו תיאור אלטרנטיבי, מה שעלול להיראות כחזרה מיותרת.",
+                    "required_fix": "שקול להוסיף תיאור אלטרנטיבי שונה לתמונה השנייה כדי להעשיר את התוכן."
+                }
+            ],
+            "approved_for_client_review": true,
+            "llm_review": {
+                "status": "pass",
+                "blocking": true,
+                "score": 95,
+                "summary": "המאמר עומד בדרישות הסף ונראה מוכן לפרסום. הוא מכיל את מספר המילים הנדרש, קישורים פנימיים מתאימים ותמונות. התוכן ברור ומספק מידע מקיף על מארזי טעימות קפה.",
+                "blocking_issues": [],
+                "non_blocking_issues": [
+                    {
+                        "category": "style",
+                        "severity": "minor",
+                        "quote": "הכנת קפה טחון בבית",
+                        "reason": "התמונה מופיעה פעמיים עם אותו תיאור אלטרנטיבי, מה שעלול להיראות כחזרה מיותרת.",
+                        "required_fix": "שקול להוסיף תיאור אלטרנטיבי שונה לתמונה השנייה כדי להעשיר את התוכן."
+                    }
+                ],
+                "approved_for_client_review": true,
+                "provider": "openai",
+                "model": "gpt-4o",
+                "stage": "hebrew_quality_review",
+                "prompt_version": "2026-06-19-m12-hebrew-review-v2",
+                "input_hash": "c8d64c064a0119249014fdfc89913f20083ccc76cccf7f8192f11438949449da",
+                "output_hash": "098cf3f29c29a609862c7f60871a84c60bf695ee66e4184f6e79982f36ea1cb1",
+                "invocation_id": "m12-reviewer-09ad2497e8359cb1",
+                "model_resolution": {
+                    "stage": "hebrew_quality_review",
+                    "provider": "openai",
+                    "model": "gpt-4o",
+                    "global_power_model": "claude-s…0514",
+                    "scope_mismatch": false,
+                    "scope_mismatch_code": null,
+                    "max_output_tokens": 2500,
+                    "temperature": 0.2,
+                    "retry_limit": 3,
+                    "resolved_at": "2026-06-18T14:15:46+00:00",
+                    "reviewer_stage": true,
+                    "fallback_from": "anthropic",
+                    "fallback_reason": "ANTHROPIC_MODEL_UNAVAILABLE"
+                },
+                "invoked_at": "2026-06-18T14:15:50+00:00"
+            },
+            "review_prompt_version": "2026-06-19-m12-hebrew-review-v2",
+            "input_hash": "c8d64c064a0119249014fdfc89913f20083ccc76cccf7f8192f11438949449da",
+            "readback_content_hash": "cc14bf6ee21b06498784cdc03061d130918e09357c32a8488005d7e690547d91",
+            "writer_invocation_id": "m11-writer-run-1",
+            "reviewer_invocation_id": "m12-reviewer-09ad2497e8359cb1",
+            "reviewed_at": "2026-06-18T14:15:50+00:00",
+            "source": "authenticated_readback"
+        },
+        "prior_readability": {
+            "gate_version": "2026-06-19-yoast-readability-v1",
+            "sentence_count": 88,
+            "passive_voice_count": 6,
+            "passive_voice_percent": 6.8,
+            "long_sentence_count": 15,
+            "long_sentence_percent": 17,
+            "consecutive_sentence_beginnings_status": "pass",
+            "subheading_distribution_status": "pass",
+            "paragraph_length_status": "pass",
+            "transition_words_status": "pass",
+            "operator_observed": [],
+            "yoast_ui_source": "acb_deterministic",
+            "checked_at": "2026-06-18T14:16:17+00:00",
+            "status": "pass",
+            "passed": true,
+            "blocking_issues": []
+        }
+    }
+}

@@ -1,0 +1,20 @@
+HTTP/2 302 
+date: Thu, 25 Jun 2026 13:10:45 GMT
+content-type: text/html; charset=UTF-8
+location: https://fresco.cafe/%d7%a2%d7%92%d7%9c%d7%aa-%d7%a7%d7%a0%d7%99%d7%95%d7%aa/
+set-cookie: PHPSESSID=e064986e3147546fda1d73cc06256e8c; path=/; secure; HttpOnly
+set-cookie: _fbp=fb.1.1782393044642.1928920508.AQECAQIB; expires=Wed, 23-Sep-2026 13:10:44 GMT; Max-Age=7776000; path=/; domain=fresco.cafe; secure
+set-cookie: flashy_cart=eyJ2YWx1ZSI6MCwiY3VycmVuY3kiOiJJTFMifQ%3D%3D; expires=Fri, 25-Jun-2027 13:10:44 GMT; Max-Age=31536000; path=/; secure
+pragma: no-cache
+expires: Wed, 11 Jan 1984 05:00:00 GMT
+x-redirect-by: WordPress
+x-litespeed-cache-control: no-cache
+cache-control: no-cache, no-store, must-revalidate, max-age=0
+server: cloudflare
+x-turbo-charged-by: LiteSpeed
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=7q5oRk%2BKY323JcA0GccMo1ObZ95K27J1wbMz%2FBNMog0ZIOoCx2kF9DKOW4XmRLYqdPQzlzWr0lrmaywQ%2FFqgjiCtzu2Xt9NCkAZ4dpEMeJyY4os6W3GsZoBkCkv27Q%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+cf-ray: a11436b1c9d0c227-TLV
+alt-svc: h3=":443"; ma=86400
+

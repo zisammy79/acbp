@@ -1,0 +1,101 @@
+# .codex/config.toml
+# Repo-scoped defaults for Codex CLI / IDE.
+# Note: Codex loads project-scoped config only when the project is marked as trusted.
+
+################################################################################
+# Core model selection
+################################################################################
+model = "gpt-5.3-codex"
+model_provider = "openai"
+
+################################################################################
+# Safety: approvals + sandbox
+################################################################################
+# approval_policy: untrusted | on-failure | on-request | never
+approval_policy = "on-request"
+
+# sandbox_mode: read-only | workspace-write | danger-full-access
+sandbox_mode = "read-only"
+
+################################################################################
+# Web search
+################################################################################
+# web_search: disabled | cached | live
+web_search = "cached"
+
+################################################################################
+# Project documentation controls (AGENTS.md)
+################################################################################
+# Limit how much AGENTS.md (and fallbacks) are embedded into first-turn instructions.
+project_doc_max_bytes = 32768
+
+################################################################################
+# UX integration
+################################################################################
+# URI scheme for clickable citations: vscode | vscode-insiders | windsurf | cursor | none
+file_opener = "cursor"
+
+################################################################################
+# Feature flags
+################################################################################
+[features]
+# Enforce rules checks for exec tools (recommended).
+exec_policy = true
+
+# Keep experimental tools off by default in a shared repo.
+unified_exec = false
+apply_patch_freeform = false
+shell_snapshot = false
+
+################################################################################
+# Workspace-write sandbox details (applies only when sandbox_mode="workspace-write")
+################################################################################
+[sandbox_workspace_write]
+# Default is safest: no outbound network even in workspace-write mode.
+network_access = false
+# Additional writable roots beyond the workspace (cwd). Keep empty in repos.
+writable_roots = []
+
+################################################################################
+# Environment variable policy for spawned commands
+################################################################################
+[shell_environment_policy]
+# inherit: all | core | none
+inherit = "all"
+
+# Keep Codex's default exclusions for variables that look like secrets.
+ignore_default_excludes = true
+
+# Optional additional excludes (glob patterns). Example: ["AWS_*", "AZURE_*"]
+exclude = []
+
+# Explicit key/value overrides (always win). Example: { "NODE_ENV" = "test" }
+set = {}
+
+# Whitelist; if non-empty, keep only matching vars.
+include_only = []
+
+################################################################################
+# Profiles (named presets) — opt into higher autonomy only when you choose it.
+################################################################################
+[profiles]
+
+# Safe “read-only” exploration / code review mode.
+[profiles.readonly]
+sandbox_mode = "read-only"
+approval_policy = "untrusted"
+web_search = "cached"
+
+# Default day-to-day dev mode: can write within the repo, but still no network.
+[profiles.dev]
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+web_search = "cached"
+model_reasoning_effort = "high"
+
+# Verification mode: allow tool execution but prompt if something fails.
+[profiles.verify]
+sandbox_mode = "workspace-write"
+approval_policy = "on-failure"
+web_search = "cached"
+model_reasoning_effort = "medium"

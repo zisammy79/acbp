@@ -1,0 +1,37 @@
+Slice 4 precheck (local) — 2026-04-13
+
+Command: grep -n "Version:" acb-site-connector/acb-site-connector.php | head -5
+Output:
+5: * Version: 1.1.0
+
+Command: grep -n "plugin_version|ACB_CONNECTOR_VERSION|version\\s*=\\s*" acb-site-connector/acb-site-connector.php | head -10
+Output:
+15:define( 'ACB_CONNECTOR_VERSION', '1.1.0' );
+
+Command: grep -n "get_edit_post_link|edit_url|admin_url" acb-site-connector/includes/class-connector-publisher.php
+Output:
+56:            'edit_url'    => get_edit_post_link( (int) $post_id, 'raw' ),
+
+Command: sed -n '45,70p' acb-site-connector/includes/class-connector-publisher.php
+Output:
+            foreach ( $meta as $key => $value ) {
+                update_post_meta( (int) $post_id, sanitize_key( $key ), $value );
+            }
+        }
+
+        $created_at = gmdate( 'c' );
+        ACB_Connector_Auth::update_article_meta( (int) $post_id, $title, $created_at );
+
+        return array(
+            'post_id'     => (int) $post_id,
+            'post_status' => 'draft',
+            'edit_url'    => get_edit_post_link( (int) $post_id, 'raw' ),
+            'created_at'  => $created_at,
+        );
+    }
+
+Command: grep -n "MIN_CONNECTOR_VERSION" includes/customers/class-acb-remote-connector.php
+Output:
+18:    const MIN_CONNECTOR_VERSION = '1.0.0';
+30:        return version_compare( $installed, self::MIN_CONNECTOR_VERSION, '>=' );
+163:                self::MIN_CONNECTOR_VERSION

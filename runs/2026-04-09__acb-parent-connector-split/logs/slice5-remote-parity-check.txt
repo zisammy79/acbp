@@ -1,0 +1,42 @@
+[2026-05-19T16:25:43Z] Slice5 remote parity check
+remote_file: /var/www/html/wp-content/plugins/autonomous-content-bot/includes/customers/class-acb-remote-connector.php
+-- local markers --
+18:    const MIN_CONNECTOR_VERSION = '1.1.0';
+33:    public static function call_scan( int $customer_id ) {
+41:        $version_gate = self::enforce_min_connector_version( $customer_id, $customer );
+88:    public static function call_publish( int $customer_id, array $article_data ) {
+96:        $version_gate = self::enforce_min_connector_version( $customer_id, $customer );
+129:            return new WP_Error( 'acb_edit_url_missing', 'Publish response missing edit_url.' );
+202:    private static function enforce_min_connector_version( int $customer_id, array $customer ) {
+218:                'acb_version_mismatch',
+-- local checksum --
+658ce4b20e873f1c0ac31b29f080a8da7fd369a635e194e62e2b613e85aed580  includes/customers/class-acb-remote-connector.php
+-- remote markers --
+33:    public static function call_scan( int $customer_id ) {
+79:    public static function call_publish( int $customer_id, array $article_data ) {
+-- remote checksum --
+7bf507a4482f56bd622fcf59dfa7d66230dfb91c57dcfb4a7e5efa988fa64dc4  /var/www/html/wp-content/plugins/autonomous-content-bot/includes/customers/class-acb-remote-connector.php
+[2026-05-19T16:29:19Z] Slice5 remote parity re-check (post deploy)
+remote_file: /var/www/html/wp-content/plugins/autonomous-content-bot/includes/customers/class-acb-remote-connector.php
+-- local markers --
+18:    const MIN_CONNECTOR_VERSION = '1.1.0';
+33:    public static function call_scan( int $customer_id ) {
+41:        $version_gate = self::enforce_min_connector_version( $customer_id, $customer );
+88:    public static function call_publish( int $customer_id, array $article_data ) {
+96:        $version_gate = self::enforce_min_connector_version( $customer_id, $customer );
+129:            return new WP_Error( 'acb_edit_url_missing', 'Publish response missing edit_url.' );
+202:    private static function enforce_min_connector_version( int $customer_id, array $customer ) {
+218:                'acb_version_mismatch',
+-- local checksum --
+658ce4b20e873f1c0ac31b29f080a8da7fd369a635e194e62e2b613e85aed580  includes/customers/class-acb-remote-connector.php
+-- remote markers --
+18:    const MIN_CONNECTOR_VERSION = '1.1.0';
+33:    public static function call_scan( int $customer_id ) {
+41:        $version_gate = self::enforce_min_connector_version( $customer_id, $customer );
+88:    public static function call_publish( int $customer_id, array $article_data ) {
+96:        $version_gate = self::enforce_min_connector_version( $customer_id, $customer );
+129:            return new WP_Error( 'acb_edit_url_missing', 'Publish response missing edit_url.' );
+202:    private static function enforce_min_connector_version( int $customer_id, array $customer ) {
+218:                'acb_version_mismatch',
+-- remote checksum --
+658ce4b20e873f1c0ac31b29f080a8da7fd369a635e194e62e2b613e85aed580  /var/www/html/wp-content/plugins/autonomous-content-bot/includes/customers/class-acb-remote-connector.php

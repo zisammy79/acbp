@@ -1,0 +1,2 @@
+$ php -l includes/class-orchestrator.php
+No syntax errors detected in includes/class-orchestrator.php

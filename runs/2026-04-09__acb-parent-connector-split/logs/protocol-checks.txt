@@ -1,0 +1,15 @@
+-rw-r--r-- 1 media media 9399 Apr 11 12:38 PROTOCOL.md
+2
+5
+5
+9
+Authorization: Bearer <api_key>
+2. Parent stores: SHA-256 hash of key in customer DB row (`api_key_hash`)
+5. Connector validates: `hash_equals( stored_api_key, incoming_bearer_token )`
+4. Parent validates token, generates API key, stores `api_key_hash` + `site_url` + `connector_version`
+   {"customer_id": 42, "api_key": "<64-char hex key>"}
+Authorization: Bearer <api_key>
+| `paired` | bool | True if credentials exist and api_key is non-empty |
+Authorization: Bearer <api_key>
+Authorization: Bearer <api_key>
+Authorization: Bearer <api_key>

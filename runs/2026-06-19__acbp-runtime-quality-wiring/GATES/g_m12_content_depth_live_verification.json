@@ -1,0 +1,19 @@
+{
+  "gate": "g_m12_content_depth_live_verification",
+  "run_id": "2026-06-19__acbp-runtime-quality-wiring",
+  "status": "UNSATISFIED",
+  "state": "OPEN_PENDING_CODEX_PROBE",
+  "stage": "VERIFY",
+  "blocking_reason": "T001 probe confirms content-depth (word count) is the active blocker. Current live state of draft 10940 is ambiguous: runtime-quality-wiring evidence shows 304 words (pre-image-readback), but m12-image-readback QA report states draft was updated to 1057 words. T002 must resolve this ambiguity with a live read-only wp-cli check before any regeneration decision can be made.",
+  "required_evidence": [
+    "evidence/CODEX_T002_CONTENT_DEPTH_VERIFY_RESULT.md with SF_RESULT_JSON",
+    "Live wp-cli confirmation of draft 10940 word count on po-m.site",
+    "Confirmation that deployed plugin includes evaluate_word_count() gate",
+    "Operator approval for Phase 2 (regeneration) if word count is still < 800"
+  ],
+  "recommended_next_action": "Dispatch Codex T002 read-only probe via manager/CODEX_T002_CONTENT_DEPTH_VERIFY_PROMPT.md. Await result. If draft < 800 words, ask operator to approve live process_run(2) regeneration.",
+  "satisfied_at": null,
+  "satisfied_by": null,
+  "evidence": [],
+  "schema_version": "1.0"
+}

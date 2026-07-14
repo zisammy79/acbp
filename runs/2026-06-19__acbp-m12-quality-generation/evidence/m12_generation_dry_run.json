@@ -1,0 +1,113 @@
+{
+    "success": false,
+    "branch": "",
+    "commit": "",
+    "customer_id": 6,
+    "run_id": 2,
+    "guard_only": false,
+    "dry_run": true,
+    "error_code": "acb_generation_too_short",
+    "error_message": "Generated article has 221 words; minimum is 800.",
+    "result": {
+        "customer_site_guard": {
+            "customer_id": 6,
+            "expected_customer_host": "fresco.cafe",
+            "scan_base_url": "https://fresco.cafe",
+            "publication_target": "https://fresco.cafe",
+            "parent_control_plane_url": "https://po-m.site",
+            "identity": {
+                "customer_id": 6,
+                "customer_site_url": "https://fresco.cafe",
+                "parent_site_url": "https://po-m.site",
+                "scan_base_url": "https://fresco.cafe",
+                "publication_target_url": "https://fresco.cafe",
+                "parent_control_plane_url": "https://po-m.site"
+            },
+            "scanned_url_hosts": [],
+            "internal_link_hosts": [],
+            "woocommerce_api_hosts": [],
+            "customer_image_hosts": [],
+            "connector_target_url": "https://fresco.cafe/wp-json/acb-connector/v1/status",
+            "passed": true,
+            "violations": [],
+            "checked_at": "2026-06-18T08:23:26+00:00"
+        },
+        "research_packet": {
+            "packet_version": "2026-06-19-m12-research-v1",
+            "built_at": "2026-06-18T08:23:26+00:00",
+            "reader_intent": "לעזור לקונה ביתי לבחור קפה טחון מתאים לשיטת ההכנה שלו ב-Fresco",
+            "primary_keyword": "קפה טחון",
+            "core_questions": [
+                "מה ההבדל בין פולים לקפה טחון?",
+                "איזו טחינה מתאימה למקינטה, אספרסו ופילטר?",
+                "איך שומרים על טריות אחרי פתיחת האריזה?",
+                "מה כדאי להזמין ראשון ב-Fresco?"
+            ],
+            "outline": [
+                "פתיחה עם תשובה ישירה",
+                "למה טריות הטחינה חשובה",
+                "התאמת טחינה לכל שיטת הכנה",
+                "פולים מול קפה טחון",
+                "טעויות נפוצות",
+                "שאלות נפוצות",
+                "CTA מסחרי לבחירה ב-Fresco"
+            ],
+            "fresco_facts": {
+                "site": "https://fresco.cafe",
+                "category": "מאמרים",
+                "cta_targets": [
+                    "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/",
+                    "https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/"
+                ],
+                "products": [],
+                "knowledge_items": []
+            },
+            "required_internal_links": [
+                "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/",
+                "https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/",
+                "https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/",
+                "https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/"
+            ],
+            "cta_target": "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/",
+            "material_claims": [
+                {
+                    "claim": "קפה טחון דורש התאמת טחינה לשיטת ההכנה",
+                    "supported": true,
+                    "source": "fresco_first_month_execution_briefs_corrected.csv"
+                },
+                {
+                    "claim": "טריות הטחינה משפיעה על טעם וארומה",
+                    "supported": true,
+                    "source": "approved_fresco_brief_m1_2"
+                }
+            ],
+            "unresolved_client_facts": [
+                "Exact stock/SKU availability per grind level not verified from live scan."
+            ],
+            "sources": [
+                {
+                    "type": "approved_brief",
+                    "ref": "fresco_first_month_execution_briefs_corrected.csv",
+                    "checksum": "77aa9937e679b2adc239296f7bb0e3a4351a078a4e6ca73a7cc9f1707a6c050d"
+                },
+                {
+                    "type": "seed_outline",
+                    "ref": "acb_fresco_month1_content_m12"
+                }
+            ],
+            "external_research": "NOT_WIRED",
+            "seed_word_count": 304,
+            "seo": {
+                "title": "קפה טחון טרי: איך לבחור טחינה נכונה לכל שיטת הכנה",
+                "description": "המדריך המעשי לקפה טחון: הבדל מפולים, התאמת טחינה למקינטה/אספרסו/פילטר, ומה לבחור להזמנה ראשונה.",
+                "meta": {
+                    "_yoast_wpseo_title": "קפה טחון טרי: איך לבחור טחינה נכונה לכל שיטת הכנה",
+                    "_yoast_wpseo_metadesc": "המדריך המעשי לקפה טחון: הבדל מפולים, התאמת טחינה למקינטה/אספרסו/פילטר, ומה לבחור להזמנה ראשונה."
+                }
+            }
+        },
+        "generation": null,
+        "hebrew_review": null,
+        "image_result": null
+    }
+}

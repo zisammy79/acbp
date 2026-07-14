@@ -1,0 +1,12 @@
+array(5) {
+  ["paired"]=>
+  bool(true)
+  ["customer_id"]=>
+  int(3)
+  ["connector_version"]=>
+  string(5) "1.0.0"
+  ["last_scan_at"]=>
+  NULL
+  ["last_article_at"]=>
+  NULL
+}

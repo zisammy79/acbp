@@ -1,0 +1,44 @@
+{
+  "task_id": "T002",
+  "run_id": "2026-06-19__acbp-runtime-quality-wiring",
+  "project_alias": "acbp",
+  "agent": "codex",
+  "agent_role": "verifier",
+  "stage": "VERIFY",
+  "task_type": "VERIFICATION_PROBE",
+  "title": "M1.2 content-depth live verification — confirm current draft 10940 word count and regeneration need",
+  "description": "Read-only probe to determine current live state of draft 10940 on fresco.cafe. Confirm whether the image-readback run update (to 1057 words) persisted, or whether the draft is still at 304 words and requires regeneration. Identify whether process_run(2) is needed. STOP before any live write and report to Claude Manager for operator approval.",
+  "allowed_edit_paths": [
+    "runs/2026-06-19__acbp-runtime-quality-wiring/evidence/"
+  ],
+  "blocked_paths": [
+    "autonomous-content-bot.php",
+    "includes/",
+    "scripts/",
+    "config/projects.json",
+    "wp-config.php"
+  ],
+  "required_artifacts": [
+    "evidence/CODEX_T002_CONTENT_DEPTH_VERIFY_RESULT.md"
+  ],
+  "context_refs": [
+    "evidence/CODEX_T001_PHASE1_PROBE_RESULT.md",
+    "runs/2026-06-19__acbp-m12-image-readback/QA_REPORT.md",
+    "runs/2026-06-19__acbp-runtime-quality-wiring/evidence/m12_verification_live.json"
+  ],
+  "dispatched_at": "2026-06-19T00:00:00Z",
+  "dispatched_by": "claude_manager",
+  "operator_approved_at": "2026-06-19T00:00:00Z",
+  "status": "BLOCKED",
+  "block_reason": "Target identity mismatch: T002 prompt directed Codex to check po-m.site (Parent WP) for post 10940, but connector_post_id is a post on fresco.cafe (customer site). get_post(10940) on po-m.site correctly returned post_not_found. Prompt error, not a system error. Superseded by T002B.",
+  "block_root_cause": "Manager prompt error — wrong WP installation specified. ACB_Connector_Readback fetches from https://fresco.cafe/wp-json/wp/v2/posts/{id}; ACB_Customer_Site_Guard hardcodes FRESCO_HOST=fresco.cafe. Post 10940 is on fresco.cafe, not po-m.site.",
+  "phase": 1,
+  "phase1_scope": "READ_ONLY — no code changes, no wp write commands, no regeneration",
+  "phase2_requires_operator_approval": true,
+  "phase2_reason": "Regeneration via process_run(2) is a live WP database write. Requires explicit operator approval before Codex may execute.",
+  "prompt_artifact": "manager/CODEX_T002_CONTENT_DEPTH_VERIFY_PROMPT.md",
+  "prompt_sha256": "7896ce4a0531db4a3b99c1a584bb5aec0a26c77ab2279f2156394d4e55847ab8",
+  "completed_at": "2026-06-19T00:00:00Z",
+  "superseded_by": "T002B",
+  "result_ref": "evidence/CODEX_T002_CONTENT_DEPTH_VERIFY_RESULT.md"
+}

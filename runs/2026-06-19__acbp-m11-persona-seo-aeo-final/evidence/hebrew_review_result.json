@@ -1,0 +1,65 @@
+{
+  "passed": true,
+  "status": "pass",
+  "blocking": true,
+  "score": 95,
+  "summary": "המאמר עומד בדרישות המינימום מבחינת אורך, קישורים פנימיים ותמונות. הוא כתוב בטון חם ומותאם לנשמת המותג של Fresco, עם דגש על חוויית הקורא והכוונה מעשית. ישנה אמפתיה לקורא והמאמר מספק מידע שימושי ומפורט על מארזי טעימות קפה.",
+  "blocking_issues": [],
+  "non_blocking_issues": [
+    {
+      "category": "repetition",
+      "severity": "minor",
+      "quote": "מהו מארז טעימות קפה",
+      "reason": "הכותרת 'מהו מארז טעימות קפה' מופיעה פעמיים ברצף, מה שעלול לבלבל את הקורא.",
+      "required_fix": "יש לאחד את הפסקאות תחת כותרת אחת או לשנות את אחת הכותרות כדי להבדיל ביניהן."
+    }
+  ],
+  "approved_for_client_review": true,
+  "llm_review": {
+    "status": "pass",
+    "blocking": true,
+    "score": 95,
+    "summary": "המאמר עומד בדרישות המינימום מבחינת אורך, קישורים פנימיים ותמונות. הוא כתוב בטון חם ומותאם לנשמת המותג של Fresco, עם דגש על חוויית הקורא והכוונה מעשית. ישנה אמפתיה לקורא והמאמר מספק מידע שימושי ומפורט על מארזי טעימות קפה.",
+    "blocking_issues": [],
+    "non_blocking_issues": [
+      {
+        "category": "repetition",
+        "severity": "minor",
+        "quote": "מהו מארז טעימות קפה",
+        "reason": "הכותרת 'מהו מארז טעימות קפה' מופיעה פעמיים ברצף, מה שעלול לבלבל את הקורא.",
+        "required_fix": "יש לאחד את הפסקאות תחת כותרת אחת או לשנות את אחת הכותרות כדי להבדיל ביניהן."
+      }
+    ],
+    "approved_for_client_review": true,
+    "provider": "openai",
+    "model": "gpt-4o",
+    "stage": "hebrew_quality_review",
+    "prompt_version": "2026-06-19-m12-hebrew-review-v3-persona",
+    "input_hash": "8205ac800ee55738f039d90e94f3e5bb676c4b18f362888c779ea955d7288358",
+    "output_hash": "99562ca29196b519ccc540b1ddb013a41eecfe1f8f020a597626950caa3c52c1",
+    "invocation_id": "m12-reviewer-043dd8bfd3c3bfab",
+    "model_resolution": {
+      "stage": "hebrew_quality_review",
+      "provider": "openai",
+      "model": "gpt-4o",
+      "global_power_model": "claude-s…0514",
+      "scope_mismatch": false,
+      "scope_mismatch_code": null,
+      "max_output_tokens": 2500,
+      "temperature": 0.2,
+      "retry_limit": 3,
+      "resolved_at": "2026-06-18T15:39:15+00:00",
+      "reviewer_stage": true,
+      "fallback_from": "anthropic",
+      "fallback_reason": "ANTHROPIC_MODEL_UNAVAILABLE"
+    },
+    "invoked_at": "2026-06-18T15:39:22+00:00"
+  },
+  "review_prompt_version": "2026-06-19-m12-hebrew-review-v3-persona",
+  "input_hash": "8205ac800ee55738f039d90e94f3e5bb676c4b18f362888c779ea955d7288358",
+  "readback_content_hash": "ef9c96d75c84ae7c0e5d23a9ec3ee93575288fbcf6c26cf30c0e3585adecb4b7",
+  "writer_invocation_id": "m11-writer-run-1",
+  "reviewer_invocation_id": "m12-reviewer-043dd8bfd3c3bfab",
+  "reviewed_at": "2026-06-18T15:39:22+00:00",
+  "source": "authenticated_readback"
+}

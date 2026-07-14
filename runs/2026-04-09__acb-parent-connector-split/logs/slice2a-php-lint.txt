@@ -1,0 +1,1 @@
+No syntax errors detected in acb-site-connector/includes/class-connector-auth.php

@@ -1,0 +1,39 @@
+{
+  "gate_version": "2026-06-19-brand-persona-v1",
+  "status": "fail",
+  "passed": false,
+  "persona_score": 50,
+  "classification": "READER_CONTEXT_MISSING",
+  "blocking_issues": [],
+  "recommended_micro_edits": [
+    {
+      "location": "fresco_buying_guidance",
+      "current_problem": "חסרה נקודת מבט מותגית",
+      "edit_intent": "הוספת עמדת Fresco על מארז טעימות",
+      "risk": "low"
+    }
+  ],
+  "signals": [
+    "sensory_language_present",
+    "reader_empathy_present"
+  ],
+  "regression_lessons": [
+    {
+      "source": "costa_rica_reference_article_expert_feedback",
+      "lesson": "תוכן עובדתי בלבד ללא נשמה/פרסונה מורגש כגנרי; נדרשת נקודת מבט מותגית ואמפתיה לקורא.",
+      "recorded_at": "2026-06-19"
+    }
+  ],
+  "answers": {
+    "clear_point_of_view": false,
+    "knowledgeable_brand_voice": true,
+    "reader_situation_acknowledged": true,
+    "sensory_language": true,
+    "emotional_practical_guidance": false,
+    "human_without_invented_stories": true,
+    "avoids_fake_enthusiasm": true,
+    "avoids_generic_ai_tone": true,
+    "preserves_seo_aeo": true
+  },
+  "checked_at": "2026-06-18T15:39:14+00:00"
+}

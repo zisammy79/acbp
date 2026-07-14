@@ -1,0 +1,347 @@
+{
+    "gate": "Y0",
+    "read_only": true,
+    "branch": "",
+    "commit": "",
+    "working_tree": "clean",
+    "success": true,
+    "error_code": null,
+    "result": {
+        "gate": "Y0",
+        "status": "baseline",
+        "post_id": 10940,
+        "post_status": "draft",
+        "title": "מדריך: קפה טחון",
+        "slug": "qafeh-tachun",
+        "content_hash": "3aee396d96cbf9aa4eb49b80e7997b10bd044b39cbf54e802ef450b15ae58659",
+        "word_count": 1063,
+        "featured_media": 10961,
+        "embedded_media": [
+            10963
+        ],
+        "internal_links": [
+            "https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/",
+            "https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/",
+            "https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/",
+            "https://fresco.cafe/",
+            "https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/",
+            "https://fresco.cafe/product/פנגיאה/",
+            "https://fresco.cafe/חנות/"
+        ],
+        "yoast_meta_read": {
+            "focus_keyphrase": "",
+            "seo_title": "קפה טחון טרי: איך לבחור טחינה נכונה לכל שיטת הכנה",
+            "meta_description": "המדריך המעשי לקפה טחון: הבדל מפולים, התאמת טחינה למקינטה/אספרסו/פילטר, ומה לבחור להזמנה ראשונה.",
+            "linkdex": "",
+            "content_score": "",
+            "yoast_head_json": {
+                "title": "קפה טחון טרי: איך לבחור טחינה נכונה לכל שיטת הכנה",
+                "description": "המדריך המעשי לקפה טחון: הבדל מפולים, התאמת טחינה למקינטה/אספרסו/פילטר, ומה לבחור להזמנה ראשונה.",
+                "robots": {
+                    "index": "index",
+                    "follow": "follow",
+                    "max-snippet": "max-snippet:-1",
+                    "max-image-preview": "max-image-preview:large",
+                    "max-video-preview": "max-video-preview:-1"
+                },
+                "canonical": "https://fresco.cafe/?p=10940",
+                "og_locale": "he_IL",
+                "og_type": "article",
+                "og_title": "קפה טחון טרי: איך לבחור טחינה נכונה לכל שיטת הכנה",
+                "og_description": "המדריך המעשי לקפה טחון: הבדל מפולים, התאמת טחינה למקינטה/אספרסו/פילטר, ומה לבחור להזמנה ראשונה.",
+                "og_url": "https://fresco.cafe/?p=10940",
+                "og_site_name": "Fresco",
+                "article_published_time": "-0001-11-30T00:00:00+00:00",
+                "article_modified_time": "2026-06-18T13:51:40+00:00",
+                "og_image": [
+                    {
+                        "width": 867,
+                        "height": 650,
+                        "url": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618085829.jpg",
+                        "type": "image/jpeg"
+                    }
+                ],
+                "twitter_card": "summary_large_image",
+                "schema": {
+                    "@context": "https://schema.org",
+                    "@graph": [
+                        {
+                            "@type": "Article",
+                            "@id": "https://fresco.cafe/?p=10940#article",
+                            "isPartOf": {
+                                "@id": "https://fresco.cafe/?p=10940"
+                            },
+                            "author": {
+                                "name": "",
+                                "@id": ""
+                            },
+                            "headline": "מדריך: קפה טחון",
+                            "datePublished": "-0001-11-30T00:00:00+00:00",
+                            "dateModified": "2026-06-18T13:51:40+00:00",
+                            "mainEntityOfPage": {
+                                "@id": "https://fresco.cafe/?p=10940"
+                            },
+                            "wordCount": 11,
+                            "commentCount": 0,
+                            "publisher": {
+                                "@id": "https://fresco.cafe/#organization"
+                            },
+                            "image": {
+                                "@id": "https://fresco.cafe/?p=10940#primaryimage"
+                            },
+                            "thumbnailUrl": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618085829.jpg",
+                            "articleSection": [
+                                "מאמרים"
+                            ],
+                            "inLanguage": "he-IL",
+                            "potentialAction": [
+                                {
+                                    "@type": "CommentAction",
+                                    "name": "Comment",
+                                    "target": [
+                                        "https://fresco.cafe/?p=10940#respond"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "@type": "WebPage",
+                            "@id": "https://fresco.cafe/?p=10940",
+                            "url": "https://fresco.cafe/?p=10940",
+                            "name": "קפה טחון טרי: איך לבחור טחינה נכונה לכל שיטת הכנה",
+                            "isPartOf": {
+                                "@id": "https://fresco.cafe/#website"
+                            },
+                            "primaryImageOfPage": {
+                                "@id": "https://fresco.cafe/?p=10940#primaryimage"
+                            },
+                            "image": {
+                                "@id": "https://fresco.cafe/?p=10940#primaryimage"
+                            },
+                            "thumbnailUrl": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618085829.jpg",
+                            "datePublished": "-0001-11-30T00:00:00+00:00",
+                            "dateModified": "2026-06-18T13:51:40+00:00",
+                            "description": "המדריך המעשי לקפה טחון: הבדל מפולים, התאמת טחינה למקינטה/אספרסו/פילטר, ומה לבחור להזמנה ראשונה.",
+                            "breadcrumb": {
+                                "@id": "https://fresco.cafe/?p=10940#breadcrumb"
+                            },
+                            "inLanguage": "he-IL",
+                            "potentialAction": [
+                                {
+                                    "@type": "ReadAction",
+                                    "target": [
+                                        "https://fresco.cafe/?p=10940"
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "@type": "ImageObject",
+                            "inLanguage": "he-IL",
+                            "@id": "https://fresco.cafe/?p=10940#primaryimage",
+                            "url": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618085829.jpg",
+                            "contentUrl": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618085829.jpg",
+                            "width": 867,
+                            "height": 650,
+                            "caption": "צילום: Diana ✨ (Pexels)"
+                        },
+                        {
+                            "@type": "BreadcrumbList",
+                            "@id": "https://fresco.cafe/?p=10940#breadcrumb",
+                            "itemListElement": [
+                                {
+                                    "@type": "ListItem",
+                                    "position": 1,
+                                    "name": "דף הבית",
+                                    "item": "https://fresco.cafe/"
+                                },
+                                {
+                                    "@type": "ListItem",
+                                    "position": 2,
+                                    "name": "מדריך: קפה טחון"
+                                }
+                            ]
+                        },
+                        {
+                            "@type": "WebSite",
+                            "@id": "https://fresco.cafe/#website",
+                            "url": "https://fresco.cafe/",
+                            "name": "Fresco",
+                            "description": "מכירת קפה, מידע אודות פרסקו",
+                            "publisher": {
+                                "@id": "https://fresco.cafe/#organization"
+                            },
+                            "potentialAction": [
+                                {
+                                    "@type": "SearchAction",
+                                    "target": {
+                                        "@type": "EntryPoint",
+                                        "urlTemplate": "https://fresco.cafe/?s={search_term_string}"
+                                    },
+                                    "query-input": {
+                                        "@type": "PropertyValueSpecification",
+                                        "valueRequired": true,
+                                        "valueName": "search_term_string"
+                                    }
+                                }
+                            ],
+                            "inLanguage": "he-IL"
+                        },
+                        {
+                            "@type": "Organization",
+                            "@id": "https://fresco.cafe/#organization",
+                            "name": "Fresco",
+                            "url": "https://fresco.cafe/",
+                            "logo": {
+                                "@type": "ImageObject",
+                                "inLanguage": "he-IL",
+                                "@id": "https://fresco.cafe/#/schema/logo/image/",
+                                "url": "https://fresco.cafe/wp-content/uploads/2020/03/לוגו.png",
+                                "contentUrl": "https://fresco.cafe/wp-content/uploads/2020/03/לוגו.png",
+                                "width": 1587,
+                                "height": 825,
+                                "caption": "Fresco"
+                            },
+                            "image": {
+                                "@id": "https://fresco.cafe/#/schema/logo/image/"
+                            }
+                        }
+                    ]
+                }
+            },
+            "raw_meta_keys": [
+                "footnotes",
+                "_elementor_edit_mode",
+                "_elementor_template_type",
+                "_elementor_data",
+                "_elementor_page_settings",
+                "_elementor_conditions"
+            ]
+        },
+        "seo_meta_artifact": {
+            "focus_keyphrase": "קפה טחון",
+            "related_keyphrases": [
+                "קפה טחון לאספרסו",
+                "דרגת טחינה לקפה",
+                "קפה טחון טרי לבית",
+                "פולי קפה טחונים"
+            ],
+            "seo_title": "קפה טחון טרי: איך לבחור טחינה נכונה לכל שיטת הכנה",
+            "meta_description": "המדריך המעשי לקפה טחון: הבדל מפולים, התאמת טחינה למקינטה/אספרסו/פילטר, ומה לבחור להזמנה ראשונה.",
+            "slug": "qafeh-tachun",
+            "social_title": "קפה טחון טרי: איך לבחור טחינה נכונה לכל שיטת הכנה",
+            "social_description": "המדריך המעשי לקפה טחון: הבדל מפולים, התאמת טחינה למקינטה/אספרסו/פילטר, ומה לבחור להזמנה ראשונה.",
+            "canonical_url": "https://fresco.cafe/qafeh-tachun/",
+            "yoast_meta_target": "https://fresco.cafe",
+            "status": "draft",
+            "yoast_meta_map": {
+                "_yoast_wpseo_focuskw": "קפה טחון",
+                "_yoast_wpseo_title": "קפה טחון טרי: איך לבחור טחינה נכונה לכל שיטת הכנה",
+                "_yoast_wpseo_metadesc": "המדריך המעשי לקפה טחון: הבדל מפולים, התאמת טחינה למקינטה/אספרסו/פילטר, ומה לבחור להזמנה ראשונה."
+            }
+        },
+        "baseline_seo_gate": {
+            "gate_version": "2026-06-19-yoast-seo-v1",
+            "focus_keyphrase": "",
+            "checks": [
+                {
+                    "id": "focus_keyphrase_present",
+                    "passed": false
+                },
+                {
+                    "id": "seo_title_present",
+                    "passed": true
+                },
+                {
+                    "id": "meta_description_present",
+                    "passed": true
+                },
+                {
+                    "id": "internal_links_fresco",
+                    "passed": true
+                },
+                {
+                    "id": "no_parent_links",
+                    "passed": true
+                },
+                {
+                    "id": "seo_title_not_generic",
+                    "passed": true
+                }
+            ],
+            "status": "fail",
+            "passed": false,
+            "blocking_issues": [
+                "Missing focus keyphrase."
+            ],
+            "checked_at": "2026-06-18T13:52:22+00:00"
+        },
+        "baseline_readability": {
+            "gate_version": "2026-06-19-yoast-readability-v1",
+            "sentence_count": 97,
+            "passive_voice_count": 4,
+            "passive_voice_percent": 4.1,
+            "long_sentence_count": 11,
+            "long_sentence_percent": 11.3,
+            "consecutive_sentence_beginnings_status": "pass",
+            "subheading_distribution_status": "pass",
+            "paragraph_length_status": "pass",
+            "transition_words_status": "pass",
+            "operator_observed": {
+                "passive_voice_percent": 15.6,
+                "long_sentence_percent": 28.9
+            },
+            "yoast_ui_source": "YOAST_UI_SCORE_OPERATOR_OBSERVED",
+            "checked_at": "2026-06-18T13:52:22+00:00",
+            "status": "pass",
+            "passed": true,
+            "blocking_issues": []
+        },
+        "operator_observed": {
+            "passive_voice_percent": 15.6,
+            "long_sentence_percent": 28.9
+        },
+        "customer_site_guard": {
+            "customer_id": 6,
+            "expected_customer_host": "fresco.cafe",
+            "scan_base_url": "https://fresco.cafe",
+            "publication_target": "https://fresco.cafe",
+            "media_upload_target": "https://fresco.cafe",
+            "parent_control_plane_url": "https://po-m.site",
+            "identity": {
+                "customer_id": 6,
+                "customer_site_url": "https://fresco.cafe",
+                "parent_site_url": "https://po-m.site",
+                "scan_base_url": "https://fresco.cafe",
+                "publication_target_url": "https://fresco.cafe",
+                "media_upload_target_url": "https://fresco.cafe",
+                "parent_control_plane_url": "https://po-m.site"
+            },
+            "scanned_url_hosts": [],
+            "internal_link_hosts": [],
+            "woocommerce_api_hosts": [],
+            "customer_image_hosts": [],
+            "connector_target_url": "",
+            "passed": true,
+            "violations": [],
+            "checked_at": "2026-06-18T13:52:16+00:00"
+        },
+        "host": "fresco.cafe",
+        "delivery_summary": {
+            "year_month": "2026-06",
+            "articles_completed": 0,
+            "articles_target": 4,
+            "annual_target": 48,
+            "product_page_work": {
+                "proposed": 0,
+                "approved": 0,
+                "completed": 0
+            },
+            "category_page_work": {
+                "proposed": 0,
+                "approved": 0,
+                "completed": 0
+            }
+        }
+    }
+}

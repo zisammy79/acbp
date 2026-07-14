@@ -1,0 +1,24 @@
+object(WP_Error)#1671 (3) {
+  ["errors"]=>
+  array(1) {
+    ["acb_customer_create_failed"]=>
+    array(1) {
+      [0]=>
+      string(26) "Failed to create customer."
+    }
+  }
+  ["error_data"]=>
+  array(0) {
+  }
+  ["additional_data":protected]=>
+  array(0) {
+  }
+}
+array(1) {
+  [0]=>
+  string(26) "acb_customer_create_failed"
+}
+array(1) {
+  [0]=>
+  string(26) "Failed to create customer."
+}

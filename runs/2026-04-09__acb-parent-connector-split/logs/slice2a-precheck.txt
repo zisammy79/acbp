@@ -1,0 +1,8 @@
+26:            'api_key_hash' => hash( 'sha256', $api_key ),
+38:        if ( empty( $creds['api_key'] ) && empty( $creds['api_key_hash'] ) ) {
+41:        if ( empty( $creds['api_key'] ) && ! empty( $creds['api_key_hash'] ) ) {
+84:        if ( ! empty( $creds['api_key'] ) && empty( $creds['api_key_hash'] ) ) {
+85:            $creds['api_key_hash'] = hash( 'sha256', $creds['api_key'] );
+91:        if ( empty( $creds['api_key_hash'] ) ) {
+96:        if ( ! hash_equals( $creds['api_key_hash'], $incoming_hash ) ) {
+83:        // D2: In-place migration from legacy plaintext storage.

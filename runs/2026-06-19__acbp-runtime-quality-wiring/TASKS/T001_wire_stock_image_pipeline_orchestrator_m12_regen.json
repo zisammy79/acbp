@@ -1,0 +1,48 @@
+{
+  "task_id": "T001",
+  "run_id": "2026-06-19__acbp-runtime-quality-wiring",
+  "project_alias": "acbp",
+  "agent": "operator",
+  "agent_role": "dispatch_coordinator",
+  "stage": "VERIFY",
+  "task_type": "NEXT_SLICE_PROPOSAL",
+  "title": "Wire stock image pipeline into customer path or orchestrator for M1.2 regeneration after content depth fix",
+  "description": "Plan and dispatch the next slice that wires the stock image pipeline into the customer path or orchestrator, then rerun M1.2 generation after the content depth fix and authenticated read-back path are available.",
+  "allowed_edit_paths": [
+    "runs/2026-06-19__acbp-runtime-quality-wiring/"
+  ],
+  "blocked_paths": [
+    "autonomous-content-bot.php",
+    "includes/",
+    "scripts/",
+    "config/projects.json"
+  ],
+  "required_artifacts": [
+    "PLAN.md",
+    "QA_REPORT.md",
+    "NOTES.md",
+    "GATES/g_verify_limitation_resolution_or_acceptance.json"
+  ],
+  "context_refs": [
+    "QA_REPORT.md#next-gate",
+    "NOTES.md#residual"
+  ],
+  "dispatched_at": "2026-06-18T14:45:30Z",
+  "dispatched_by": "codex",
+  "status": "PASS",
+  "classification": "NO_IMPLEMENTATION_REQUIRED",
+  "classification_reason": "Phase 1 read-only probe (2026-06-19) confirms: (1) ACB_Customer_M12_Pipeline::execute() already calls ACB_Customer_Stock_Images::acquire_manifest() — wiring is present; (2) Pexels (len=56) and Unsplash (len=43) credentials are live-configured on Parent; (3) Confirmed blocker is content-depth gate (304-word draft < 800-word minimum), not image-pipeline wiring. No code changes required for this task.",
+  "phase1_probe_result": "evidence/CODEX_T001_PHASE1_PROBE_RESULT.md",
+  "completed_at": "2026-06-19T00:00:00Z",
+  "completed_by": "claude_manager",
+  "result_ref": {
+    "probe_status": "PASS",
+    "mutation_occurred": false,
+    "next_task": "T002",
+    "recommended_roles": {
+      "claude": "plan/review",
+      "codex": "verification",
+      "gemini": "not needed"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+18:    const MIN_CONNECTOR_VERSION = '1.0.0';
+30:        return version_compare( $installed, self::MIN_CONNECTOR_VERSION, '>=' );
+163:                self::MIN_CONNECTOR_VERSION
+26:    public static function check_min_version( string $installed ): bool {
+124:    public static function call_status( int $customer_id ) {
+30:        return version_compare( $installed, self::MIN_CONNECTOR_VERSION, '>=' );
+33:    public static function call_scan( int $customer_id ) {
+79:    public static function call_publish( int $customer_id, array $article_data ) {

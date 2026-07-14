@@ -1,0 +1,48 @@
+{
+  "run_id": "2026-05-25__acbp-slice6-followup",
+  "project_alias": "acbp",
+  "created_at": "2026-05-27T19:35:33Z",
+  "stage": "BLOCKED",
+  "plan_approved": true,
+  "active_writer": null,
+  "commands_run": [
+    "php -l includes/aeo/class-content-gap-analyzer.php",
+    "php -l includes/customers/class-acb-customer-scans.php",
+    "php -l includes/admin/class-acb-customers-page.php",
+    "for f in includes/customers/*.php; do php -l \"$f\"; done",
+    "grep -n \"analyze_scan_posts\" includes/aeo/class-content-gap-analyzer.php",
+    "grep -n \"analyze_scan_posts\" includes/customers/class-acb-customer-scans.php",
+    "grep -n \"run_scan\" includes/admin/class-acb-customers-page.php",
+    "grep -n \"approve_suggestion\\|dismiss_suggestion\" includes/admin/class-acb-customers-page.php",
+    "grep -n \"STATUS_APPROVED\\|STATUS_DISMISSED\\|STATUS_SUGGESTED\" includes/admin/class-acb-customers-page.php",
+    "grep -n \"'accepted'\\|'rejected'\\|'published'\" includes/admin/class-acb-customers-page.php | grep -v '//'",
+    "grep -n \"is_duplicate\" includes/customers/class-acb-customer-scans.php",
+    "./scripts/sf smoke",
+    "./scripts/sf test",
+    "docker compose -f .qa/docker-compose.yml run --rm wpcli wp eval '<V3 payload>' --allow-root",
+    "docker compose -f .qa/docker-compose.yml run --rm wpcli wp eval '<V4 sample posts>' --allow-root",
+    "docker compose -f .qa/docker-compose.yml run --rm wpcli wp eval '<V8 checks>' --allow-root",
+    "git add includes/aeo/class-content-gap-analyzer.php && git add includes/admin/class-acb-customers-page.php && git add includes/customers/",
+    "git status --short"
+  ],
+  "artifacts_updated": [
+    "QA_REPORT.md",
+    "metrics.json",
+    "NOTES.md"
+  ],
+  "slice6_metrics": {
+    "v1_php_lint": "PASS",
+    "v2_static_markers": "PASS",
+    "v3_duplicate_guard": "ENV-FAIL",
+    "v4_analyze_scan_posts": "FIXTURE-FAIL",
+    "v5_live_scan": "PENDING",
+    "v6_live_duplicate": "PENDING",
+    "v7_live_triage": "PENDING",
+    "v8_version_gate": "ENV-FAIL",
+    "suggestion_count": 0,
+    "scan_post_count": 0,
+    "gaps_high": 0,
+    "gaps_medium": 0,
+    "gaps_low": 0
+  }
+}

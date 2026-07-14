@@ -1,0 +1,129 @@
+Autonomous Content Bot plugin file is being executed.
+ACB: Loading includes/class-content-state.php
+ACB: Loaded includes/class-content-state.php
+ACB: Loading includes/llm-providers/interface-llm-provider.php
+ACB: Loaded includes/llm-providers/interface-llm-provider.php
+ACB: Loading includes/llm-providers/class-base-llm-provider.php
+ACB: Loaded includes/llm-providers/class-base-llm-provider.php
+ACB: Loading includes/llm-providers/class-openai-client.php
+ACB: Loaded includes/llm-providers/class-openai-client.php
+ACB: Loading includes/llm-providers/class-anthropic-client.php
+ACB: Loaded includes/llm-providers/class-anthropic-client.php
+ACB: Loading includes/llm-providers/class-google-client.php
+ACB: Loaded includes/llm-providers/class-google-client.php
+ACB: Loading includes/class-llm-client.php
+ACB: Loaded includes/class-llm-client.php
+ACB: Loading includes/class-base-agent.php
+ACB: Loaded includes/class-base-agent.php
+ACB: Loading includes/class-orchestrator.php
+ACB: Loaded includes/class-orchestrator.php
+ACB: Loading includes/agents/class-content-analysis-agent.php
+ACB: Loaded includes/agents/class-content-analysis-agent.php
+ACB: Loading includes/agents/class-topic-selection-agent.php
+ACB: Loaded includes/agents/class-topic-selection-agent.php
+ACB: Loading includes/agents/class-seo-analysis-agent.php
+ACB: Loaded includes/agents/class-seo-analysis-agent.php
+ACB: Loading includes/agents/class-article-generation-agent.php
+ACB: Loaded includes/agents/class-article-generation-agent.php
+ACB: Loading includes/agents/class-fact-checking-agent.php
+ACB: Loaded includes/agents/class-fact-checking-agent.php
+ACB: Loading includes/agents/class-image-prompt-agent.php
+ACB: Loaded includes/agents/class-image-prompt-agent.php
+ACB: Loading includes/agents/class-image-generation-agent.php
+ACB: Loaded includes/agents/class-image-generation-agent.php
+ACB: Loading includes/agents/class-content-critique-agent.php
+ACB: Loaded includes/agents/class-content-critique-agent.php
+ACB: Loading includes/agents/class-wordpress-publisher-agent.php
+ACB: Loaded includes/agents/class-wordpress-publisher-agent.php
+ACB: Loading includes/agents/class-analytics-agent.php
+ACB: Loaded includes/agents/class-analytics-agent.php
+ACB: Loading includes/agents/class-content-refresh-agent.php
+ACB: Loaded includes/agents/class-content-refresh-agent.php
+ACB: Loading includes/agents/class-internal-linking-agent.php
+ACB: Loaded includes/agents/class-internal-linking-agent.php
+ACB: Loading includes/agents/class-social-promotion-agent.php
+ACB: Loaded includes/agents/class-social-promotion-agent.php
+ACB: Loading includes/agents/class-serp-strategy-agent.php
+ACB: Loaded includes/agents/class-serp-strategy-agent.php
+ACB: Loading includes/agents/class-content-brief-agent.php
+ACB: Loaded includes/agents/class-content-brief-agent.php
+ACB: Loading includes/agents/class-competitor-analysis-agent.php
+ACB: Loaded includes/agents/class-competitor-analysis-agent.php
+ACB: Loading acb-error-detector.php
+ACB: Loaded acb-error-detector.php
+ACB: Loading includes/class-content-planner.php
+ACB: Loaded includes/class-content-planner.php
+ACB: Loading includes/class-google-ads-client.php
+ACB: Loaded includes/class-google-ads-client.php
+ACB: Loading includes/admin/class-content-planner-page.php
+ACB: Loaded includes/admin/class-content-planner-page.php
+ACB: Loading includes/class-schema-generator.php
+ACB: Loaded includes/class-schema-generator.php
+ACB: Loading includes/aeo/class-aeo-module.php
+ACB: Loaded includes/aeo/class-aeo-module.php
+ACB: Loading includes/customers/class-acb-customer-db.php
+ACB: Loaded includes/customers/class-acb-customer-db.php
+ACB: Loading includes/customers/class-acb-customer-manager.php
+ACB: Loaded includes/customers/class-acb-customer-manager.php
+ACB: Loading includes/customers/class-acb-quota-manager.php
+ACB: Loaded includes/customers/class-acb-quota-manager.php
+ACB: Loading includes/customers/class-acb-customer-suggestions.php
+ACB: Loaded includes/customers/class-acb-customer-suggestions.php
+ACB: Loading includes/customers/class-acb-pairing-manager.php
+ACB: Loaded includes/customers/class-acb-pairing-manager.php
+ACB: Loading includes/customers/class-acb-customers-rest.php
+ACB: Loaded includes/customers/class-acb-customers-rest.php
+ACB: Loading includes/customers/class-acb-customer-scan-adapter.php
+ACB: Loaded includes/customers/class-acb-customer-scan-adapter.php
+ACB: Loading includes/customers/class-acb-customer-scans.php
+ACB: Loaded includes/customers/class-acb-customer-scans.php
+ACB: Loading includes/customers/class-acb-remote-connector.php
+ACB: Loaded includes/customers/class-acb-remote-connector.php
+ACB: Loading includes/admin/class-acb-customers-page.php
+ACB: Loaded includes/admin/class-acb-customers-page.php
+inventory_count: 4
+---
+id: 1
+name: Debug_Customer_PostFix
+site_url: 
+status: pending
+connector_version: 
+api_key_hash_present: no
+created_at: 2026-04-11 19:51:52
+updated_at: 2026-04-11 19:51:52
+class_group: 4
+---
+id: 2
+name: Debug_Customer_PostFix2
+site_url: 
+status: pending
+connector_version: 
+api_key_hash_present: no
+created_at: 2026-04-11 19:53:15
+updated_at: 2026-04-11 19:53:15
+class_group: 4
+---
+id: 3
+name: asi200s
+site_url: https://www.asi2000s.com
+status: disconnected
+connector_version: 1.0.0
+api_key_hash_present: no
+created_at: 2026-04-11 19:56:33
+updated_at: 2026-04-13 23:21:31
+class_group: 4
+---
+id: 4
+name: asi2000s
+site_url: https://www.asi2000s.com
+status: active
+connector_version: 1.1.0
+api_key_hash_present: yes
+created_at: 2026-04-13 23:22:04
+updated_at: 2026-04-13 23:22:19
+class_group: 1
+===
+group1_active_paired_ge_1_1_0: 1
+group2_active_paired_lt_1_1_0: 0
+group3_active_not_paired: 0
+group4_inactive_disconnected_stale: 3

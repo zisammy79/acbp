@@ -1,0 +1,58 @@
+{
+  "sf_result": {
+    "run_id": "2026-06-25__fresco-cheetah-shipos-acbp",
+    "branch": "feature/fresco-lighthouse-completion",
+    "commit": "c8a791a",
+    "status": "BLOCKED_NEEDS_SECRETS",
+    "objective": "Fresco Cheetah to ShipOS migration + ACBP wp_site_ops capability",
+    "write_mode": false,
+    "production_writes": false,
+    "local_cheetah_review": {
+      "path": "~/Downloads/fresco/cheetah",
+      "status": "complete",
+      "reusable_insights": true,
+      "secrets_avoided": true,
+      "plan_updated": true
+    },
+    "production_verification": {
+      "target_verified": true,
+      "cheetah_active": true,
+      "cheetah_version": "0.0.102",
+      "shipos_installed": false,
+      "checkout_http_checked": true,
+      "checkout_browser_verified": false,
+      "shipping_zones_discovered": true,
+      "zone_1_home_instance": 14,
+      "zone_1_pickup_instance": 1
+    },
+    "access": {
+      "wc_rest": true,
+      "wp_admin_rest": true,
+      "wp_cli": false,
+      "safe_write_path_available": true,
+      "write_executed": false
+    },
+    "credential_recovery": {
+      "status": "BLOCKED_NEEDS_FRESH_CHEETAH_TOKEN",
+      "shipos_license": "missing"
+    },
+    "acbp_wp_site_ops": {
+      "path": "tools/acbp_wp_site_ops/",
+      "executable": true,
+      "dry_run_tests": "8/8 PASS",
+      "generic_fixture": true
+    },
+    "blockers": [
+      "MANUAL_BACKUP_CONFIRMED=false",
+      "SHIPOS_LICENSE_KEY missing",
+      "CHEETAH_TOKEN not recovered",
+      "WRITE_APPROVED=false"
+    ],
+    "next_gate": "Operator: backup + DB/manual credential extraction + .env.production + approval flags",
+    "secrets_printed": false,
+    "live_order_created": false,
+    "live_shipment_created": false,
+    "old_plugin_deactivated": false,
+    "old_plugin_deleted": false
+  }
+}

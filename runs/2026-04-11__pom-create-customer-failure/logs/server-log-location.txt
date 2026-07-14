@@ -1,0 +1,4 @@
+no debug.log
+error_log => no value => no value
+error_log_mode => 0644 => 0644
+opcache.error_log => no value => no value

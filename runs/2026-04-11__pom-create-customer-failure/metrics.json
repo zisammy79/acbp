@@ -1,0 +1,9 @@
+{
+  "run": "2026-04-11__pom-create-customer-failure",
+  "date": "2026-04-11",
+  "stage": "fixed",
+  "target": "https://po-m.site",
+  "status": "pass",
+  "verified_date": "2026-04-11",
+  "logs_dir": "runs/2026-04-11__pom-create-customer-failure/logs"
+}

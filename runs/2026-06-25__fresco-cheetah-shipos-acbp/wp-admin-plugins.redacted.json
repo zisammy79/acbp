@@ -1,0 +1,1346 @@
+[
+  {
+    "plugin": "acb-site-connector-1.1.0/acb-site-connector",
+    "status": "active",
+    "name": "ACB Site Connector",
+    "plugin_uri": "",
+    "author": "[present length=27]",
+    "author_uri": "",
+    "description": {
+      "raw": "Connector plugin for ACB Customers. Pairs with the parent ACB site and exposes authenticated endpoints.",
+      "rendered": "Connector plugin for ACB Customers. Pairs with the parent ACB site and exposes authenticated endpoints. <cite>By Autonomous Content Bot Team.</cite>"
+    },
+    "version": "1.2.0",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "acb-site-connector",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/acb-site-connector-1.1.0/acb-site-connector"
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "pojo-accessibility/pojo-accessibility",
+    "status": "active",
+    "name": "Ally - Web Accessibility &amp; Usability",
+    "plugin_uri": "https://elementor.com/",
+    "author": "[present length=13]",
+    "author_uri": "[present length=22]",
+    "description": {
+      "raw": "Improve your website’s accessibility with ease. Customize capabilities such as text resizing, contrast modes, link highlights, and easily generate an accessibility statement to demonstrate your commitment to inclusivity.",
+      "rendered": "Improve your website’s accessibility with ease. Customize capabilities such as text resizing, contrast modes, link highlights, and easily generate an accessibility statement to demonstrate your commitment to inclusivity. <cite>By <a href=\"https://elementor.com/\">Elementor.com</a>.</cite>"
+    },
+    "version": "4.1.1",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "pojo-accessibility",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/pojo-accessibility/pojo-accessibility",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=57]",
+    "status": "active",
+    "name": "CAPTCHA 4WP",
+    "plugin_uri": "https://captcha4wp.com/",
+    "author": "[present length=9]",
+    "author_uri": "[present length=23]",
+    "description": {
+      "raw": "Easily add Google reCAPTCHA to WordPress forms. Upgrade to Premium and gain access to additional features, including hCaptcha and CloudFlare Turnstile integration, CAPTCHA one-click form integration with plugins such as WooCommerce, Contact Form 7, and WP Forms, and many other features.",
+      "rendered": "Easily add Google reCAPTCHA to WordPress forms. Upgrade to Premium and gain access to additional features, including hCaptcha and CloudFlare Turnstile integration, CAPTCHA one-click form integration with plugins such as WooCommerce, Contact Form 7, and WP Forms, and many other features. <cite>By <a href=\"https://captcha4wp.com/\">Melapress</a>.</cite>"
+    },
+    "version": "7.6.0",
+    "network_only": true,
+    "requires_wp": "5.5",
+    "requires_php": "7.4",
+    "textdomain": "advanced-nocaptcha-recaptcha",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/advanced-nocaptcha-recaptcha/advanced-nocaptcha-recaptcha",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=47]",
+    "status": "active",
+    "name": "Caspit for WooCommerce",
+    "plugin_uri": "https://www.caspitweb.biz/Home/WooCommerce/?#-2-",
+    "author": "[present length=20]",
+    "author_uri": "[present length=25]",
+    "description": {
+      "raw": "קישור WooCommerce לכספית.  הסליקה מבוצעת באמצעות זד קרדיט.",
+      "rendered": "קישור WooCommerce לכספית.  הסליקה מבוצעת באמצעות זד קרדיט. <cite>By <a href=\"http://www.caspitweb.biz/\">Caspit Software Ltd.</a>.</cite>"
+    },
+    "version": "2.09",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "caspit-software-ltd_209",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/caspit-software-ltd_209/caspit-software-ltd_209",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=45]",
+    "status": "active",
+    "name": "Cheetah Integration WP",
+    "plugin_uri": "https://plugins.rgbcode.com/index.php/downloads/chita-woocommerce-integration-wordpress-official-plugin/",
+    "author": "[present length=7]",
+    "author_uri": "[present length=19]",
+    "description": {
+      "raw": "Cheetah Shipping Method for WooCommerce",
+      "rendered": "Cheetah Shipping Method for WooCommerce <cite>By <a href=\"https://rgbcode.com\">rgbcode</a>.</cite>"
+    },
+    "version": "0.0.102",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "7.0",
+    "textdomain": "rgbc-wc-cheetah",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/cheetah-integration-wp/cheetah-integration-wp",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=75]",
+    "status": "active",
+    "name": "ערים באזורי משלוח לווקומרס",
+    "plugin_uri": "https://www.condless.com/cities-shipping-zones-for-woocommerce/",
+    "author": "[present length=8]",
+    "author_uri": "[present length=25]",
+    "description": {
+      "raw": "תוסף לווקומרס להפיכת שדה המחוז לשדה עיר עם תפריט נגלל. לשימוש באזורי משלוח.",
+      "rendered": "תוסף לווקומרס להפיכת שדה המחוז לשדה עיר עם תפריט נגלל. לשימוש באזורי משלוח. <cite>By <a href=\"https://www.condless.com/\">Condless</a>.</cite>"
+    },
+    "version": "1.3.1",
+    "network_only": false,
+    "requires_wp": "5.2",
+    "requires_php": "7.0",
+    "textdomain": "cities-shipping-zones-for-woocommerce",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/cities-shipping-zones-for-woocommerce/cities-shipping-zones-for-woocommerce",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=53]",
+    "status": "active",
+    "name": "Complianz - Terms and Conditions",
+    "plugin_uri": "https://wordpress.org/plugins/complianz-terms-conditions",
+    "author": "[present length=9]",
+    "author_uri": "[present length=20]",
+    "description": {
+      "raw": "Plugin from Complianz to generate Terms &amp; Conditions for your website.",
+      "rendered": "Plugin from Complianz to generate Terms &amp; Conditions for your website. <cite>By <a href=\"https://complianz.io\">Complianz</a>.</cite>"
+    },
+    "version": "1.3.0",
+    "network_only": false,
+    "requires_wp": "5.7",
+    "requires_php": "7.4",
+    "textdomain": "complianz-terms-conditions",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/complianz-terms-conditions/complianz-terms-conditions",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "complianz-gdpr/complianz-gpdr",
+    "status": "active",
+    "name": "Complianz | GDPR/CCPA Cookie Consent",
+    "plugin_uri": "https://www.wordpress.org/plugins/complianz-gdpr",
+    "author": "[present length=9]",
+    "author_uri": "[present length=24]",
+    "description": {
+      "raw": "Complianz Privacy Suite for GDPR, CaCPA, DSVGO, AVG with a conditional cookie warning and customized cookie policy",
+      "rendered": "Complianz Privacy Suite for GDPR, CaCPA, DSVGO, AVG with a conditional cookie warning and customized cookie policy <cite>By <a href=\"https://www.complianz.io\">Complianz</a>.</cite>"
+    },
+    "version": "7.4.6",
+    "network_only": false,
+    "requires_wp": "5.9",
+    "requires_php": "7.4",
+    "textdomain": "complianz-gdpr",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/complianz-gdpr/complianz-gpdr",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=61]",
+    "status": "active",
+    "name": "Conditional Shipping for WooCommerce",
+    "plugin_uri": "",
+    "author": "[present length=24]",
+    "author_uri": "[present length=18]",
+    "description": {
+      "raw": "Disable shipping methods based on shipping classes, weight, categories and much more.",
+      "rendered": "Disable shipping methods based on shipping classes, weight, categories and much more. <cite>By <a href=\"https://wptrio.com\">Lauri Karisola / WP Trio</a>.</cite>"
+    },
+    "version": "3.6.1",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "conditional-shipping-for-woocommerce",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/conditional-shipping-for-woocommerce/woo-conditional-shipping",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "duplicate-page/duplicatepage",
+    "status": "active",
+    "name": "Duplicate Page",
+    "plugin_uri": "https://duplicatepro.com/",
+    "author": "[present length=12]",
+    "author_uri": "[present length=44]",
+    "description": {
+      "raw": "Duplicate Posts, Pages and Custom Posts using single click.",
+      "rendered": "Duplicate Posts, Pages and Custom Posts using single click. <cite>By <a href=\"https://profiles.wordpress.org/mndpsingh287/\">mndpsingh287</a>.</cite>"
+    },
+    "version": "4.5.8",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "duplicate-page",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/duplicate-page/duplicatepage",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "elementor/elementor",
+    "status": "active",
+    "name": "אלמנטור",
+    "plugin_uri": "https://elementor.com/?utm_source=wp-plugins&#038;utm_campaign=plugin-uri&#038;utm_medium=wp-dash",
+    "author": "[present length=13]",
+    "author_uri": "[present length=97]",
+    "description": {
+      "raw": "The Elementor Website Builder has it all: drag and drop page builder, Atomic Editor, pixel perfect design, global and reusable style systems, mobile responsive editing, and more. Get started now!",
+      "rendered": "The Elementor Website Builder has it all: drag and drop page builder, Atomic Editor, pixel perfect design, global and reusable style systems, mobile responsive editing, and more. Get started now! <cite>By <a href=\"https://elementor.com/?utm_source=wp-plugins&#038;utm_campaign=author-uri&#038;utm_medium=wp-dash\">Elementor.com</a>.</cite>"
+    },
+    "version": "4.0.7",
+    "network_only": false,
+    "requires_wp": "6.6",
+    "requires_php": "7.4",
+    "textdomain": "elementor",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/elementor/elementor",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "elementor-pro/elementor-pro",
+    "status": "active",
+    "name": "אלמנטור פרו",
+    "plugin_uri": "https://go.elementor.com/wp-dash-wp-plugins-author-uri/",
+    "author": "[present length=13]",
+    "author_uri": "[present length=55]",
+    "description": {
+      "raw": "Elevate your designs and unlock the full power of the Atomic Editor. Gain access to dozens of Pro widgets, Website Templates, Theme Builder, Pop Ups, Forms, reusable Components, and WooCommerce building capabilities.",
+      "rendered": "Elevate your designs and unlock the full power of the Atomic Editor. Gain access to dozens of Pro widgets, Website Templates, Theme Builder, Pop Ups, Forms, reusable Components, and WooCommerce building capabilities. <cite>By <a href=\"https://go.elementor.com/wp-dash-wp-plugins-author-uri/\">Elementor.com</a>.</cite>"
+    },
+    "version": "4.0.4",
+    "network_only": false,
+    "requires_wp": "6.7",
+    "requires_php": "7.4",
+    "textdomain": "elementor-pro",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/elementor-pro/elementor-pro",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=57]",
+    "status": "active",
+    "name": "Free Shipping Per Package for WooCommerce",
+    "plugin_uri": "https://wordpress.org/plugins/wc-free-shipping-per-package/",
+    "author": "[present length=15]",
+    "author_uri": "[present length=27]",
+    "description": {
+      "raw": "Offers Free Shipping method when shipping package meets special conditions",
+      "rendered": "Offers Free Shipping method when shipping package meets special conditions <cite>By <a href=\"http://oneteamsoftware.com/\">OneTeamSoftware</a>.</cite>"
+    },
+    "version": "1.0.14",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "wc-free-shipping-per-package-pro",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/wc-free-shipping-per-package/wc-free-shipping-per-package",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=56]",
+    "status": "active",
+    "name": "Free Shipping Per Product for WooCommerce",
+    "plugin_uri": "https://wpruby.com/",
+    "author": "[redacted]",
+    "author_uri": "[present length=18]",
+    "description": {
+      "raw": "Free Shipping for certain product",
+      "rendered": "Free Shipping for certain product <cite>By <a href=\"https://wpruby.com\">WPRuby</a>.</cite>"
+    },
+    "version": "1.3.4",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "[present length=41]",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/woo-free-shipping-per-product/free-shippging-pre-product",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=51]",
+    "status": "active",
+    "name": "גוביט  - חיבור ווקומרס לטרנזילה",
+    "plugin_uri": "",
+    "author": "[present length=10]",
+    "author_uri": "[present length=27]",
+    "description": {
+      "raw": "גוביט מאפשר קבלת תשלומים בכרטיס אשראי או פייפאל על ידי חיבור בין חנות ווקומרס שלכם לטרנזילה",
+      "rendered": "גוביט מאפשר קבלת תשלומים בכרטיס אשראי או פייפאל על ידי חיבור בין חנות ווקומרס שלכם לטרנזילה <cite>By <a href=\"https://www.gobitsoft.co.il\">גוביט סופט</a>.</cite>"
+    },
+    "version": "6.0.9",
+    "network_only": false,
+    "requires_wp": "4.4",
+    "requires_php": "",
+    "textdomain": "woocommerce-gateway-gobit",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/woocommerce-gateway-gobit/woocommerce-gateway-gobit",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=77]",
+    "status": "active",
+    "name": "GTM4WP - A Google Tag Manager (GTM) plugin for WordPress",
+    "plugin_uri": "https://gtm4wp.com/",
+    "author": "[present length=13]",
+    "author_uri": "[present length=19]",
+    "description": {
+      "raw": "The first Google Tag Manager plugin for WordPress with business goals in mind",
+      "rendered": "The first Google Tag Manager plugin for WordPress with business goals in mind <cite>By <a href=\"https://gtm4wp.com/\">Thomas Geiger</a>.</cite>"
+    },
+    "version": "1.22.3",
+    "network_only": false,
+    "requires_wp": "3.4.0",
+    "requires_php": "7.4",
+    "textdomain": "duracelltomi-google-tag-manager",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/duracelltomi-google-tag-manager/duracelltomi-google-tag-manager-for-wordpress",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "image-optimization/image-optimization",
+    "status": "active",
+    "name": "אופטימיזציית תמונות - דחיסה, שנה גודל ואפטם את התמונות באתר שלך",
+    "plugin_uri": "https://go.elementor.com/wp-repo-description-tab-io-product-page/",
+    "author": "[present length=13]",
+    "author_uri": "[present length=39]",
+    "description": {
+      "raw": "הקטן אוטומטית את גודל קבצי התמונה באתר שלך, התקדם לפורמט תמונה מודרני (WebP או AVIF). כווץ ודחוס את כל התמונות בבת אחת או בעת העלאה כדי לשפר את ביצועי האתר שלך.",
+      "rendered": "הקטן אוטומטית את גודל קבצי התמונה באתר שלך, התקדם לפורמט תמונה מודרני (WebP או AVIF). כווץ ודחוס את כל התמונות בבת אחת או בעת העלאה כדי לשפר את ביצועי האתר שלך. <cite>By <a href=\"https://go.elementor.com/author-uri-io/\">Elementor.com</a>.</cite>"
+    },
+    "version": "1.7.4",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "image-optimization",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/image-optimization/image-optimization",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "litespeed-cache/litespeed-cache",
+    "status": "active",
+    "name": "מטמון LiteSpeed",
+    "plugin_uri": "https://www.litespeedtech.com/products/cache-plugins/wordpress-acceleration",
+    "author": "[present length=22]",
+    "author_uri": "[present length=29]",
+    "description": {
+      "raw": "שמירה על ביצועים גבוהים של דפים במטמון ואופטימיזציה לאתר מ-LiteSpeed",
+      "rendered": "שמירה על ביצועים גבוהים של דפים במטמון ואופטימיזציה לאתר מ-LiteSpeed <cite>By <a href=\"https://www.litespeedtech.com\">LiteSpeed Technologies</a>.</cite>"
+    },
+    "version": "7.8.1",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "litespeed-cache",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/litespeed-cache/litespeed-cache",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "loco-translate/loco",
+    "status": "active",
+    "name": "Loco Translate",
+    "plugin_uri": "https://wordpress.org/plugins/loco-translate/",
+    "author": "[present length=12]",
+    "author_uri": "[present length=37]",
+    "description": {
+      "raw": "Translate themes and plugins directly in WordPress",
+      "rendered": "Translate themes and plugins directly in WordPress <cite>By <a href=\"https://localise.biz/wordpress/plugin\">Tim Whitlock</a>.</cite>"
+    },
+    "version": "2.8.4",
+    "network_only": false,
+    "requires_wp": "6.6",
+    "requires_php": "7.4",
+    "textdomain": "loco-translate",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/loco-translate/loco",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=47]",
+    "status": "active",
+    "name": "Maspik - הגנת ספאם מתקדמת",
+    "plugin_uri": "https://wpmaspik.com/",
+    "author": "[present length=8]",
+    "author_uri": "[present length=28]",
+    "description": {
+      "raw": "תוסף ההגנה הטוב ביותר מפני ספאם. חוסם ספאם באמצעות מסננים מתקדמים, רשימות שחורות ואימות IP...",
+      "rendered": "תוסף ההגנה הטוב ביותר מפני ספאם. חוסם ספאם באמצעות מסננים מתקדמים, רשימות שחורות ואימות IP&#8230; <cite>By <a href=\"https://wpmaspik.com/?readme\">WpMaspik</a>.</cite>"
+    },
+    "version": "2.8.0",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "contact-forms-anti-spam",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/contact-forms-anti-spam/contact-forms-anti-spam",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=49]",
+    "status": "active",
+    "name": "Meta for WooCommerce",
+    "plugin_uri": "https://github.com/woocommerce/facebook-for-woocommerce/",
+    "author": "[redacted]",
+    "author_uri": "[present length=21]",
+    "description": {
+      "raw": "Grow your business on Meta platforms! Use this official plugin to help sell more of your products using Facebook and Instagram. After completing the setup, you'll be ready to create ads that promote your products and you can also create a shop section on your Page where customers can browse your products.",
+      "rendered": "Grow your business on Meta platforms! Use this official plugin to help sell more of your products using Facebook and Instagram. After completing the setup, you'll be ready to create ads that promote your products and you can also create a shop section on your Page where customers can browse your products. <cite>By <a href=\"https://www.meta.com/\">Meta</a>.</cite>"
+    },
+    "version": "3.6.3",
+    "network_only": false,
+    "requires_wp": "5.6",
+    "requires_php": "7.4",
+    "textdomain": "facebook-for-woocommerce",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/facebook-for-woocommerce/facebook-for-woocommerce",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "post-types-order/post-types-order",
+    "status": "active",
+    "name": "Post Types Order",
+    "plugin_uri": "http://www.nsp-code.com",
+    "author": "[present length=8]",
+    "author_uri": "[present length=24]",
+    "description": {
+      "raw": "Posts Order and Post Types Objects Order using a Drag and Drop Sortable javascript capability",
+      "rendered": "Posts Order and Post Types Objects Order using a Drag and Drop Sortable javascript capability <cite>By <a href=\"https://www.nsp-code.com\">Nsp Code</a>.</cite>"
+    },
+    "version": "2.4.6",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "post-types-order",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/post-types-order/post-types-order",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "pw-gift-cards/pw-gift-cards",
+    "status": "active",
+    "name": "‫PW WooCommerce Gift Cards Pro",
+    "plugin_uri": "",
+    "author": "[present length=12]",
+    "author_uri": "[present length=23]",
+    "description": {
+      "raw": "למכור כרטיסי מתנה בחנות WooCommerce שלך.",
+      "rendered": "למכור כרטיסי מתנה בחנות WooCommerce שלך. <cite>By <a href=\"https://www.pimwick.com\">Pimwick, LLC</a>.</cite>"
+    },
+    "version": "3.74",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "pw-woocommerce-gift-cards",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/pw-gift-cards/pw-gift-cards",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=43]",
+    "status": "active",
+    "name": "Really Simple Security",
+    "plugin_uri": "https://really-simple-ssl.com",
+    "author": "[present length=22]",
+    "author_uri": "[present length=38]",
+    "description": {
+      "raw": "Easily improve site security with WordPress Hardening, Two-Factor Authentication (2FA), Login Protection, Vulnerability Detection and SSL certificate generation.",
+      "rendered": "Easily improve site security with WordPress Hardening, Two-Factor Authentication (2FA), Login Protection, Vulnerability Detection and SSL certificate generation. <cite>By <a href=\"https://really-simple-ssl.com/about-us\">Really Simple Security</a>.</cite>"
+    },
+    "version": "9.5.11",
+    "network_only": true,
+    "requires_wp": "6.6",
+    "requires_php": "7.4",
+    "textdomain": "really-simple-ssl",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/really-simple-ssl/rlrsssl-really-simple-ssl",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "google-captcha/google-captcha",
+    "status": "active",
+    "name": "reCaptcha by BestWebSoft",
+    "plugin_uri": "https://bestwebsoft.com/products/wordpress/plugins/google-captcha/",
+    "author": "[present length=11]",
+    "author_uri": "[present length=24]",
+    "description": {
+      "raw": "Protect WordPress website forms from spam entries with Google Captcha (reCaptcha).",
+      "rendered": "Protect WordPress website forms from spam entries with Google Captcha (reCaptcha). <cite>By <a href=\"https://bestwebsoft.com/\">BestWebSoft</a>.</cite>"
+    },
+    "version": "1.87",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "google-captcha",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/google-captcha/google-captcha",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "redirection/redirection",
+    "status": "active",
+    "name": "Redirection",
+    "plugin_uri": "https://redirection.me/",
+    "author": "[present length=11]",
+    "author_uri": "",
+    "description": {
+      "raw": "Manage all your 301 redirects and monitor 404 errors",
+      "rendered": "Manage all your 301 redirects and monitor 404 errors <cite>By John Godley.</cite>"
+    },
+    "version": "5.7.5",
+    "network_only": false,
+    "requires_wp": "6.5",
+    "requires_php": "7.4",
+    "textdomain": "redirection",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/redirection/redirection",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "site-mailer/site-mailer",
+    "status": "inactive",
+    "name": "שליחת אימייל - תחליף ל SMTP, שליחה באמצעות API, ויומן אימיילים.",
+    "plugin_uri": "https://elementor.com/",
+    "author": "[present length=13]",
+    "author_uri": "[present length=39]",
+    "description": {
+      "raw": "ניהול ושליחת אימיילים תפעוליים בקלות עם תוסף שליחת אימיילים. להגיע לתיבת דואר בכל מצב, לוגים וסטטיסטיקות, ללא צורך בחיבור SMTP.",
+      "rendered": "ניהול ושליחת אימיילים תפעוליים בקלות עם תוסף שליחת אימיילים. להגיע לתיבת דואר בכל מצב, לוגים וסטטיסטיקות, ללא צורך בחיבור SMTP. <cite>By <a href=\"https://go.elementor.com/author-url-sm/\">Elementor.com</a>.</cite>"
+    },
+    "version": "1.4.4",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "site-mailer",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/site-mailer/site-mailer",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "updraftplus/updraftplus",
+    "status": "active",
+    "name": "UpdraftPlus - Backup/Restore",
+    "plugin_uri": "https://updraftplus.com",
+    "author": "[present length=26]",
+    "author_uri": "[present length=23]",
+    "description": {
+      "raw": "Backup and restore: take backups locally, or backup to Amazon S3, Dropbox, Google Drive, Rackspace, (S)FTP, WebDAV &amp; email, on automatic schedules.",
+      "rendered": "Backup and restore: take backups locally, or backup to Amazon S3, Dropbox, Google Drive, Rackspace, (S)FTP, WebDAV &amp; email, on automatic schedules. <cite>By <a href=\"https://updraftplus.com\">TeamUpdraft, DavidAnderson</a>.</cite>"
+    },
+    "version": "1.26.3",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "updraftplus",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/updraftplus/updraftplus",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "valuecard-loyalty/init",
+    "status": "active",
+    "name": "Valuecard Loyalty Plugin",
+    "plugin_uri": "",
+    "author": "[present length=14]",
+    "author_uri": "[present length=27]",
+    "description": {
+      "raw": "The plugin gives your clients the ability to use their ValueCard membership in order to claim a membership discounts and points consuming at the store checkout page.",
+      "rendered": "The plugin gives your clients the ability to use their ValueCard membership in order to claim a membership discounts and points consuming at the store checkout page. <cite>By <a href=\"https://www.valuecard.co.il\">Valuecard Ltd.</a>.</cite>"
+    },
+    "version": "2.2.86",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "vc-membership",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/valuecard-loyalty/init",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "woocommerce/woocommerce",
+    "status": "active",
+    "name": "ווקומרס",
+    "plugin_uri": "https://woocommerce.com/",
+    "author": "[present length=13]",
+    "author_uri": "[present length=23]",
+    "description": {
+      "raw": "ערכת כלים למסחר אלקטרוני שעוזרת לך למכור כל דבר. בצורה מרהיבה.",
+      "rendered": "ערכת כלים למסחר אלקטרוני שעוזרת לך למכור כל דבר. בצורה מרהיבה. <cite>By <a href=\"https://woocommerce.com\">חברת אוטומטיק</a>.</cite>"
+    },
+    "version": "10.7.0",
+    "network_only": false,
+    "requires_wp": "6.8",
+    "requires_php": "7.4",
+    "textdomain": "woocommerce",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/woocommerce/woocommerce",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "woo-update-manager/woo-update-manager",
+    "status": "active",
+    "name": "WooCommerce.com Update Manager",
+    "plugin_uri": "",
+    "author": "[present length=10]",
+    "author_uri": "[present length=24]",
+    "description": {
+      "raw": "Receive updates and streamlined support included in your Woo.com subscriptions.",
+      "rendered": "Receive updates and streamlined support included in your Woo.com subscriptions. <cite>By <a href=\"https://woocommerce.com/\">Automattic</a>.</cite>"
+    },
+    "version": "1.0.3",
+    "network_only": false,
+    "requires_wp": "6.0",
+    "requires_php": "7.3",
+    "textdomain": "woo-update-manager",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/woo-update-manager/woo-update-manager",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=47]",
+    "status": "active",
+    "name": "WooCommerce Memberships",
+    "plugin_uri": "https://www.woocommerce.com/products/woocommerce-memberships/",
+    "author": "[present length=8]",
+    "author_uri": "[present length=28]",
+    "description": {
+      "raw": "Sell memberships that provide access to restricted content, products, discounts, and more!",
+      "rendered": "Sell memberships that provide access to restricted content, products, discounts, and more! <cite>By <a href=\"https://www.woocommerce.com/\">SkyVerge</a>.</cite>"
+    },
+    "version": "1.28.1",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "woocommerce-memberships",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/woocommerce-memberships/woocommerce-memberships",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=55]",
+    "status": "active",
+    "name": "WooCommerce Product Bundles",
+    "plugin_uri": "https://woocommerce.com/products/product-bundles/",
+    "author": "[present length=13]",
+    "author_uri": "[present length=26]",
+    "description": {
+      "raw": "Offer product bundles, bulk discount packages and assembled products.",
+      "rendered": "Offer product bundles, bulk discount packages and assembled products. <cite>By <a href=\"https://somewherewarm.com/\">SomewhereWarm</a>.</cite>"
+    },
+    "version": "6.8.0",
+    "network_only": false,
+    "requires_wp": "4.4",
+    "requires_php": "5.6",
+    "textdomain": "woocommerce-product-bundles",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/woocommerce-product-bundles/woocommerce-product-bundles",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "[present length=41]",
+    "status": "active",
+    "name": "WooCommerce Tax",
+    "plugin_uri": "https://woocommerce.com/",
+    "author": "[present length=11]",
+    "author_uri": "[present length=24]",
+    "description": {
+      "raw": "Automated tax calculation for WooCommerce.",
+      "rendered": "Automated tax calculation for WooCommerce. <cite>By <a href=\"https://woocommerce.com/\">WooCommerce</a>.</cite>"
+    },
+    "version": "3.6.1",
+    "network_only": false,
+    "requires_wp": "6.8",
+    "requires_php": "7.4",
+    "textdomain": "woocommerce-services",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/woocommerce-services/woocommerce-services",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "woo-tranzila-gateway/tranzila-gateway",
+    "status": "active",
+    "name": "WooCommerce Tranzila Gateway",
+    "plugin_uri": "http://woothemes.com/woocommerce",
+    "author": "[present length=10]",
+    "author_uri": "[present length=36]",
+    "description": {
+      "raw": "Tranzila Payment gateway for WooCommerce.",
+      "rendered": "Tranzila Payment gateway for WooCommerce. <cite>By <a href=\"http://facebook.com/antonbondarevych\">Anton Bond</a>.</cite>"
+    },
+    "version": "1.0.8",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "woo-tranzila-gateway",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/woo-tranzila-gateway/tranzila-gateway",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "wordfence/wordfence",
+    "status": "active",
+    "name": "Wordfence Security",
+    "plugin_uri": "https://www.wordfence.com/",
+    "author": "[present length=9]",
+    "author_uri": "[present length=26]",
+    "description": {
+      "raw": "Wordfence Security - Anti-virus, Firewall and Malware Scan",
+      "rendered": "Wordfence Security &#8211; Anti-virus, Firewall and Malware Scan <cite>By <a href=\"https://www.wordfence.com/\">Wordfence</a>.</cite>"
+    },
+    "version": "8.2.0",
+    "network_only": true,
+    "requires_wp": "4.7",
+    "requires_php": "7.0",
+    "textdomain": "wordfence",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/wordfence/wordfence",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "wp-optimize/wp-optimize",
+    "status": "inactive",
+    "name": "WP-Optimize - Clean, Compress, Cache",
+    "plugin_uri": "https://teamupdraft.com/wp-optimize",
+    "author": "[present length=26]",
+    "author_uri": "[present length=172]",
+    "description": {
+      "raw": "WP-Optimize makes your site fast and efficient. It cleans the database, compresses images and caches pages. Fast sites attract more traffic and users.",
+      "rendered": "WP-Optimize makes your site fast and efficient. It cleans the database, compresses images and caches pages. Fast sites attract more traffic and users. <cite>By <a href=\"https://teamupdraft.com/wp-optimize?utm_source=wpo-wp-dir&#038;utm_medium=referral&#038;utm_campaign=plugin-dir&#038;utm_content=teamupdraft&#038;utm_creative_format=author\">TeamUpdraft, DavidAnderson</a>.</cite>"
+    },
+    "version": "4.5.3",
+    "network_only": false,
+    "requires_wp": "4.9",
+    "requires_php": "7.2",
+    "textdomain": "wp-optimize",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/wp-optimize/wp-optimize",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "insert-headers-and-footers/ihaf",
+    "status": "active",
+    "name": "WPCode Lite",
+    "plugin_uri": "https://www.wpcode.com/",
+    "author": "[redacted]",
+    "author_uri": "[present length=23]",
+    "description": {
+      "raw": "Easily add code snippets in WordPress. Insert scripts to the header and footer, add PHP code snippets with conditional logic, insert ads pixel, custom content, and more.",
+      "rendered": "Easily add code snippets in WordPress. Insert scripts to the header and footer, add PHP code snippets with conditional logic, insert ads pixel, custom content, and more. <cite>By <a href=\"https://www.wpcode.com/\">WPCode</a>.</cite>"
+    },
+    "version": "2.3.5",
+    "network_only": false,
+    "requires_wp": "5.0",
+    "requires_php": "7.0",
+    "textdomain": "insert-headers-and-footers",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/insert-headers-and-footers/ihaf",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "wp-flashy-marketing-automation/flashy",
+    "status": "active",
+    "name": "Wp Flashy Marketing Automation",
+    "plugin_uri": "https://flashy.app",
+    "author": "[redacted]",
+    "author_uri": "[present length=18]",
+    "description": {
+      "raw": "התוסף הרשמי של פלאשי לסנכרון מוצרים, הזמנות ולקוחות.",
+      "rendered": "התוסף הרשמי של פלאשי לסנכרון מוצרים, הזמנות ולקוחות. <cite>By <a href=\"https://flashy.app\">פלאשי</a>.</cite>"
+    },
+    "version": "2.0.11",
+    "network_only": false,
+    "requires_wp": "",
+    "requires_php": "",
+    "textdomain": "flashy",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/wp-flashy-marketing-automation/flashy",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "wps-hide-login/wps-hide-login",
+    "status": "active",
+    "name": "WPS הסתר התחברות",
+    "plugin_uri": "",
+    "author": "[present length=37]",
+    "author_uri": "[present length=21]",
+    "description": {
+      "raw": "הגנה על האתר על ידי שינוי כתובת עמוד ההתחברות ומניעת גישה אל wp-login.php ולספריית wp-admin למשתמשים לא מחוברים.",
+      "rendered": "הגנה על האתר על ידי שינוי כתובת עמוד ההתחברות ומניעת גישה אל wp-login.php ולספריית wp-admin למשתמשים לא מחוברים. <cite>By <a href=\"https://wpserveur.net\">WPServeur, Nicolas Kulka, wpformation</a>.</cite>"
+    },
+    "version": "1.9.18",
+    "network_only": false,
+    "requires_wp": "4.1",
+    "requires_php": "7.0",
+    "textdomain": "wps-hide-login",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/wps-hide-login/wps-hide-login",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "plugin": "wordpress-seo/wp-seo",
+    "status": "active",
+    "name": "Yoast SEO",
+    "plugin_uri": "https://yoa.st/1uj",
+    "author": "[present length=10]",
+    "author_uri": "[present length=18]",
+    "description": {
+      "raw": "פתרון ה-SEO הכולל הראשון עבור וורדפרס, הכולל ניתוח עמוד, מפות אתר ועוד.",
+      "rendered": "פתרון ה-SEO הכולל הראשון עבור וורדפרס, הכולל ניתוח עמוד, מפות אתר ועוד. <cite>By <a href=\"https://yoa.st/1uk\">צוות Yoast</a>.</cite>"
+    },
+    "version": "27.5",
+    "network_only": false,
+    "requires_wp": "6.8",
+    "requires_php": "7.4",
+    "textdomain": "wordpress-seo",
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wp/v2/plugins/wordpress-seo/wp-seo",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

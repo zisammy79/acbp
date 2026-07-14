@@ -1,0 +1,55 @@
+{
+  "run_id": "2026-05-28__acbp-slice7-admin-http-session-validation",
+  "project_alias": "acbp",
+  "project_name": "ACBP",
+  "project_path": "/home/media/Downloads/acbp2-v14-cli",
+  "run_path": "/home/media/Downloads/acbp2-v14-cli/runs/2026-05-28__acbp-slice7-admin-http-session-validation",
+  "created_at": "2026-05-28T14:32:47Z",
+  "stage": "BUILD_READY",
+  "plan_approved": true,
+  "active_writer": null,
+  "allowed_edit_paths": [
+    ".qa/fixtures/v5-run-scan-handler.php",
+    ".qa/fixtures/v6-suggestion-count.php",
+    ".qa/fixtures/v7-triage-handler.php",
+    "runs/2026-05-28__acbp-slice7-admin-http-session-validation/"
+  ],
+  "blocked_paths": [
+    ".env",
+    ".env.*",
+    "wp-config.php",
+    "secrets/",
+    "production/",
+    "node_modules/",
+    "vendor/",
+    "*.pem",
+    "*.key",
+    "includes/",
+    "autonomous-content-bot.php",
+    "runs/2026-05-27__acbp-slice6-runtime-fixtures/"
+  ],
+  "required_artifacts": [
+    "PLAN.md",
+    "QA_REPORT.md",
+    "NOTES.md",
+    "metrics.json"
+  ],
+  "agents": {
+    "claude": {
+      "role": "planner_reviewer",
+      "default_access": "read_only"
+    },
+    "gemini": {
+      "role": "repo_mapper_auditor",
+      "default_access": "read_only"
+    },
+    "codex": {
+      "role": "builder_verifier",
+      "default_access": "write_after_plan_approval"
+    },
+    "cursor": {
+      "role": "manual_ide_assist",
+      "default_access": "manual_only"
+    }
+  }
+}

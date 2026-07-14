@@ -1,0 +1,3 @@
+Slice 4 activation check — 2026-04-13
+
+NOT RUN. Deployment blocked because SSH access to asi2000s.com timed out.

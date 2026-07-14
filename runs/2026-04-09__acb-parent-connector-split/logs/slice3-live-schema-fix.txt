@@ -1,0 +1,2 @@
+$ ssh root@po-m.site 'wp --path=/var/www/html --allow-root eval "ACB_Customer_DB::create_tables(); ACB_Customer_DB::update_table_version(); echo \"migrated\n\";"'
+migrated

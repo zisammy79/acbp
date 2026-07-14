@@ -1,0 +1,478 @@
+[
+  {
+    "id": 9005,
+    "name": "אורגני 250 גרם",
+    "slug": "%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d",
+    "permalink": "https://fresco.cafe/product/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d/",
+    "date_created": "2025-01-06T15:34:46",
+    "date_created_gmt": "2025-01-06T13:34:46",
+    "date_modified": "2026-04-20T12:15:44",
+    "date_modified_gmt": "2026-04-20T10:15:44",
+    "type": "variable",
+    "status": "publish",
+    "featured": false,
+    "catalog_visibility": "hidden",
+    "description": "",
+    "short_description": "",
+    "sku": "010",
+    "price": "39.6",
+    "regular_price": "",
+    "sale_price": "39.6",
+    "date_on_sale_from": null,
+    "date_on_sale_from_gmt": null,
+    "date_on_sale_to": null,
+    "date_on_sale_to_gmt": null,
+    "on_sale": false,
+    "purchasable": true,
+    "total_sales": 0,
+    "virtual": false,
+    "downloadable": false,
+    "downloads": [],
+    "download_limit": -1,
+    "download_expiry": -1,
+    "external_url": "",
+    "button_text": "",
+    "tax_status": "taxable",
+    "tax_class": "",
+    "manage_stock": false,
+    "stock_quantity": null,
+    "backorders": "no",
+    "backorders_allowed": false,
+    "backordered": false,
+    "low_stock_amount": null,
+    "sold_individually": false,
+    "weight": "",
+    "dimensions": {
+      "length": "",
+      "width": "",
+      "height": ""
+    },
+    "shipping_required": true,
+    "shipping_taxable": true,
+    "shipping_class": "",
+    "shipping_class_id": 0,
+    "reviews_allowed": true,
+    "average_rating": "0.00",
+    "rating_count": 0,
+    "upsell_ids": [],
+    "cross_sell_ids": [
+      3539,
+      3713
+    ],
+    "parent_id": 0,
+    "purchase_note": "",
+    "categories": [
+      {
+        "id": 63,
+        "name": "קפה קלוי",
+        "slug": "%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99"
+      }
+    ],
+    "brands": [],
+    "tags": [],
+    "images": [
+      {
+        "id": 6331,
+        "date_created": "2022-10-31T17:35:00",
+        "date_created_gmt": "2022-10-31T13:35:00",
+        "date_modified": "2022-10-31T17:43:19",
+        "date_modified_gmt": "2022-10-31T13:43:19",
+        "src": "https://fresco.cafe/wp-content/uploads/2020/12/אורגני-250-חדש.gif",
+        "name": "אורגני-250-חדש",
+        "alt": "אורגני 250 גרם",
+        "srcset": "",
+        "sizes": "(max-width: 500px) 100vw, 500px",
+        "thumbnail": "https://fresco.cafe/wp-content/uploads/2020/12/אורגני-250-חדש.gif"
+      }
+    ],
+    "attributes": [
+      {
+        "id": 0,
+        "name": "סוג טחינה",
+        "slug": "סוג טחינה",
+        "position": 0,
+        "visible": false,
+        "variation": true,
+        "options": [
+          "לא טחון - פולי קפה",
+          "טחון למקינטה",
+          "טחון לפילטר מתכת (פלנג'ר)",
+          "טחון לפילטר נייר",
+          "טחון למכונת קפה",
+          "טחון לקפה שחור",
+          "טחון לחליטה קרה"
+        ]
+      }
+    ],
+    "default_attributes": [
+      {
+        "id": 0,
+        "name": "סוג טחינה",
+        "option": "לא טחון - פולי קפה"
+      }
+    ],
+    "variations": [
+      9006
+    ],
+    "grouped_products": [],
+    "menu_order": 0,
+    "price_html": "<del aria-hidden=\"true\"><span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&#8362;</span>44.0</bdi></span></del> <span class=\"screen-reader-text\">המחיר המקורי היה: &#8362;44.0.</span><ins aria-hidden=\"true\"><span class=\"woocommerce-Price-amount amount\"><bdi><span class=\"woocommerce-Price-currencySymbol\">&#8362;</span>39.6</bdi></span></ins><span class=\"screen-reader-text\">המחיר הנוכחי הוא: &#8362;39.6.</span>",
+    "related_ids": [
+      8081,
+      2643,
+      2645,
+      2042,
+      2044
+    ],
+    "meta_data": [
+      {
+        "id": 126964,
+        "key": "_yoast_wpseo_primary_product_cat",
+        "value": ""
+      },
+      {
+        "id": 126965,
+        "key": "[present length=46]",
+        "value": ""
+      },
+      {
+        "id": 126966,
+        "key": "[present length=45]",
+        "value": ""
+      },
+      {
+        "id": 126967,
+        "key": "[present length=47]",
+        "value": ""
+      },
+      {
+        "id": 126968,
+        "key": "[present length=46]",
+        "value": ""
+      },
+      {
+        "id": 126969,
+        "key": "[present length=48]",
+        "value": ""
+      },
+      {
+        "id": 126970,
+        "key": "[present length=49]",
+        "value": ""
+      },
+      {
+        "id": 126971,
+        "key": "[present length=50]",
+        "value": ""
+      },
+      {
+        "id": 126972,
+        "key": "_wc_facebook_commerce_enabled",
+        "value": "no"
+      },
+      {
+        "id": 126973,
+        "key": "[present length=43]",
+        "value": "1"
+      },
+      {
+        "id": 126974,
+        "key": "_wc_facebook_sync_enabled",
+        "value": "yes"
+      },
+      {
+        "id": 126975,
+        "key": "fb_product_description",
+        "value": ""
+      },
+      {
+        "id": 126976,
+        "key": "_wc_facebook_product_image_source",
+        "value": "product"
+      },
+      {
+        "id": 126977,
+        "key": "[present length=61]",
+        "value": "no"
+      },
+      {
+        "id": 126978,
+        "key": "[present length=64]",
+        "value": "no"
+      },
+      {
+        "id": 126979,
+        "key": "_wc_memberships_force_public",
+        "value": "no"
+      },
+      {
+        "id": 126980,
+        "key": "_wc_memberships_exclude_discounts",
+        "value": "no"
+      },
+      {
+        "id": 126981,
+        "key": "_yoast_wpseo_primary_fb_product_set",
+        "value": ""
+      },
+      {
+        "id": 143185,
+        "key": "fb_brand",
+        "value": ""
+      },
+      {
+        "id": 143186,
+        "key": "fb_mpn",
+        "value": ""
+      },
+      {
+        "id": 143187,
+        "key": "fb_size",
+        "value": ""
+      },
+      {
+        "id": 143188,
+        "key": "fb_color",
+        "value": ""
+      },
+      {
+        "id": 143189,
+        "key": "fb_material",
+        "value": ""
+      },
+      {
+        "id": 143190,
+        "key": "fb_pattern",
+        "value": ""
+      },
+      {
+        "id": 143191,
+        "key": "fb_age_group",
+        "value": ""
+      },
+      {
+        "id": 143192,
+        "key": "fb_gender",
+        "value": ""
+      },
+      {
+        "id": 143193,
+        "key": "fb_product_condition",
+        "value": ""
+      },
+      {
+        "id": 143194,
+        "key": "_yoast_wpseo_primary_product_brand",
+        "value": ""
+      },
+      {
+        "id": 143195,
+        "key": "_yoast_wpseo_content_score",
+        "value": "60"
+      },
+      {
+        "id": 167159,
+        "key": "cmplz_hide_cookiebanner",
+        "value": ""
+      },
+      {
+        "id": 167160,
+        "key": "fb_product_video",
+        "value": []
+      },
+      {
+        "id": 167161,
+        "key": "fb_visibility",
+        "value": "yes"
+      },
+      {
+        "id": 167162,
+        "key": "fb_rich_text_description",
+        "value": ""
+      },
+      {
+        "id": 174432,
+        "key": "_elementor_page_assets",
+        "value": []
+      }
+    ],
+    "stock_status": "instock",
+    "has_options": true,
+    "post_password": "",
+    "global_unique_id": "",
+    "bundle_layout": "",
+    "bundle_add_to_cart_form_location": "",
+    "bundle_editable_in_cart": false,
+    "bundle_sold_individually_context": "",
+    "bundle_item_grouping": "",
+    "bundle_min_size": "",
+    "bundle_max_size": "",
+    "bundled_by": [
+      "9011"
+    ],
+    "bundled_items": [],
+    "yoast_head": "<!-- This site is optimized with the Yoast SEO plugin v27.5 - https://yoast.com/product/yoast-seo-wordpress/ -->\n<title>אורגני 250 גרם - Fresco</title>\n<!-- מנהל שים לב: דף זה לא מציג תיאור מטא בגלל שאין לו תיאור. ניתן לכתוב תיאור ספציפי לעמוד זה או לגשת לתפריט [Yoast SEO - הגדרות] וליצור תיאור גנרי. -->\n<meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />\n<link rel=\"canonical\" href=\"https://fresco.cafe/product/אורגני-250-גרם/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:locale\" content=\"he_IL\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:type\" content=\"article\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:title\" content=\"אורגני 250 גרם - Fresco\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:url\" content=\"https://fresco.cafe/product/אורגני-250-גרם/\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:site_name\" content=\"Fresco\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"article:modified_time\" content=\"2026-04-20T10:15:44+00:00\" class=\"yoast-seo-meta-tag\" />\n<meta property=\"og:image\" content=\"https://fresco.cafe/wp-content/uploads/2020/12/אורגני-250-חדש.gif\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:width\" content=\"500\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:height\" content=\"500\" class=\"yoast-seo-meta-tag\" />\n\t<meta property=\"og:image:type\" content=\"image/gif\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" class=\"yoast-seo-meta-tag\" />\n<meta name=\"twitter:label1\" content=\"זמן קריאה מוערך\" class=\"yoast-seo-meta-tag\" />\n\t<meta name=\"twitter:data1\" content=\"דקה1\" class=\"yoast-seo-meta-tag\" />\n<script type=\"application/ld+json\" class=\"yoast-schema-graph\">{\"@context\":\"https:\\/\\/schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"https:\\/\\/fresco.cafe\\/product\\/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d\\/\",\"url\":\"https:\\/\\/fresco.cafe\\/product\\/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d\\/\",\"name\":\"אורגני 250 גרם - Fresco\",\"isPartOf\":{\"@id\":\"https:\\/\\/fresco.cafe\\/#website\"},\"primaryImageOfPage\":{\"@id\":\"https:\\/\\/fresco.cafe\\/product\\/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d\\/#primaryimage\"},\"image\":{\"@id\":\"https:\\/\\/fresco.cafe\\/product\\/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d\\/#primaryimage\"},\"thumbnailUrl\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2020\\/12\\/אורגני-250-חדש.gif\",\"datePublished\":\"2025-01-06T13:34:46+00:00\",\"dateModified\":\"2026-04-20T10:15:44+00:00\",\"breadcrumb\":{\"@id\":\"https:\\/\\/fresco.cafe\\/product\\/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d\\/#breadcrumb\"},\"inLanguage\":\"he-IL\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https:\\/\\/fresco.cafe\\/product\\/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d\\/\"]}]},{\"@type\":\"ImageObject\",\"inLanguage\":\"he-IL\",\"@id\":\"https:\\/\\/fresco.cafe\\/product\\/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d\\/#primaryimage\",\"url\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2020\\/12\\/אורגני-250-חדש.gif\",\"contentUrl\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2020\\/12\\/אורגני-250-חדש.gif\",\"width\":500,\"height\":500,\"caption\":\"אורגני 250 גרם\"},{\"@type\":\"BreadcrumbList\",\"@id\":\"https:\\/\\/fresco.cafe\\/product\\/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d\\/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"דף הבית\",\"item\":\"https:\\/\\/fresco.cafe\\/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"מוצרים\",\"item\":\"https:\\/\\/fresco.cafe\\/shop\\/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"אורגני 250 גרם\"}]},{\"@type\":\"WebSite\",\"@id\":\"https:\\/\\/fresco.cafe\\/#website\",\"url\":\"https:\\/\\/fresco.cafe\\/\",\"name\":\"Fresco\",\"description\":\"מכירת קפה, מידע אודות פרסקו\",\"publisher\":{\"@id\":\"https:\\/\\/fresco.cafe\\/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https:\\/\\/fresco.cafe\\/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"he-IL\"},{\"@type\":\"Organization\",\"@id\":\"https:\\/\\/fresco.cafe\\/#organization\",\"name\":\"Fresco\",\"url\":\"https:\\/\\/fresco.cafe\\/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"he-IL\",\"@id\":\"https:\\/\\/fresco.cafe\\/#\\/schema\\/logo\\/image\\/\",\"url\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2020\\/03\\/לוגו.png\",\"contentUrl\":\"https:\\/\\/fresco.cafe\\/wp-content\\/uploads\\/2020\\/03\\/לוגו.png\",\"width\":1587,\"height\":825,\"caption\":\"Fresco\"},\"image\":{\"@id\":\"https:\\/\\/fresco.cafe\\/#\\/schema\\/logo\\/image\\/\"}}]}</script>\n<!-- / Yoast SEO plugin. -->",
+    "yoast_head_json": {
+      "title": "אורגני 250 גרם - Fresco",
+      "robots": {
+        "index": "index",
+        "follow": "follow",
+        "max-snippet": "max-snippet:-1",
+        "max-image-preview": "max-image-preview:large",
+        "max-video-preview": "max-video-preview:-1"
+      },
+      "canonical": "https://fresco.cafe/product/אורגני-250-גרם/",
+      "og_locale": "he_IL",
+      "og_type": "article",
+      "og_title": "אורגני 250 גרם - Fresco",
+      "og_url": "https://fresco.cafe/product/אורגני-250-גרם/",
+      "og_site_name": "Fresco",
+      "article_modified_time": "2026-04-20T10:15:44+00:00",
+      "og_image": [
+        {
+          "width": 500,
+          "height": 500,
+          "url": "https://fresco.cafe/wp-content/uploads/2020/12/אורגני-250-חדש.gif",
+          "type": "image/gif"
+        }
+      ],
+      "twitter_card": "summary_large_image",
+      "twitter_misc": {
+        "זמן קריאה מוערך": "דקה1"
+      },
+      "schema": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://fresco.cafe/product/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d/",
+            "url": "https://fresco.cafe/product/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d/",
+            "name": "אורגני 250 גרם - Fresco",
+            "isPartOf": {
+              "@id": "https://fresco.cafe/#website"
+            },
+            "primaryImageOfPage": {
+              "@id": "https://fresco.cafe/product/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d/#primaryimage"
+            },
+            "image": {
+              "@id": "https://fresco.cafe/product/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d/#primaryimage"
+            },
+            "thumbnailUrl": "https://fresco.cafe/wp-content/uploads/2020/12/אורגני-250-חדש.gif",
+            "datePublished": "2025-01-06T13:34:46+00:00",
+            "dateModified": "2026-04-20T10:15:44+00:00",
+            "breadcrumb": {
+              "@id": "https://fresco.cafe/product/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d/#breadcrumb"
+            },
+            "inLanguage": "he-IL",
+            "potentialAction": [
+              {
+                "@type": "ReadAction",
+                "target": [
+                  "https://fresco.cafe/product/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d/"
+                ]
+              }
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "inLanguage": "he-IL",
+            "@id": "https://fresco.cafe/product/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d/#primaryimage",
+            "url": "https://fresco.cafe/wp-content/uploads/2020/12/אורגני-250-חדש.gif",
+            "contentUrl": "https://fresco.cafe/wp-content/uploads/2020/12/אורגני-250-חדש.gif",
+            "width": 500,
+            "height": 500,
+            "caption": "אורגני 250 גרם"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://fresco.cafe/product/%d7%90%d7%95%d7%a8%d7%92%d7%a0%d7%99-250-%d7%92%d7%a8%d7%9d/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "דף הבית",
+                "item": "https://fresco.cafe/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "מוצרים",
+                "item": "https://fresco.cafe/shop/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "אורגני 250 גרם"
+              }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://fresco.cafe/#website",
+            "url": "https://fresco.cafe/",
+            "name": "Fresco",
+            "description": "מכירת קפה, מידע אודות פרסקו",
+            "publisher": {
+              "@id": "https://fresco.cafe/#organization"
+            },
+            "potentialAction": [
+              {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://fresco.cafe/?s={search_term_string}"
+                },
+                "query-input": {
+                  "@type": "PropertyValueSpecification",
+                  "valueRequired": true,
+                  "valueName": "search_term_string"
+                }
+              }
+            ],
+            "inLanguage": "he-IL"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://fresco.cafe/#organization",
+            "name": "Fresco",
+            "url": "https://fresco.cafe/",
+            "logo": {
+              "@type": "ImageObject",
+              "inLanguage": "he-IL",
+              "@id": "https://fresco.cafe/#/schema/logo/image/",
+              "url": "https://fresco.cafe/wp-content/uploads/2020/03/לוגו.png",
+              "contentUrl": "https://fresco.cafe/wp-content/uploads/2020/03/לוגו.png",
+              "width": 1587,
+              "height": 825,
+              "caption": "Fresco"
+            },
+            "image": {
+              "@id": "https://fresco.cafe/#/schema/logo/image/"
+            }
+          }
+        ]
+      }
+    },
+    "_links": {
+      "self": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/products/9005",
+          "targetHints": {
+            "allow": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://fresco.cafe/wp-json/wc/v3/products"
+        }
+      ]
+    }
+  }
+]

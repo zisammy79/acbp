@@ -1,0 +1,242 @@
+Autonomous Content Bot plugin file is being executed.
+ACB: Loading includes/class-content-state.php
+ACB: Loaded includes/class-content-state.php
+ACB: Loading includes/llm-providers/interface-llm-provider.php
+ACB: Loaded includes/llm-providers/interface-llm-provider.php
+ACB: Loading includes/llm-providers/class-base-llm-provider.php
+ACB: Loaded includes/llm-providers/class-base-llm-provider.php
+ACB: Loading includes/llm-providers/class-openai-client.php
+ACB: Loaded includes/llm-providers/class-openai-client.php
+ACB: Loading includes/llm-providers/class-anthropic-client.php
+ACB: Loaded includes/llm-providers/class-anthropic-client.php
+ACB: Loading includes/llm-providers/class-google-client.php
+ACB: Loaded includes/llm-providers/class-google-client.php
+ACB: Loading includes/class-llm-client.php
+ACB: Loaded includes/class-llm-client.php
+ACB: Loading includes/class-base-agent.php
+ACB: Loaded includes/class-base-agent.php
+ACB: Loading includes/class-orchestrator.php
+ACB: Loaded includes/class-orchestrator.php
+ACB: Loading includes/agents/class-content-analysis-agent.php
+ACB: Loaded includes/agents/class-content-analysis-agent.php
+ACB: Loading includes/agents/class-topic-selection-agent.php
+ACB: Loaded includes/agents/class-topic-selection-agent.php
+ACB: Loading includes/agents/class-seo-analysis-agent.php
+ACB: Loaded includes/agents/class-seo-analysis-agent.php
+ACB: Loading includes/agents/class-article-generation-agent.php
+ACB: Loaded includes/agents/class-article-generation-agent.php
+ACB: Loading includes/agents/class-fact-checking-agent.php
+ACB: Loaded includes/agents/class-fact-checking-agent.php
+ACB: Loading includes/agents/class-image-prompt-agent.php
+ACB: Loaded includes/agents/class-image-prompt-agent.php
+ACB: Loading includes/agents/class-image-generation-agent.php
+ACB: Loaded includes/agents/class-image-generation-agent.php
+ACB: Loading includes/agents/class-content-critique-agent.php
+ACB: Loaded includes/agents/class-content-critique-agent.php
+ACB: Loading includes/agents/class-wordpress-publisher-agent.php
+ACB: Loaded includes/agents/class-wordpress-publisher-agent.php
+ACB: Loading includes/agents/class-analytics-agent.php
+ACB: Loaded includes/agents/class-analytics-agent.php
+ACB: Loading includes/agents/class-content-refresh-agent.php
+ACB: Loaded includes/agents/class-content-refresh-agent.php
+ACB: Loading includes/agents/class-internal-linking-agent.php
+ACB: Loaded includes/agents/class-internal-linking-agent.php
+ACB: Loading includes/agents/class-social-promotion-agent.php
+ACB: Loaded includes/agents/class-social-promotion-agent.php
+ACB: Loading includes/agents/class-serp-strategy-agent.php
+ACB: Loaded includes/agents/class-serp-strategy-agent.php
+ACB: Loading includes/agents/class-content-brief-agent.php
+ACB: Loaded includes/agents/class-content-brief-agent.php
+ACB: Loading includes/agents/class-competitor-analysis-agent.php
+ACB: Loaded includes/agents/class-competitor-analysis-agent.php
+ACB: Loading acb-error-detector.php
+ACB: Loaded acb-error-detector.php
+ACB: Loading includes/class-content-planner.php
+ACB: Loaded includes/class-content-planner.php
+ACB: Loading includes/class-google-ads-client.php
+ACB: Loaded includes/class-google-ads-client.php
+ACB: Loading includes/admin/class-content-planner-page.php
+ACB: Loaded includes/admin/class-content-planner-page.php
+ACB: Loading includes/class-schema-generator.php
+ACB: Loaded includes/class-schema-generator.php
+ACB: Loading includes/aeo/class-aeo-module.php
+ACB: Loaded includes/aeo/class-aeo-module.php
+ACB: Loading includes/customers/class-acb-customer-db.php
+ACB: Loaded includes/customers/class-acb-customer-db.php
+ACB: Loading includes/customers/class-acb-customer-manager.php
+ACB: Loaded includes/customers/class-acb-customer-manager.php
+ACB: Loading includes/customers/class-acb-quota-manager.php
+ACB: Loaded includes/customers/class-acb-quota-manager.php
+ACB: Loading includes/customers/class-acb-customer-suggestions.php
+ACB: Loaded includes/customers/class-acb-customer-suggestions.php
+ACB: Loading includes/customers/class-acb-pairing-manager.php
+ACB: Loaded includes/customers/class-acb-pairing-manager.php
+ACB: Loading includes/customers/class-acb-customers-rest.php
+ACB: Loaded includes/customers/class-acb-customers-rest.php
+ACB: Loading includes/customers/class-acb-customer-scan-adapter.php
+ACB: Loaded includes/customers/class-acb-customer-scan-adapter.php
+ACB: Loading includes/customers/class-acb-customer-scans.php
+ACB: Loaded includes/customers/class-acb-customer-scans.php
+ACB: Loading includes/customers/class-acb-remote-connector.php
+ACB: Loaded includes/customers/class-acb-remote-connector.php
+ACB: Loading includes/admin/class-acb-customers-page.php
+ACB: Loaded includes/admin/class-acb-customers-page.php
+{
+    "gate": "I0",
+    "read_only": true,
+    "branch": "",
+    "commit": "",
+    "working_tree": "clean",
+    "working_tree_porcelain": "",
+    "success": true,
+    "error_code": null,
+    "error_message": null,
+    "connector_version": "1.2.0",
+    "result": {
+        "status": "baseline",
+        "customer_site_guard": {
+            "customer_id": 6,
+            "expected_customer_host": "fresco.cafe",
+            "scan_base_url": "https://fresco.cafe",
+            "publication_target": "https://fresco.cafe",
+            "media_upload_target": "https://fresco.cafe",
+            "parent_control_plane_url": "https://po-m.site",
+            "identity": {
+                "customer_id": 6,
+                "customer_site_url": "https://fresco.cafe",
+                "parent_site_url": "https://po-m.site",
+                "scan_base_url": "https://fresco.cafe",
+                "publication_target_url": "https://fresco.cafe",
+                "media_upload_target_url": "https://fresco.cafe",
+                "parent_control_plane_url": "https://po-m.site"
+            },
+            "scanned_url_hosts": [],
+            "internal_link_hosts": [],
+            "woocommerce_api_hosts": [],
+            "customer_image_hosts": [],
+            "connector_target_url": "https://fresco.cafe/wp-json/acb-connector/v1/status",
+            "passed": true,
+            "violations": [],
+            "checked_at": "2026-06-18T08:58:10+00:00"
+        },
+        "candidate": {
+            "artifact_checksum": "c1fd9d4b51f3fb9ffc398d39f628f115dc500f428ff8590947602b5205e9a117",
+            "content_hash": "46f5f8c2e329acc26851115026f39fe38ce341cb357d486257f653eda49c4510",
+            "word_count": 1057
+        },
+        "body_gate": {
+            "gate_version": "2026-06-19-m12-body-gate-v1",
+            "passed": true,
+            "status": "pass",
+            "errors": [],
+            "word_count": 1057,
+            "h2_count": 8,
+            "fresco_link_count": 7,
+            "checked_at": "2026-06-18T08:58:10+00:00",
+            "section_plan_version": "2026-06-19-m12-section-plan-v1"
+        },
+        "provider_matrix": {
+            "parent_image_provider": "openai",
+            "real_photo_policy": "open_stock_or_fresco_owned_only",
+            "providers": [
+                {
+                    "provider": "openai",
+                    "implemented": false,
+                    "configured": true,
+                    "credential_present": true,
+                    "real_photo": false,
+                    "licence_evidence": false,
+                    "candidate_result": false,
+                    "upload_capable": false,
+                    "status": "POLICY_CONFLICT"
+                },
+                {
+                    "provider": "pexels",
+                    "implemented": true,
+                    "configured": true,
+                    "credential_present": true,
+                    "real_photo": true,
+                    "licence_evidence": true,
+                    "candidate_result": true,
+                    "upload_capable": true,
+                    "status": "READY"
+                },
+                {
+                    "provider": "unsplash",
+                    "implemented": true,
+                    "configured": true,
+                    "credential_present": true,
+                    "real_photo": true,
+                    "licence_evidence": true,
+                    "candidate_result": true,
+                    "upload_capable": true,
+                    "status": "READY"
+                },
+                {
+                    "provider": "openverse",
+                    "implemented": false,
+                    "configured": false,
+                    "credential_present": false,
+                    "real_photo": true,
+                    "licence_evidence": false,
+                    "candidate_result": false,
+                    "upload_capable": false,
+                    "status": "NOT_IMPLEMENTED"
+                },
+                {
+                    "provider": "wikimedia",
+                    "implemented": false,
+                    "configured": false,
+                    "credential_present": false,
+                    "real_photo": true,
+                    "licence_evidence": false,
+                    "candidate_result": false,
+                    "upload_capable": false,
+                    "status": "NOT_IMPLEMENTED"
+                },
+                {
+                    "provider": "fresco_media_library",
+                    "implemented": true,
+                    "configured": true,
+                    "credential_present": true,
+                    "real_photo": true,
+                    "licence_evidence": true,
+                    "candidate_result": true,
+                    "upload_capable": true,
+                    "status": "READY"
+                }
+            ],
+            "diagnosed_at": "2026-06-18T08:58:10+00:00"
+        },
+        "prior_readback": {
+            "post_id": 10940,
+            "post_status": "draft",
+            "title": "מדריך: קפה טחון",
+            "content": "<h1>קפה טחון טרי: התאמת טחינה נכונה ושדרוג הטעם בבית</h1>\n<p>קפה טחון נוח לשגרה היומית, אבל הטעם תלוי לא רק באיכות הפולים אלא גם בטריות הטחינה ובהתאמה לשיטת ההכנה. אם אתם מחפשים קפה טחון לבית, המטרה היא לבחור טחינה שמתאימה למכשיר שלכם בלי לאבד את מה שאוהבים בקפה טרי.</p>\n<p>ב-Fresco אפשר להתחיל מ<a href=\"https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/\">פנגיאה</a> ולהשוות מול <a href=\"https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/\">קטגוריית קפה קלוי</a>. כך בוחרים מוצר ראשון מתוך מגוון ברור ולא רק לפי שם המוצר.</p>\n\n<h2>למה טריות הטחינה משפיעה על טעם וארומה</h2>\n<p>לאחר הטחינה, שטח הפולים חשוף יותר לחמצן ולחום. לכן קפה טחון שומר על איכות טובה יותר כשהוא נצרך בפרק זמן סביר ונשמר באריזה אטומה. זו גם הסיבה שכדאי להזמין כמות שמתאימה לקצב השתייה בבית.</p>\n\n<h2>התאמת טחינה לכל שיטת חליטה</h2>\n<ul>\n<li><strong>אספרסו:</strong> טחינה דקה יותר, מתאימה למכונות אספרסו ביתיות.</li>\n<li><strong>מקינטה:</strong> טחינה בינונית-עדינה שמאפשרת מיצוי מאוזן.</li>\n<li><strong>פילטר:</strong> טחינה בינונית שמאזנת זמן חליטה וטעם.</li>\n<li><strong>קפה שחור:</strong> טחינה גסה יותר לפי שיטת ההכנה.</li>\n</ul>\n<p>לפני ההזמנה כדאי לעבור על <a href=\"https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/\">שאלות ותשובות</a> כדי לוודא שהבחירה מתאימה לשיטה שבה אתם משתמשים בפועל.</p>\n\n<h2>מתי לבחור קפה טחון ומתי פולים שלמים</h2>\n<p>קפה טחון מתאים כשאין מטחנה בבית או כשחשוב לחסוך זמן. פולים שלמים מתאימים יותר למי שרוצה לשלוט בטריות הטחינה בכל הכנה. אם אתם מתחילים עם קפה טחון, בחרו תחילה תערובת אחת שמתאימה לשגרה ורק אחר כך מרחיבים מגוון.</p>\n\n<h2>טעויות נפוצות בקפה טחון</h2>\n<ol>\n<li>הזמנת טחינה שלא מתאימה למכשיר.</li>\n<li>פתיחת אריזה גדולה מדי בבת אחת.</li>\n<li>אחסון לא אטום ליד מקור חום.</li>\n</ol>\n\n<h2>שאלות נפוצות על קפה טחון</h2>\n<h3>מה ההבדל בין פולים שלמים לקפה טחון?</h3>\n<p>פולים שלמים מאפשרים טחינה לפי הצורך; קפה טחון מציע נוחות וחיסכון בזמן.</p>\n<h3>איזה עובי טחינה מתאים למקינטה?</h3>\n<p>בדרך כלל טחינה בינונית-עדינה, בהתאם להנחיות היצרן ולטעם הרצוי.</p>\n<h3>כמה זמן קפה טחון נשאר טרי?</h3>\n<p>ככל שהאריזה סגורה היטב והאחסון נכון, האיכות נשמרת טוב יותר.</p>\n\n<h2>השלב הבא: לבחור קפה טחון מתאים</h2>\n<p>להזמנה ראשונה, בחרו <a href=\"https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/\">פנגיאה</a> בטחינה שמתאימה לשיטת ההכנה שלכם, עברו ב<a href=\"https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/\">החנות</a> והשוו מול <a href=\"https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/\">קפה קלוי</a> לפני קנייה קבועה.</p>",
+            "slug": "",
+            "modified": "2026-06-17T23:06:41",
+            "featured_media": 0,
+            "embedded_media": [],
+            "word_count": 304,
+            "content_hash": "f1c3f01c0fc542257cd8ff15442309f0424cf376b9c11585aeb223ee6bbfb543",
+            "authenticated": true
+        },
+        "delivery_summary": {
+            "year_month": "2026-06",
+            "articles_completed": 0,
+            "articles_target": 4,
+            "annual_target": 48,
+            "product_page_work": {
+                "proposed": 0,
+                "approved": 0,
+                "completed": 0
+            },
+            "category_page_work": {
+                "proposed": 0,
+                "approved": 0,
+                "completed": 0
+            }
+        },
+        "draft_post_id": 10940
+    }
+}

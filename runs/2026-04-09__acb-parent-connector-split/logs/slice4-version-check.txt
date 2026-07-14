@@ -1,0 +1,10 @@
+Slice 4 connector version check — 2026-04-13
+
+Command: php -l acb-site-connector/acb-site-connector.php
+Output:
+No syntax errors detected in acb-site-connector/acb-site-connector.php
+
+Command: rg -n "Version:|1\\.0\\.0|1\\.1\\.0|ACB_CONNECTOR_VERSION" acb-site-connector/acb-site-connector.php
+Output:
+5: * Version: 1.1.0
+15:define( 'ACB_CONNECTOR_VERSION', '1.1.0' );

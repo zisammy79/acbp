@@ -1,0 +1,115 @@
+$ docker compose -f .qa/docker-compose.yml run --rm wpcli wp eval '
+  ACB_Customer_DB::create_tables();
+  $customer_id = ACB_Customer_Manager::create(array(
+    "name" => "Slice3 Null Customer"
+  ));
+  if (is_wp_error($customer_id)) { echo "CUSTOMER_ERROR: " . $customer_id->get_error_message() . "\n"; return; }
+  $id = ACB_Customer_Suggestions::create(array(
+    "customer_id" => $customer_id, "title" => "Null Test", "status" => "generated",
+  ));
+  if (is_wp_error($id)) { echo "SUGGESTION_ERROR: " . $id->get_error_message() . "\n"; return; }
+  ACB_Customer_Suggestions::update_connector_result($id, 0, "", "");
+  global $wpdb;
+  $row = $wpdb->get_row(
+    $wpdb->prepare(
+      "SELECT connector_post_id, connector_edit_url, connector_published_at FROM {$wpdb->prefix}acb_customer_suggestions WHERE id = %d",
+      $id
+    ),
+    ARRAY_A
+  );
+  echo "post_id_null: " . ($row["connector_post_id"] === null ? "yes" : "no") . "\n";
+  echo "edit_url_null: " . ($row["connector_edit_url"] === null ? "yes" : "no") . "\n";
+  echo "published_at_null: " . ($row["connector_published_at"] === null ? "yes" : "no") . "\n";
+' --allow-root
+post_id_null: yes
+edit_url_null: yes
+published_at_null: yes
+time="2026-04-13T16:38:09+03:00" level=warning msg="/home/media/Downloads/acbp2-v14-cli/.qa/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container acb_qa_db Running 
+ Container acb_qa_wp Running 
+ Container qa-wpcli-run-1c49e0aa378c Creating 
+ Container qa-wpcli-run-1c49e0aa378c Created 
+[13-Apr-2026 13:38:10 UTC] PHP Warning:  Constant WP_DEBUG already defined in phar:///usr/local/bin/wp/vendor/wp-cli/wp-cli/php/WP_CLI/Runner.php(1334) : eval()'d code(127) : eval()'d code on line 1
+[13-Apr-2026 13:38:10 UTC] Autonomous Content Bot plugin file is being executed.
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/class-content-state.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/class-content-state.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/llm-providers/interface-llm-provider.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/llm-providers/interface-llm-provider.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/llm-providers/class-base-llm-provider.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/llm-providers/class-base-llm-provider.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/llm-providers/class-openai-client.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/llm-providers/class-openai-client.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/llm-providers/class-anthropic-client.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/llm-providers/class-anthropic-client.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/llm-providers/class-google-client.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/llm-providers/class-google-client.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/class-llm-client.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/class-llm-client.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/class-base-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/class-base-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/class-orchestrator.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/class-orchestrator.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-content-analysis-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-content-analysis-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-topic-selection-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-topic-selection-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-seo-analysis-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-seo-analysis-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-article-generation-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-article-generation-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-fact-checking-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-fact-checking-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-image-prompt-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-image-prompt-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-image-generation-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-image-generation-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-content-critique-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-content-critique-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-wordpress-publisher-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-wordpress-publisher-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-analytics-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-analytics-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-content-refresh-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-content-refresh-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-internal-linking-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-internal-linking-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-social-promotion-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-social-promotion-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-serp-strategy-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-serp-strategy-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-content-brief-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-content-brief-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/agents/class-competitor-analysis-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/agents/class-competitor-analysis-agent.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading acb-error-detector.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded acb-error-detector.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/class-content-planner.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/class-content-planner.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/class-google-ads-client.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/class-google-ads-client.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/admin/class-content-planner-page.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/admin/class-content-planner-page.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/class-schema-generator.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/class-schema-generator.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/aeo/class-aeo-module.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/aeo/class-aeo-module.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/customers/class-acb-customer-db.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/customers/class-acb-customer-db.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/customers/class-acb-customer-manager.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/customers/class-acb-customer-manager.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/customers/class-acb-quota-manager.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/customers/class-acb-quota-manager.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/customers/class-acb-customer-suggestions.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/customers/class-acb-customer-suggestions.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/customers/class-acb-pairing-manager.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/customers/class-acb-pairing-manager.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/customers/class-acb-customers-rest.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/customers/class-acb-customers-rest.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/customers/class-acb-customer-scan-adapter.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/customers/class-acb-customer-scan-adapter.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/customers/class-acb-customer-scans.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/customers/class-acb-customer-scans.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/customers/class-acb-remote-connector.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/customers/class-acb-remote-connector.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loading includes/admin/class-acb-customers-page.php
+[13-Apr-2026 13:38:10 UTC] ACB: Loaded includes/admin/class-acb-customers-page.php

@@ -1,0 +1,14 @@
+{
+  "agent": "gemini",
+  "role": "repo_mapper_auditor",
+  "run_id": "2026-06-19__acbp-runtime-quality-wiring",
+  "status": "NOT_CONFIGURED",
+  "current_task_id": null,
+  "last_dispatched_at": null,
+  "last_completed_at": null,
+  "last_result_status": null,
+  "tasks_completed": 0,
+  "tasks_blocked": 0,
+  "default_access": "read_only",
+  "schema_version": "1.0"
+}

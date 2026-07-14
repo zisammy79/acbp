@@ -1,0 +1,256 @@
+Autonomous Content Bot plugin file is being executed.
+ACB: Loading includes/class-content-state.php
+ACB: Loaded includes/class-content-state.php
+ACB: Loading includes/llm-providers/interface-llm-provider.php
+ACB: Loaded includes/llm-providers/interface-llm-provider.php
+ACB: Loading includes/llm-providers/class-base-llm-provider.php
+ACB: Loaded includes/llm-providers/class-base-llm-provider.php
+ACB: Loading includes/llm-providers/class-openai-client.php
+ACB: Loaded includes/llm-providers/class-openai-client.php
+ACB: Loading includes/llm-providers/class-anthropic-client.php
+ACB: Loaded includes/llm-providers/class-anthropic-client.php
+ACB: Loading includes/llm-providers/class-google-client.php
+ACB: Loaded includes/llm-providers/class-google-client.php
+ACB: Loading includes/class-llm-client.php
+ACB: Loaded includes/class-llm-client.php
+ACB: Loading includes/class-base-agent.php
+ACB: Loaded includes/class-base-agent.php
+ACB: Loading includes/class-orchestrator.php
+ACB: Loaded includes/class-orchestrator.php
+ACB: Loading includes/agents/class-content-analysis-agent.php
+ACB: Loaded includes/agents/class-content-analysis-agent.php
+ACB: Loading includes/agents/class-topic-selection-agent.php
+ACB: Loaded includes/agents/class-topic-selection-agent.php
+ACB: Loading includes/agents/class-seo-analysis-agent.php
+ACB: Loaded includes/agents/class-seo-analysis-agent.php
+ACB: Loading includes/agents/class-article-generation-agent.php
+ACB: Loaded includes/agents/class-article-generation-agent.php
+ACB: Loading includes/agents/class-fact-checking-agent.php
+ACB: Loaded includes/agents/class-fact-checking-agent.php
+ACB: Loading includes/agents/class-image-prompt-agent.php
+ACB: Loaded includes/agents/class-image-prompt-agent.php
+ACB: Loading includes/agents/class-image-generation-agent.php
+ACB: Loaded includes/agents/class-image-generation-agent.php
+ACB: Loading includes/agents/class-content-critique-agent.php
+ACB: Loaded includes/agents/class-content-critique-agent.php
+ACB: Loading includes/agents/class-wordpress-publisher-agent.php
+ACB: Loaded includes/agents/class-wordpress-publisher-agent.php
+ACB: Loading includes/agents/class-analytics-agent.php
+ACB: Loaded includes/agents/class-analytics-agent.php
+ACB: Loading includes/agents/class-content-refresh-agent.php
+ACB: Loaded includes/agents/class-content-refresh-agent.php
+ACB: Loading includes/agents/class-internal-linking-agent.php
+ACB: Loaded includes/agents/class-internal-linking-agent.php
+ACB: Loading includes/agents/class-social-promotion-agent.php
+ACB: Loaded includes/agents/class-social-promotion-agent.php
+ACB: Loading includes/agents/class-serp-strategy-agent.php
+ACB: Loaded includes/agents/class-serp-strategy-agent.php
+ACB: Loading includes/agents/class-content-brief-agent.php
+ACB: Loaded includes/agents/class-content-brief-agent.php
+ACB: Loading includes/agents/class-competitor-analysis-agent.php
+ACB: Loaded includes/agents/class-competitor-analysis-agent.php
+ACB: Loading acb-error-detector.php
+ACB: Loaded acb-error-detector.php
+ACB: Loading includes/class-content-planner.php
+ACB: Loaded includes/class-content-planner.php
+ACB: Loading includes/class-google-ads-client.php
+ACB: Loaded includes/class-google-ads-client.php
+ACB: Loading includes/admin/class-content-planner-page.php
+ACB: Loaded includes/admin/class-content-planner-page.php
+ACB: Loading includes/class-schema-generator.php
+ACB: Loaded includes/class-schema-generator.php
+ACB: Loading includes/aeo/class-aeo-module.php
+ACB: Loaded includes/aeo/class-aeo-module.php
+ACB: Loading includes/customers/class-acb-customer-db.php
+ACB: Loaded includes/customers/class-acb-customer-db.php
+ACB: Loading includes/customers/class-acb-customer-manager.php
+ACB: Loaded includes/customers/class-acb-customer-manager.php
+ACB: Loading includes/customers/class-acb-quota-manager.php
+ACB: Loaded includes/customers/class-acb-quota-manager.php
+ACB: Loading includes/customers/class-acb-customer-suggestions.php
+ACB: Loaded includes/customers/class-acb-customer-suggestions.php
+ACB: Loading includes/customers/class-acb-pairing-manager.php
+ACB: Loaded includes/customers/class-acb-pairing-manager.php
+ACB: Loading includes/customers/class-acb-customers-rest.php
+ACB: Loaded includes/customers/class-acb-customers-rest.php
+ACB: Loading includes/customers/class-acb-customer-scan-adapter.php
+ACB: Loaded includes/customers/class-acb-customer-scan-adapter.php
+ACB: Loading includes/customers/class-acb-customer-scans.php
+ACB: Loaded includes/customers/class-acb-customer-scans.php
+ACB: Loading includes/customers/class-acb-remote-connector.php
+ACB: Loaded includes/customers/class-acb-remote-connector.php
+ACB: Loading includes/admin/class-acb-customers-page.php
+ACB: Loaded includes/admin/class-acb-customers-page.php
+{
+    "gate": "H0",
+    "read_only": true,
+    "branch": "",
+    "commit": "",
+    "working_tree": "clean",
+    "success": true,
+    "error_code": null,
+    "result": {
+        "status": "baseline",
+        "candidate_checksum": "c1fd9d4b51f3fb9ffc398d39f628f115dc500f428ff8590947602b5205e9a117",
+        "candidate_word_count": 1057,
+        "body_gate": {
+            "gate_version": "2026-06-19-m12-body-gate-v1",
+            "passed": true,
+            "status": "pass",
+            "errors": [],
+            "word_count": 1057,
+            "h2_count": 8,
+            "fresco_link_count": 7,
+            "checked_at": "2026-06-18T08:58:23+00:00",
+            "section_plan_version": "2026-06-19-m12-section-plan-v1"
+        },
+        "image_manifest_count": 3,
+        "image_gate": {
+            "passed": true,
+            "status": "pass",
+            "blocking": true,
+            "errors": [],
+            "images": [
+                {
+                    "provider": "pexels",
+                    "query": "ground coffee hebrew",
+                    "source_url": "https://www.pexels.com/photo/heaped-fragrant-ground-coffee-in-teaspoon-5908468/",
+                    "creator": "Diana ✨",
+                    "license": "pexels-license",
+                    "licence": "pexels-license",
+                    "licence_url": "https://www.pexels.com/license/",
+                    "image_url": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-featured-20260618085829.jpg",
+                    "downloaded_file": "/tmp/pexels-stock-9kfZn2.jpg",
+                    "downloaded_ref": "/tmp/pexels-stock-9kfZn2.jpg",
+                    "file_checksum": "8f0fbf5d924256a1d376effb1dd34312b8476953b3c7f4d840bfe6804d3ab0ca",
+                    "wordpress_media_id": 10961,
+                    "media_id": 10961,
+                    "placement": "featured",
+                    "alt_text_he": "כוס קפה טרי על שולחן",
+                    "alt_he": "כוס קפה טרי על שולחן",
+                    "caption_he": "צילום: Diana ✨ (Pexels)",
+                    "caption": "צילום: Diana ✨ (Pexels)",
+                    "width": 867,
+                    "height": 650,
+                    "role": "featured",
+                    "upload_host": "fresco.cafe"
+                },
+                {
+                    "provider": "pexels",
+                    "query": "ground coffee hebrew preparation",
+                    "source_url": "https://www.pexels.com/photo/making-coffee-in-a-cezve-8873827/",
+                    "creator": "Claro Cafe",
+                    "license": "pexels-license",
+                    "licence": "pexels-license",
+                    "licence_url": "https://www.pexels.com/license/",
+                    "image_url": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-in_body-20260618085837.jpg",
+                    "downloaded_file": "/tmp/pexels-stock-y6Ra82.jpg",
+                    "downloaded_ref": "/tmp/pexels-stock-y6Ra82.jpg",
+                    "file_checksum": "c9411677ca67cc2686c2af1abcad5951f6911030ba58acd606eb1ce45e1b631d",
+                    "wordpress_media_id": 10962,
+                    "media_id": 10962,
+                    "placement": "in_body",
+                    "alt_text_he": "הכנת קפה טחון בבית",
+                    "alt_he": "הכנת קפה טחון בבית",
+                    "caption_he": "צילום: Claro Cafe (Pexels)",
+                    "caption": "צילום: Claro Cafe (Pexels)",
+                    "width": 940,
+                    "height": 627,
+                    "role": "in_body",
+                    "upload_host": "fresco.cafe"
+                },
+                {
+                    "provider": "pexels",
+                    "query": "ground coffee hebrew espresso",
+                    "source_url": "https://www.pexels.com/photo/freshly-ground-coffee-in-portafilter-37625417/",
+                    "creator": "Badah Q",
+                    "license": "pexels-license",
+                    "licence": "pexels-license",
+                    "licence_url": "https://www.pexels.com/license/",
+                    "image_url": "https://fresco.cafe/wp-content/uploads/2026/06/acb-m12-in_body-20260618085842.jpg",
+                    "downloaded_file": "/tmp/pexels-stock-Wd3YdT.jpg",
+                    "downloaded_ref": "/tmp/pexels-stock-Wd3YdT.jpg",
+                    "file_checksum": "af5d8edf913515ed7a9661ad95d398d1e336e85ad7870ca7ab771315b2275b04",
+                    "wordpress_media_id": 10963,
+                    "media_id": 10963,
+                    "placement": "in_body",
+                    "alt_text_he": "הכנת קפה טחון בבית",
+                    "alt_he": "הכנת קפה טחון בבית",
+                    "caption_he": "צילום: Badah Q (Pexels)",
+                    "caption": "צילום: Badah Q (Pexels)",
+                    "width": 813,
+                    "height": 650,
+                    "role": "in_body",
+                    "upload_host": "fresco.cafe"
+                }
+            ],
+            "valid_count": 3,
+            "required_count": 3
+        },
+        "readback": {
+            "post_id": 10940,
+            "post_status": "draft",
+            "word_count": 1057,
+            "content_hash": "0c8f3d489a765dc5ea544c5daeb87810941990b8c02db6ccc371f75ee08ceb59",
+            "featured_media": 10961,
+            "embedded_media": [
+                10963
+            ]
+        },
+        "hash_match": true,
+        "third_image_policy": {
+            "decision": "uploaded_extra_unused_allowed",
+            "blocking": false,
+            "images_per_post": 3,
+            "manifest_count": 3,
+            "embedded_in_body": [
+                10963
+            ],
+            "unused_uploaded_media": [
+                10962
+            ],
+            "note": "Policy requires manifest entries and at least one in-body embed; extra uploads are non-blocking."
+        },
+        "delivery_summary": {
+            "year_month": "2026-06",
+            "articles_completed": 0,
+            "articles_target": 4,
+            "annual_target": 48,
+            "product_page_work": {
+                "proposed": 0,
+                "approved": 0,
+                "completed": 0
+            },
+            "category_page_work": {
+                "proposed": 0,
+                "approved": 0,
+                "completed": 0
+            }
+        },
+        "customer_site_guard": {
+            "customer_id": 6,
+            "expected_customer_host": "fresco.cafe",
+            "scan_base_url": "https://fresco.cafe",
+            "publication_target": "https://fresco.cafe",
+            "media_upload_target": "https://fresco.cafe",
+            "parent_control_plane_url": "https://po-m.site",
+            "identity": {
+                "customer_id": 6,
+                "customer_site_url": "https://fresco.cafe",
+                "parent_site_url": "https://po-m.site",
+                "scan_base_url": "https://fresco.cafe",
+                "publication_target_url": "https://fresco.cafe",
+                "media_upload_target_url": "https://fresco.cafe",
+                "parent_control_plane_url": "https://po-m.site"
+            },
+            "scanned_url_hosts": [],
+            "internal_link_hosts": [],
+            "woocommerce_api_hosts": [],
+            "customer_image_hosts": [],
+            "connector_target_url": "",
+            "passed": true,
+            "violations": [],
+            "checked_at": "2026-06-18T09:09:25+00:00"
+        }
+    }
+}

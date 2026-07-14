@@ -1,0 +1,30 @@
+$ scp /tmp/autonomous-content-bot-slice3.zip root@po-m.site:/tmp/autonomous-content-bot-slice3.zip
+
+$ ssh root@po-m.site 'wp --path=/var/www/html --allow-root plugin install /tmp/autonomous-content-bot-slice3.zip --activate --force'
+Unpacking the package...
+Installing the plugin...
+Removing the old version of the plugin...
+Plugin updated successfully.
+Activating 'autonomous-content-bot-slice3'...
+PHP Fatal error:  Cannot redeclare acb_init() (previously declared in /var/www/html/wp-content/plugins/autonomous-content-bot/autonomous-content-bot.php:2642) in /var/www/html/wp-content/plugins/autonomous-content-bot-slice3/autonomous-content-bot.php on line 2642
+
+$ ssh root@po-m.site 'wp --path=/var/www/html --allow-root plugin deactivate autonomous-content-bot-slice3 || true; wp --path=/var/www/html --allow-root plugin delete autonomous-content-bot-slice3 || true'
+Success: Plugin already deactivated.
+Deleted 'autonomous-content-bot-slice3' plugin.
+Success: Deleted 1 of 1 plugins.
+
+$ scp /tmp/autonomous-content-bot-slice3.zip root@po-m.site:/tmp/autonomous-content-bot-slice3.zip
+
+$ ssh root@po-m.site 'wp --path=/var/www/html --allow-root plugin install /tmp/autonomous-content-bot-slice3.zip --activate --force'
+Unpacking the package...
+Installing the plugin...
+Removing the old version of the plugin...
+Plugin updated successfully.
+Activating 'autonomous-content-bot-slice3'...
+PHP Fatal error:  Cannot redeclare acb_init() (previously declared in /var/www/html/wp-content/plugins/autonomous-content-bot/autonomous-content-bot.php:2642) in /var/www/html/wp-content/plugins/autonomous-content-bot-slice3/autonomous-content-bot.php on line 2642
+
+$ ssh root@po-m.site 'wp --path=/var/www/html --allow-root plugin deactivate autonomous-content-bot || true; ts=$(date +%Y%m%d%H%M%S); mv /var/www/html/wp-content/plugins/autonomous-content-bot /var/www/html/wp-content/plugins/autonomous-content-bot-backup-$ts; mv /var/www/html/wp-content/plugins/autonomous-content-bot-slice3 /var/www/html/wp-content/plugins/autonomous-content-bot; wp --path=/var/www/html --allow-root plugin activate autonomous-content-bot'
+Plugin 'autonomous-content-bot' deactivated.
+Success: Deactivated 1 of 1 plugins.
+Plugin 'autonomous-content-bot' activated.
+Success: Activated 1 of 1 plugins.

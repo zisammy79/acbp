@@ -1,0 +1,17 @@
+Slice 4 connector code checks — 2026-04-13
+
+Command: php -l acb-site-connector/includes/class-connector-publisher.php
+Output:
+No syntax errors detected in acb-site-connector/includes/class-connector-publisher.php
+
+Command: rg -n "get_edit_post_link" acb-site-connector/includes/class-connector-publisher.php
+Output:
+56:            'edit_url'    => get_edit_post_link( (int) $post_id, 'raw' ),
+
+Command: php -l acb-site-connector/includes/class-connector-publisher.php (post-edit)
+Output:
+No syntax errors detected in acb-site-connector/includes/class-connector-publisher.php
+
+Command: rg -n "get_edit_post_link|admin_url|edit_url" acb-site-connector/includes/class-connector-publisher.php
+Output:
+56:            'edit_url'    => admin_url( 'post.php?post=' . (int) $post_id . '&action=edit' ),

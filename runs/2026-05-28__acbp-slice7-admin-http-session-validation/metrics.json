@@ -1,0 +1,21 @@
+{
+  "run_id": "2026-05-28__acbp-slice7-admin-http-session-validation",
+  "project_alias": "acbp",
+  "created_at": "2026-05-28T14:32:47Z",
+  "stage": "STAGE0_INTAKE",
+  "plan_approved": false,
+  "active_writer": null,
+  "v1": "PASS",
+  "v2": "PASS",
+  "v3": "PASS",
+  "v4": "PASS",
+  "v5": "PENDING",
+  "v6": "PENDING",
+  "v7": "PENDING",
+  "v8": "PASS",
+  "validation_method": "admin-http-session",
+  "full_http_session_validated": false,
+  "handler_fixture_validated": false,
+  "commands_run": [],
+  "artifacts_updated": []
+}

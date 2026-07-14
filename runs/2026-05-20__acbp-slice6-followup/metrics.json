@@ -1,0 +1,10 @@
+{
+  "run_id": "",
+  "project_alias": "",
+  "created_at": "",
+  "stage": "STAGE0_INTAKE",
+  "plan_approved": false,
+  "active_writer": null,
+  "commands_run": [],
+  "artifacts_updated": []
+}

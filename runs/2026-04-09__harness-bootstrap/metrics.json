@@ -1,0 +1,13 @@
+{
+  "harness_implementation": {
+    "scripts_created": 4,
+    "directories_created": 12,
+    "policy_files_merged": 1,
+    "pilot_run_validated": true
+  },
+  "project_stack": {
+    "wordpress": true,
+    "docker_compose": true,
+    "wp_env": true
+  }
+}

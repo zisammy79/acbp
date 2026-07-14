@@ -1,0 +1,38 @@
+Slice 4 connector build — 2026-04-13
+
+Command: cd acb-site-connector && zip -r ../acb-site-connector-1.1.0.zip . -x "*.git*" -x "*.DS_Store" && cd ..
+Output:
+  adding: assets/ (stored 0%)
+  adding: assets/css/ (stored 0%)
+  adding: includes/ (stored 0%)
+  adding: includes/class-connector-scanner.php (deflated 66%)
+  adding: includes/class-connector-publisher.php (deflated 68%)
+  adding: includes/class-connector-rest.php (deflated 74%)
+  adding: includes/class-connector-auth.php (deflated 73%)
+  adding: includes/class-connector-pairing.php (deflated 64%)
+  adding: acb-site-connector.php (deflated 62%)
+  adding: admin/ (stored 0%)
+  adding: admin/class-connector-settings-page.php (deflated 74%)
+
+Command: ls -lh acb-site-connector-1.1.0.zip
+Output:
+-rw-r--r-- 1 media media 8.1K Apr 14 00:01 acb-site-connector-1.1.0.zip
+
+Command: unzip -l acb-site-connector-1.1.0.zip | head -30
+Output:
+Archive:  acb-site-connector-1.1.0.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-03-31 20:59   assets/
+        0  2026-03-31 20:59   assets/css/
+        0  2026-03-31 21:19   includes/
+     2509  2026-03-31 21:19   includes/class-connector-scanner.php
+     2855  2026-04-14 00:00   includes/class-connector-publisher.php
+     2982  2026-04-13 14:18   includes/class-connector-rest.php
+     3694  2026-04-11 23:12   includes/class-connector-auth.php
+     2677  2026-03-31 21:25   includes/class-connector-pairing.php
+     1364  2026-04-13 14:19   acb-site-connector.php
+        0  2026-03-31 21:04   admin/
+     5126  2026-04-13 14:19   admin/class-connector-settings-page.php
+---------                     -------
+    21207                     11 files

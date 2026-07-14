@@ -1,0 +1,18 @@
+{
+  "gate_version": "2026-06-19-yoast-readability-v1",
+  "sentence_count": 85,
+  "passive_voice_count": 7,
+  "passive_voice_percent": 8.2,
+  "long_sentence_count": 20,
+  "long_sentence_percent": 23.5,
+  "consecutive_sentence_beginnings_status": "pass",
+  "subheading_distribution_status": "pass",
+  "paragraph_length_status": "pass",
+  "transition_words_status": "pass",
+  "operator_observed": [],
+  "yoast_ui_source": "acb_deterministic",
+  "checked_at": "2026-06-18T15:39:14+00:00",
+  "status": "pass",
+  "passed": true,
+  "blocking_issues": []
+}

@@ -1,0 +1,20 @@
+Command:
+docker compose -f .qa/docker-compose.yml exec -T wp curl -s -D - -X POST http://localhost/wp-json/acb-connector/v1/disconnect -H "Authorization: Bearer ${TOKEN}"
+
+Output:
+HTTP/1.1 401 Unauthorized
+Date: Mon, 13 Apr 2026 11:23:59 GMT
+Server: Apache/2.4.66 (Debian)
+X-Powered-By: PHP/8.2.30
+X-Robots-Tag: noindex
+Link: <http://localhost:8088/wp-json/>; rel="https://api.w.org/"
+X-Content-Type-Options: nosniff
+Access-Control-Expose-Headers: X-WP-Total, X-WP-TotalPages, Link
+Access-Control-Allow-Headers: Authorization, X-WP-Nonce, Content-Disposition, Content-MD5, Content-Type
+Content-Length: 89
+Content-Type: application/json; charset=UTF-8
+
+{"code":"acb_unauthorized","message":"Invalid or missing API key.","data":{"status":401}}time="2026-04-13T14:23:59+03:00" level=warning msg="/home/media/Downloads/acbp2-v14-cli/.qa/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+
+Behavior:
+Repeated disconnect after a successful authenticated disconnect returns 401 (controlled failure).

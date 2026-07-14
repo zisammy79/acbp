@@ -1,0 +1,62 @@
+# NOTES.md — Fresco M1.1
+
+- Reused prior readiness evidence instead of repeating unchanged discovery.
+- Confirmed parent/customer pairing contract is still the existing `acb/v1/pair` + child-side `ACB_Connector_Pairing::do_pair()` flow.
+- Confirmed no local or live Fresco customer row existed on the parent before pairing.
+- Confirmed `fresco.cafe` REST index responds, but `acb-connector/v1` is not registered.
+- Original blocker preserved: `https://fresco.cafe/wp-json/acb-connector/v1/status` returned `404 rest_no_route`.
+- Generated the approved M1.1 article from `fresco_first_month_execution_briefs_corrected.csv` row `article_number=1`.
+- Canonical article artifact written to `/home/media/Downloads/fresco/acbp/output/fresco_seo_aeo_12_month_research/fresco_m1_1_marez-teimot-cafe_article.md`.
+- Canonical connector payload artifact written to `/home/media/Downloads/fresco/acbp/output/fresco_seo_aeo_12_month_research/fresco_m1_1_marez-teimot-cafe_payload.json`.
+- Authoritative brief checksum for idempotency/publish identity: `739eec8aa32086b53852a158fa94eb0afae8dc35549725fd069e94ace0517da9`.
+- Resolved category through native WordPress REST only: created `מאמרים` / `articles` with ID `97`; archive URL `https://fresco.cafe/category/articles/`.
+- No Fresco-specific supported automated connector installation path was found in scoped materials (`acb-site-connector/`, prior deployment docs, Fresco ACBP materials).
+- Built manual-install fallback ZIP at `dist/acb-site-connector-1.1.0.zip`.
+- ZIP checksum: `5139248b4ea08ae8b7bb15dc0bbf55828ac38237744abb626df265c853acae62`.
+- ZIP root corrected to WordPress-required top-level folder `acb-site-connector/` after rejecting an initially flat archive.
+- Connector deployment remains blocked on one operator action: upload and activate `dist/acb-site-connector-1.1.0.zip` in Fresco WordPress admin, then resume from pairing.
+- Verified blocker resolution: `https://fresco.cafe/wp-json/acb-connector/v1/status` now returns unauthenticated `401 acb_unauthorized`, proving route registration and auth enforcement.
+- Confirmed child connector contract remains `Authorization: Bearer <api_key>` for `GET /status` and `POST /publish`; child pairing remains admin-only through `admin_post_acb_connector_pair` → `ACB_Connector_Pairing::do_pair()`.
+- Read-only parent lookup on `po-m.site` still returns `NO_ROWS` for Fresco using `site_url in (https://fresco.cafe, https://www.fresco.cafe)` and `name=fresco`; no existing parent pairing row is available to reuse.
+- Treated `NO_ROWS` as the expected create condition and created exactly one parent customer row through `ACB_Customer_Manager::create()` with name `fresco`; resulting non-secret customer ID is `5` and status is `pending`.
+- Generated one pairing token for customer `5` through `ACB_Pairing_Manager::generate_pairing_token()` and staged it through the existing transient mechanism `acb_customers_pairing_token_5` without printing the token.
+- Confirmed category `97` still exists through native WordPress REST: name `מאמרים`, slug `articles`, archive `https://fresco.cafe/category/articles/`.
+- Confirmed existing payload artifact still parses and already contains the required draft fields: title, non-empty content, slug `marez-teimot-cafe`, category ID `97`, roadmap slot `M1.1`, and SEO meta payload.
+- Automated child configuration still cannot proceed from current access because the only supported child-side pairing flow requires `manage_options` + nonce on `wp-admin/admin-post.php`, the stored Fresco credential is an application password usable for native REST only, and the prior one-shot SSH probe to `fresco.cafe:22` failed with `Network is unreachable`.
+- Result: parent onboarding state now exists and is ready for supported manual completion, but authenticated connector verification and secure draft push remain pending until the child pairing form is submitted once.
+- Final resume check after reported child admin submission found a conflicting parent state:
+  - connection `5` remains `pending` with no `site_url`, no `connector_version`, no API key hash, and a pairing-token hash still present;
+  - a second Fresco row now exists as connection `6`, `active`, `site_url=https://fresco.cafe`, `connector_version=1.1.0`, with API key hash present.
+- Native WordPress REST confirmed category `97` still matches `מאמרים` / `articles`.
+- Native WordPress REST narrow slug checks found no existing draft and no published post for slug `marez-teimot-cafe`.
+- Because the active pairing is not the authorized connection ID `5` and multiple Fresco rows now exist, draft publish was not attempted.
+- Operator then authorized reuse of active connection `6` and instructed that stale pending connection `5` remain unchanged.
+- Verified connection `6` belongs to `https://fresco.cafe`, is `active`, and passes authenticated connector status with `paired=true`, `connector_version=1.1.0`, and child `customer_id=6`.
+- Reconfirmed category `97` through native WordPress REST as `מאמרים` / `articles`.
+- Reconfirmed idempotency preconditions for slug `marez-teimot-cafe`: no existing draft and no existing published post.
+- Attempted connector publish through connection `6` twice within the bounded limit:
+  - attempt 1 failed because the remote host could not open the local payload path directly;
+  - attempt 2 used a streamed local payload wrapper, but produced no successful publish result, no created draft on read-back, and no `last_article_at` update in authenticated status.
+- No draft was created and no publication occurred.
+- Targeted fix implemented at the publish boundary: added `scripts/customer_publish_via_stdin.php` so the remote publish wrapper reads JSON from STDIN, validates it, extracts `connector_publish_payload` when given the full artifact, and returns structured success/error JSON with non-zero exit on failure.
+- Selected payload transport: JSON streamed through STDIN to the remote wrapper. No local `/home/media/...` path crosses the remote boundary.
+- Targeted validation passed before production publish:
+  - valid artifact payload over STDIN → structured `success=true`, `input_kind=artifact_payload`
+  - malformed JSON over STDIN → structured `success=false`, `error.code=invalid_json`, non-zero exit
+- Reconfirmed production prechecks immediately before publish:
+  - connection `6` remained active and authenticated
+  - category `97` remained `מאמרים` / `articles`
+  - no existing draft or published post existed for slug `marez-teimot-cafe`
+- Production publish through the secure connector then succeeded with structured result:
+  - connection `6`
+  - post ID `10938`
+  - status `draft`
+  - edit URL `https://fresco.cafe/wp-admin/post.php?post=10938&action=edit`
+- Read-back by post ID confirmed:
+  - status `draft`
+  - category `97` assigned
+  - non-empty body present
+  - title matches `מדריך: מארז טעימות קפה`
+  - Yoast computed title/description present on the draft
+- Limitation preserved from the live child connector contract: the returned/read-back draft slug is empty, so the approved slug identity remains carried in payload/meta rather than as a persisted draft slug.
+- No publication occurred.

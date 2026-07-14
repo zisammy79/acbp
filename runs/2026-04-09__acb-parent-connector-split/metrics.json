@@ -1,0 +1,163 @@
+{
+  "run": "2026-04-09__acb-parent-connector-split",
+  "date": "2026-04-13",
+  "stage": "C",
+  "baseline": {
+    "parent_plugin": {
+      "php_files": 67,
+      "total_loc": 33891,
+      "rest_routes": 2,
+      "rest_routes_list": [
+        "POST acb/v1/pair",
+        "GET acb/v1/ping"
+      ],
+      "agents": 15,
+      "llm_providers": 3,
+      "customer_classes": 9,
+      "aeo_classes": 14,
+      "admin_classes": 4
+    },
+    "connector_plugin": {
+      "php_files": 7,
+      "total_loc": 487,
+      "rest_routes": 2,
+      "rest_routes_list": [
+        "POST acb-connector/v1/scan",
+        "POST acb-connector/v1/publish"
+      ]
+    }
+  },
+  "architecture_split": {
+    "parent_already_correct": true,
+    "connector_already_correct": true,
+    "structural_gap": false,
+    "protocol_gaps": 7
+  },
+  "gaps": {
+    "total": 7,
+    "by_priority": {
+      "high": [
+        "GAP-1: connector /status endpoint",
+        "GAP-4: protocol doc missing"
+      ],
+      "medium": [
+        "GAP-3: ping not wired to admin UI",
+        "GAP-5: no version gating",
+        "GAP-6: no disconnect flow"
+      ],
+      "low_security": [
+        "GAP-2: API key plaintext in wp_options"
+      ],
+      "traceability": [
+        "GAP-7: post_id not stored in suggestion record"
+      ]
+    }
+  },
+  "plan_steps": 7,
+  "files_to_touch": 8,
+  "files_to_create": 1,
+  "pilot_readiness": "READY \u2014 plan approved gate pending",
+  "slice_1": {
+    "status": "pass",
+    "environment": "remote (po-m.site + asi2000s.com)",
+    "verified_date": "2026-04-11",
+    "logs_dir": "runs/2026-04-09__acb-parent-connector-split/logs"
+  },
+  "remote_deployment": {
+    "phase_a_build": "complete",
+    "phase_b_verify": "complete",
+    "phase_c_parent_audit": "pending",
+    "phase_d_parent_install": "pending",
+    "artifacts": [
+      "dist/autonomous-content-bot-2.1.0-slice1.zip",
+      "dist/acb-site-connector-1.0.0.zip"
+    ],
+    "logs_dir": "runs/2026-04-09__acb-parent-connector-split/logs"
+  },
+  "slice_2": {
+    "step_2a": {
+      "status": "pass",
+      "verified_date": "2026-04-12",
+      "logs_dir": "runs/2026-04-09__acb-parent-connector-split/logs"
+    },
+    "step_2b": {
+      "status": "pass",
+      "verified_date": "2026-04-13",
+      "logs_dir": "runs/2026-04-09__acb-parent-connector-split/logs"
+    },
+    "step_2c": {
+      "status": "pass",
+      "verified_date": "2026-04-13",
+      "logs_dir": "runs/2026-04-09__acb-parent-connector-split/logs"
+    },
+    "step_2d": {
+      "status": "pass",
+      "verified_date": "2026-04-12",
+      "logs_dir": "runs/2026-04-09__acb-parent-connector-split/logs"
+    },
+    "step_2e": {
+      "status": "pass",
+      "verified_date": "2026-04-13",
+      "logs_dir": "runs/2026-04-09__acb-parent-connector-split/logs"
+    },
+    "step_2f": {
+      "status": "pass",
+      "verified_date": "2026-04-13",
+      "logs_dir": "runs/2026-04-09__acb-parent-connector-split/logs"
+    }
+  },
+  "slice_3": {
+    "status": "pass",
+    "verified_date": "2026-04-13",
+    "logs_dir": "runs/2026-04-09__acb-parent-connector-split/logs",
+    "step_3a": {
+      "status": "pass",
+      "verified_date": "2026-04-13"
+    },
+    "step_3b": {
+      "status": "pass",
+      "verified_date": "2026-04-13"
+    },
+    "step_3c": {
+      "status": "pass",
+      "verified_date": "2026-04-13",
+      "notes": "Live E2E publish succeeded; state_post_id set; edit_url missing from connector response; persisted post_id/published_at confirmed."
+    },
+    "step_3d": {
+      "status": "deferred",
+      "verified_date": "2026-04-13",
+      "notes": "D3 deferred; MIN_CONNECTOR_VERSION unchanged."
+    },
+    "step_3e": {
+      "status": "pass",
+      "verified_date": "2026-04-13"
+    }
+  },
+  "slice_4": {
+    "status": "pass",
+    "verified_date": "2026-05-18",
+    "logs_dir": "runs/2026-04-09__acb-parent-connector-split/logs",
+    "connector_version_live": "1.1.0",
+    "edit_url_non_null": true,
+    "db_persisted": true,
+    "db_matches_response": true,
+    "active_customer_id": 4,
+    "notes": "Slice 4 passed on 2026-05-18 using active paired customer id 4. call_status(4) succeeded, publish returned non-null edit_url, and DB persisted connector fields with exact edit_url match."
+  },
+  "slice_5": {
+    "status": "pass",
+    "verified_date": "2026-05-19",
+    "logs_dir": "runs/2026-04-09__acb-parent-connector-split/logs",
+    "min_connector_version": "1.1.0",
+    "scan_publish_hard_gate": true,
+    "negative_gate_error_code": "acb_version_mismatch",
+    "missing_edit_url_error_code": "acb_edit_url_missing",
+    "id4_restored_version": "1.1.0",
+    "id4_post_restore_status_ok": true,
+    "remote_parity_verified": true,
+    "remote_deployment_needed": true,
+    "remote_negative_gate_error_code": "acb_version_mismatch",
+    "id4_post_parity_publish_edit_url_non_empty": true,
+    "notes": "Slice 5 live closure passed: remote parent parity verified after single-file deploy; live negative gate on id4 returned acb_version_mismatch; id4 restored to 1.1.0; post-parity live status and publish checks passed."
+  }
+}

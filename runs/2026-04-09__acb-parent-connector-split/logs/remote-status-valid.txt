@@ -1,0 +1,7 @@
+{
+    "paired": true,
+    "customer_id": 3,
+    "connector_version": "1.0.0",
+    "last_scan_at": null,
+    "last_article_at": null
+}

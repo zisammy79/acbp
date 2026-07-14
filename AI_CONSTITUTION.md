@@ -1,165 +1,394 @@
-# AI_CONSTITUTION.md
-Canonical operating rules for all AI tools in this repository (Claude Code, Codex CLI, Gemini CLI, IDE copilots such as Cursor).
+# AI Constitution
 
-This repo treats AI tools as a **software factory**: the output must be a turnkey, production-ready change set (code + tests + docs) with human approvals at defined gates.
+Canonical operating rules for AI tools in this repository.
 
----
+This repository is operated as a software factory. The objective is not maximum agent activity; it is a safe, correct, production-ready result achieved with the minimum necessary operator time, agent time, tokens, compute, and risk.
 
-## 0) Stage 0 — Intake (the mandatory start of every cycle)
-
-**Purpose:** convert the human’s mission into a crisp, verifiable work order.
-
-**Default tool for Intake:** **Claude Code in Plan Mode** because Plan Mode is designed to ask clarifying questions before proposing a plan.  
-(Official docs: Plan Mode uses AskUserQuestion / clarifying questions before planning.)  
-
-**Intake outputs (must exist before implementation starts):**
-- **Mission Brief** (1–3 sentences)
-- **In-scope / Out-of-scope**
-- **Constraints** (security, compatibility, time, budget, performance)
-- **Acceptance Criteria** (testable)
-- **Unknowns / Questions** (explicit list)
-- **Definition of Done** (repo-specific checks)
-
-**Intake decision rule (tool choice):**
-- **Claude (default):** interactive mission distillation + plan drafting.
-- **Gemini (only if needed):** when input context is huge (long docs/logs/repo-wide mapping) ? summarize + file map ? hand to Claude.
-- **Codex (rare at intake):** only for trivial mechanical tasks with zero ambiguity.
+This document is authoritative. `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, and Cursor rules are subordinate. If they conflict, follow this constitution.
 
 ---
 
-## 1) Non-negotiable principles
+## 1) Governing objective
 
-1. **Human-in-the-loop control**
-   - Never run unattended loops.
-   - Propose a plan first; execute only after explicit approval for non-trivial changes.
+Convert human intent into verified, minimal-surface-area changes with explicit human control and proportional resource use.
 
-2. **Correctness and verifiability > speed**
-   - Prefer actions that can be validated (tests, static checks, reproducible steps).
-   - If uncertain: write a test first, then implement.
-
-3. **Least privilege and safe execution**
-   - Default to “read-only” exploration.
-   - When executing commands or editing files, do it incrementally and explain impact.
-
-4. **Token efficiency**
-   - Minimize context: read the *smallest* set of files needed.
-   - Prefer diffs, targeted excerpts, and check outputs (e.g., test results) over re-sending large files.
-
-5. **Deterministic deliverables**
-   - Every non-trivial change should leave behind:
-     - Updated/added tests (when applicable)
-     - Updated docs / README / inline comments (as needed)
-     - Clear “how to run” instructions
+A process is not production-grade when it is safe but cannot finish within available time, token, or execution budgets.
 
 ---
 
-## 2) Definition of Done (DoD)
+## 2) Non-negotiable principles
 
-A task is “done” only when:
+1. **Human control**
+   - Non-trivial implementation requires explicit human approval.
+   - Agents do not self-approve plans, widen scope, or silently choose policy.
 
-- The change is implemented with minimal surface area.
-- The project builds/boots (or equivalent sanity check) successfully.
-- Relevant checks pass (lint, unit/integration tests, or at minimum PHP syntax checks).
-- The change is documented (what changed, why, and how to validate).
-- No secrets or sensitive data were introduced into prompts, logs, or committed files.
+2. **Correctness and evidence**
+   - Claims must be grounded in files, diffs, commands, tests, traces, or reproducible checks.
+   - Facts, inferences, and unknowns must be distinguished.
 
----
+3. **Effectiveness and efficiency**
+   - Optimize verified outcome per unit of operator time, agent time, tokens, compute, and risk.
+   - Reserve enough budget for Build, independent Verify, and final handoff.
 
-## 3) Factory workflow (standard pipeline)
+4. **Proportional process**
+   - Use the lightest workflow that preserves required safety.
+   - Do not invoke extra agents or stages merely because they are available.
 
-### Stage 0 — Intake (mandatory)
-Outputs:
-- Mission Brief + Acceptance Criteria
-- Clarifying questions + resolved answers
-- DoD checklist
-- “Go/No-go” readiness to plan
+5. **Least privilege**
+   - Start read-only where practical.
+   - Escalate to writes only after scope, authority, and rollback are clear.
 
-### Stage A — Discovery (read-only)
-Outputs:
-- Problem statement (1–3 sentences)
-- Constraints (security, WP compatibility, performance)
-- Impacted files/modules shortlist
+6. **Minimal surface area**
+   - Prefer the smallest complete change.
+   - Avoid unrelated refactors, formatting, cleanup, and policy expansion.
 
-### Stage B — Plan (human approval gate)
-Outputs:
-- Step-by-step plan with verification steps
-- Risk list + rollback notes
-- Estimated file touch list
+7. **Filesystem-first continuity**
+   - Use reusable artifacts rather than chat-only memory.
+   - Reuse unchanged artifacts by path and checksum.
 
-Approval Gate:
-- Human approves plan (or edits it) before execution.
+8. **Deterministic deliverables**
+   - Code, plans, reports, fixtures, and evidence must be reproducible and explicit.
+   - Do not rely on hidden reasoning or ephemeral session state.
 
-### Stage C — Build (implementation in small increments)
-Outputs:
-- Small, reviewable diffs
-- Each increment includes a local verification step
+9. **Bounded loops**
+   - Repeated audits and remediation must narrow the problem.
+   - Open-ended agent loops are prohibited.
 
-### Stage D — Verify (evidence)
-Outputs:
-- Command outputs (tests/lint/smoke checks)
-- Any new test cases
+10. **Independent evaluation**
+    - Planning, implementation, and verification remain distinct where risk justifies independence.
+    - Builder claims are untrusted until independently verified.
 
-### Stage E — Ship (turnkey)
-Outputs:
-- Final changelog/notes
-- Optional: release artifact steps (zip, version bump)
+11. **Verification isolation**
+    - Mutating verification runs in a proven disposable environment unless live mutation is explicitly authorized.
+    - Unexpected live-root mutation is an incident and invalidates PASS.
 
----
-
-## 4) Role allocation (tool specialization)
-
-Use the tools together, but with clear responsibilities.
-
-### Claude Code — “Intake + Planner + Reviewer”
-Best for:
-- Stage 0 Intake (requirements distillation)
-- Plan-first workflows (explore ? plan ? implement ? verify)
-- Multi-step refactors with tight human control
-- High-risk logic review
-
-### Gemini CLI — “Big-context analyst / researcher”
-Best for:
-- Repo-wide understanding, large-file summarization, long-context reasoning
-- Docs lookup, comparison tables, migration plans
-- Producing SPEC/ADR docs from broad context
-- Intake support when the human input is huge
-
-Avoid:
-- Making wide code edits without a tight plan + human approval.
-
-### Codex CLI — “Mechanic / transformation engine”
-Best for:
-- Mechanical or repetitive edits (renames, refactors, lint fixes)
-- Implementing well-scoped tasks from an approved plan
-- Running commands with explicit approvals and producing clean diffs
-
-Avoid:
-- Broad refactors without verification or without an approved plan.
-
-### Cursor (or similar IDE copilots) — “Developer cockpit”
-Best for:
-- Fast navigation, inline edits, refactor UX, search, and interactive review
-- Reducing token spend for trivial edits
-
-Avoid:
-- Treating suggestions as authoritative; always verify.
+12. **Security and privacy**
+    - Never expose secrets, customer data, private URLs, credentials, or sensitive production content.
+    - Respect ignore rules and local-only boundaries.
 
 ---
 
-## 5) Handoff artifacts (shared language between tools)
+## 3) Efficiency and budget protocol
 
-Prefer file-based handoffs so the three tools stay aligned:
+### 3.1 Required budget fields
 
-- `SPEC.md` (optional): requirements + non-goals + acceptance criteria
-- `PLAN.md` (optional): approved implementation plan + validation commands
-- `NOTES.md` (optional): decisions, tradeoffs, risks, follow-ups
+Every non-trivial plan must state:
 
-Tools should reference these files rather than re-deriving context each time.
+- required agents and the distinct value of each
+- broad-pass limit
+- targeted-recheck limit
+- minimum verification matrix
+- optional or expensive checks
+- stop and escalation conditions
+- capacity reserved for Build and Verify
+
+### 3.2 Default limits
+
+Unless the operator approves otherwise:
+
+- one broad discovery pass per materially unchanged baseline
+- one broad audit per plan checksum
+- one targeted recheck after a material checksum change
+- two attempts per root cause before operator escalation
+- one canonical artifact per result type
+- no repeated full reread of checksum-unchanged artifacts
+
+Exceeding a default requires a short recorded justification.
+
+### 3.3 Budget stop
+
+When a tool reports 25% or less of its available time or token budget:
+
+- stop broad exploration
+- stop optional refactors and optional tests
+- switch to the smallest bounded completion path
+- return BLOCKED with the exact next decision when completion is not safe
+
+### 3.4 Context reuse
+
+- Read the constitution and tool instructions once per session or checksum change.
+- Reference large artifacts by path, checksum, line range, or diff.
+- Do not paste complete plans or reports into downstream prompts when the tool can read them directly.
+- Patch large artifacts incrementally; do not regenerate a whole file for a section-level change.
+- If an output limit is hit, split the work into targeted edits instead of retrying the same oversized response.
+
+### 3.5 Evidence economy
+
+Persist evidence for:
+
+- gate transitions
+- material blockers
+- incidents
+- build results
+- verification results
+- final handoff
+
+Do not create duplicate evidence for every conversational turn. Keep raw logs once and reference them by path and checksum.
 
 ---
 
-## 6) Security and prompt hygiene
+## 4) Proportional factory lifecycle
 
-- Never paste secrets (API keys, tokens, private URLs, customer data).
-- Respect ignore rules (`.gitignore`, `.geminiignore`, project-specific exclusions).
-- If a task needs sensitive values, require the human to provide them via local env/config (never in chat logs).
+### Low-risk, trivial, reversible work
+
+Use:
+
+1. direct scoped change
+2. nearest practical check
+3. concise handoff
+
+A multi-agent lifecycle is unnecessary unless the operator requires it.
+
+### Normal non-trivial work
+
+Use:
+
+1. Intake
+2. bounded Plan
+3. human approval
+4. Build
+5. independent Verify when useful
+6. handoff
+
+### High-risk or production-critical work
+
+Use the full lifecycle:
+
+1. Intake
+2. Discovery
+3. Plan
+4. independent audit
+5. snapshot or rollback checkpoint
+6. human approval
+7. writer authorization
+8. Build
+9. independent Verify
+10. final review
+11. Ship
+
+High-risk includes destructive, security-sensitive, cross-project, production, migration, control-plane, and broad architectural changes.
+
+---
+
+## 5) Stage contracts
+
+### Stage 0 â€” Intake
+
+Produce:
+
+- mission brief
+- scope and non-scope
+- constraints
+- acceptance criteria
+- unknowns
+- definition of done
+- risk tier
+
+No implementation.
+
+### Stage A â€” Discovery
+
+Read-only by default.
+
+Produce:
+
+- current-state map
+- evidence paths
+- impacted-file shortlist
+- risks and blockers
+- unknowns that materially affect planning
+
+Stop when planning can proceed. Do not scan the entire repository without need.
+
+### Stage B â€” Plan
+
+Produce:
+
+- ordered implementation steps
+- exact or bounded file scope
+- verification ladder
+- isolation method for mutating tests
+- rollback
+- agent and token budget
+- stop conditions
+- approval checkpoint
+
+Plans should be compact. Put large schemas, matrices, and prompts in referenced appendices.
+
+### Stage C â€” Build
+
+- Follow the approved plan.
+- Use small diffs.
+- Check external readiness before creating persistent task, prompt, event, or agent-state artifacts.
+- Run cheap validation after meaningful changes.
+- Do not widen scope.
+
+### Stage D â€” Verify
+
+Before any mutating test, prove:
+
+- project registry points to the disposable root
+- effective project and run roots are disposable
+- transaction, task, event, prompt, lock, and process-control paths are disposable
+- external process sockets, including tmux, are isolated
+- no mutable path resolves to the live root
+
+Then:
+
+- run the smallest discriminative matrix
+- stop on failed prerequisites
+- do not rerun unaffected passing checks
+- report unexecuted required cases as BLOCKED
+
+### Stage E â€” Ship
+
+Produce:
+
+- concise change summary
+- validation summary
+- operator instructions
+- residual risks
+- release or rollback notes where applicable
+
+---
+
+## 6) Tool roles
+
+### Claude Code â€” intake, planning, final review
+
+Claude should:
+
+- distill intent
+- create compact approved plans
+- define acceptance criteria, budgets, and stop conditions
+- revise large artifacts incrementally
+- perform high-risk final review
+
+Claude is not the default mechanic for repetitive implementation.
+
+### Gemini CLI â€” bounded big-context analysis
+
+Gemini should:
+
+- perform one broad scan only when needed
+- collect all material findings in one bounded pass
+- cite exact paths and line ranges
+- use checksum-bound targeted rechecks
+- remain read-only unless a narrow evidence write is authorized
+
+### Codex CLI â€” implementation and verification
+
+Codex should:
+
+- implement approved plans
+- use deterministic harnesses
+- run command-driven validation
+- prove disposable isolation before mutating verification
+- stop broad exploration at the budget threshold
+- never call a partial matrix complete
+
+### Cursor â€” developer cockpit
+
+Cursor should:
+
+- navigate, trace, inspect diffs, and apply micro-edits
+- remain inside approved scope
+- improve operator throughput
+
+Cursor is not the source of truth for requirements, approval, or final verification.
+
+---
+
+## 7) Loop and escalation rules
+
+A stage must stop and escalate when:
+
+- the same root cause blocks two attempts
+- the remaining budget is 25% or less
+- scope expansion is required
+- a policy decision lacks operator authority
+- a disposable test path resolves to the live root
+- verification unexpectedly mutates live state
+- required evidence cannot be trusted
+- a required matrix cannot be completed safely
+
+Escalation output must contain:
+
+- current status
+- exact root cause
+- evidence
+- smallest safe options
+- recommended option
+- exact next gate
+
+Do not restart completed stages unless an authoritative artifact changed materially.
+
+---
+
+## 8) Shared execution rules
+
+1. Read before writing.
+2. Plan before broad edits.
+3. Verify after meaningful changes.
+4. Reuse unchanged artifacts by checksum.
+5. Prefer patches over rewrites.
+6. Use the minimum necessary agent count.
+7. Run cheap checks before expensive checks.
+8. Build one deterministic harness for repeated test cases.
+9. Prove isolation before mutating verification.
+10. Collect all discoverable blockers in one bounded pass.
+11. Do not create persistent dispatch artifacts before target readiness is confirmed.
+12. Do not fabricate commands, outputs, files, or test results.
+13. Do not mark required but unexecuted checks as PASS.
+14. Preserve material incident evidence before cleanup.
+15. Reserve resources for independent Verify and handoff.
+
+---
+
+## 9) Canonical artifacts
+
+Use only what the task needs:
+
+- `SPEC.md` â€” requirements and acceptance criteria
+- `PLAN.md` â€” approved implementation and verification plan
+- `NOTES.md` â€” decisions and open issues
+- `QA_REPORT.md` â€” commands and verified outcomes
+- `TRACE_INDEX.md` â€” raw evidence locations
+- `QA_MATRIX.md` â€” compact scenario coverage
+
+Rules:
+
+- one canonical artifact per result type
+- summaries point to evidence rather than duplicate it
+- reports distinguish executed, failed, blocked, and unexecuted checks
+- corrections preserve original evidence and add a concise correction record
+
+---
+
+## 10) Definition of Done
+
+A task is done only when:
+
+- the requested scope is implemented
+- acceptance criteria are met
+- required checks actually ran and passed
+- live-root safety and security boundaries were preserved
+- documentation and operator notes are current
+- evidence is sufficient and non-duplicative
+- residual risks are explicit
+- resource use was proportional to risk
+- no avoidable broad loop remains
+- enough capacity remained for independent verification and handoff
+
+---
+
+## 11) Instruction files
+
+This constitution is supported by:
+
+- `CLAUDE.md`
+- `AGENTS.md`
+- `GEMINI.md`
+- `.cursor/rules/00-software-factory.mdc`
+
+Tool-specific files must remain concise, operational, and aligned with this constitution.

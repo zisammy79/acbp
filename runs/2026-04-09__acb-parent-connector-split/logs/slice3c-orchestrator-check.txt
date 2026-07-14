@@ -1,0 +1,14 @@
+$ rg -n "update_connector_result" includes/class-orchestrator.php && rg -n "published_post_id" includes/class-orchestrator.php
+318:            ACB_Customer_Suggestions::update_connector_result(
+228:                $state->published_post_id,
+236:                'post_id'     => $state->published_post_id,
+327:        $state->published_post_id  = $connector_post_id;
+440:        if ( empty( $state->published_post_id ) ) {
+458:            $results = $checker->analyze_and_save( $state->published_post_id, $content );
+476:                        'ID'          => $state->published_post_id,
+482:                    update_post_meta( $state->published_post_id, '_acb_quality_passed', 0 );
+483:                    update_post_meta( $state->published_post_id, '_acb_readability_failed', 1 );
+504:        if ( empty( $state->published_post_id ) ) {
+518:            if ( $workflow->requires_review( $state->published_post_id, $quality_result ) ) {
+521:                $workflow->submit_for_review( $state->published_post_id, $quality_result );
+530:                acb_log( 'info', sprintf( 'Post %d submitted for human review', $state->published_post_id ) );

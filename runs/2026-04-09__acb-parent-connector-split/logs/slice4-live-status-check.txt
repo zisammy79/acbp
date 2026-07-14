@@ -1,0 +1,8 @@
+Slice 4 live status check — 2026-04-14
+
+Command: wp eval-file /tmp/slice4_status.php (via ssh root@po-m.site)
+Output:
+STATUS_ERROR: Customer not paired.
+
+Notes:
+- call_status() requires api_key_hash and stored secret; customer is currently disconnected.

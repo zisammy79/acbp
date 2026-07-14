@@ -1,0 +1,22 @@
+{
+  "delivery_blocker": "DELIVERY_BLOCKED_PENDING_HEBREW_LLM_REVIEW",
+  "delivery_check": {
+    "error": "acb_image_gate_failed"
+  },
+  "delivery_summary": {
+    "year_month": "2026-06",
+    "articles_completed": 0,
+    "articles_target": 4,
+    "annual_target": 48,
+    "product_page_work": {
+      "proposed": 0,
+      "approved": 0,
+      "completed": 0
+    },
+    "category_page_work": {
+      "proposed": 0,
+      "approved": 0,
+      "completed": 0
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "agent": "codex",
+  "role": "builder_verifier",
+  "run_id": "2026-06-19__acbp-runtime-quality-wiring",
+  "status": "IDLE",
+  "current_task_id": null,
+  "current_phase": null,
+  "last_dispatched_at": "2026-06-19T00:00:00Z",
+  "last_completed_at": "2026-06-19T00:00:00Z",
+  "last_result_status": "T002B_BLOCKED_AUTH_REQUIRED",
+  "tasks_completed": 2,
+  "tasks_blocked": 2,
+  "default_access": "read_only",
+  "next_task_prompt": "manager/CODEX_T002C_AUTHENTICATED_READBACK_PROMPT.md",
+  "next_task_pending_operator_approval": true,
+  "schema_version": "1.0"
+}

@@ -1,0 +1,15 @@
+{
+  "draft_id": 10939,
+  "run_id": 1,
+  "roadmap_slot": "M1.1",
+  "title": "מדריך: מארז טעימות קפה",
+  "decision": "APPROVED",
+  "content_hash": "cc14bf6ee21b06498784cdc03061d130918e09357c32a8488005d7e690547d91",
+  "hebrew_editorial": true,
+  "seo_aeo": true,
+  "claim_ledger": "supported",
+  "internal_links": "passed",
+  "images": "optional_featured_only",
+  "cta": "מארז דוגמאות קפה / מארזי שי",
+  "notes": "Pipeline gates passed on live Parent run 1; draft remains unpublished; REST read-back 401 unauthenticated as expected."
+}

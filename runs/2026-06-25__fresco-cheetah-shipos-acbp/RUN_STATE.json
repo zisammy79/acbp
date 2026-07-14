@@ -1,0 +1,43 @@
+{
+  "run_id": "2026-06-25__fresco-cheetah-shipos-acbp",
+  "client": "Fresco",
+  "site_url": "https://fresco.cafe",
+  "objective": "Cheetah to ShipOS migration",
+  "status": "BLOCKED_NEEDS_SECRETS",
+  "write_mode": false,
+  "live_shipment_allowed": false,
+  "install_plugin_allowed": false,
+  "configure_plugin_allowed": false,
+  "deactivate_plugin_allowed": false,
+  "delete_plugin_allowed": false,
+  "access_modes_available": {
+    "wc_rest": true,
+    "wp_admin_rest": true,
+    "wp_cli": false,
+    "wp_admin_manual": true,
+    "db_panel_manual": true
+  },
+  "blockers": [
+    "MANUAL_BACKUP_CONFIRMED=false",
+    "SHIPOS_LICENSE_KEY missing",
+    "CHEETAH_TOKEN not recovered from production",
+    "WRITE_APPROVED=false",
+    "INSTALL_PLUGIN_APPROVED=false",
+    "CONFIGURE_PLUGIN_APPROVED=false",
+    "DEACTIVATE_PLUGIN_APPROVED=false",
+    "SSH/WP-CLI unreachable from workstation"
+  ],
+  "evidence_files": [
+    "evidence/prod-rest-routes.txt",
+    "evidence/prod-wc-system-status.redacted.json",
+    "prod-wc-shipping-zones.json",
+    "prod-wc-shipping-zone-methods.json",
+    "prod-checkout-http.txt",
+    "wp-admin-user-me.redacted.json",
+    "wp-admin-plugins.redacted.json",
+    "wp-admin-rest-routes-interesting.txt",
+    "WP_ADMIN_REST_CAPABILITY_REPORT.md",
+    "PROD_DISCOVERY_SUMMARY.md",
+    "LOCAL_CHEETAH_WORK_REVIEW.md"
+  ]
+}

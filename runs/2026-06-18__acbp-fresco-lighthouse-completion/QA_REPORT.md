@@ -2,48 +2,45 @@
 
 ## Status
 
-`PASS_WITH_LIMITATIONS`
+`BLOCKED`
 
-## Changed paths
+Connector v1.2.0 is not live on Fresco. `/status` is now consistently protected (401), but connector-side publication metadata enforcement fails on live 1.1.0. Draft 10938 not superseded.
 
-See `PLAN.md`.
+## Blocker closure session (2026-06-18)
 
-## Checks run
+| Check | Result |
+|-------|--------|
+| SSH diagnosis | `SSH_TIMEOUT` (IPv4 Cloudflare edge, port 22) |
+| `/status` 5-probe matrix | **PASS** (401 all; no tenant leak) |
+| Live connector version | **1.1.0** (authenticated Parent probe) |
+| Connector v1.2.0 deploy | **BLOCKED** (SSH/SCP timeout) |
+| Publication enforcement (live) | **FAIL** (missing meta accepted; posts 10943–10948) |
+| Draft 10938 disposition | **BLOCKED** (SSH timeout) |
 
-- Static lint/smoke: PASS
-- Disposable integration: PASS
-- Live G0 + bypass + gold article: PASS
-- Fresco client-folder matrix: PASS (12/12)
+## Tests (affected rows only)
 
-## Fresco identifiers
+- Passed: 2 (`/status` matrix, source 1.2.0 static gate)
+- Failed: 1 (live connector metadata enforcement)
+- Blocked: 2 (connector deploy, 10938 disposition)
 
-| Field | Value |
-|-------|-------|
-| Parent customer ID | 6 |
-| Parent article run ID (gold) | 1 |
-| WordPress draft ID | 10939 |
-| Content hash | `cc14bf6ee21b06498784cdc03061d130918e09357c32a8488005d7e690547d91` |
-| Title | מדריך: מארז טעימות קפה |
-| Edit URL | `https://fresco.cafe/wp-admin/post.php?post=10939&action=edit` |
-| Public status | draft (401 on unauthenticated REST) |
+## Live writes (blocker closure)
 
-## Live writes
+1. Fresco drafts **10943–10948** (enforcement probe side-effect on 1.1.0) — **trash required**
+2. No other live mutations
 
-1. Parent DB migration: `wp_acb_article_runs`, `wp_acb_article_delivery`, `wp_acb_client_members`, `wp_acb_customer_knowledge`
-2. Parent article runs 1–4 for customer 6
-3. Fresco draft post 10939 (authorized lighthouse run)
+## Residual blockers
 
-## Residual risks
+1. Upload connector v1.2.0 via `build/acb-site-connector-live-replacement-1.2.0.zip` (see `evidence/operator_connector_upload.md`; targets active basename `acb-site-connector-1.1.0/acb-site-connector.php`)
+2. Trash probe drafts 10943–10948
+3. Supersede draft 10938
+4. Re-run enforcement probe; expect rejects except valid authorized case
 
-- M1.2–M1.4 lack generated Hebrew drafts (brief-only runs)
-- Fresco connector child not updated with meta enforcement
-- Stale customer row ID 5 remains
-- Performance KPIs unavailable until analytics integration
-- Client portal needs Fresco user membership wiring
+## Next operator action
 
-## Next gate
+Follow `evidence/operator_connector_upload.md`, then verify:
 
-1. Generate M1.2–M1.4 through Parent pipeline when content artifacts exist
-2. Assign `acbp_client_owner` to Fresco users + UAT portal
-3. Deploy connector publisher patch to Fresco
-4. Archive/trash stale draft 10938 after operator review
+```bash
+ACB_SSH_OPTIONS="-4" ./scripts/deploy-connector-plugin.sh   # when SSH works
+# or manual ZIP upload per operator doc
+curl -sS -o /dev/null -w "%{http_code}\n" "https://fresco.cafe/wp-json/acb-connector/v1/status?acb_probe=$(date +%s)"
+```

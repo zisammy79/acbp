@@ -1,0 +1,68 @@
+{
+  "run_id": "2026-06-19__acbp-runtime-quality-wiring",
+  "project": "acbp",
+  "project_alias": "acbp",
+  "project_name": "ACBP",
+  "project_path": "/home/media/Downloads/acbp2-v14-cli",
+  "run_path": "/home/media/Downloads/acbp2-v14-cli/runs/2026-06-19__acbp-runtime-quality-wiring",
+  "created_at": "2026-06-19T00:00:00Z",
+  "stage": "VERIFY",
+  "current_stage": "VERIFY",
+  "status": "PASS_WITH_LIMITATIONS",
+  "status_source": "QA_REPORT.md",
+  "plan_approved": true,
+  "active_writer": null,
+  "active_gate": "G_VERIFY_LIMITATION_RESOLUTION_OR_ACCEPTANCE",
+  "recommended_next_action": "Wire stock image pipeline into customer path or orchestrator for M1.2 regen after content depth fix.",
+  "allowed_edit_paths": [
+    "runs/2026-06-19__acbp-runtime-quality-wiring/"
+  ],
+  "blocked_paths": [
+    ".env",
+    ".env.*",
+    "wp-config.php",
+    "secrets/",
+    "production/",
+    "node_modules/",
+    "vendor/",
+    "*.pem",
+    "*.key",
+    "autonomous-content-bot.php",
+    "includes/",
+    "scripts/",
+    "WordPress/",
+    "Fresco/",
+    "config/projects.json"
+  ],
+  "required_artifacts": [
+    "PLAN.md",
+    "QA_REPORT.md",
+    "NOTES.md",
+    "RUN_STATE.json",
+    "manager/manager_state.json",
+    "events.ndjson",
+    "GATES/g_verify_limitation_resolution_or_acceptance.json",
+    "TASKS/T001_wire_stock_image_pipeline_orchestrator_m12_regen.json",
+    "AGENT_STATES/claude_manager.json",
+    "AGENT_STATES/codex.json",
+    "AGENT_STATES/gemini.json"
+  ],
+  "agents": {
+    "claude": {
+      "role": "planner_reviewer",
+      "default_access": "read_only"
+    },
+    "gemini": {
+      "role": "repo_mapper_auditor",
+      "default_access": "read_only"
+    },
+    "codex": {
+      "role": "builder_verifier",
+      "default_access": "write_after_plan_approval"
+    },
+    "cursor": {
+      "role": "manual_ide_assist",
+      "default_access": "manual_only"
+    }
+  }
+}

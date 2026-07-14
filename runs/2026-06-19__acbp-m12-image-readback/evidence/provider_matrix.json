@@ -1,0 +1,73 @@
+{
+  "parent_image_provider": "openai",
+  "real_photo_policy": "open_stock_or_fresco_owned_only",
+  "providers": [
+    {
+      "provider": "openai",
+      "implemented": false,
+      "configured": true,
+      "credential_present": true,
+      "real_photo": false,
+      "licence_evidence": false,
+      "candidate_result": false,
+      "upload_capable": false,
+      "status": "POLICY_CONFLICT"
+    },
+    {
+      "provider": "pexels",
+      "implemented": true,
+      "configured": true,
+      "credential_present": true,
+      "real_photo": true,
+      "licence_evidence": true,
+      "candidate_result": true,
+      "upload_capable": true,
+      "status": "READY"
+    },
+    {
+      "provider": "unsplash",
+      "implemented": true,
+      "configured": true,
+      "credential_present": true,
+      "real_photo": true,
+      "licence_evidence": true,
+      "candidate_result": true,
+      "upload_capable": true,
+      "status": "READY"
+    },
+    {
+      "provider": "openverse",
+      "implemented": false,
+      "configured": false,
+      "credential_present": false,
+      "real_photo": true,
+      "licence_evidence": false,
+      "candidate_result": false,
+      "upload_capable": false,
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "wikimedia",
+      "implemented": false,
+      "configured": false,
+      "credential_present": false,
+      "real_photo": true,
+      "licence_evidence": false,
+      "candidate_result": false,
+      "upload_capable": false,
+      "status": "NOT_IMPLEMENTED"
+    },
+    {
+      "provider": "fresco_media_library",
+      "implemented": true,
+      "configured": true,
+      "credential_present": true,
+      "real_photo": true,
+      "licence_evidence": true,
+      "candidate_result": true,
+      "upload_capable": true,
+      "status": "READY"
+    }
+  ],
+  "diagnosed_at": "2026-06-18T08:58:23+00:00"
+}

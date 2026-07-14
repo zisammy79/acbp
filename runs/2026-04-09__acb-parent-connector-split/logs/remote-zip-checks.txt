@@ -1,0 +1,25 @@
+-rw-r--r-- 1 media media 8.3K Apr 11 19:11 dist/acb-site-connector-1.0.0.zip
+-rw-r--r-- 1 media media 585K Apr 11 19:09 dist/autonomous-content-bot-2.1.0-slice1.zip
+        0  2026-03-31 21:22   autonomous-content-bot/includes/customers/
+     6421  2026-04-11 12:47   autonomous-content-bot/includes/customers/class-acb-remote-connector.php
+     3417  2026-03-31 20:57   autonomous-content-bot/includes/customers/class-acb-quota-manager.php
+    10386  2026-03-31 21:34   autonomous-content-bot/includes/customers/class-acb-pairing-manager.php
+     3501  2026-03-31 21:00   autonomous-content-bot/includes/customers/class-acb-customers-rest.php
+     4114  2026-03-31 20:56   autonomous-content-bot/includes/customers/class-acb-customer-suggestions.php
+     2884  2026-03-31 21:30   autonomous-content-bot/includes/customers/class-acb-customer-scans.php
+     2709  2026-03-31 21:25   autonomous-content-bot/includes/customers/class-acb-customer-scan-adapter.php
+     5601  2026-03-31 21:01   autonomous-content-bot/includes/customers/class-acb-customer-manager.php
+     3174  2026-03-31 20:42   autonomous-content-bot/includes/customers/class-acb-customer-db.php
+    15450  2026-04-11 12:49   autonomous-content-bot/includes/admin/class-acb-customers-page.php
+        0  2026-03-31 21:39   autonomous-content-bot/docs/project/customers/
+    13196  2026-03-31 21:29   autonomous-content-bot/docs/project/customers/SPEC.md
+     9227  2026-03-31 21:30   autonomous-content-bot/docs/project/customers/REST_CONTRACT.md
+     4911  2026-03-31 22:35   autonomous-content-bot/docs/project/customers/QA_REPORT.md
+    19286  2026-03-31 21:35   autonomous-content-bot/docs/project/customers/PLAN.md
+     2509  2026-03-31 21:19   acb-site-connector/includes/class-connector-scanner.php
+     2835  2026-03-31 21:19   acb-site-connector/includes/class-connector-publisher.php
+     2483  2026-04-11 12:46   acb-site-connector/includes/class-connector-rest.php
+     2591  2026-03-31 21:19   acb-site-connector/includes/class-connector-auth.php
+     2677  2026-03-31 21:25   acb-site-connector/includes/class-connector-pairing.php
+     1242  2026-03-31 21:19   acb-site-connector/acb-site-connector.php
+     4101  2026-03-31 21:20   acb-site-connector/admin/class-connector-settings-page.php

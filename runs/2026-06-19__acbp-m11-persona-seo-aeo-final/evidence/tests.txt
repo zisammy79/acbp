@@ -1,0 +1,19 @@
+PASS persona config resolves into effective config
+PASS fresco M1.1 brand opinion present
+PASS missing brand point of view fails or warns
+PASS purely factual flat commercial article fails or warns
+PASS fake emotion fails
+PASS overly salesy copy fails
+PASS reader-empathy paragraph passes signal
+PASS sensory factual coffee language passes
+PASS persona rewrite preserves SEO keyphrase
+PASS persona rewrite preserves images
+PASS persona rewrite preserves Fresco-only internal links
+PASS passive voice over 10% fails metric
+PASS long sentences over 25% fails
+PASS code fence artifacts fail
+PASS only post 10939 can be modified
+PASS post 10940 forbidden
+PASS persona fields in effective config snapshot
+
+SUMMARY passes=17 failures=0

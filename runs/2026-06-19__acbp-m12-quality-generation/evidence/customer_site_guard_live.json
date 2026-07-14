@@ -1,0 +1,62 @@
+{
+    "success": true,
+    "branch": "",
+    "commit": "",
+    "customer_id": 6,
+    "run_id": 2,
+    "guard_only": true,
+    "dry_run": false,
+    "error_code": null,
+    "error_message": null,
+    "result": {
+        "status": "guard_pass",
+        "customer_site_guard": {
+            "customer_id": 6,
+            "expected_customer_host": "fresco.cafe",
+            "scan_base_url": "https://fresco.cafe",
+            "publication_target": "https://fresco.cafe",
+            "parent_control_plane_url": "https://po-m.site",
+            "identity": {
+                "customer_id": 6,
+                "customer_site_url": "https://fresco.cafe",
+                "parent_site_url": "https://po-m.site",
+                "scan_base_url": "https://fresco.cafe",
+                "publication_target_url": "https://fresco.cafe",
+                "parent_control_plane_url": "https://po-m.site"
+            },
+            "scanned_url_hosts": [],
+            "internal_link_hosts": [],
+            "woocommerce_api_hosts": [],
+            "customer_image_hosts": [],
+            "connector_target_url": "https://fresco.cafe/wp-json/acb-connector/v1/status",
+            "passed": true,
+            "violations": [],
+            "checked_at": "2026-06-18T08:20:30+00:00"
+        },
+        "link_guard": {
+            "customer_id": 6,
+            "expected_customer_host": "fresco.cafe",
+            "scan_base_url": "https://fresco.cafe",
+            "publication_target": "https://fresco.cafe",
+            "parent_control_plane_url": "https://po-m.site",
+            "identity": {
+                "customer_id": 6,
+                "customer_site_url": "https://fresco.cafe",
+                "parent_site_url": "https://po-m.site",
+                "scan_base_url": "https://fresco.cafe",
+                "publication_target_url": "https://fresco.cafe",
+                "parent_control_plane_url": "https://po-m.site"
+            },
+            "scanned_url_hosts": [],
+            "internal_link_hosts": [
+                "fresco.cafe"
+            ],
+            "woocommerce_api_hosts": [],
+            "customer_image_hosts": [],
+            "connector_target_url": "",
+            "passed": true,
+            "violations": [],
+            "checked_at": "2026-06-18T08:20:30+00:00"
+        }
+    }
+}
