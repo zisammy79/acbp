@@ -6,7 +6,18 @@
  * (ACBP-UX1: `runs/acbp/2026-07-15__acbp-ux1-delivery-runs-dashboard`).
  * Reads exclusively via ACB_Article_Run / ACB_Article_Run_Delivery_Evidence
  * (no new table, no new query surface beyond the read-all accessor added
- * alongside this screen).
+ * alongside this screen). Actions call the exact same pipeline entry
+ * points the CLI ops scripts under scripts/ call — no new pipeline logic
+ * is introduced by this file.
+ *
+ * Only ACB_Customer_M12_Pipeline::execute() is generically parameterized
+ * by run_id; the other M1.1/M1.2 stage scripts are single-run historical
+ * baselines hardcoded to a specific RUN_ID/DRAFT_POST_ID (see BUILD_REPORT
+ * for the full call-map). Wiring those to arbitrary UI-selected runs would
+ * silently operate on the wrong run, so only the M1.2 slice (stages
+ * brief/research/draft) exposes a generic Advance/Retry action here; this
+ * is a pre-existing product limitation (UX_ASSESSMENT.md §4), not
+ * introduced by this screen.
  *
  * @package Autonomous_Content_Bot
  */
@@ -47,6 +58,11 @@ class ACB_Runs_Page {
     public static function render_page(): void {
         if ( ! current_user_can( self::CAPABILITY ) ) {
             wp_die( esc_html__( 'You do not have permission to access this page.', 'autonomous-content-bot' ) );
+        }
+
+        if ( ! empty( $_POST['acb_runs_action'] ) ) {
+            $outcome = self::handle_action( wp_unslash( $_POST ), current_user_can( self::CAPABILITY ) );
+            add_settings_error( 'acb_runs', 'acb_runs_action', $outcome['message'], $outcome['type'] );
         }
 
         $action = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : '';
@@ -206,10 +222,191 @@ class ACB_Runs_Page {
         } else {
             echo '<p>' . esc_html__( 'Delivery evidence resolver unavailable.', 'autonomous-content-bot' ) . '</p>';
         }
+
+        self::render_actions( $run );
     }
 
     private static function detail_row( string $label, $value ): void {
         echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td>' . esc_html( (string) $value ) . '</td></tr>';
+    }
+
+    private static function render_actions( array $run ): void {
+        echo '<h3>' . esc_html__( 'Actions', 'autonomous-content-bot' ) . '</h3>';
+
+        $map   = self::stage_pipeline_map();
+        $stage = (string) ( $run['pipeline_status'] ?? '' );
+
+        if ( isset( $map[ $stage ] ) ) {
+            $entry = $map[ $stage ];
+            echo '<form method="post" style="margin-bottom:12px;">';
+            wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD );
+            echo '<input type="hidden" name="acb_runs_action" value="advance" />';
+            echo '<input type="hidden" name="run_id" value="' . esc_attr( (int) $run['id'] ) . '" />';
+            echo '<p>' . sprintf(
+                /* translators: %s: pipeline entry point label */
+                esc_html__( 'Run %s. This calls the exact same pipeline entry point the CLI ops scripts use for this stage.', 'autonomous-content-bot' ),
+                esc_html( $entry['label'] )
+            ) . '</p>';
+            echo '<label><input type="checkbox" name="dry_run" value="1" /> ' . esc_html__( 'Dry run (skip draft update)', 'autonomous-content-bot' ) . '</label> ';
+            echo '<label><input type="checkbox" name="guard_only" value="1" /> ' . esc_html__( 'Guard validation only', 'autonomous-content-bot' ) . '</label> ';
+            submit_button( __( 'Advance / Retry Stage', 'autonomous-content-bot' ), 'primary', 'submit', false );
+            echo '</form>';
+        } else {
+            echo '<p>' . esc_html__( 'No generic pipeline entry point is wired for this stage in the current product (the corresponding pipeline class is hardcoded to a single historical run and is not safely callable for an arbitrary run here); this operation remains CLI-only. See the CLI-vs-UI coverage evidence for detail.', 'autonomous-content-bot' ) . '</p>';
+        }
+
+        $report      = is_array( $run['quality_report'] ?? null ) ? $run['quality_report'] : array();
+        $approval    = (string) ( $run['approval_state'] ?? '' );
+        $can_approve = ! empty( $report['gates_passed'] ) && $approval !== ACB_Article_Run::APPROVAL_APPROVED;
+
+        if ( $can_approve ) {
+            echo '<form method="post">';
+            wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD );
+            echo '<input type="hidden" name="acb_runs_action" value="approve" />';
+            echo '<input type="hidden" name="run_id" value="' . esc_attr( (int) $run['id'] ) . '" />';
+            submit_button( __( 'Approve Run', 'autonomous-content-bot' ), 'secondary', 'submit', false );
+            echo '</form>';
+        } elseif ( $approval === ACB_Article_Run::APPROVAL_APPROVED ) {
+            echo '<p>' . esc_html__( 'This run is already approved.', 'autonomous-content-bot' ) . '</p>';
+        } else {
+            echo '<p>' . esc_html__( 'Approval is unavailable until mandatory quality gates have passed.', 'autonomous-content-bot' ) . '</p>';
+        }
+    }
+
+    // ------------------------------------------------------------ actions
+
+    /**
+     * Handle a submitted admin-screen action. Pure of $_POST access so it
+     * is directly unit-testable (auth-refusal + call-map assertions).
+     *
+     * @param array $post    Unslashed $_POST data.
+     * @param bool  $capable Whether the current user holds self::CAPABILITY.
+     * @return array{type:string,message:string}
+     */
+    public static function handle_action( array $post, bool $capable ): array {
+        if ( ! $capable ) {
+            return array(
+                'type'    => 'error',
+                'message' => __( 'You do not have permission to perform this action.', 'autonomous-content-bot' ),
+            );
+        }
+
+        $nonce = (string) ( $post[ self::NONCE_FIELD ] ?? '' );
+        if ( ! wp_verify_nonce( $nonce, self::NONCE_ACTION ) ) {
+            return array(
+                'type'    => 'error',
+                'message' => __( 'Security check failed. Please reload the page and try again.', 'autonomous-content-bot' ),
+            );
+        }
+
+        $action = sanitize_text_field( (string) ( $post['acb_runs_action'] ?? '' ) );
+        $run_id = absint( $post['run_id'] ?? 0 );
+
+        $run = ( $run_id > 0 && class_exists( 'ACB_Article_Run' ) ) ? ACB_Article_Run::get( $run_id ) : null;
+        if ( ! $run ) {
+            return array(
+                'type'    => 'error',
+                'message' => __( 'Article run not found.', 'autonomous-content-bot' ),
+            );
+        }
+
+        switch ( $action ) {
+            case 'approve':
+                return self::do_approve( $run );
+            case 'advance':
+                return self::do_advance( $run, $post );
+            default:
+                return array(
+                    'type'    => 'error',
+                    'message' => __( 'Unknown action.', 'autonomous-content-bot' ),
+                );
+        }
+    }
+
+    private static function do_approve( array $run ): array {
+        $result = ACB_Article_Run::approve( (int) $run['id'], get_current_user_id() );
+        if ( is_wp_error( $result ) ) {
+            return array(
+                'type'    => 'error',
+                'message' => sprintf(
+                    /* translators: 1: error code, 2: error message */
+                    __( 'Approval failed: [%1$s] %2$s', 'autonomous-content-bot' ),
+                    $result->get_error_code(),
+                    $result->get_error_message()
+                ),
+            );
+        }
+        return array(
+            'type'    => 'success',
+            'message' => __( 'Run approved.', 'autonomous-content-bot' ),
+        );
+    }
+
+    private static function do_advance( array $run, array $post ): array {
+        $map   = self::stage_pipeline_map();
+        $stage = (string) ( $run['pipeline_status'] ?? '' );
+
+        if ( ! isset( $map[ $stage ] ) ) {
+            return array(
+                'type'    => 'error',
+                'message' => sprintf(
+                    /* translators: %s: pipeline stage key */
+                    __( 'No pipeline entry point is mapped for stage "%s".', 'autonomous-content-bot' ),
+                    $stage
+                ),
+            );
+        }
+
+        $entry       = $map[ $stage ];
+        $customer_id = (int) $run['customer_id'];
+        $run_id      = (int) $run['id'];
+        $options     = array(
+            'dry_run'    => ! empty( $post['dry_run'] ),
+            'guard_only' => ! empty( $post['guard_only'] ),
+        );
+
+        $result = call_user_func( $entry['callable'], $customer_id, $run_id, $options );
+
+        if ( is_wp_error( $result ) ) {
+            return array(
+                'type'    => 'error',
+                'message' => sprintf(
+                    /* translators: 1: pipeline label, 2: error code, 3: error message */
+                    __( '%1$s failed: [%2$s] %3$s', 'autonomous-content-bot' ),
+                    $entry['label'],
+                    $result->get_error_code(),
+                    $result->get_error_message()
+                ),
+            );
+        }
+
+        return array(
+            'type'    => 'success',
+            'message' => sprintf(
+                /* translators: %s: pipeline entry point label */
+                __( '%s completed.', 'autonomous-content-bot' ),
+                $entry['label']
+            ),
+        );
+    }
+
+    /**
+     * Stage => pipeline entry point map for the generic Advance/Retry
+     * action. Deliberately limited to ACB_Customer_M12_Pipeline::execute()
+     * — the only M1.1/M1.2 pipeline class genuinely parameterized by
+     * run_id (the M1.2 quality-generation CLI ops script under scripts/
+     * calls it with the identical signature: `execute( $customer_id,
+     * $run_id, array( 'dry_run' => ..., 'guard_only' => ... ) )`).
+     */
+    public static function stage_pipeline_map(): array {
+        $callable = array( 'ACB_Customer_M12_Pipeline', 'execute' );
+        $label    = __( 'M1.2 Quality Generation', 'autonomous-content-bot' );
+
+        return array(
+            ACB_Article_Run::STAGE_BRIEF    => array( 'label' => $label, 'callable' => $callable ),
+            ACB_Article_Run::STAGE_RESEARCH => array( 'label' => $label, 'callable' => $callable ),
+            ACB_Article_Run::STAGE_DRAFT    => array( 'label' => $label, 'callable' => $callable ),
+        );
     }
 
     // -------------------------------------------------------- pure helpers
