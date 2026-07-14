@@ -35,33 +35,48 @@ Manifests list repo-relative paths, one per line, sorted (`LC_ALL=C`).
 Product runtime code only:
 
 - **In**: plugin loader(s), `includes/**`, `assets/**`, connector plugin tree.
-- **Out**: `scripts/` (ops + dev/test harnesses), `runs/`, `tools/`, `docs/`,
+- **Out**: `scripts/` (ops + dev/test harnesses), `tests/` (product php-cli
+  compat harness), `runs/`, `tools/`, `docs/`,
   factory policy files, agent configs, deploy scripts, debug/minimal
   activation-troubleshooting variants (`autonomous-content-bot-debug.php`,
   `autonomous-content-bot-minimal.php`, `acb-error-detector.php`,
   `check-requirements.php`, `publish_content.php`), `.env*`, `.qa/`,
   `.wp-env.json`, release zips/checksums.
 
-### Recorded exception (deferred to the de-Fresco slice)
+### Recorded exception (updated by the de-Fresco load-path slice, ACBP-S2)
 
-The following customer-flavored **classes remain in the manifests**.
-Independent verification (ACBP-S1 V4/D1) established their exact load
-status — corrected here from the original over-broad "all unconditionally
-required" claim:
+Three customer-flavored classes still ship, but are now **load-gated by
+the customer-module registry** (no unconditional customer requires remain
+in either loader):
 
-- hard loader requires (removal breaks activation):
-  `includes/customers/class-acb-fresco-month1-content.php`
-  (`autonomous-content-bot.php:270`) and
-  `acb-site-connector/includes/class-fresco-articles-presentation.php`
-  (`acb-site-connector.php:24`);
-- soft dependency via `class_exists()`
-  (`class-acb-customer-article-generator.php:50-52`):
-  `includes/customers/class-acb-fresco-premium-content-method.php`;
-- shipped but referenced by NO shipped file:
-  `includes/customers/class-acb-fresco-premium-quality-gate.php` —
-  first candidate to leave the manifest in the de-Fresco slice.
-All four are scheduled for extraction/config-driven replacement in the
-de-Fresco slice.
+- `includes/customers/class-acb-fresco-month1-content.php` — loads only
+  when the `fresco` module is enabled in the `acb_customer_modules`
+  option (registry: `includes/class-acb-customer-modules.php`,
+  definitions: `includes/customers/customer-module-definitions.php`);
+- `acb-site-connector/includes/class-fresco-articles-presentation.php` —
+  loads only when enabled in `acb_connector_customer_modules`
+  (registry: `class-acb-connector-customer-modules.php`);
+- `includes/customers/class-acb-fresco-premium-content-method.php` —
+  optional class, loaded on demand through the registry only when the
+  module is enabled; `class_exists()` remains the guard at the call site
+  (`class-acb-customer-article-generator.php`).
+
+A one-time idempotent migration (audit options
+`acb_customer_modules_migrated` / `acb_connector_customer_modules_migrated`)
+auto-enables the module set on installs where current Fresco usage is
+detected (parent: customer record 6 with site_url host `fresco.cafe`;
+connector: `home_url()` host is `fresco.cafe`/`www.fresco.cafe`) and seeds
+the site-guard pins option `acb_customer_site_pins`. Fresh installs get no
+modules enabled and ship zero active customer configuration.
+
+`includes/customers/class-acb-fresco-premium-quality-gate.php` (referenced
+by no shipped file, per ACBP-S1 V4/D1) has been **removed from the parent
+manifest** and no longer ships. Physical extraction of the remaining gated
+classes to a separate customer-pack artifact is ACBP-S3. Customer-name
+strings inside gated class bodies and generated-content classes
+(`includes/content/class-acb-premium-content-method.php`,
+`class-acb-premium-content-quality-gate.php`, admin portal heading) remain
+pending the content-sweep slice.
 
 ## OPEN_QUESTIONS
 
