@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# run-tests.sh — product php-cli compat harness (no WordPress install, no
+# network). Fixture A: fresco-configured upgrade compat contract.
+# Fixture B: unconfigured install loads zero customer-module classes.
+# Exit 0 when every fixture passes, 1 otherwise.
+set -u
+
+TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+command -v php >/dev/null 2>&1 || { echo "ERROR: php-cli is required" >&2; exit 1; }
+
+FAIL=0
+for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector; do
+  echo "==== $fixture ===="
+  php -d display_errors=1 -d error_log=/dev/null \
+    "$TESTS_DIR/$fixture.php"
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "==== $fixture: FAILED (exit $rc) ===="
+    FAIL=1
+  else
+    echo "==== $fixture: OK ===="
+  fi
+done
+
+if [ "$FAIL" -ne 0 ]; then
+  echo "TESTS FAILED"
+  exit 1
+fi
+echo "ALL TESTS PASSED"
+exit 0
