@@ -6,6 +6,9 @@
 # Fixture B: unconfigured install loads zero customer-module classes.
 # Fixture C: fresco-configured install WITHOUT the pack — module surfaced
 # as unavailable, never fatal.
+# fixture-runs-data / fixture-runs-actions (ACBP-UX1): Delivery Runs admin
+# screen — list/filter/detail/empty-state render, state-badge mapping,
+# action-handler nonce+capability auth, and pipeline call-map evidence.
 # Exit 0 when every fixture passes, 1 otherwise.
 set -u
 
@@ -13,7 +16,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v php >/dev/null 2>&1 || { echo "ERROR: php-cli is required" >&2; exit 1; }
 
 FAIL=0
-for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector; do
+for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions; do
   echo "==== $fixture ===="
   php -d display_errors=1 -d error_log=/dev/null \
     "$TESTS_DIR/$fixture.php"
