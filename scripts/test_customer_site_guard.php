@@ -8,6 +8,23 @@
 $root = dirname( __DIR__ );
 define( 'ABSPATH', $root . '/' );
 
+// Fixture pin for this diagnostic only — matches the values the
+// ACB_Customer_Modules migration seeds on an existing Fresco install
+// (see includes/customers/customer-module-definitions.php in
+// acb-customer-pack-fresco/). The guard class itself carries no
+// customer literals (ACBP-S3); this script supplies its own via the
+// same config surface (get_option( 'acb_customer_site_pins' )) that
+// production code reads.
+const TEST_PINNED_CUSTOMER_ID = 6;
+const TEST_PINNED_SITE_URL    = 'https://fresco.cafe';
+$test_pins                    = array(
+    TEST_PINNED_CUSTOMER_ID => array(
+        'host'             => 'fresco.cafe',
+        'site_url'         => TEST_PINNED_SITE_URL,
+        'connector_prefix' => 'https://fresco.cafe/wp-json/acb-connector/v1/',
+    ),
+);
+
 if ( ! function_exists( 'wp_parse_url' ) ) {
     function wp_parse_url( $url, $component = -1 ) {
         return parse_url( $url, $component );
@@ -18,13 +35,19 @@ if ( ! function_exists( 'apply_filters' ) ) {
         return $value;
     }
 }
+if ( ! function_exists( 'get_option' ) ) {
+    function get_option( $name, $default = false ) {
+        global $test_pins;
+        return $name === 'acb_customer_site_pins' ? $test_pins : $default;
+    }
+}
 
 require_once $root . '/includes/customers/class-acb-customer-site-guard.php';
 
 class ACB_Customer_Manager_Guard_Test {
     public static function get( int $id ): ?array {
-        if ( $id === ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID ) {
-            return array( 'site_url' => ACB_Customer_Site_Guard::FRESCO_SITE_URL );
+        if ( $id === TEST_PINNED_CUSTOMER_ID ) {
+            return array( 'site_url' => TEST_PINNED_SITE_URL );
         }
         return null;
     }
@@ -85,7 +108,7 @@ if ( ! class_exists( 'WP_Error' ) ) {
     }
 }
 
-$customer_id = ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID;
+$customer_id = TEST_PINNED_CUSTOMER_ID;
 
 $fresco_pass = ACB_Customer_Site_Guard::validate_before_generation(
     $customer_id,
