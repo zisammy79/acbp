@@ -1,0 +1,49 @@
+{
+  "client": "Example Retail Co",
+  "site_url": "https://shop.example-client.com",
+  "cms": "wordpress",
+  "environment": "production",
+  "access_modes": {
+    "public_rest": true,
+    "wc_rest": true,
+    "wp_admin_rest": false,
+    "wp_cli": true,
+    "wp_admin_manual": true,
+    "db_panel_manual": false
+  },
+  "protected_objects": ["checkout", "subscriptions"],
+  "allowed_actions": ["scan", "recommend", "install", "configure", "deactivate"],
+  "business_goals": [
+    "Replace legacy SMTP newsletter plugin with Site Mailer",
+    "Keep WooCommerce Subscriptions untouched"
+  ],
+  "rollback_expectations": "Reactivate legacy plugin from backup within 24h",
+  "plugins": [
+    {
+      "slug": "legacy-newsletter/legacy-newsletter",
+      "status": "active",
+      "version": "2.1.0"
+    },
+    {
+      "slug": "site-mailer/site-mailer",
+      "status": "inactive",
+      "version": ""
+    },
+    {
+      "slug": "woocommerce-subscriptions/woocommerce-subscriptions",
+      "status": "active",
+      "version": "6.8.0"
+    }
+  ],
+  "migration": {
+    "old_plugin_slug": "legacy-newsletter/legacy-newsletter",
+    "new_plugin_slug": "site-mailer/site-mailer",
+    "provider_from": "legacy_smtp",
+    "provider_to": "elementor_site_mailer"
+  },
+  "field_mapping": {
+    "legacy_newsletter_api_key": "site_mailer_api_token",
+    "legacy_newsletter_from_name": "site_mailer_from_name"
+  },
+  "manual_only_fields": ["dns_spf_dkim_records", "woocommerce_email_template_overrides"]
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acbp.local/schemas/run_manifest.schema.json",
+  "title": "ACBP WP Site Ops Run Manifest",
+  "type": "object",
+  "required": ["client", "site_url", "environment", "access_modes", "plugins"],
+  "properties": {
+    "client": { "type": "string" },
+    "site_url": { "type": "string", "format": "uri" },
+    "cms": { "type": "string", "default": "wordpress" },
+    "wordpress_path": { "type": "string" },
+    "environment": { "enum": ["production", "staging", "local"] },
+    "access_modes": {
+      "type": "object",
+      "properties": {
+        "public_rest": { "type": "boolean" },
+        "wc_rest": { "type": "boolean" },
+        "wp_admin_rest": { "type": "boolean" },
+        "wp_cli": { "type": "boolean" },
+        "wp_admin_manual": { "type": "boolean" },
+        "db_panel_manual": { "type": "boolean" }
+      }
+    },
+    "protected_objects": { "type": "array", "items": { "type": "string" } },
+    "allowed_actions": { "type": "array", "items": { "type": "string" } },
+    "business_goals": { "type": "array", "items": { "type": "string" } },
+    "rollback_expectations": { "type": "string" },
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["slug", "status"],
+        "properties": {
+          "slug": { "type": "string" },
+          "plugin": { "type": "string" },
+          "status": { "type": "string" },
+          "version": { "type": "string" }
+        }
+      }
+    },
+    "migration": {
+      "type": "object",
+      "properties": {
+        "old_plugin_slug": { "type": "string" },
+        "new_plugin_slug": { "type": "string" },
+        "provider_from": { "type": "string" },
+        "provider_to": { "type": "string" }
+      }
+    },
+    "field_mapping": { "type": "object", "additionalProperties": { "type": "string" } },
+    "manual_only_fields": { "type": "array", "items": { "type": "string" } }
+  }
+}

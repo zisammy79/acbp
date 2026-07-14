@@ -1,0 +1,56 @@
+{
+  "client": "Fresco",
+  "site_url": "https://fresco.cafe",
+  "cms": "wordpress",
+  "environment": "production",
+  "access_modes": {
+    "public_rest": true,
+    "wc_rest": true,
+    "wp_admin_rest": true,
+    "wp_cli": false,
+    "wp_admin_manual": true,
+    "db_panel_manual": true
+  },
+  "protected_objects": ["checkout:/תשלום/", "shipping_zone:1", "payment_gateways"],
+  "allowed_actions": ["scan", "recommend", "dry_run_execute"],
+  "business_goals": [
+    "Replace obsolete Cheetah RGB integration with ShipOS",
+    "Preserve Israel zone shipping titles and prices",
+    "Protect Elementor checkout conversion path"
+  ],
+  "rollback_expectations": "Reactivate cheetah-integration-wp; re-enable flat_rate instances 1 and 14",
+  "plugins": [
+    {
+      "slug": "cheetah-integration-wp/cheetah-integration-wp",
+      "status": "active",
+      "version": "0.0.102"
+    },
+    {
+      "slug": "wc-shipos-delivery/wc-shipos-delivery",
+      "status": "inactive",
+      "version": ""
+    }
+  ],
+  "migration": {
+    "old_plugin_slug": "cheetah-integration-wp/cheetah-integration-wp",
+    "new_plugin_slug": "wc-shipos-delivery/wc-shipos-delivery",
+    "provider_from": "rgb_buzz_cheetah",
+    "provider_to": "shipos_datalogics"
+  },
+  "field_mapping": {
+    "rgbc_cheetah_setting_customer_number": "cheetah_carrier_customer_number",
+    "rgbc_cheetah_setting_customer_token": "cheetah_carrier_token",
+    "rgbc_cheetah_setting_google_map_key": "dvsfw_google_maps_api_key",
+    "flat_rate:14.title": "shipos_delivery.home.title",
+    "flat_rate:14.cost": "shipos_delivery.home.cost",
+    "flat_rate:1.title": "shipos_delivery.pickup.title",
+    "flat_rate:1.cost": "shipos_delivery.pickup.cost",
+    "rgbc_cheetah_setting_create_shipping_status": "dvsfw_automatic_status"
+  },
+  "manual_only_fields": [
+    "dvsfw_license_key",
+    "dvsfw_shipos_token",
+    "shipos_account_sender_profile",
+    "elementor_checkout_pickup_ui_verification"
+  ]
+}
