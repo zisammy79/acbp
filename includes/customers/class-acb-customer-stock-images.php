@@ -57,13 +57,24 @@ class ACB_Customer_Stock_Images {
             $unsplash_key === '' ? 'CREDENTIAL_MISSING' : 'READY'
         );
 
+        // Customer-branded diagnostic labels are supplied by the enabled
+        // customer module (data-only filter payload).
+        $labels = apply_filters(
+            'acb_stock_images_labels',
+            array(
+                'provider_row_id'   => 'customer_media_library',
+                'real_photo_policy' => 'open_stock_or_customer_owned_only',
+            )
+        );
+        $labels = is_array( $labels ) ? $labels : array();
+
         $rows[] = self::matrix_row( 'openverse', false, false, false, true, false, false, false, 'NOT_IMPLEMENTED' );
         $rows[] = self::matrix_row( 'wikimedia', false, false, false, true, false, false, false, 'NOT_IMPLEMENTED' );
-        $rows[] = self::matrix_row( 'fresco_media_library', true, true, true, true, true, true, true, 'READY' );
+        $rows[] = self::matrix_row( (string) ( $labels['provider_row_id'] ?? 'customer_media_library' ), true, true, true, true, true, true, true, 'READY' );
 
         return array(
             'parent_image_provider' => $parent_provider,
-            'real_photo_policy'     => 'open_stock_or_fresco_owned_only',
+            'real_photo_policy'     => (string) ( $labels['real_photo_policy'] ?? 'open_stock_or_customer_owned_only' ),
             'providers'             => $rows,
             'diagnosed_at'          => gmdate( 'c' ),
         );
@@ -125,17 +136,17 @@ class ACB_Customer_Stock_Images {
             $third_photo = $in_body_photo;
         }
 
-        $featured_upload = self::upload_photo_to_fresco( $customer_id, $featured_photo, 'featured' );
+        $featured_upload = self::upload_photo_to_customer( $customer_id, $featured_photo, 'featured' );
         if ( is_wp_error( $featured_upload ) ) {
             return $featured_upload;
         }
 
-        $in_body_upload = self::upload_photo_to_fresco( $customer_id, $in_body_photo, 'in_body' );
+        $in_body_upload = self::upload_photo_to_customer( $customer_id, $in_body_photo, 'in_body' );
         if ( is_wp_error( $in_body_upload ) ) {
             return $in_body_upload;
         }
 
-        $third_upload = self::upload_photo_to_fresco( $customer_id, $third_photo, 'in_body' );
+        $third_upload = self::upload_photo_to_customer( $customer_id, $third_photo, 'in_body' );
         if ( is_wp_error( $third_upload ) ) {
             return $third_upload;
         }
@@ -228,7 +239,7 @@ class ACB_Customer_Stock_Images {
         return new WP_Error( 'IMAGE_PROVIDER_NOT_WIRED', 'No stock provider available.' );
     }
 
-    private static function upload_photo_to_fresco( int $customer_id, array $photo, string $role ) {
+    private static function upload_photo_to_customer( int $customer_id, array $photo, string $role ) {
         $local = (string) ( $photo['local_path'] ?? '' );
         if ( $local === '' || ! is_readable( $local ) ) {
             return new WP_Error( 'DOWNLOAD_FAILED', 'Stock image local file is missing.' );

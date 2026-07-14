@@ -143,11 +143,17 @@ class ACB_Customer_Hebrew_Review {
         }
 
         $text = wp_strip_all_tags( $html );
-        if ( ! preg_match( '/fresco\.cafe/i', $html ) ) {
-            $errors[] = 'Missing Fresco internal links.';
+        if ( ! ACB_Customer_Site_Guard::contains_pinned_host( $html ) ) {
+            $errors[] = 'Missing customer internal links.';
         } else {
-            preg_match_all( '/href=["\']([^"\']*fresco\.cafe[^"\']*)["\']/i', $html, $links );
-            if ( count( array_unique( $links[1] ?? array() ) ) < (int) ( $effective_values['internal_link_minimum'] ?? 4 ) ) {
+            preg_match_all( '/href=["\']([^"\']+)["\']/i', $html, $links );
+            $internal = array();
+            foreach ( (array) ( $links[1] ?? array() ) as $link_url ) {
+                if ( ACB_Customer_Site_Guard::contains_pinned_host( (string) $link_url ) ) {
+                    $internal[] = (string) $link_url;
+                }
+            }
+            if ( count( array_unique( $internal ) ) < (int) ( $effective_values['internal_link_minimum'] ?? 4 ) ) {
                 $errors[] = 'Insufficient internal links.';
             }
         }
@@ -203,9 +209,14 @@ class ACB_Customer_Hebrew_Review {
         $input_hash    = (string) ( $options['input_hash'] ?? hash( 'sha256', $title . '|' . $html ) );
         $invocation_id = 'm12-reviewer-' . substr( hash( 'sha256', $input_hash . self::REVIEW_PROMPT_VERSION ), 0, 16 );
 
-        $system = 'אתה עורך עברית עצמאי ללקוח Fresco (fresco.cafe). החזר JSON בלבד לפי הסכמה: '
+        // Customer-facing prompt wording is supplied by the enabled
+        // customer module (data-only filter payload).
+        $prompt_strings = apply_filters( 'acb_customer_prompt_strings', array() );
+        $prompt_strings = is_array( $prompt_strings ) ? $prompt_strings : array();
+        $system = (string) ( $prompt_strings['reviewer_system_intro'] ?? 'אתה עורך עברית עצמאי עבור אתר הלקוח.' )
+            . ' החזר JSON בלבד לפי הסכמה: '
             . '{"status":"pass|fail","blocking":true,"score":0,"summary":"","blocking_issues":[{"category":"","severity":"critical|major|minor","quote":"","reason":"","required_fix":""}],"non_blocking_issues":[],"approved_for_client_review":false}. '
-            . 'קישורים פנימיים ל-fresco.cafe מותרים ונדרשים. אל תסמן אותם כקישורי צד שלישי. '
+            . (string) ( $prompt_strings['reviewer_links_line'] ?? 'קישורים פנימיים לאתר הלקוח מותרים ונדרשים. אל תסמן אותם כקישורי צד שלישי. ' )
             . 'אל תכתוב מחדש את המאמר. כל critical חוסם.';
 
         if ( ! empty( $options['persona_review_required'] ) ) {
@@ -223,9 +234,12 @@ class ACB_Customer_Hebrew_Review {
             ),
             'body_gate'          => $body_gate,
             'image_manifest'     => $image_manifest_summary,
-            'customer_context'   => array(
-                'site' => 'https://fresco.cafe',
-                'customer' => 'Fresco',
+            'customer_context'   => apply_filters(
+                'acb_customer_review_context',
+                array(
+                    'site'     => ACB_Customer_Site_Guard::primary_pinned_site_url(),
+                    'customer' => '',
+                )
             ),
             'prohibited_patterns'=> array( 'AI filler', 'English calques', 'po-m.site links' ),
             'research_packet'    => array(

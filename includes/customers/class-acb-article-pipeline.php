@@ -82,7 +82,7 @@ class ACB_Article_Pipeline {
         $unsupported = array_filter(
             $claims,
             static function ( $claim ) {
-                return empty( $claim['supported'] ) && empty( $claim['fresco_confirm'] );
+                return empty( $claim['supported'] ) && empty( $claim['customer_confirm'] );
             }
         );
         if ( ! empty( $unsupported ) ) {
@@ -173,6 +173,24 @@ class ACB_Article_Pipeline {
             return $payload['claim_ledger'];
         }
 
+        // Customer-specific claim provenance is supplied by the enabled
+        // customer module (data-only filter payload).
+        $defaults = apply_filters(
+            'acb_claim_ledger_defaults',
+            array(
+                'source'          => 'customer_brief_and_product_pages',
+                'fallback_claims' => array(
+                    array(
+                        'claim'     => 'Article guidance aligned to the approved customer brief',
+                        'statement' => 'Commercial guidance aligned to the approved customer brief.',
+                        'supported' => true,
+                        'source'    => 'customer_brief',
+                    ),
+                ),
+            )
+        );
+        $defaults = is_array( $defaults ) ? $defaults : array();
+
         $claims = array();
         if ( preg_match_all( '/<h3>(.*?)<\/h3>\s*<p>(.*?)<\/p>/s', $content, $matches, PREG_SET_ORDER ) ) {
             foreach ( $matches as $match ) {
@@ -180,18 +198,13 @@ class ACB_Article_Pipeline {
                     'claim'     => wp_strip_all_tags( $match[1] ),
                     'statement' => wp_strip_all_tags( $match[2] ),
                     'supported' => true,
-                    'source'    => 'fresco_brief_and_product_pages',
+                    'source'    => (string) ( $defaults['source'] ?? 'customer_brief_and_product_pages' ),
                 );
             }
         }
 
         if ( empty( $claims ) ) {
-            $claims[] = array(
-                'claim'     => 'Article guidance for Fresco tasting pack',
-                'statement' => 'Commercial guidance aligned to approved Fresco brief.',
-                'supported' => true,
-                'source'    => 'fresco_first_month_execution_briefs_corrected.csv',
-            );
+            $claims = (array) ( $defaults['fallback_claims'] ?? array() );
         }
 
         return $claims;
@@ -214,8 +227,8 @@ class ACB_Article_Pipeline {
         if ( ! preg_match( '/<h2\b/i', $content ) ) {
             $errors[] = 'Missing H2 hierarchy.';
         }
-        if ( stripos( $content, 'fresco.cafe' ) === false ) {
-            $errors[] = 'Missing Fresco internal links.';
+        if ( ! ACB_Customer_Site_Guard::contains_pinned_host( $content ) ) {
+            $errors[] = 'Missing customer internal links.';
         }
 
         return array(
@@ -231,7 +244,7 @@ class ACB_Article_Pipeline {
         $internal = array_filter(
             $matches[1] ?? array(),
             static function ( $url ) {
-                return strpos( $url, 'fresco.cafe' ) !== false;
+                return ACB_Customer_Site_Guard::contains_pinned_host( (string) $url );
             }
         );
         $count = count( array_unique( $internal ) );

@@ -23,8 +23,8 @@ class ACB_Customer_M12_Delivery_Record_Pipeline {
     public static function execute( int $customer_id, array $options = array() ) {
         $baseline_only = ! empty( $options['baseline_only'] );
 
-        if ( $customer_id !== ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID ) {
-            return new WP_Error( 'acb_m12_scope', 'Scoped to Fresco customer ID 6.' );
+        if ( ! ACB_Customer_Site_Guard::is_pinned_customer( $customer_id ) ) {
+            return new WP_Error( 'acb_m12_scope', 'Scoped to a pinned campaign customer.' );
         }
 
         $run = ACB_Article_Run::get( self::RUN_ID );

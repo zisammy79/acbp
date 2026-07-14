@@ -24,7 +24,14 @@ class ACB_Customer_M11_Polish_Pipeline {
         'forbidden_post_ids' => array( 10940, 10941, 10942 ),
     );
 
-    const YOAST_UI_CHECKLIST_URL = 'https://fresco.cafe/wp-admin/post.php?post=10939&action=edit';
+    /**
+     * Draft editor / Yoast UI checklist URL, derived from the pinned
+     * customer site configuration.
+     */
+    private static function yoast_ui_checklist_url(): string {
+        $base = ACB_Customer_Site_Guard::primary_pinned_site_url();
+        return $base !== '' ? $base . '/wp-admin/post.php?post=10939&action=edit' : '';
+    }
 
     const FOCUS_KEYPHRASE = 'מארז טעימות קפה';
 
@@ -35,8 +42,8 @@ class ACB_Customer_M11_Polish_Pipeline {
         $baseline_only = ! empty( $options['baseline_only'] );
         $dry_run       = ! empty( $options['dry_run'] ) || getenv( 'ACB_DRY_RUN' ) === '1';
 
-        if ( $customer_id !== ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID ) {
-            return new WP_Error( 'acb_m11_scope', 'This slice is scoped to Fresco customer ID 6.' );
+        if ( ! ACB_Customer_Site_Guard::is_pinned_customer( $customer_id ) ) {
+            return new WP_Error( 'acb_m11_scope', 'This pipeline is scoped to a pinned campaign customer.' );
         }
 
         $run = ACB_Article_Run::get( self::RUN_ID );
@@ -89,7 +96,8 @@ class ACB_Customer_M11_Polish_Pipeline {
             return $baseline;
         }
 
-        $base_payload = ACB_Fresco_Month1_Content::get_payload( self::SLOT );
+        $month1_provider = ACB_Customer_Modules::provider_class( 'month1_content' );
+        $base_payload    = $month1_provider !== null ? $month1_provider::get_payload( self::SLOT ) : null;
         if ( ! $base_payload ) {
             return new WP_Error( 'acb_payload_missing', 'M1.1 base payload not found.' );
         }
@@ -127,8 +135,8 @@ class ACB_Customer_M11_Polish_Pipeline {
             if ( ! ACB_Customer_Content_Artifact_Cleanup::preserves_image_blocks( $html, $cleaned ) ) {
                 return new WP_Error( 'ARTIFACT_CLEANUP_IMAGES_LOST', 'Cleanup altered image blocks.' );
             }
-            if ( ! ACB_Customer_Content_Artifact_Cleanup::preserves_fresco_links( $html, $cleaned ) ) {
-                return new WP_Error( 'ARTIFACT_CLEANUP_LINKS_LOST', 'Cleanup altered Fresco internal links.' );
+            if ( ! ACB_Customer_Content_Artifact_Cleanup::preserves_customer_links( $html, $cleaned ) ) {
+                return new WP_Error( 'ARTIFACT_CLEANUP_LINKS_LOST', 'Cleanup altered customer internal links.' );
             }
 
             $html = $cleaned;
@@ -384,7 +392,7 @@ class ACB_Customer_M11_Polish_Pipeline {
             'gate'                      => 'P0-P7',
             'article_slot'              => self::SLOT,
             'draft_post_id'             => self::DRAFT_POST_ID,
-            'draft_edit_url'            => self::YOAST_UI_CHECKLIST_URL,
+            'draft_edit_url'            => self::yoast_ui_checklist_url(),
             'artifact_scan_result'      => $artifact_result,
             'artifact_cleanup_status'   => $cleanup_needed ? 'cleaned' : 'not_needed',
             'code_fence_remnants'       => $scan_final['passed'] ? 'none' : 'present',
@@ -438,7 +446,7 @@ class ACB_Customer_M11_Polish_Pipeline {
         preg_match_all( '/href=["\']([^"\']+)["\']/i', $html, $matches );
         $links = array();
         foreach ( (array) ( $matches[1] ?? array() ) as $url ) {
-            if ( strpos( (string) $url, 'fresco.cafe' ) !== false ) {
+            if ( ACB_Customer_Site_Guard::contains_pinned_host( (string) $url ) ) {
                 $links[] = (string) $url;
             }
         }
@@ -464,7 +472,7 @@ class ACB_Customer_M11_Polish_Pipeline {
                 'media_id'           => $featured,
                 'license'            => 'pexels',
                 'alt_he'             => 'מארז טעימות קפה',
-                'source_url'         => 'https://fresco.cafe',
+                'source_url'         => ACB_Customer_Site_Guard::primary_pinned_site_url(),
             );
         }
         $embedded = array_map( 'intval', (array) ( $readback['embedded_media'] ?? array() ) );
@@ -486,7 +494,7 @@ class ACB_Customer_M11_Polish_Pipeline {
                 'media_id'           => $media_id,
                 'license'            => 'pexels',
                 'alt_he'             => 'הכנת קפה טחון בבית',
-                'source_url'         => 'https://fresco.cafe',
+                'source_url'         => ACB_Customer_Site_Guard::primary_pinned_site_url(),
             );
         }
         return $manifest;
@@ -515,7 +523,7 @@ class ACB_Customer_M11_Polish_Pipeline {
      */
     public static function yoast_ui_checklist(): array {
         return array(
-            '1. Open: ' . self::YOAST_UI_CHECKLIST_URL,
+            '1. Open: ' . self::yoast_ui_checklist_url(),
             '2. Confirm focus keyphrase: ' . self::FOCUS_KEYPHRASE,
             '3. Confirm SEO title is present.',
             '4. Confirm meta description is present.',

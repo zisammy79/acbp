@@ -14,21 +14,38 @@ class ACB_Customer_Content_Artifact_Cleanup {
     const SCAN_VERSION = '2026-06-19-m11-artifact-cleanup-v2';
 
     /**
-     * Explicit bad fragments produced by prior readability sentence splitting.
+     * Explicit bad fragments produced by prior readability sentence
+     * splitting. Brand-name fragments are supplied by the enabled customer
+     * module (data-only filter payload).
      *
-     * @var array<int,string>
+     * @return array<int,string>
      */
-    private static $known_bad_splits = array(
-        'סוגי. הקפה',
-        'או. מכונת',
-        'פרנץ\' פרס או. מכונת',
-        'העדפה. Fresco',
-        'קפה. או',
-        'מרשימה. Fresco',
-        'בקפידה. כדי',
-        'חדשים. עבור',
-        'סוגי. הקפה האהובים',
-    );
+    private static function known_bad_splits(): array {
+        $splits = apply_filters(
+            'acb_artifact_bad_splits',
+            array(
+                'סוגי. הקפה',
+                'או. מכונת',
+                'פרנץ\' פרס או. מכונת',
+                'קפה. או',
+                'בקפידה. כדי',
+                'חדשים. עבור',
+                'סוגי. הקפה האהובים',
+            )
+        );
+        return is_array( $splits ) ? array_values( $splits ) : array();
+    }
+
+    /**
+     * Tag-tolerant regex handling for specific splits (bad fragment =>
+     * array{pattern,replacement}); supplied by the enabled customer module.
+     *
+     * @return array<string,array{pattern:string,replacement:string}>
+     */
+    private static function regex_splits(): array {
+        $map = apply_filters( 'acb_artifact_regex_splits', array() );
+        return is_array( $map ) ? $map : array();
+    }
 
     /**
      * Scan raw HTML and plain text for visible artifacts.
@@ -55,7 +72,7 @@ class ACB_Customer_Content_Artifact_Cleanup {
             $findings[] = array( 'type' => 'doubled_punctuation', 'severity' => 'blocking' );
         }
 
-        foreach ( self::$known_bad_splits as $bad ) {
+        foreach ( self::known_bad_splits() as $bad ) {
             if ( self::html_contains_bad_split( $html, $bad ) ) {
                 $findings[] = array(
                     'type'     => 'sentence_split_artifact',
@@ -142,17 +159,21 @@ class ACB_Customer_Content_Artifact_Cleanup {
             }
         }
 
-        $split_fixes = array(
-            'סוגי. הקפה'           => 'סוגי הקפה',
-            'או. מכונת'            => 'או מכונת',
-            'פרנץ\' פרס או. מכונת' => 'פרנץ\' פרס או מכונת',
-            'העדפה. Fresco'        => 'העדפה, Fresco',
-            'קפה. או'              => 'קפה, או',
-            'מרשימה. Fresco'       => 'מרשימה, Fresco',
-            'בקפידה. כדי'          => 'בקפידה כדי',
-            'חדשים. עבור'          => 'חדשים, עבור',
-            'סוגי. הקפה האהובים'   => 'סוגי הקפה האהובים',
+        // Brand-name fix pairs are supplied by the enabled customer module
+        // (data-only filter payload).
+        $split_fixes = apply_filters(
+            'acb_artifact_split_fixes',
+            array(
+                'סוגי. הקפה'           => 'סוגי הקפה',
+                'או. מכונת'            => 'או מכונת',
+                'פרנץ\' פרס או. מכונת' => 'פרנץ\' פרס או מכונת',
+                'קפה. או'              => 'קפה, או',
+                'בקפידה. כדי'          => 'בקפידה כדי',
+                'חדשים. עבור'          => 'חדשים, עבור',
+                'סוגי. הקפה האהובים'   => 'סוגי הקפה האהובים',
+            )
         );
+        $split_fixes = is_array( $split_fixes ) ? $split_fixes : array();
         foreach ( $split_fixes as $bad => $good ) {
             if ( self::html_contains_bad_split( $out, $bad ) ) {
                 $changed_fragments[] = array(
@@ -211,8 +232,9 @@ class ACB_Customer_Content_Artifact_Cleanup {
         if ( strpos( $html, $bad ) !== false ) {
             return true;
         }
-        if ( $bad === 'מרשימה. Fresco' ) {
-            return (bool) preg_match( '/מרשימה\.\s*(?:<[^>]+>\s*)*Fresco/iu', $html );
+        $regex = self::regex_splits()[ $bad ] ?? null;
+        if ( is_array( $regex ) && ! empty( $regex['pattern'] ) ) {
+            return (bool) preg_match( (string) $regex['pattern'], $html );
         }
         $plain = self::normalize_plain_text( $html );
         return strpos( $plain, $bad ) !== false;
@@ -222,8 +244,9 @@ class ACB_Customer_Content_Artifact_Cleanup {
         if ( strpos( $html, $bad ) !== false ) {
             return str_replace( $bad, $good, $html );
         }
-        if ( $bad === 'מרשימה. Fresco' ) {
-            $fixed = preg_replace( '/מרשימה\.\s*(?:<[^>]+>\s*)*Fresco/iu', 'מרשימה, Fresco', $html );
+        $regex = self::regex_splits()[ $bad ] ?? null;
+        if ( is_array( $regex ) && ! empty( $regex['pattern'] ) ) {
+            $fixed = preg_replace( (string) $regex['pattern'], (string) ( $regex['replacement'] ?? $good ), $html );
             return is_string( $fixed ) ? $fixed : $html;
         }
         return str_replace( $bad, $good, $html );
@@ -278,13 +301,27 @@ class ACB_Customer_Content_Artifact_Cleanup {
         return $before_ids === $after_ids && count( $b[0] ?? array() ) === count( $a[0] ?? array() );
     }
 
-    public static function preserves_fresco_links( string $before, string $after ): bool {
-        preg_match_all( '/href=["\']([^"\']*fresco\.cafe[^"\']*)["\']/i', $before, $b );
-        preg_match_all( '/href=["\']([^"\']*fresco\.cafe[^"\']*)["\']/i', $after, $a );
-        $before_links = array_values( array_unique( (array) ( $b[1] ?? array() ) ) );
-        $after_links  = array_values( array_unique( (array) ( $a[1] ?? array() ) ) );
+    public static function preserves_customer_links( string $before, string $after ): bool {
+        $before_links = self::pinned_hrefs( $before );
+        $after_links  = self::pinned_hrefs( $after );
         sort( $before_links );
         sort( $after_links );
         return $before_links === $after_links;
+    }
+
+    /**
+     * Unique href targets whose URL mentions a configured pinned host.
+     *
+     * @return array<int,string>
+     */
+    private static function pinned_hrefs( string $html ): array {
+        preg_match_all( '/href=["\']([^"\']+)["\']/i', $html, $matches );
+        $links = array();
+        foreach ( (array) ( $matches[1] ?? array() ) as $url ) {
+            if ( ACB_Customer_Site_Guard::contains_pinned_host( (string) $url ) ) {
+                $links[] = (string) $url;
+            }
+        }
+        return array_values( array_unique( $links ) );
     }
 }

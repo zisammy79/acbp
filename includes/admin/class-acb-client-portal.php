@@ -41,7 +41,10 @@ class ACB_Client_Portal {
             wp_die( esc_html__( 'Cross-tenant access denied.', 'autonomous-content-bot' ) );
         }
 
-        echo '<div class="wrap"><h1>' . esc_html__( 'Fresco Client Workspace (Alpha)', 'autonomous-content-bot' ) . '</h1>';
+        // Customer-branded workspace title is supplied by the enabled
+        // customer module (data-only filter payload).
+        $portal_title = (string) apply_filters( 'acb_client_portal_title', __( 'Client Workspace (Alpha)', 'autonomous-content-bot' ) );
+        echo '<div class="wrap"><h1>' . esc_html( $portal_title ) . '</h1>';
 
         if ( empty( $customer_ids ) ) {
             echo '<p>' . esc_html__( 'No tenant membership configured for this user.', 'autonomous-content-bot' ) . '</p></div>';

@@ -47,13 +47,19 @@ class ACB_Customer_Article_Generator {
             if ( ! is_wp_error( $premium ) ) {
                 return $premium;
             }
-        } elseif ( class_exists( 'ACB_Customer_Modules' )
-            && ACB_Customer_Modules::load_optional_class( 'ACB_Fresco_Premium_Content_Method' )
-            && class_exists( 'ACB_Fresco_Premium_Content_Method' )
-            && ACB_Fresco_Premium_Content_Method::supports( $base_payload, $effective_values ) ) {
-            $premium = ACB_Fresco_Premium_Content_Method::generate_article( $research_packet, $effective_values, $base_payload );
-            if ( ! is_wp_error( $premium ) ) {
-                return $premium;
+        } else {
+            // Customer-supplied premium method, resolved through the module
+            // registry capability map (no customer class names here).
+            $premium_provider = class_exists( 'ACB_Customer_Modules' )
+                ? ACB_Customer_Modules::provider_class( 'premium_content_method' )
+                : null;
+            if ( $premium_provider !== null
+                && is_callable( array( $premium_provider, 'supports' ) )
+                && $premium_provider::supports( $base_payload, $effective_values ) ) {
+                $premium = $premium_provider::generate_article( $research_packet, $effective_values, $base_payload );
+                if ( ! is_wp_error( $premium ) ) {
+                    return $premium;
+                }
             }
         }
 
@@ -284,9 +290,19 @@ class ACB_Customer_Article_Generator {
         return self::normalize_html( implode( "\n\n", $parts ), $title );
     }
 
+    /**
+     * Customer-facing prompt strings; brand/site wording is supplied by the
+     * enabled customer module (data-only filter payload).
+     */
+    private static function prompt_strings(): array {
+        $strings = apply_filters( 'acb_customer_prompt_strings', array() );
+        return is_array( $strings ) ? $strings : array();
+    }
+
     private static function system_prompt( int $min_words, int $max_words ): string {
-        return <<<PROMPT
-אתה כותב מאמר מלא בעברית טבעית עבור אתר הקפה Fresco (fresco.cafe) בלבד.
+        $strings   = self::prompt_strings();
+        $site_line = (string) ( $strings['writer_system_site_line'] ?? 'אתה כותב מאמר מלא בעברית טבעית עבור אתר הלקוח בלבד.' );
+        return $site_line . "\n" . <<<PROMPT
 כתוב HTML נקי: h2, h3, p, ul, ol, li, a.
 כתוב את המאמר המלא — לא סיכום, לא הערות ולא מתווה.
 אין תרגום מאנגלית. אין claims שלא מופיעים במחקר.
@@ -300,6 +316,7 @@ PROMPT;
         $target = (int) ( $section['target_words'] ?? 120 );
         $links  = implode( "\n", (array) ( $section['internal_links'] ?? array() ) );
         $facts  = implode( '; ', (array) ( $section['required_facts'] ?? array() ) );
+        $label  = (string) ( self::prompt_strings()['writer_research_label'] ?? 'מחקר (אתר הלקוח בלבד):' );
 
         return <<<PROMPT
 כותרת המאמר: {$title}
@@ -312,7 +329,7 @@ PROMPT;
 קישורים פנימיים למקטע (הטמע באופן טבעי): 
 {$links}
 
-מחקר (Fresco בלבד):
+{$label}
 PROMPT
             . wp_json_encode( $research_packet, JSON_UNESCAPED_UNICODE )
             . <<<PROMPT2

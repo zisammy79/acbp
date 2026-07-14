@@ -86,11 +86,16 @@ class ACB_Brand_Persona_Gate {
             $score += 25;
             $signals[] = 'brand_point_of_view_present';
         } elseif ( ! empty( $persona_values['brand_opinion_required'] ) ) {
-            $recommended[] = array(
-                'location'       => 'fresco_buying_guidance',
-                'current_problem'=> 'חסרה נקודת מבט מותגית',
-                'edit_intent'    => 'הוספת עמדת Fresco על מארז טעימות',
-                'risk'           => 'low',
+            // Brand-specific edit recommendation wording is supplied by the
+            // enabled customer module (data-only filter payload).
+            $recommended[] = (array) apply_filters(
+                'acb_persona_gate_brand_recommendation',
+                array(
+                    'location'       => 'customer_buying_guidance',
+                    'current_problem'=> 'חסרה נקודת מבט מותגית',
+                    'edit_intent'    => 'הוספת עמדת המותג על המוצר',
+                    'risk'           => 'low',
+                )
             );
         }
 

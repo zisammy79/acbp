@@ -496,14 +496,19 @@ class ACB_Yoast_Readability_Gate {
     }
 
     private static function polish_punctuation_splits( string $html ): string {
-        $fixes = array(
-            'מרשימה. Fresco' => 'מרשימה, Fresco',
-            'סוגי. הקפה'     => 'סוגי הקפה',
-            'או. מכונת'      => 'או מכונת',
-            'בקפידה. כדי'    => 'בקפידה כדי',
-            'חדשים. עבור'    => 'חדשים, עבור',
-            'קפה. או'        => 'קפה, או',
+        // Brand-name fix pairs are supplied by the enabled customer module
+        // (data-only filter payload).
+        $fixes = apply_filters(
+            'acb_readability_punctuation_fixes',
+            array(
+                'סוגי. הקפה'  => 'סוגי הקפה',
+                'או. מכונת'   => 'או מכונת',
+                'בקפידה. כדי' => 'בקפידה כדי',
+                'חדשים. עבור' => 'חדשים, עבור',
+                'קפה. או'     => 'קפה, או',
+            )
         );
+        $fixes = is_array( $fixes ) ? $fixes : array();
         foreach ( $fixes as $bad => $good ) {
             $html = str_replace( $bad, $good, $html );
         }

@@ -21,8 +21,8 @@ class ACB_Customer_M12_Pipeline {
         $skip_generate = ! empty( $options['guard_only'] );
         $slot          = 'M1.2';
 
-        if ( $customer_id !== ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID ) {
-            return new WP_Error( 'acb_m12_scope', 'This slice is scoped to Fresco customer ID 6.' );
+        if ( ! ACB_Customer_Site_Guard::is_pinned_customer( $customer_id ) ) {
+            return new WP_Error( 'acb_m12_scope', 'This pipeline is scoped to a pinned campaign customer.' );
         }
 
         $customer = ACB_Customer_Manager::get( $customer_id );
@@ -30,25 +30,27 @@ class ACB_Customer_M12_Pipeline {
             return new WP_Error( 'acb_customer_invalid', 'Customer not found.' );
         }
 
-        $site_url = rtrim( (string) ( $customer['site_url'] ?? '' ), '/' );
-        $guard    = ACB_Customer_Site_Guard::validate_before_generation(
+        $site_url         = rtrim( (string) ( $customer['site_url'] ?? '' ), '/' );
+        $connector_prefix = (string) ( ACB_Customer_Site_Guard::pin_for( $customer_id )['connector_prefix'] ?? '' );
+        $guard            = ACB_Customer_Site_Guard::validate_before_generation(
             $customer_id,
             array(
                 'scan_base_url'          => $site_url,
                 'publication_target_url' => $site_url,
-                'connector_target_url'   => ACB_Customer_Site_Guard::CONNECTOR_PREFIX . 'status',
+                'connector_target_url'   => $connector_prefix !== '' ? $connector_prefix . 'status' : '',
             )
         );
         if ( is_wp_error( $guard ) ) {
             return $guard;
         }
 
-        $base_payload = ACB_Fresco_Month1_Content::get_payload( $slot );
+        $month1_provider = ACB_Customer_Modules::provider_class( 'month1_content' );
+        $base_payload    = $month1_provider !== null ? $month1_provider::get_payload( $slot ) : null;
         if ( ! $base_payload ) {
             return new WP_Error( 'acb_payload_missing', 'M1.2 base payload not found.' );
         }
 
-        $seed_links = ACB_Customer_Site_Guard::filter_fresco_internal_links(
+        $seed_links = ACB_Customer_Site_Guard::filter_pinned_internal_links(
             self::extract_links_from_html( (string) ( $base_payload['connector_publish_payload']['content'] ?? '' ) )
         );
         $link_guard = ACB_Customer_Site_Guard::validate_before_generation(

@@ -29,8 +29,8 @@ class ACB_Customer_M12_Yoast_Pipeline {
         $baseline_only = ! empty( $options['baseline_only'] );
         $dry_run       = ! empty( $options['dry_run'] ) || getenv( 'ACB_DRY_RUN' ) === '1';
 
-        if ( $customer_id !== ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID ) {
-            return new WP_Error( 'acb_m12_scope', 'This slice is scoped to Fresco customer ID 6.' );
+        if ( ! ACB_Customer_Site_Guard::is_pinned_customer( $customer_id ) ) {
+            return new WP_Error( 'acb_m12_scope', 'This pipeline is scoped to a pinned campaign customer.' );
         }
 
         $run = ACB_Article_Run::get( self::RUN_ID );
@@ -64,13 +64,14 @@ class ACB_Customer_M12_Yoast_Pipeline {
             $yoast_read = array();
         }
 
-        $base_payload = ACB_Fresco_Month1_Content::get_payload( self::SLOT );
+        $month1_provider = ACB_Customer_Modules::provider_class( 'month1_content' );
+        $base_payload    = $month1_provider !== null ? $month1_provider::get_payload( self::SLOT ) : null;
         $seo_meta     = ACB_Yoast_SEO_Gate::build_m12_metadata( $base_payload ?: array() );
 
         $internal_links = array();
         preg_match_all( '/href=["\']([^"\']+)["\']/i', (string) $readback['content'], $link_matches );
         foreach ( array_unique( $link_matches[1] ?? array() ) as $url ) {
-            if ( stripos( $url, 'fresco.cafe' ) !== false ) {
+            if ( ACB_Customer_Site_Guard::contains_pinned_host( (string) $url ) ) {
                 $internal_links[] = $url;
             }
         }
@@ -124,8 +125,8 @@ class ACB_Customer_M12_Yoast_Pipeline {
             return new WP_Error( 'acb_draft_not_draft', 'Draft 10940 is not in draft status.' );
         }
 
-        if ( $baseline['host'] !== ACB_Customer_Site_Guard::FRESCO_HOST ) {
-            return new WP_Error( 'WRONG_SITE_TARGET', 'Read-back host is not fresco.cafe.' );
+        if ( $baseline['host'] !== ACB_Customer_Site_Guard::pinned_host_for( $customer_id ) ) {
+            return new WP_Error( 'WRONG_SITE_TARGET', 'Read-back host is not the pinned customer host.' );
         }
 
         $settings         = get_option( 'acb_settings', array() );

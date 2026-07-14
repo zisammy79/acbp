@@ -22,8 +22,11 @@ class ACB_Brand_Persona_Config {
         $voice    = is_array( $aeo['voice'] ?? null ) ? $aeo['voice'] : array();
 
         $defaults = self::default_values();
-        if ( $customer_id === ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID && $article_slot === 'M1.1' ) {
-            $defaults = array_merge( $defaults, self::fresco_m11_profile() );
+        // Customer/slot persona profiles are supplied by the enabled
+        // customer module (data-only filter payload).
+        $slot_profile = apply_filters( 'acb_brand_persona_slot_profile', array(), $customer_id, $article_slot );
+        if ( is_array( $slot_profile ) && ! empty( $slot_profile ) ) {
+            $defaults = array_merge( $defaults, $slot_profile );
         }
 
         if ( ! empty( $voice['enabled'] ) ) {
@@ -82,24 +85,15 @@ class ACB_Brand_Persona_Config {
             'avoid_generic_ai_tone'         => true,
             'brand_opinion'                 => '',
             'sensory_language'              => '',
-            'avoid'                         => array(
-                'התרגשות מלאכותית',
-                'סופרלטיבים ריקים',
-                'הבטחות שלא מופיעות במידע של Fresco',
-                'סיפורים מומצאים על הלקוח או על Fresco',
+            // Brand-specific avoid phrases are appended by the enabled
+            // customer module (data-only filter payload).
+            'avoid'                         => (array) apply_filters(
+                'acb_brand_persona_default_avoid',
+                array(
+                    'התרגשות מלאכותית',
+                    'סופרלטיבים ריקים',
+                )
             ),
-        );
-    }
-
-    public static function fresco_m11_profile(): array {
-        return array(
-            'brand_voice_profile'   => 'מומחה קפה ישראלי נגיש, חם, מעשי ולא מתנשא',
-            'point_of_view'         => 'לעזור לקורא לבחור קפה שמתאים לטעם, להרגלים ולרגע שבו הוא שותה קפה',
-            'emotional_register'    => 'חם, רגוע, אמין, אישי במידה',
-            'brand_opinion'         => 'מארז טעימות טוב לא נועד להרשים בכמות, אלא לעזור למישהו לגלות מה באמת טעים לו',
-            'sensory_language'      => 'ריח, טריות, מרירות, חמיצות, גוף, תחושת בוקר/אירוח/מתנה',
-            'persona_minimum_score' => 55,
-            'persona_blocking_threshold' => 55,
         );
     }
 

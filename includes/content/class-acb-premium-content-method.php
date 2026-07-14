@@ -20,23 +20,12 @@ class ACB_Premium_Content_Method {
 
     public static function customer_adapter( array $base_payload, array $research_packet = array() ): array {
         $client = sanitize_text_field( (string) ( $base_payload['client'] ?? $research_packet['customer'] ?? 'generic' ) );
-        if ( $client === 'fresco' ) {
-            return array(
-                'customer'      => 'Fresco',
-                'wrapper_class' => 'fresco-guide-container',
-                'brand_voice'   => 'עברית ישראלית טבעית, חמה, מקצועית, לא מתלהבת מדי, עם ביטחון של מותג קפה מומחה.',
-                'style_palette' => array( 'bg' => '#fcfaf7', 'accent' => '#c98f49', 'text' => '#2a2118' ),
-                'allowed_urls'  => array(
-                    'product'  => (string) ( $research_packet['allowed_urls']['product'] ?? 'https://fresco.cafe/product/%d7%a4%d7%a0%d7%92%d7%99%d7%90%d7%94/' ),
-                    'category' => (string) ( $research_packet['allowed_urls']['category'] ?? 'https://fresco.cafe/product-category/%d7%a7%d7%a4%d7%94-%d7%a7%d7%9c%d7%95%d7%99/' ),
-                    'faq'      => (string) ( $research_packet['allowed_urls']['faq'] ?? 'https://fresco.cafe/%d7%a9%d7%90%d7%9c%d7%95%d7%aa-%d7%95%d7%aa%d7%a9%d7%95%d7%91%d7%95%d7%aa/' ),
-                    'shop'     => (string) ( $research_packet['shop_url'] ?? 'https://fresco.cafe/%d7%97%d7%a0%d7%95%d7%aa/' ),
-                    'contact'  => (string) ( $research_packet['contact_url'] ?? 'https://fresco.cafe/%d7%a6%d7%95%d7%a8-%d7%a7%d7%a9%d7%a8/' ),
-                ),
-                'cta_style'     => 'warm brand CTA with product/shop and contact action',
-                'cms_target'    => 'wordpress_gutenberg',
-                'prohibited_claims' => array( 'unsupported health claims' ),
-            );
+
+        // Customer-specific brand profiles are supplied by the enabled
+        // customer module (data-only filter payload).
+        $profile = apply_filters( 'acb_premium_brand_profile', null, $client, $research_packet, $base_payload );
+        if ( is_array( $profile ) ) {
+            return $profile;
         }
 
         return array(
@@ -198,50 +187,13 @@ class ACB_Premium_Content_Method {
     }
 
     private static function deterministic_fallback( array $contract ): array {
-        if ( $contract['brand_profile']['customer'] === 'Fresco' ) {
-            return self::fresco_fallback( $contract );
+        // Customer-specific deterministic fallbacks are supplied by the
+        // enabled customer module (data-only filter payload).
+        $fallback = apply_filters( 'acb_premium_deterministic_fallback', null, $contract );
+        if ( is_array( $fallback ) ) {
+            return $fallback;
         }
         return self::generic_service_fallback( $contract );
-    }
-
-    private static function fresco_fallback( array $contract ): array {
-        $urls = $contract['allowed_urls'];
-        return array(
-            'subtitle'            => 'בחירה חכמה יותר לקפה ראשון, למתנה או להשוואה בין פרופילי טעם בבית.',
-            'summary'             => 'אם המטרה היא להבין איזה קפה מתאים לכם בלי להתחייב מיד לשקית גדולה, מארז טעימות קפה הוא הדרך הפשוטה והמדויקת ביותר להשוות בין גוף, חומציות, ארומה וסיומת בקצב שלכם.',
-            'hero_alt'            => 'מארז טעימות קפה של Fresco עם שקיות קפה לטעימה וכוסות מוכנות להשוואה',
-            'seo_title'           => 'מארז טעימות קפה: איך לבחור מארז שבאמת מתאים לטעם שלכם',
-            'meta_description'    => 'מדריך פרקטי לבחירת מארז טעימות קפה עם השוואת פרופילי טעם, טיפים לטעימה וקישורים רלוונטיים של Fresco.',
-            'slug_recommendation' => $contract['slug_recommendation'],
-            'sections'            => array(
-                array( 'id' => 'what-is', 'heading' => 'מה כולל מארז טעימות קפה טוב', 'html' => '<p>מארז טעימות קפה טוב לא נמדד רק בכמות השקיות. הוא צריך לעזור להבין הבדלים אמיתיים בין תערובות, דרגות קלייה וסגנונות טעם. המטרה היא לא “לקבל כמה דוגמיות”, אלא לקבל נקודת פתיחה חכמה לבחירת קפה שתהנו ממנו גם בשגרה.</p><p>במארז איכותי כל דוגמה צריכה להוביל למסקנה: האם אתם נמשכים יותר לפרופיל שוקולדי ועגול, לפרופיל פירותי ובהיר, או לקפה מאוזן שמתאים למגוון רחב של שיטות חליטה. בלי ההבדלה הזו, הטעימה נשארת חוויה נחמדה אבל לא ממש כלי החלטה.</p><p>ב-Fresco אפשר להתחיל ממוצר אחד מרכזי כמו <a href="' . esc_url( (string) ( $urls['product'] ?? '' ) ) . '">מוצר טעימה מוביל</a> ולהמשיך להשוואה ב<a href="' . esc_url( (string) ( $urls['category'] ?? '' ) ) . '">קטגוריית הקפה</a>. המעבר בין המארז לבין עמודי הקטגוריה עוזר להבין איזה כיוון שווה לבדוק גם בהזמנה הבאה.</p>' ),
-                array( 'id' => 'who-fits', 'heading' => 'למי המארז הזה מתאים במיוחד', 'html' => '<p>מארז טעימות קפה מתאים למי שרוצים לבחור קפה ראשון בצורה חכמה, למי שמחפשים מתנה עם ערך אמיתי, ולמי שרוצים להבין אם הם מעדיפים גוף מלא או פרופיל פירותי ונקי יותר.</p><p>זו גם דרך טובה לבדוק התאמה בין תערובת לשיטת חליטה בלי לרכוש כמות גדולה מראש. אם אתם מכינים בבית אספרסו, פילטר או מקינטה, המארז עוזר לזהות לא רק מה “טעים”, אלא מה מתאים באמת לאופן שבו אתם שותים קפה.</p><p>למי שמחפשים מתנה, זה פתרון טוב יותר משקית יחידה שנבחרת לפי שם או אריזה. מתנה כזו יוצרת חוויית גילוי: הנמען משווה, בודק ומבין איזה פרופיל טעם מדבר אליו, במקום רק לפתוח מוצר אחד ולקוות שהוא יתאים.</p>' ),
-                array( 'id' => 'how-to-taste', 'heading' => 'איך טועמים נכון כדי להבין מה באמת אהבתם', 'html' => '<p>כדי שהטעימה תהיה שימושית, הכינו כל דוגמה באותו יחס קפה-מים, באותה טמפרטורת מים ובאותו זמן מיצוי ככל האפשר. ברגע שמשנים שיטה בין כוס לכוס, קשה להבין אם אהבתם את הקפה או רק את אופן ההכנה.</p><p>במהלך הטעימה שימו לב לארומה, לחומציות, לגוף ולסיומת. קפה עם גוף מלא ירגיש עשיר ועגול יותר, בעוד שקפה פירותי או פרחוני יבלוט בארומה פתוחה יותר ובסיומת נקייה. אם אתם טועמים לצד חלב, התחילו קודם בטעימה נקייה, ורק אחר כך השוו איך כל דוגמה מתנהגת במשקה חלבי.</p><p>כדאי גם לרשום הערה קצרה על כל דוגמה: “עגול”, “פתוח”, “שוקולדי”, “חומצי”, “מתאים לחלב”. הרשימה הקטנה הזו הופכת את סוף הטעימה למדויק בהרבה, כי הבחירה הסופית מתבססת על זיכרון קונקרטי ולא על תחושה כללית.</p>' ),
-                array( 'id' => 'freshness', 'heading' => 'טעויות נפוצות וחשיבות הטריות בזמן הטעימה', 'html' => '<p>הטעות הנפוצה ביותר היא להכין כל דוגמה בשיטה שונה או להשאיר את כל השקיות פתוחות זמן רב מדי. כך מאבדים ארומה ויכולת השוואה אמינה, במיוחד כשמנסים להבדיל בין תערובת שוקולדית, פירותית או פרחונית יותר.</p><p>שמירה על טריות חיונית כדי להרגיש באמת את ההבדל בין הדוגמאות. ברגע שקפה טחון או פולים נחשפים לאוויר לאורך זמן, התווים העדינים נחלשים וההשוואה נעשית שטוחה יותר. אם לא טועמים הכול בבת אחת, סגרו כל דוגמית היטב וחזרו לטעימה בהקדם.</p><p>עוד טעות היא לחפש “מנצח” מהר מדי. לפעמים הכוס הכי בולטת בלגימה הראשונה פחות נעימה בשתייה שלמה, ואילו כוס מאוזנת יותר מתאימה הרבה יותר לקפה יומיומי. הטעימה צריכה לעזור להבין שימוש אמיתי, לא רק אפקט ראשוני.</p>' ),
-                array( 'id' => 'next-step', 'heading' => 'איך מחליטים מה להזמין אחרי הטעימה', 'html' => '<p>אל תשאלו רק מה היה הכי טעים בלגימה הראשונה. שאלו גם איזה קפה תרצו לשתות בבוקר, מה עבד טוב יותר עם חלב, ואיזה פרופיל טעם נשאר מאוזן לאורך הכוס. זו הדרך להפוך טעימה להזמנה חכמה באמת.</p><p>אם שתי דוגמאות מצאו חן בעיניכם, בדקו מי מהן מתאימה יותר לשגרה: איזו מהן קל יותר לשתות לאורך שבוע, איזו משאירה סיומת נעימה, ואיזו תרגיש נכונה גם כשאין לכם זמן “לטקס טעימה” אלא רק לכוס טובה בבוקר.</p><p>מומלץ גם לבחור לפי התאמה לשימוש בפועל: אספרסו יומי, פילטר רגוע אחר הצהריים, או מתנה שמציגה טווח רחב ומעניין של טעמים. ההחלטה הזו עוזרת להפוך רשמי טעימה לבחירת מוצר ברורה.</p><p>אם נשארתם בין שני כיוונים, עברו שוב על <a href="' . esc_url( (string) ( $urls['faq'] ?? '' ) ) . '">שאלות ותשובות</a> או פנו דרך <a href="' . esc_url( (string) ( $urls['contact'] ?? '' ) ) . '">עמוד יצירת הקשר</a>. התייעצות קצרה אחרי טעימה טובה יכולה לחסוך בחירה פחות מדויקת בהזמנה הגדולה הבאה.</p>' ),
-            ),
-            'table_heading'       => 'טבלת טעימה מהירה להשוואה בין הדוגמאות',
-            'table_rows'          => array(
-                array( 'criterion' => 'ארומה', 'check' => 'תווים שוקולדיים, אגוזיים, פירותיים או פרחוניים', 'why' => 'הרושם הראשון של הכוס' ),
-                array( 'criterion' => 'גוף', 'check' => 'קל, בינוני או עשיר', 'why' => 'איך הקפה מרגיש בפה' ),
-                array( 'criterion' => 'חומציות', 'check' => 'נמוכה, רכה או בולטת', 'why' => 'רעננות והתאמה לשתייה נקייה' ),
-                array( 'criterion' => 'סיומת', 'check' => 'קצרה, מתוקה או יבשה', 'why' => 'מה נשאר אחרי הלגימה' ),
-            ),
-            'tip_title'           => 'טיפ Fresco לטעימה מדויקת יותר',
-            'tip_html'            => '<p>טעמו לכל היותר שתיים או שלוש דוגמאות באותו סבב. מעבר לכך החך מתעייף, וההבדלים בין תערובת לתערובת נעשים פחות ברורים.</p>',
-            'faq'                 => array(
-                array( 'question' => 'מה היתרון של מארז טעימות קפה על פני שקית אחת גדולה?', 'answer' => 'הוא מאפשר להבין מה באמת מתאים לטעם שלכם לפני שמתחייבים לקנייה קבועה.' ),
-                array( 'question' => 'האם מארז טעימות קפה מתאים גם כמתנה?', 'answer' => 'כן, במיוחד כשהוא נותן חוויית השוואה אמיתית ולא רק אריזה יפה.' ),
-                array( 'question' => 'איך בוחרים תערובת להמשך אחרי הטעימה?', 'answer' => 'בחרו את הקפה שהרגיש גם טעים וגם ישים לשתייה היומיומית שלכם.' ),
-                array( 'question' => 'מה חשוב לבדוק אם מכינים את כל הדוגמאות בבית?', 'answer' => 'יחס קפה-מים, טמפרטורת מים ועובי טחינה עקביים.' ),
-            ),
-            'cta_heading'         => 'השלב הבא: לבחור מארז טעימות קפה שמתאים בדיוק לשגרה שלכם',
-            'cta_body'            => 'עברו על המוצרים והקטגוריות של Fresco ובחרו מארז או תערובת שמדברים לפרופיל הטעם שאהבתם.',
-            'cta_primary_label'   => 'לצפייה במוצרי Fresco',
-            'cta_primary_url'     => (string) ( $urls['shop'] ?? '' ),
-            'cta_secondary_label' => 'התייעצות לפני הזמנה',
-            'cta_secondary_url'   => (string) ( $urls['contact'] ?? '' ),
-        );
     }
 
     private static function generic_service_fallback( array $contract ): array {

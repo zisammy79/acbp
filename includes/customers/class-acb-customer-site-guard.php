@@ -29,23 +29,6 @@ class ACB_Customer_Site_Guard {
     const PINS_OPTION = 'acb_customer_site_pins';
 
     /**
-     * @deprecated 2.1.0-de-fresco Legacy customer pins retained only as
-     * compatibility aliases for not-yet-swept consumer classes. All guard
-     * decision logic now reads configuration via pins(); these constants
-     * are scheduled for removal with the customer content sweep slice.
-     */
-    const FRESCO_CUSTOMER_ID = 6;
-
-    /** @deprecated 2.1.0-de-fresco See FRESCO_CUSTOMER_ID deprecation note. */
-    const FRESCO_HOST = 'fresco.cafe';
-
-    /** @deprecated 2.1.0-de-fresco See FRESCO_CUSTOMER_ID deprecation note. */
-    const FRESCO_SITE_URL = 'https://fresco.cafe';
-
-    /** @deprecated 2.1.0-de-fresco See FRESCO_CUSTOMER_ID deprecation note. */
-    const CONNECTOR_PREFIX = 'https://fresco.cafe/wp-json/acb-connector/v1/';
-
-    /**
      * Known Parent benchmark article path fragments (quality reference only).
      */
     const BENCHMARK_PATH_FRAGMENTS = array(
@@ -79,6 +62,88 @@ class ACB_Customer_Site_Guard {
     public static function pin_for( int $customer_id ): ?array {
         $pins = self::pins();
         return isset( $pins[ $customer_id ] ) && is_array( $pins[ $customer_id ] ) ? $pins[ $customer_id ] : null;
+    }
+
+    /**
+     * True when the customer has a configured identity pin.
+     */
+    public static function is_pinned_customer( int $customer_id ): bool {
+        return self::pin_for( $customer_id ) !== null;
+    }
+
+    /**
+     * First configured pinned customer id, or null when none exist.
+     */
+    public static function primary_pinned_customer_id(): ?int {
+        foreach ( self::pins() as $customer_id => $pin ) {
+            return (int) $customer_id;
+        }
+        return null;
+    }
+
+    /**
+     * Pinned site_url of the first configured customer ('' when none).
+     */
+    public static function primary_pinned_site_url(): string {
+        $customer_id = self::primary_pinned_customer_id();
+        if ( $customer_id === null ) {
+            return '';
+        }
+        $pin = self::pin_for( $customer_id );
+        return rtrim( (string) ( $pin['site_url'] ?? '' ), '/' );
+    }
+
+    /**
+     * Pinned host for one customer ('' when none configured).
+     */
+    public static function pinned_host_for( int $customer_id ): string {
+        $pin = self::pin_for( $customer_id );
+        if ( ! is_array( $pin ) ) {
+            return '';
+        }
+        $host = strtolower( (string) ( $pin['host'] ?? '' ) );
+        if ( $host !== '' ) {
+            return $host;
+        }
+        return self::host_from_url( (string) ( $pin['site_url'] ?? '' ) );
+    }
+
+    /**
+     * All configured pinned hosts (lowercase, unique).
+     */
+    public static function pinned_hosts(): array {
+        $hosts = array();
+        foreach ( array_keys( self::pins() ) as $customer_id ) {
+            $host = self::pinned_host_for( (int) $customer_id );
+            if ( $host !== '' ) {
+                $hosts[ $host ] = true;
+            }
+        }
+        return array_keys( $hosts );
+    }
+
+    /**
+     * True when the host equals a configured pinned host.
+     */
+    public static function is_pinned_host( string $host ): bool {
+        return $host !== '' && in_array( strtolower( $host ), self::pinned_hosts(), true );
+    }
+
+    /**
+     * True when the text (URL, HTML or plain content) mentions a
+     * configured pinned host as a substring — the generic replacement for
+     * the former hardcoded customer-domain substring checks.
+     */
+    public static function contains_pinned_host( string $text ): bool {
+        if ( $text === '' ) {
+            return false;
+        }
+        foreach ( self::pinned_hosts() as $host ) {
+            if ( stripos( $text, $host ) !== false ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -244,11 +309,17 @@ class ACB_Customer_Site_Guard {
     /**
      * Validate a pinned customer record and return guard artifact or block.
      *
-     * @deprecated 2.1.0-de-fresco Retained for not-yet-swept callers; use
-     * validate_before_generation() with an explicit context. Now reads the
-     * configured pin for the customer instead of hardcoded values.
+     * Successor of the removed deprecated customer-named wrapper: the
+     * default customer resolves from configuration (first pinned customer)
+     * instead of a hardcoded constant.
      */
-    public static function validate_fresco_customer( int $customer_id = self::FRESCO_CUSTOMER_ID ) {
+    public static function validate_pinned_customer( ?int $customer_id = null ) {
+        if ( $customer_id === null ) {
+            $customer_id = self::primary_pinned_customer_id();
+        }
+        if ( $customer_id === null ) {
+            return new WP_Error( self::BLOCK_CODE, 'No pinned customer is configured.' );
+        }
         $pin      = self::pin_for( $customer_id );
         $site_url = is_array( $pin ) ? (string) ( $pin['site_url'] ?? '' ) : '';
         $prefix   = is_array( $pin ) ? (string) ( $pin['connector_prefix'] ?? '' ) : '';
@@ -340,9 +411,8 @@ class ACB_Customer_Site_Guard {
 
     /**
      * Keep only URLs whose host matches a configured customer pin.
-     * (Name retained for not-yet-swept consumer classes.)
      */
-    public static function filter_fresco_internal_links( array $urls ): array {
+    public static function filter_pinned_internal_links( array $urls ): array {
         $pinned_hosts = array();
         foreach ( self::pins() as $pin ) {
             $host = strtolower( (string) ( $pin['host'] ?? '' ) );

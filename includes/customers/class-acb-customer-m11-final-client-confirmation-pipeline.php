@@ -22,7 +22,14 @@ class ACB_Customer_M11_Final_Client_Confirmation_Pipeline {
         'forbidden_post_ids' => array( 10940, 10941, 10942 ),
     );
 
-    const YOAST_UI_CHECKLIST_URL = 'https://fresco.cafe/wp-admin/post.php?post=10939&action=edit';
+    /**
+     * Draft editor / Yoast UI checklist URL, derived from the pinned
+     * customer site configuration.
+     */
+    private static function yoast_ui_checklist_url(): string {
+        $base = ACB_Customer_Site_Guard::primary_pinned_site_url();
+        return $base !== '' ? $base . '/wp-admin/post.php?post=10939&action=edit' : '';
+    }
 
     const FOCUS_KEYPHRASE = 'מארז טעימות קפה';
 
@@ -32,8 +39,8 @@ class ACB_Customer_M11_Final_Client_Confirmation_Pipeline {
     public static function execute( int $customer_id, array $options = array() ) {
         $dry_run = ! empty( $options['dry_run'] ) || getenv( 'ACB_DRY_RUN' ) === '1';
 
-        if ( $customer_id !== ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID ) {
-            return new WP_Error( 'acb_m11_scope', 'This slice is scoped to Fresco customer ID 6.' );
+        if ( ! ACB_Customer_Site_Guard::is_pinned_customer( $customer_id ) ) {
+            return new WP_Error( 'acb_m11_scope', 'This pipeline is scoped to a pinned campaign customer.' );
         }
 
         $run = ACB_Article_Run::get( self::RUN_ID );
@@ -70,7 +77,8 @@ class ACB_Customer_M11_Final_Client_Confirmation_Pipeline {
             )
         );
 
-        $base_payload = ACB_Fresco_Month1_Content::get_payload( self::SLOT );
+        $month1_provider = ACB_Customer_Modules::provider_class( 'month1_content' );
+        $base_payload    = $month1_provider !== null ? $month1_provider::get_payload( self::SLOT ) : null;
         if ( ! $base_payload ) {
             return new WP_Error( 'acb_payload_missing', 'M1.1 base payload not found.' );
         }
@@ -89,7 +97,7 @@ class ACB_Customer_M11_Final_Client_Confirmation_Pipeline {
         }
 
         if ( $fix['changed'] && ! ACB_Brand_Persona_Rewrite::preserves_images_and_links( $html_before, $html ) ) {
-            return new WP_Error( 'H2_FIX_ASSETS_LOST', 'Duplicate H2 fix altered images or Fresco links.' );
+            return new WP_Error( 'H2_FIX_ASSETS_LOST', 'Duplicate H2 fix altered images or customer links.' );
         }
 
         $h2_after = ACB_Customer_Duplicate_H2_Guard::scan( $html );

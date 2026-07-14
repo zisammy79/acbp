@@ -57,7 +57,12 @@ class ACB_Premium_Content_Quality_Gate {
         self::check( count( $h2_values ) === count( array_unique( $h2_values ) ), 'unique_h2', 'Duplicate H2 headings.', $checks, $blocking );
         self::check( self::reader_progression_passes( $h2_values, $language ), 'reader_progression', 'Section progression is repetitive or checklist-only.', $checks, $blocking );
 
-        if ( class_exists( 'ACB_Yoast_SEO_Gate' ) && (string) ( $contract['brand_profile']['customer'] ?? '' ) === 'Fresco' ) {
+        // Brands whose contracts route through the customer Yoast SEO gate
+        // are supplied by the enabled customer module (config-driven brand
+        // values, no hardcoded customer names).
+        $seo_gate_brands = apply_filters( 'acb_premium_quality_gate_seo_brands', array() );
+        $seo_gate_brands = is_array( $seo_gate_brands ) ? $seo_gate_brands : array();
+        if ( class_exists( 'ACB_Yoast_SEO_Gate' ) && in_array( (string) ( $contract['brand_profile']['customer'] ?? '' ), $seo_gate_brands, true ) ) {
             $seo = ACB_Yoast_SEO_Gate::evaluate( $sanitized_html, strip_tags( $h1_values[0] ?? '' ), $seo_meta );
             $checks[] = array( 'id' => 'seo_gate', 'passed' => ! empty( $seo['passed'] ) );
             if ( empty( $seo['passed'] ) ) {

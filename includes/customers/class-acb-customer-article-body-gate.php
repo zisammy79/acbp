@@ -67,21 +67,21 @@ class ACB_Customer_Article_Body_Gate {
 
         $min_links = (int) ( $effective_values['internal_link_minimum'] ?? 4 );
         preg_match_all( '/href=["\']([^"\']+)["\']/i', $html, $link_matches );
-        $fresco_links = array();
+        $customer_links = array();
         foreach ( (array) ( $link_matches[1] ?? array() ) as $url ) {
             $host = ACB_Customer_Site_Guard::host_from_url( (string) $url );
             if ( ACB_Customer_Site_Guard::is_parent_host( $host ) ) {
                 $errors[] = array( 'code' => 'WRONG_SITE_SCAN_BLOCKED', 'message' => 'Internal link references po-m.site: ' . $url );
-            } elseif ( $host !== '' && $host !== ACB_Customer_Site_Guard::FRESCO_HOST && strpos( (string) $url, 'fresco.cafe' ) === false ) {
+            } elseif ( $host !== '' && ! ACB_Customer_Site_Guard::is_pinned_host( $host ) && ! ACB_Customer_Site_Guard::contains_pinned_host( (string) $url ) ) {
                 if ( ! self::is_citation_link( (string) $url ) ) {
-                    $errors[] = array( 'code' => 'BODY_EXTERNAL_INTERNAL_LINK', 'message' => 'Product/category link outside fresco.cafe: ' . $url );
+                    $errors[] = array( 'code' => 'BODY_EXTERNAL_INTERNAL_LINK', 'message' => 'Product/category link outside the customer site: ' . $url );
                 }
-            } elseif ( $host === ACB_Customer_Site_Guard::FRESCO_HOST ) {
-                $fresco_links[] = $url;
+            } elseif ( ACB_Customer_Site_Guard::is_pinned_host( $host ) ) {
+                $customer_links[] = $url;
             }
         }
-        if ( count( array_unique( $fresco_links ) ) < $min_links ) {
-            $errors[] = array( 'code' => 'BODY_INSUFFICIENT_INTERNAL_LINKS', 'message' => 'Insufficient Fresco internal links.' );
+        if ( count( array_unique( $customer_links ) ) < $min_links ) {
+            $errors[] = array( 'code' => 'BODY_INSUFFICIENT_INTERNAL_LINKS', 'message' => 'Insufficient customer internal links.' );
         }
 
         if ( preg_match( '/<h2[^>]*>.*?שאלות נפוצות.*?<\/h2>/isu', $html ) ) {
@@ -97,7 +97,7 @@ class ACB_Customer_Article_Body_Gate {
             'errors'       => $errors,
             'word_count'   => $word_count,
             'h2_count'     => $h2_count,
-            'fresco_link_count' => count( array_unique( $fresco_links ) ),
+            'customer_link_count' => count( array_unique( $customer_links ) ),
             'checked_at'   => gmdate( 'c' ),
             'section_plan_version' => $section_plan['plan_version'] ?? '',
         );
@@ -113,6 +113,6 @@ class ACB_Customer_Article_Body_Gate {
     }
 
     private static function is_citation_link( string $url ): bool {
-        return strpos( $url, 'fresco.cafe' ) === false && ! ACB_Customer_Site_Guard::is_parent_host( ACB_Customer_Site_Guard::host_from_url( $url ) );
+        return ! ACB_Customer_Site_Guard::contains_pinned_host( $url ) && ! ACB_Customer_Site_Guard::is_parent_host( ACB_Customer_Site_Guard::host_from_url( $url ) );
     }
 }

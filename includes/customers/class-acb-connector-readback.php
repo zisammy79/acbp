@@ -150,8 +150,15 @@ class ACB_Connector_Readback {
             );
         }
 
-        $env_user = getenv( 'ACB_FRESCO_WP_USER' ) ?: getenv( 'ACB_CUSTOMER_' . $customer_id . '_WP_USER' );
-        $env_pass = getenv( 'ACB_FRESCO_WP_APP_PASSWORD' ) ?: getenv( 'ACB_CUSTOMER_' . $customer_id . '_WP_APP_PASSWORD' );
+        // Legacy customer-specific credential env var names are supplied by
+        // the enabled customer module (data-only filter payload); the
+        // generic per-customer names always work as fallback.
+        $env_names = apply_filters( 'acb_customer_credentials_env', array(), $customer_id );
+        $env_names = is_array( $env_names ) ? $env_names : array();
+        $env_user  = ( ! empty( $env_names['user'] ) ? getenv( (string) $env_names['user'] ) : false )
+            ?: getenv( 'ACB_CUSTOMER_' . $customer_id . '_WP_USER' );
+        $env_pass  = ( ! empty( $env_names['pass'] ) ? getenv( (string) $env_names['pass'] ) : false )
+            ?: getenv( 'ACB_CUSTOMER_' . $customer_id . '_WP_APP_PASSWORD' );
         if ( $env_user && $env_pass ) {
             $customer = ACB_Customer_Manager::get( $customer_id );
             return array(
@@ -423,8 +430,9 @@ class ACB_Connector_Readback {
 
         $endpoint = trailingslashit( $customer['site_url'] ) . 'wp-json/wp/v2/media';
         $target_host = ACB_Customer_Site_Guard::host_from_url( $endpoint );
-        if ( $target_host !== ACB_Customer_Site_Guard::FRESCO_HOST && $customer_id === ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID ) {
-            return new WP_Error( 'WRONG_MEDIA_TARGET_BLOCKED', 'Media upload endpoint is not fresco.cafe.' );
+        $pinned_host = ACB_Customer_Site_Guard::pinned_host_for( $customer_id );
+        if ( $pinned_host !== '' && $target_host !== $pinned_host ) {
+            return new WP_Error( 'WRONG_MEDIA_TARGET_BLOCKED', 'Media upload endpoint is not the pinned customer host.' );
         }
 
         $response = wp_remote_post(

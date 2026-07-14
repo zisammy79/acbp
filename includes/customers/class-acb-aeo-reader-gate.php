@@ -26,7 +26,7 @@ class ACB_AEO_Reader_Gate {
                 || self::contains_phrase( wp_strip_all_tags( $html ), $focus ),
             'keyphrase_in_intro'                   => self::contains_phrase( $intro, $focus ),
             'keyphrase_in_heading_or_natural_synonym' => self::keyphrase_in_heading( $html, $focus ),
-            'internal_links_fresco_only'           => self::fresco_only_links( $html ),
+            'internal_links_customer_only'         => self::customer_only_links( $html ),
             'image_alt_relevance'                  => self::image_alt_relevant( $html, $focus ),
         );
         $seo_pass = ! in_array( false, $seo_checks, true );
@@ -96,7 +96,7 @@ class ACB_AEO_Reader_Gate {
         return false;
     }
 
-    private static function fresco_only_links( string $html ): bool {
+    private static function customer_only_links( string $html ): bool {
         preg_match_all( '/href=["\']([^"\']+)["\']/i', $html, $matches );
         foreach ( (array) ( $matches[1] ?? array() ) as $url ) {
             $host = ACB_Customer_Site_Guard::host_from_url( (string) $url );
@@ -106,7 +106,7 @@ class ACB_AEO_Reader_Gate {
             if ( ACB_Customer_Site_Guard::is_parent_host( $host ) ) {
                 return false;
             }
-            if ( $host !== ACB_Customer_Site_Guard::FRESCO_HOST && strpos( (string) $url, 'fresco.cafe' ) === false ) {
+            if ( ! ACB_Customer_Site_Guard::is_pinned_host( $host ) && ! ACB_Customer_Site_Guard::contains_pinned_host( (string) $url ) ) {
                 if ( ! preg_match( '/^(mailto:|tel:|#)/i', (string) $url ) ) {
                     return false;
                 }

@@ -24,7 +24,14 @@ class ACB_Customer_M11_Persona_Pipeline {
         'forbidden_post_ids' => array( 10940, 10941, 10942 ),
     );
 
-    const YOAST_UI_CHECKLIST_URL = 'https://fresco.cafe/wp-admin/post.php?post=10939&action=edit';
+    /**
+     * Draft editor / Yoast UI checklist URL, derived from the pinned
+     * customer site configuration.
+     */
+    private static function yoast_ui_checklist_url(): string {
+        $base = ACB_Customer_Site_Guard::primary_pinned_site_url();
+        return $base !== '' ? $base . '/wp-admin/post.php?post=10939&action=edit' : '';
+    }
 
     const FOCUS_KEYPHRASE = 'מארז טעימות קפה';
 
@@ -35,8 +42,8 @@ class ACB_Customer_M11_Persona_Pipeline {
         $baseline_only = ! empty( $options['baseline_only'] );
         $dry_run       = ! empty( $options['dry_run'] ) || getenv( 'ACB_DRY_RUN' ) === '1';
 
-        if ( $customer_id !== ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID ) {
-            return new WP_Error( 'acb_m11_scope', 'This slice is scoped to Fresco customer ID 6.' );
+        if ( ! ACB_Customer_Site_Guard::is_pinned_customer( $customer_id ) ) {
+            return new WP_Error( 'acb_m11_scope', 'This pipeline is scoped to a pinned campaign customer.' );
         }
 
         $run = ACB_Article_Run::get( self::RUN_ID );
@@ -107,7 +114,8 @@ class ACB_Customer_M11_Persona_Pipeline {
             return $baseline;
         }
 
-        $base_payload = ACB_Fresco_Month1_Content::get_payload( self::SLOT );
+        $month1_provider = ACB_Customer_Modules::provider_class( 'month1_content' );
+        $base_payload    = $month1_provider !== null ? $month1_provider::get_payload( self::SLOT ) : null;
         if ( ! $base_payload ) {
             return new WP_Error( 'acb_payload_missing', 'M1.1 base payload not found.' );
         }
@@ -140,7 +148,7 @@ class ACB_Customer_M11_Persona_Pipeline {
             return new WP_Error( 'PERSONA_REWRITE_NOOP', 'Persona micro-edits did not apply.', $rewrite );
         }
         if ( ! ACB_Brand_Persona_Rewrite::preserves_images_and_links( $html_before, $html ) ) {
-            return new WP_Error( 'PERSONA_REWRITE_ASSETS_LOST', 'Persona rewrite altered images or Fresco links.' );
+            return new WP_Error( 'PERSONA_REWRITE_ASSETS_LOST', 'Persona rewrite altered images or customer links.' );
         }
 
         $scan_after_rewrite = ACB_Customer_Content_Artifact_Cleanup::scan( $html );
@@ -375,7 +383,7 @@ class ACB_Customer_M11_Persona_Pipeline {
             'gate'                      => 'S0-S7',
             'article_slot'              => self::SLOT,
             'draft_post_id'             => self::DRAFT_POST_ID,
-            'draft_edit_url'            => self::YOAST_UI_CHECKLIST_URL,
+            'draft_edit_url'            => self::yoast_ui_checklist_url(),
             'word_count'                => (int) ( $readback_after['word_count'] ?? 0 ),
             'image_media_ids'           => self::media_ids_from_readback( $readback_after ),
             'focus_keyphrase'           => self::FOCUS_KEYPHRASE,
@@ -426,7 +434,7 @@ class ACB_Customer_M11_Persona_Pipeline {
         preg_match_all( '/href=["\']([^"\']+)["\']/i', $html, $matches );
         $links = array();
         foreach ( (array) ( $matches[1] ?? array() ) as $url ) {
-            if ( strpos( (string) $url, 'fresco.cafe' ) !== false ) {
+            if ( ACB_Customer_Site_Guard::contains_pinned_host( (string) $url ) ) {
                 $links[] = (string) $url;
             }
         }
@@ -485,7 +493,7 @@ class ACB_Customer_M11_Persona_Pipeline {
      */
     public static function yoast_ui_checklist(): array {
         return array(
-            array( 'step' => 1, 'action' => 'Open draft editor', 'url' => self::YOAST_UI_CHECKLIST_URL ),
+            array( 'step' => 1, 'action' => 'Open draft editor', 'url' => self::yoast_ui_checklist_url() ),
             array( 'step' => 2, 'action' => 'Confirm focus keyphrase', 'value' => self::FOCUS_KEYPHRASE ),
             array( 'step' => 3, 'action' => 'Confirm SEO title and meta description are present' ),
             array( 'step' => 4, 'action' => 'Confirm readability passive <=10% and long sentences <=25%' ),

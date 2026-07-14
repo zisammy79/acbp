@@ -22,7 +22,15 @@ class ACB_Yoast_SEO_Gate {
     );
 
     /**
-     * Build M1.1 Yoast metadata artifact from Fresco brief.
+     * Canonical/meta target base: the pinned customer site from
+     * configuration ('' when no customer is pinned).
+     */
+    private static function customer_site_base(): string {
+        return ACB_Customer_Site_Guard::primary_pinned_site_url();
+    }
+
+    /**
+     * Build M1.1 Yoast metadata artifact from the approved customer brief.
      */
     public static function build_m11_metadata( array $base_payload = array() ): array {
         $seo   = $base_payload['seo'] ?? array();
@@ -30,6 +38,7 @@ class ACB_Yoast_SEO_Gate {
         $focus = 'מארז טעימות קפה';
         $seo_title = (string) ( $seo['title'] ?? 'מארז טעימות קפה: איך לבחור קפה שמתאים בדיוק לטעם שלכם' );
         $meta_desc = (string) ( $seo['description'] ?? 'מדריך מעשי לבחירת מארז טעימות קפה: איך להשוות טעמים, לבחור שיטת הכנה, ולהזמין קפה שמתאים לבית או למשרד.' );
+        $site_base = self::customer_site_base();
 
         return array(
             'focus_keyphrase'    => $focus,
@@ -39,8 +48,8 @@ class ACB_Yoast_SEO_Gate {
             'slug'               => $slug,
             'social_title'       => $seo_title,
             'social_description' => $meta_desc,
-            'canonical_url'      => 'https://fresco.cafe/' . $slug . '/',
-            'yoast_meta_target'  => 'https://fresco.cafe',
+            'canonical_url'      => $site_base !== '' ? $site_base . '/' . $slug . '/' : '',
+            'yoast_meta_target'  => $site_base,
             'status'             => 'draft',
             'yoast_meta_map'     => array(
                 self::YOAST_META_KEYS['focuskw']  => $focus,
@@ -58,13 +67,14 @@ class ACB_Yoast_SEO_Gate {
     }
 
     /**
-     * Build M1.2 Yoast metadata artifact from Fresco brief.
+     * Build M1.2 Yoast metadata artifact from the approved customer brief.
      */
     public static function build_m12_metadata( array $base_payload = array() ): array {
         $seo   = $base_payload['seo'] ?? array();
         $meta  = $base_payload['connector_publish_payload']['meta'] ?? array();
         $slug  = (string) ( $base_payload['slug'] ?? 'qafeh-tachun' );
         $title = (string) ( $base_payload['title'] ?? 'מדריך: קפה טחון' );
+        $site_base = self::customer_site_base();
 
         $focus = 'קפה טחון';
         $seo_title = (string) ( $seo['title'] ?? $meta['_yoast_wpseo_title'] ?? 'קפה טחון טרי: איך לבחור טחינה נכונה לכל שיטת הכנה' );
@@ -83,8 +93,8 @@ class ACB_Yoast_SEO_Gate {
             'slug'                => $slug,
             'social_title'        => $seo_title,
             'social_description'  => $meta_desc,
-            'canonical_url'       => 'https://fresco.cafe/' . $slug . '/',
-            'yoast_meta_target'   => 'https://fresco.cafe',
+            'canonical_url'       => $site_base !== '' ? $site_base . '/' . $slug . '/' : '',
+            'yoast_meta_target'   => $site_base,
             'status'              => 'draft',
             'yoast_meta_map'      => array(
                 self::YOAST_META_KEYS['focuskw']  => $focus,
@@ -171,17 +181,17 @@ class ACB_Yoast_SEO_Gate {
             if ( stripos( $url, 'po-m.site' ) !== false ) {
                 $external_po = true;
             }
-            if ( stripos( $url, 'fresco.cafe' ) !== false ) {
+            if ( ACB_Customer_Site_Guard::contains_pinned_host( (string) $url ) ) {
                 $internal++;
             }
         }
-        $checks[] = array( 'id' => 'internal_links_fresco', 'passed' => $internal >= 1 );
+        $checks[] = array( 'id' => 'internal_links_customer', 'passed' => $internal >= 1 );
         $checks[] = array( 'id' => 'no_parent_links', 'passed' => ! $external_po );
         if ( $external_po ) {
             $blocking[] = 'Internal link targets po-m.site.';
         }
         if ( $internal < 1 ) {
-            $blocking[] = 'Missing Fresco internal product/category link.';
+            $blocking[] = 'Missing customer internal product/category link.';
         }
 
         if ( $slug !== '' && $focus !== '' ) {

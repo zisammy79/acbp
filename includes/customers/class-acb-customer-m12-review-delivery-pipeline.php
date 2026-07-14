@@ -25,8 +25,8 @@ class ACB_Customer_M12_Review_Delivery_Pipeline {
     public static function execute( int $customer_id, array $options = array() ) {
         $baseline_only = ! empty( $options['baseline_only'] );
 
-        if ( $customer_id !== ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID ) {
-            return new WP_Error( 'acb_m12_scope', 'This slice is scoped to Fresco customer ID 6.' );
+        if ( ! ACB_Customer_Site_Guard::is_pinned_customer( $customer_id ) ) {
+            return new WP_Error( 'acb_m12_scope', 'This pipeline is scoped to a pinned campaign customer.' );
         }
 
         $run = ACB_Article_Run::get( self::RUN_ID );
@@ -72,7 +72,8 @@ class ACB_Customer_M12_Review_Delivery_Pipeline {
         $settings         = get_option( 'acb_settings', array() );
 
         if ( empty( $body_gate ) ) {
-            $base_payload = ACB_Fresco_Month1_Content::get_payload( self::SLOT );
+            $month1_provider = ACB_Customer_Modules::provider_class( 'month1_content' );
+            $base_payload    = $month1_provider !== null ? $month1_provider::get_payload( self::SLOT ) : null;
             $research     = ACB_Customer_Research_Packet::build( $customer_id, self::SLOT, $base_payload );
             $section_plan = is_wp_error( $research ) ? array() : ACB_Customer_Article_Section_Plan::build( $research, $effective_values );
             $body_gate    = ACB_Customer_Article_Body_Gate::evaluate(
@@ -131,7 +132,8 @@ class ACB_Customer_M12_Review_Delivery_Pipeline {
             return new WP_Error( 'acb_draft_not_draft', 'Draft 10940 is not in draft status.' );
         }
 
-        $base_payload = ACB_Fresco_Month1_Content::get_payload( self::SLOT );
+        $month1_provider = ACB_Customer_Modules::provider_class( 'month1_content' );
+        $base_payload    = $month1_provider !== null ? $month1_provider::get_payload( self::SLOT ) : null;
         $research     = ACB_Customer_Research_Packet::build( $customer_id, self::SLOT, $base_payload );
         if ( is_wp_error( $research ) ) {
             return $research;

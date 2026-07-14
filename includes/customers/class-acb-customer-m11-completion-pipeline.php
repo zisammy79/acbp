@@ -31,8 +31,8 @@ class ACB_Customer_M11_Completion_Pipeline {
         $baseline_only = ! empty( $options['baseline_only'] );
         $dry_run       = ! empty( $options['dry_run'] ) || getenv( 'ACB_DRY_RUN' ) === '1';
 
-        if ( $customer_id !== ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID ) {
-            return new WP_Error( 'acb_m11_scope', 'This slice is scoped to Fresco customer ID 6.' );
+        if ( ! ACB_Customer_Site_Guard::is_pinned_customer( $customer_id ) ) {
+            return new WP_Error( 'acb_m11_scope', 'This pipeline is scoped to a pinned campaign customer.' );
         }
 
         $run = ACB_Article_Run::get( self::RUN_ID );
@@ -83,10 +83,11 @@ class ACB_Customer_M11_Completion_Pipeline {
         }
 
         if ( ! in_array( (string) ( $readback['post_status'] ?? '' ), array( 'draft', 'publish', 'pending', 'private' ), true ) ) {
-            return new WP_Error( 'M11_DRAFT_NOT_FOUND', 'Post 10939 is not readable as an updatable Fresco article.' );
+            return new WP_Error( 'M11_DRAFT_NOT_FOUND', 'Post 10939 is not readable as an updatable customer article.' );
         }
 
-        $base_payload = ACB_Fresco_Month1_Content::get_payload( self::SLOT );
+        $month1_provider = ACB_Customer_Modules::provider_class( 'month1_content' );
+        $base_payload    = $month1_provider !== null ? $month1_provider::get_payload( self::SLOT ) : null;
         if ( ! $base_payload ) {
             return new WP_Error( 'acb_payload_missing', 'M1.1 base payload not found.' );
         }
@@ -300,7 +301,7 @@ class ACB_Customer_M11_Completion_Pipeline {
             'gate'                    => 'F1-F10',
             'article_slot'            => self::SLOT,
             'draft_post_id'           => self::DRAFT_POST_ID,
-            'draft_edit_url'          => 'https://fresco.cafe/wp-admin/post.php?post=' . self::DRAFT_POST_ID . '&action=edit',
+            'draft_edit_url'          => ACB_Customer_Site_Guard::primary_pinned_site_url() . '/wp-admin/post.php?post=' . self::DRAFT_POST_ID . '&action=edit',
             'title'                   => (string) $base_payload['title'],
             'focus_keyphrase'         => $seo_meta['focus_keyphrase'],
             'seo_title'               => $seo_meta['seo_title'],

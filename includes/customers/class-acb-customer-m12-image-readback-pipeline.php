@@ -29,8 +29,8 @@ class ACB_Customer_M12_Image_Readback_Pipeline {
         $baseline_only   = ! empty( $options['baseline_only'] );
         $allowed_post_id = self::DRAFT_POST_ID;
 
-        if ( $customer_id !== ACB_Customer_Site_Guard::FRESCO_CUSTOMER_ID ) {
-            return new WP_Error( 'acb_m12_scope', 'This slice is scoped to Fresco customer ID 6.' );
+        if ( ! ACB_Customer_Site_Guard::is_pinned_customer( $customer_id ) ) {
+            return new WP_Error( 'acb_m12_scope', 'This pipeline is scoped to a pinned campaign customer.' );
         }
 
         $customer = ACB_Customer_Manager::get( $customer_id );
@@ -41,6 +41,7 @@ class ACB_Customer_M12_Image_Readback_Pipeline {
         $site_url = rtrim( (string) ( $customer['site_url'] ?? '' ), '/' );
         $media_endpoint = $site_url . '/wp-json/wp/v2/media';
 
+        $connector_prefix = (string) ( ACB_Customer_Site_Guard::pin_for( $customer_id )['connector_prefix'] ?? '' );
         $guard = ACB_Customer_Site_Guard::validate_before_generation(
             $customer_id,
             array(
@@ -48,7 +49,7 @@ class ACB_Customer_M12_Image_Readback_Pipeline {
                 'publication_target_url'   => $site_url,
                 'media_upload_target_url'  => $site_url,
                 'media_upload_urls'        => array( $media_endpoint ),
-                'connector_target_url'     => ACB_Customer_Site_Guard::CONNECTOR_PREFIX . 'status',
+                'connector_target_url'     => $connector_prefix !== '' ? $connector_prefix . 'status' : '',
             )
         );
         if ( is_wp_error( $guard ) ) {
@@ -60,7 +61,8 @@ class ACB_Customer_M12_Image_Readback_Pipeline {
             return $candidate;
         }
 
-        $base_payload = ACB_Fresco_Month1_Content::get_payload( self::SLOT );
+        $month1_provider = ACB_Customer_Modules::provider_class( 'month1_content' );
+        $base_payload    = $month1_provider !== null ? $month1_provider::get_payload( self::SLOT ) : null;
         if ( ! $base_payload ) {
             return new WP_Error( 'acb_payload_missing', 'M1.2 base payload not found.' );
         }
