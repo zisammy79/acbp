@@ -21,7 +21,13 @@ require_once ACB_CONNECTOR_DIR . 'includes/class-connector-scanner.php';
 require_once ACB_CONNECTOR_DIR . 'includes/class-connector-publication-validator.php';
 require_once ACB_CONNECTOR_DIR . 'includes/class-connector-publisher.php';
 require_once ACB_CONNECTOR_DIR . 'includes/class-connector-rest.php';
-require_once ACB_CONNECTOR_DIR . 'includes/class-fresco-articles-presentation.php';
+// Customer modules: customer-specific presentation loads only via the
+// config-driven registry (option acb_connector_customer_modules). Loading
+// happens here — the exact position of the former hard require — so the
+// load order for an enabled module is unchanged.
+require_once ACB_CONNECTOR_DIR . 'includes/class-acb-connector-customer-modules.php';
+ACB_Connector_Customer_Modules::maybe_migrate();
+ACB_Connector_Customer_Modules::load_enabled();
 require_once ACB_CONNECTOR_DIR . 'admin/class-connector-settings-page.php';
 
 add_action( 'rest_api_init', array( 'ACB_Connector_REST', 'register_routes' ) );

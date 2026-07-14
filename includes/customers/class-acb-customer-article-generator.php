@@ -47,7 +47,9 @@ class ACB_Customer_Article_Generator {
             if ( ! is_wp_error( $premium ) ) {
                 return $premium;
             }
-        } elseif ( class_exists( 'ACB_Fresco_Premium_Content_Method' )
+        } elseif ( class_exists( 'ACB_Customer_Modules' )
+            && ACB_Customer_Modules::load_optional_class( 'ACB_Fresco_Premium_Content_Method' )
+            && class_exists( 'ACB_Fresco_Premium_Content_Method' )
             && ACB_Fresco_Premium_Content_Method::supports( $base_payload, $effective_values ) ) {
             $premium = ACB_Fresco_Premium_Content_Method::generate_article( $research_packet, $effective_values, $base_payload );
             if ( ! is_wp_error( $premium ) ) {

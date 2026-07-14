@@ -230,7 +230,7 @@ final class Autonomous_Content_Bot {
         require_once ACB_PLUGIN_DIR . 'includes/admin/class-acb-customers-page.php';
         error_log('ACB: Loaded includes/admin/class-acb-customers-page.php');
 
-        // Fresco lighthouse: article runs, publication gate, client API
+        // Customer article pipeline stack: article runs, publication gate, client API
         require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-article-run-db.php';
         require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-article-run.php';
         require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-publication-gate.php';
@@ -267,7 +267,13 @@ final class Autonomous_Content_Bot {
         require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-customer-duplicate-h2-fix.php';
         require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-customer-m11-final-client-confirmation-pipeline.php';
         require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-article-pipeline.php';
-        require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-fresco-month1-content.php';
+        // Customer modules: customer-specific classes load only via the
+        // config-driven registry (option acb_customer_modules). Loading
+        // happens here — the exact position of the former hard require —
+        // so the load order for an enabled module is unchanged.
+        require_once ACB_PLUGIN_DIR . 'includes/class-acb-customer-modules.php';
+        ACB_Customer_Modules::maybe_migrate();
+        ACB_Customer_Modules::load_enabled();
         require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-client-site-customer-profile.php';
         require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-client-site-scanner.php';
         require_once ACB_PLUGIN_DIR . 'includes/customers/class-acb-client-site-recommender.php';
