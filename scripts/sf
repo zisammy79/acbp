@@ -56,17 +56,36 @@ case "$COMMAND" in
     
   test)
     echo "Running project tests..."
-    # WordPress stack specific
+    SF_TEST_STATUS=0
+
+    # Primary check: the real php-cli compat harness (no WordPress, no
+    # Docker, no database -- just a php binary). This is the check every
+    # ACBP-SEC/UX slice this programme has run by hand; wiring it here
+    # makes it the standard entry point.
+    echo "== tests/run-tests.sh (primary harness) =="
+    if [ -f "tests/run-tests.sh" ]; then
+      bash tests/run-tests.sh
+      SF_TEST_STATUS=$?
+    else
+      echo "ERROR: tests/run-tests.sh not found." >&2
+      SF_TEST_STATUS=1
+    fi
+
+    # Additional check: WordPress/Docker stack smoke, only when that
+    # tooling is actually present locally. Kept, not replaced -- may
+    # still have standalone value for anyone with the .qa/ WordPress
+    # environment set up. Does not affect the primary exit status.
     if [ -f ".qa/docker-compose.yml" ]; then
+      echo "== .qa/docker-compose.yml detected: running WordPress smoke check (additional, non-authoritative) =="
       docker compose -f .qa/docker-compose.yml run --rm wpcli wp eval "echo 'Plugin loaded successfully.
 ';" --allow-root
     elif command -v wp-env &> /dev/null; then
+      echo "== wp-env detected: running WordPress smoke check (additional, non-authoritative) =="
       wp-env run tests-cli "echo 'Plugin tests placeholder
 ';"
-    else
-      echo "UNSPECIFIED: No test suite found. Running requirements check."
-      php check-requirements.php
     fi
+
+    exit $SF_TEST_STATUS
     ;;
     
   smoke)
