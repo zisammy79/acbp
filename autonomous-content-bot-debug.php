@@ -6,7 +6,7 @@
  * Version: 1.0.0-debug
  * Author: Autonomous Content Bot Team
  * Requires at least: 5.8
- * Requires PHP: 7.4
+ * Requires PHP: 8.2
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
