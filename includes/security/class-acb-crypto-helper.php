@@ -46,11 +46,12 @@
  * slice (ACBP-SEC1: openai/anthropic/google/image/pexels/unsplash API
  * keys; ACBP-SEC2: google_ads_developer_token, google_ads_client_secret,
  * google_ads_refresh_token, twitter_api_secret, twitter_access_secret,
- * linkedin_access_token, facebook_page_access_token): after the
- * rollback, treat every field that slice encrypted as needing manual
- * re-entry, and verify via a real connection test (e.g. the Settings
- * page / onboarding wizard "test connection" actions) rather than
- * assuming the previously-working value is still usable.
+ * linkedin_access_token, facebook_page_access_token; ACBP-SEC3:
+ * ga_credentials_json): after the rollback, treat every field that slice
+ * encrypted as needing manual re-entry, and verify via a real connection
+ * test (e.g. the Settings page / onboarding wizard "test connection"
+ * actions) rather than assuming the previously-working value is still
+ * usable.
  *
  * @package Autonomous_Content_Bot
  */
