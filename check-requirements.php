@@ -11,10 +11,10 @@ echo "<style>body{font-family:monospace;padding:20px;} .ok{color:green;} .error{
 // PHP Version
 echo "<h2>PHP Version</h2>";
 $php_version = PHP_VERSION;
-$php_ok = version_compare($php_version, '7.4.0', '>=');
+$php_ok = version_compare($php_version, '8.2.0', '>=');
 echo "<p class='" . ($php_ok ? 'ok' : 'error') . "'>";
 echo "PHP Version: <strong>$php_version</strong> ";
-echo $php_ok ? '✓ OK' : '✗ FAIL (Requires PHP 7.4+)';
+echo $php_ok ? '✓ OK' : '✗ FAIL (Requires PHP 8.2+)';
 echo "</p>";
 
 // Memory Limit
