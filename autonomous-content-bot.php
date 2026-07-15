@@ -868,7 +868,11 @@ final class Autonomous_Content_Bot {
         add_settings_field(
             'ga_credentials_json',
             __( 'Service Account Credentials (JSON)', 'autonomous-content-bot' ),
-            array( $this, 'render_textarea_field' ),
+            // ACBP-SEC3: dedicated callback, not render_textarea_field() —
+            // that function is shared with the non-secret competitor_urls
+            // field and must stay untouched (see render_ga_credentials_field()
+            // below).
+            array( $this, 'render_ga_credentials_field' ),
             'acb_analytics_section',
             'acb_analytics_section',
             array(
@@ -1459,7 +1463,13 @@ final class Autonomous_Content_Bot {
         // Analytics settings
         $sanitized['enable_analytics'] = ! empty( $input['enable_analytics'] );
         $sanitized['ga_property_id'] = sanitize_text_field( $input['ga_property_id'] ?? '' );
-        $sanitized['ga_credentials_json'] = sanitize_textarea_field( $input['ga_credentials_json'] ?? '' );
+        // ga_credentials_json is a GCP service-account JSON secret (ACBP-SEC3
+        // AC-S16), rendered via a dedicated textarea callback
+        // (render_ga_credentials_field()) rather than render_password_field()
+        // since it is a multi-line JSON blob, not a single-line token — same
+        // ACB_Crypto_Helper envelope and migration-as-side-effect pattern as
+        // every prior slice.
+        $sanitized['ga_credentials_json'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_textarea_field( $input['ga_credentials_json'] ?? '' ) );
         $sanitized['gsc_site_url'] = esc_url_raw( $input['gsc_site_url'] ?? get_site_url() );
         // google_ads_developer_token / google_ads_client_secret /
         // google_ads_refresh_token are secrets (rendered via
@@ -2191,6 +2201,34 @@ final class Autonomous_Content_Bot {
     public function render_textarea_field( $args ) {
         $key = $args['key'];
         $value = $this->options[ $key ] ?? '';
+        $rows = $args['rows'] ?? 4;
+        $description = $args['description'] ?? '';
+        ?>
+        <textarea name="acb_settings[<?php echo esc_attr( $key ); ?>]"
+                  id="<?php echo esc_attr( $key ); ?>"
+                  rows="<?php echo esc_attr( $rows ); ?>"
+                  class="large-text code"><?php echo esc_textarea( $value ); ?></textarea>
+        <?php if ( $description ) : ?>
+            <p class="description"><?php echo esc_html( $description ); ?></p>
+        <?php endif; ?>
+        <?php
+    }
+
+    /**
+     * Dedicated render callback for the ga_credentials_json secret
+     * (ACBP-SEC3 AC-S16/AC-S18). render_textarea_field() above is shared
+     * with the non-secret competitor_urls field and must not gain a
+     * decrypt call that would be wrong for that sibling field, so this is
+     * a separate callback, otherwise identical to render_textarea_field().
+     * Stored value may be versioned ciphertext (ACBP-SEC3 AC-S16) or, for
+     * a not-yet-migrated install, legacy plaintext; decrypt_or_plaintext()
+     * returns the usable plaintext value for display/editing either way.
+     * sanitize_settings() re-encrypts on save (same migration-as-side-effect
+     * pattern as every prior slice).
+     */
+    public function render_ga_credentials_field( $args ) {
+        $key = $args['key'];
+        $value = ACB_Crypto_Helper::decrypt_or_plaintext( $this->options[ $key ] ?? '' );
         $rows = $args['rows'] ?? 4;
         $description = $args['description'] ?? '';
         ?>

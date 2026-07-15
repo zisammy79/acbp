@@ -522,7 +522,12 @@ class ACB_Analytics_Agent extends ACB_Base_Agent {
 	 * @throws Exception If token generation fails.
 	 */
 	private function get_access_token() {
-		$credentials_json = $this->options['ga_credentials_json'] ?? '';
+		// ga_credentials_json may be versioned ciphertext (ACBP-SEC3 AC-S16)
+		// or, for a not-yet-migrated install, legacy plaintext;
+		// decrypt_or_plaintext() returns the usable plaintext JSON either
+		// way. is_configured() (non-emptiness only) deliberately stays
+		// untouched -- both ciphertext and plaintext are non-empty strings.
+		$credentials_json = ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['ga_credentials_json'] ?? '' );
 
 		if ( empty( $credentials_json ) ) {
 			throw new Exception( 'Google Analytics credentials not configured' );
