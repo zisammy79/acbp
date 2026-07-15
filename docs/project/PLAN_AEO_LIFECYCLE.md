@@ -635,7 +635,7 @@ Manual QA:
 
 | Risk | Mitigation |
 |------|-----------|
-| `str_ends_with` requires PHP 8.0 | Check `PHP_VERSION`; plugin already targets PHP 8.2+ — use `substr($str, -1) === '?'` instead |
+| `str_ends_with` requires PHP 8.0 (why this was ever a concern) | Plugin floor is PHP 8.2+, already above the 8.0 minimum — `str_ends_with` is safe to use natively; no version check or `substr()` workaround needed |
 | Score inflation on high-quality posts | `min(100, $score)` already present at end of function |
 
 **Rollback**: Revert `compute_page_score()` to previous body. No data written.
