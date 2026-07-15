@@ -324,8 +324,18 @@ final class Autonomous_Content_Bot {
         // Initialize Content Cockpit
         add_action( 'init', array( 'ACB_Content_Cockpit', 'instance' ) );
 
-        // Customers DB upgrade hook
-        add_action( 'plugins_loaded', array( $this, 'maybe_upgrade_customers_db' ) );
+        // Customers DB upgrade hook. Hooked to 'init', not 'plugins_loaded'
+        // (ACBP-RC2 fix): this registration call itself only runs from
+        // inside acb_init(), which IS the 'plugins_loaded' callback, so
+        // registering another 'plugins_loaded' callback from here is too
+        // late for the current request's pass (identical root cause to the
+        // ACBP-RC1 activation-hook defect). 'init' always fires strictly
+        // after 'plugins_loaded' completes, so registering it here is safe
+        // and matches the working pattern already used 3 lines above/below
+        // in this same function (AEO Module / Onboarding Wizard / Content
+        // Cockpit are all correctly hooked to 'init' from this exact
+        // location).
+        add_action( 'init', array( $this, 'maybe_upgrade_customers_db' ) );
 
         // Quota rollover cron
         add_action( 'acb_daily_quota_rollover', array( 'ACB_Quota_Manager', 'reset_all_for_new_month' ) );
