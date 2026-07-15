@@ -20,12 +20,20 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          # 7.4 is the only "Requires PHP" floor declared anywhere in this
-          # repo (autonomous-content-bot.php, the debug/minimal variants,
-          # and check-requirements.php all consistently declare 7.4; the
-          # connector and the two Fresco packs declare no PHP floor of
-          # their own, only Requires Product/Connector Version).
-          php-version: '7.4'
+          # NOT 7.4: the plugin headers declare "Requires PHP: 7.4" (a
+          # stale value, pre-dating this factory programme -- not
+          # something this slice's scope covers changing), but the
+          # codebase actually requires PHP 8.2+ at parse time. Verified
+          # directly (independent-verification finding on this slice,
+          # ACBP-CI1): `docker run php:7.4-cli` and `php:8.0-cli` and
+          # `php:8.1-cli` all fail tests/run-tests.sh with parse/fatal
+          # errors (PHP 7.4/8.0/8.1 lack `match()` and/or the standalone
+          # `true` return-type, both used in includes/); `php:8.2-cli`
+          # runs the full local regression ladder clean end to end
+          # (tests/run-tests.sh 312/312, build/verify-release.sh 29/29
+          # incl. the REL1 min-connector-version hard gate). Pinning CI
+          # to what the code actually requires, not to the stale header.
+          php-version: '8.2'
           tools: none
 
       - name: Run test harness (tests/run-tests.sh)
