@@ -480,7 +480,7 @@ autonomous-content-bot/
    - Nonce verification on admin actions
    - Capability checks (manage_options)
 7. **Internationalization**: All strings wrapped in __() for translation
-8. **PHP Compatibility**: Type declarations removed for PHP 8.2+ compatibility
+8. **PHP Compatibility**: Type declarations were originally removed to broaden compatibility down to PHP 7.4; this has since been superseded by the current PHP 8.2 floor
 
 ---
 

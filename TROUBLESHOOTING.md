@@ -51,7 +51,7 @@ The plugin requires **PHP 8.2 or higher**. Check your PHP version:
    ```
 2. Visit `https://yoursite.com/phpinfo.php`
 3. Look for "PHP Version"
-4. If < 7.4, upgrade PHP in cPanel or contact your host
+4. If < 8.2, upgrade PHP in cPanel or contact your host
 
 **How to upgrade PHP:**
 - cPanel: MultiPHP Manager → Select domain → Choose PHP 8.2+
