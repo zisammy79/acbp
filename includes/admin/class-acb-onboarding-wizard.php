@@ -269,7 +269,7 @@ class ACB_Onboarding_Wizard {
                 <tr>
                     <td><strong><?php esc_html_e( 'PHP Version', 'autonomous-content-bot' ); ?></strong></td>
                     <td><?php echo esc_html( $php_version ); ?></td>
-                    <td><?php echo version_compare( $php_version, '7.4', '>=' ) ? '<span style="color:#00a32a;">&#10003;</span>' : '<span style="color:#d63638;">&#10007;</span>'; ?></td>
+                    <td><?php echo version_compare( $php_version, '8.2', '>=' ) ? '<span style="color:#00a32a;">&#10003;</span>' : '<span style="color:#d63638;">&#10007;</span>'; ?></td>
                 </tr>
                 <tr>
                     <td><strong><?php esc_html_e( 'WordPress Version', 'autonomous-content-bot' ); ?></strong></td>
