@@ -1,0 +1,38 @@
+name: CI
+
+# ACBP-CI1: formalizes this programme's existing manual regression ladder
+# (tests/run-tests.sh, then build/build-release.sh + build/verify-release.sh)
+# as an automatic, always-on check. No new/different verification logic is
+# introduced here -- these are the exact same commands run locally
+# throughout ACBP-SEC1/2/3.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          # 7.4 is the only "Requires PHP" floor declared anywhere in this
+          # repo (autonomous-content-bot.php, the debug/minimal variants,
+          # and check-requirements.php all consistently declare 7.4; the
+          # connector and the two Fresco packs declare no PHP floor of
+          # their own, only Requires Product/Connector Version).
+          php-version: '7.4'
+          tools: none
+
+      - name: Run test harness (tests/run-tests.sh)
+        run: bash tests/run-tests.sh
+
+      - name: Build release artifacts (build/build-release.sh)
+        run: bash build/build-release.sh
+
+      - name: Verify release artifacts (build/verify-release.sh)
+        run: bash build/verify-release.sh
