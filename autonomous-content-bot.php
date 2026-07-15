@@ -302,9 +302,10 @@ final class Autonomous_Content_Bot {
         add_action( 'acb_process_scheduled_social_post', array( 'ACB_Social_Promotion_Agent', 'process_scheduled_post' ) );
         add_filter( 'cron_schedules', array( $this, 'add_cron_schedules' ) );
 
-        // Activation/Deactivation
-        register_activation_hook( __FILE__, array( $this, 'activate' ) );
-        register_deactivation_hook( __FILE__, array( $this, 'deactivate' ) );
+        // Activation/Deactivation: NOT registered here (ACBP-RC1 fix). See
+        // acb_activate_plugin()/acb_deactivate_plugin() near the bottom of
+        // this file for why and the real-WordPress-activation defect this
+        // replaces.
 
         // AJAX handlers
         add_action( 'wp_ajax_acb_manual_run', array( $this, 'handle_manual_run' ) );
@@ -2805,6 +2806,47 @@ function acb_init() {
     return Autonomous_Content_Bot::get_instance();
 }
 add_action( 'plugins_loaded', 'acb_init' );
+
+// Activation/Deactivation (ACBP-RC1 fix): register_activation_hook() and
+// register_deactivation_hook() must be called unconditionally on every
+// request that loads this file (WordPress core contract -- see
+// https://developer.wordpress.org/reference/functions/register_activation_hook/,
+// "This function only works when the file is included from within the
+// wp-content/plugins/ folder, and not from a plugin's subdirectory...
+// [callback] must be added before plugins_loaded, or use the register
+// function directly." -- they must NOT be nested inside a callback that
+// is itself gated on 'plugins_loaded').
+//
+// The previous placement (inside Autonomous_Content_Bot::init_hooks(),
+// which only runs from the plugin's own 'plugins_loaded' callback) meant
+// that during a genuine WordPress activation request the registration
+// happened too late: WordPress's activate_plugin() already fired
+// 'plugins_loaded' for the bootstrap pass BEFORE it include_once()s this
+// file for the first time and immediately fires
+// "activate_{$plugin_basename}" -- by which point add_action() had never
+// been called, so the activate() method body (default-options seed, log
+// directory + .htaccess, flush_rewrite_rules(), and every
+// ACB_*_DB::create_tables()/update_table_version() call) silently never
+// ran. Confirmed via a real WordPress+MySQL environment (ACBP-RC1): a
+// fresh `wp plugin activate autonomous-content-bot` never logged
+// "Autonomous Content Bot activate method called." and left acb_settings
+// unset. The php-cli stub harness (tests/run-tests.sh) never caught this
+// because its fixtures call
+// `Autonomous_Content_Bot::get_instance()->activate()` directly, bypassing
+// real WordPress's do_action( "activate_{$plugin}" ) hook-timing entirely
+// (tests/stubs/wp-stubs.php's register_activation_hook() records the
+// callback but nothing in the harness ever exercises the timing gap that
+// breaks it in real WordPress).
+function acb_activate_plugin() {
+    acb_init();
+    Autonomous_Content_Bot::get_instance()->activate();
+}
+function acb_deactivate_plugin() {
+    acb_init();
+    Autonomous_Content_Bot::get_instance()->deactivate();
+}
+register_activation_hook( __FILE__, 'acb_activate_plugin' );
+register_deactivation_hook( __FILE__, 'acb_deactivate_plugin' );
 
 // Global logger function for agents
 function acb_log( $level, $message ) {
