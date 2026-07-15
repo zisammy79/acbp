@@ -223,6 +223,24 @@ function wp_die( $message = '', $title = '', $args = array() ) {
     throw new ACB_Test_WP_Die_Exception( is_string( $message ) ? $message : '' );
 }
 
+function check_ajax_referer( $action = -1, $query_arg = false, $stop = true ) { return true; }
+
+class ACB_Test_WP_Send_Json_Exception extends RuntimeException {
+    public $data;
+    public $success;
+    public function __construct( $data, bool $success ) {
+        parent::__construct( $success ? 'wp_send_json_success' : 'wp_send_json_error' );
+        $this->data = $data;
+        $this->success = $success;
+    }
+}
+function wp_send_json_success( $data = null, $status_code = null ) {
+    throw new ACB_Test_WP_Send_Json_Exception( $data, true );
+}
+function wp_send_json_error( $data = null, $status_code = null ) {
+    throw new ACB_Test_WP_Send_Json_Exception( $data, false );
+}
+
 function add_settings_error( $setting, $code, $message, $type = 'error' ) {
     $GLOBALS['acb_test_settings_errors'][] = compact( 'setting', 'code', 'message', 'type' );
 }

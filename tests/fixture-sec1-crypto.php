@@ -237,4 +237,63 @@ $ref3 = new ReflectionProperty( $test_provider, 'api_key' );
 $ref3->setAccessible( true );
 acb_assert( $ref3->getValue( $test_provider ) === 'rawtest-key-during-onboarding', 'a raw plaintext key never persisted to storage (e.g. onboarding wizard connection test) still works unchanged (fallback classification, no false-positive re-encryption or corruption)' );
 
+// ------------------------------------------------------------------
+// Group 5: onboarding wizard write/display path (independent
+// verification finding — this second write path to the same
+// acb_settings option originally bypassed sanitize_settings()'s
+// encryption entirely; fixed post-verification to reuse
+// ACB_Crypto_Helper directly).
+// ------------------------------------------------------------------
+
+// ACB_Onboarding_Wizard was already loaded by autonomous-content-bot.php's
+// load_dependencies() during the Group 3 bootstrap above — do not
+// require it again (would fatal on class redeclaration).
+
+$GLOBALS['acb_test_options'] = array( 'acb_settings' => array() );
+$GLOBALS['acb_test_current_user_can'] = true;
+$GLOBALS['acb_test_valid_nonce'] = 'test-valid-nonce';
+
+$wizard = ACB_Onboarding_Wizard::instance();
+
+$_POST = array(
+    'nonce'             => 'test-valid-nonce',
+    'step'              => 3,
+    'openai_api_key'    => 'wizard-entered-key-321',
+    'anthropic_api_key' => '',
+    'google_api_key'    => '',
+);
+
+try {
+    $wizard->ajax_save_step();
+    acb_assert( false, 'ajax_save_step() must call wp_send_json_success/error (unreachable if it did)' );
+} catch ( ACB_Test_WP_Send_Json_Exception $e ) {
+    acb_assert( $e->success === true, 'ajax_save_step() reports success for a valid step-3 submission' );
+}
+
+$stored_settings = get_option( 'acb_settings', array() );
+acb_assert( strpos( (string) $stored_settings['openai_api_key'], ACB_Crypto_Helper::VERSION_PREFIX ) === 0, 'ajax_save_step() (the onboarding-wizard write path) now encrypts the provider key before storing it, matching sanitize_settings() — independent verification finding fixed' );
+acb_assert( ACB_Crypto_Helper::decrypt_or_plaintext( $stored_settings['openai_api_key'] ) === 'wizard-entered-key-321', 'the wizard-stored ciphertext decrypts back to the key the operator entered' );
+acb_assert( strpos( (string) $stored_settings['openai_api_key'], 'wizard-entered-key-321' ) === false, 'the wizard-stored option value is not plaintext' );
+
+// The wizard's own step-3 redisplay (e.g. navigating back) must decrypt
+// for editing, not show raw ciphertext or lose the value.
+$render_method = new ReflectionMethod( 'ACB_Onboarding_Wizard', 'render_step_api_keys' );
+$render_method->setAccessible( true );
+ob_start();
+$render_method->invoke( $wizard, $stored_settings );
+$wizard_rendered = ob_get_clean();
+acb_assert( strpos( $wizard_rendered, 'value="wizard-entered-key-321"' ) !== false, 'the wizard step-3 form redisplays the decrypted key for editing, not the ciphertext' );
+acb_assert( strpos( $wizard_rendered, ACB_Crypto_Helper::VERSION_PREFIX ) === false, 'the wizard step-3 form never displays raw ciphertext to the operator' );
+
+// Cross-path consistency: a key entered via the wizard is immediately
+// usable by ACB_LLM_Client the same as a key entered via the main
+// Settings page (same decrypt-on-use choke point).
+$wizard_llm_client = new ACB_LLM_Client( array( 'llm_provider' => 'openai', 'openai_api_key' => $stored_settings['openai_api_key'], 'anthropic_api_key' => '', 'google_api_key' => '' ) );
+$wizard_provider = $wizard_llm_client->get_provider( 'openai' );
+$ref4 = new ReflectionProperty( $wizard_provider, 'api_key' );
+$ref4->setAccessible( true );
+acb_assert( $ref4->getValue( $wizard_provider ) === 'wizard-entered-key-321', 'a provider key entered through the onboarding wizard is correctly decrypted at the same ACB_LLM_Client choke point used by the main Settings page' );
+
+$_POST = array();
+
 acb_test_finish( 'fixture-sec1-crypto' );

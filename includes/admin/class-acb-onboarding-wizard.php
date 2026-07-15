@@ -324,6 +324,15 @@ class ACB_Onboarding_Wizard {
     }
 
     private function render_step_api_keys( $settings ) {
+        // ACBP-SEC1 fix: decrypt for display before the template below
+        // (independent verification finding — this second write/display
+        // path for the same 3 fields bypassed the main Settings page's
+        // encrypt-on-save/decrypt-on-display pair entirely). Decrypting
+        // here, rather than inline in the template markup below, keeps
+        // the unrelated placeholder text on those lines untouched.
+        $settings['openai_api_key'] = ACB_Crypto_Helper::decrypt_or_plaintext( $settings['openai_api_key'] ?? '' );
+        $settings['anthropic_api_key'] = ACB_Crypto_Helper::decrypt_or_plaintext( $settings['anthropic_api_key'] ?? '' );
+        $settings['google_api_key'] = ACB_Crypto_Helper::decrypt_or_plaintext( $settings['google_api_key'] ?? '' );
         ?>
         <h2 style="margin-top: 0;"><?php esc_html_e( 'Connect Your AI Provider', 'autonomous-content-bot' ); ?></h2>
         <p><?php esc_html_e( 'Enter at least one API key. You can add more later in Settings.', 'autonomous-content-bot' ); ?></p>
@@ -721,19 +730,28 @@ class ACB_Onboarding_Wizard {
             case 2:
                 break;
             case 3:
-                $settings['openai_api_key'] = sanitize_text_field( $_POST['openai_api_key'] ?? '' );
-                $settings['anthropic_api_key'] = sanitize_text_field( $_POST['anthropic_api_key'] ?? '' );
-                $settings['google_api_key'] = sanitize_text_field( $_POST['google_api_key'] ?? '' );
-                if ( empty( $settings['openai_api_key'] ) && empty( $settings['anthropic_api_key'] ) && empty( $settings['google_api_key'] ) ) {
+                $openai_key = sanitize_text_field( $_POST['openai_api_key'] ?? '' );
+                $anthropic_key = sanitize_text_field( $_POST['anthropic_api_key'] ?? '' );
+                $google_key = sanitize_text_field( $_POST['google_api_key'] ?? '' );
+                if ( empty( $openai_key ) && empty( $anthropic_key ) && empty( $google_key ) ) {
                     wp_send_json_error( array( 'message' => __( 'Please enter at least one API key.', 'autonomous-content-bot' ) ) );
                 }
-                if ( ! empty( $settings['openai_api_key'] ) ) {
+                if ( ! empty( $openai_key ) ) {
                     $settings['llm_provider'] = 'openai';
-                } elseif ( ! empty( $settings['anthropic_api_key'] ) ) {
+                } elseif ( ! empty( $anthropic_key ) ) {
                     $settings['llm_provider'] = 'anthropic';
                 } else {
                     $settings['llm_provider'] = 'google';
                 }
+                // ACBP-SEC1 fix: this write path bypassed sanitize_settings()'s
+                // encryption entirely (independent verification finding).
+                // Same helper, same envelope, so decrypt_or_plaintext() at any
+                // read site (including this wizard's own step-3 redisplay)
+                // handles values written here identically to values written
+                // via the main Settings page.
+                $settings['openai_api_key'] = ACB_Crypto_Helper::encrypt_or_empty( $openai_key );
+                $settings['anthropic_api_key'] = ACB_Crypto_Helper::encrypt_or_empty( $anthropic_key );
+                $settings['google_api_key'] = ACB_Crypto_Helper::encrypt_or_empty( $google_key );
                 break;
 
             case 4:
