@@ -57,7 +57,7 @@ do_action( 'plugins_loaded' ); // constructs the singleton (acb_init())
 
 $plugin = Autonomous_Content_Bot::get_instance();
 
-$plain_ga_credentials = '{"type":"service_account","client_email":"bot@project.iam.gserviceaccount.com","private_key":"-----BEGIN PRIVATE KEY-----\nFAKEKEYDATA\n-----END PRIVATE KEY-----\n","project_id":"acbp-test-project"}';
+$plain_ga_credentials = '{"type":"service_account","client_email":"bot@project.iam.gserviceaccount.com","private_key":"TEST-FIXTURE-KEY-MATERIAL-NOT-A-REAL-PEM-0001","project_id":"acbp-test-project"}';
 
 $post_input = array(
     'llm_provider'      => 'openai',
@@ -116,7 +116,7 @@ acb_assert( $sanitized_empty['ga_credentials_json'] === '', 'an empty ga_credent
 // already-constructed singleton's cached $options via ReflectionProperty.
 // ------------------------------------------------------------------
 
-$plain_legacy_credentials = '{"type":"service_account","client_email":"legacy@project.iam.gserviceaccount.com","private_key":"-----BEGIN PRIVATE KEY-----\nLEGACYKEYDATA\n-----END PRIVATE KEY-----\n","project_id":"acbp-legacy-project"}';
+$plain_legacy_credentials = '{"type":"service_account","client_email":"legacy@project.iam.gserviceaccount.com","private_key":"TEST-FIXTURE-KEY-MATERIAL-NOT-A-REAL-PEM-0002","project_id":"acbp-legacy-project"}';
 
 $options_ref = new ReflectionProperty( 'Autonomous_Content_Bot', 'options' );
 $options_ref->setAccessible( true );
