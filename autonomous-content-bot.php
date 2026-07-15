@@ -2604,7 +2604,7 @@ final class Autonomous_Content_Bot {
         $diagnostics = array();
 
         // Check PHP version
-        $diagnostics[] = sprintf( 'PHP Version: %s %s', PHP_VERSION, version_compare( PHP_VERSION, '7.4', '>=' ) ? '(OK)' : '(REQUIRES 7.4+)' );
+        $diagnostics[] = sprintf( 'PHP Version: %s %s', PHP_VERSION, version_compare( PHP_VERSION, '8.2', '>=' ) ? '(OK)' : '(REQUIRES 8.2+)' );
 
         // Check WordPress version
         global $wp_version;

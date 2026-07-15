@@ -21,8 +21,8 @@ error_reporting(E_ALL);
 error_log('ACB: Starting plugin activation...');
 
 // Check PHP version
-if ( version_compare( PHP_VERSION, '7.4', '<' ) ) {
-    wp_die( 'Autonomous Content Bot requires PHP 7.4 or higher. Your server is running PHP ' . PHP_VERSION );
+if ( version_compare( PHP_VERSION, '8.2', '<' ) ) {
+    wp_die( 'Autonomous Content Bot requires PHP 8.2 or higher. Your server is running PHP ' . PHP_VERSION );
 }
 
 error_log('ACB: PHP version check passed: ' . PHP_VERSION);
