@@ -1461,12 +1461,19 @@ final class Autonomous_Content_Bot {
         $sanitized['ga_property_id'] = sanitize_text_field( $input['ga_property_id'] ?? '' );
         $sanitized['ga_credentials_json'] = sanitize_textarea_field( $input['ga_credentials_json'] ?? '' );
         $sanitized['gsc_site_url'] = esc_url_raw( $input['gsc_site_url'] ?? get_site_url() );
-        $sanitized['google_ads_developer_token'] = sanitize_text_field( $input['google_ads_developer_token'] ?? '' );
+        // google_ads_developer_token / google_ads_client_secret /
+        // google_ads_refresh_token are secrets (rendered via
+        // render_password_field()); encrypted at rest the same way as the
+        // ACBP-SEC1 provider keys (ACBP-SEC2 AC-S8). The remaining Google
+        // Ads fields on this line group are OAuth client/account
+        // identifiers, not secrets (ACBP-SEC2 INTAKE.md problem statement)
+        // and stay plain sanitize_text_field(), unchanged.
+        $sanitized['google_ads_developer_token'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['google_ads_developer_token'] ?? '' ) );
         $sanitized['google_ads_customer_id'] = sanitize_text_field( $input['google_ads_customer_id'] ?? '' );
         $sanitized['google_ads_login_customer_id'] = sanitize_text_field( $input['google_ads_login_customer_id'] ?? '' );
         $sanitized['google_ads_client_id'] = sanitize_text_field( $input['google_ads_client_id'] ?? '' );
-        $sanitized['google_ads_client_secret'] = sanitize_text_field( $input['google_ads_client_secret'] ?? '' );
-        $sanitized['google_ads_refresh_token'] = sanitize_text_field( $input['google_ads_refresh_token'] ?? '' );
+        $sanitized['google_ads_client_secret'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['google_ads_client_secret'] ?? '' ) );
+        $sanitized['google_ads_refresh_token'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['google_ads_refresh_token'] ?? '' ) );
         $sanitized['enable_keyword_intelligence'] = ! empty( $input['enable_keyword_intelligence'] );
         $sanitized['enable_content_refresh'] = ! empty( $input['enable_content_refresh'] );
         $sanitized['enable_internal_linking'] = ! empty( $input['enable_internal_linking'] );
@@ -1480,22 +1487,35 @@ final class Autonomous_Content_Bot {
         // Social promotion settings
         $sanitized['enable_social_promotion'] = ! empty( $input['enable_social_promotion'] );
         $sanitized['enable_twitter_promotion'] = ! empty( $input['enable_twitter_promotion'] );
+        // twitter_api_secret / twitter_access_secret are secrets (rendered
+        // via render_password_field()), encrypted at rest (ACBP-SEC2
+        // AC-S8); twitter_api_key / twitter_access_token are an OAuth 1.0a
+        // key/token without their paired secret and stay plain (see
+        // ACBP-SEC2 INTAKE.md problem statement).
         $sanitized['twitter_api_key'] = sanitize_text_field( $input['twitter_api_key'] ?? '' );
-        $sanitized['twitter_api_secret'] = sanitize_text_field( $input['twitter_api_secret'] ?? '' );
+        $sanitized['twitter_api_secret'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['twitter_api_secret'] ?? '' ) );
         $sanitized['twitter_access_token'] = sanitize_text_field( $input['twitter_access_token'] ?? '' );
-        $sanitized['twitter_access_secret'] = sanitize_text_field( $input['twitter_access_secret'] ?? '' );
+        $sanitized['twitter_access_secret'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['twitter_access_secret'] ?? '' ) );
         $sanitized['social_promotion_twitter_delay'] = absint( $input['social_promotion_twitter_delay'] ?? 0 );
         $sanitized['social_promotion_twitter_delay'] = max( 0, min( 1440, $sanitized['social_promotion_twitter_delay'] ) );
 
         $sanitized['enable_linkedin_promotion'] = ! empty( $input['enable_linkedin_promotion'] );
-        $sanitized['linkedin_access_token'] = sanitize_text_field( $input['linkedin_access_token'] ?? '' );
+        // linkedin_access_token is a secret (render_password_field());
+        // encrypted at rest (ACBP-SEC2 AC-S8). linkedin_person_urn is an
+        // account identifier, stays plain.
+        $sanitized['linkedin_access_token'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['linkedin_access_token'] ?? '' ) );
         $sanitized['linkedin_person_urn'] = sanitize_text_field( $input['linkedin_person_urn'] ?? '' );
         $sanitized['social_promotion_linkedin_delay'] = absint( $input['social_promotion_linkedin_delay'] ?? 0 );
         $sanitized['social_promotion_linkedin_delay'] = max( 0, min( 1440, $sanitized['social_promotion_linkedin_delay'] ) );
 
         $sanitized['enable_facebook_promotion'] = ! empty( $input['enable_facebook_promotion'] );
+        // facebook_page_access_token is a secret (render_password_field());
+        // encrypted at rest (ACBP-SEC2 AC-S8). This same stored value is
+        // also reused for the Instagram provider (both read at the
+        // ACB_Social_Promotion_Agent::init_providers() choke point).
+        // facebook_page_id is an account identifier, stays plain.
         $sanitized['facebook_page_id'] = sanitize_text_field( $input['facebook_page_id'] ?? '' );
-        $sanitized['facebook_page_access_token'] = sanitize_text_field( $input['facebook_page_access_token'] ?? '' );
+        $sanitized['facebook_page_access_token'] = ACB_Crypto_Helper::encrypt_or_empty( sanitize_text_field( $input['facebook_page_access_token'] ?? '' ) );
         $sanitized['social_promotion_facebook_delay'] = absint( $input['social_promotion_facebook_delay'] ?? 0 );
         $sanitized['social_promotion_facebook_delay'] = max( 0, min( 1440, $sanitized['social_promotion_facebook_delay'] ) );
 
@@ -2141,7 +2161,16 @@ final class Autonomous_Content_Bot {
 
     public function render_password_field( $args ) {
         $key = $args['key'];
-        $value = $this->options[ $key ] ?? '';
+        // Stored value may be versioned ciphertext (ACBP-SEC2 AC-S8) or,
+        // for a not-yet-migrated install, legacy plaintext;
+        // decrypt_or_plaintext() returns the usable plaintext value for
+        // display/editing either way. Every render_password_field() call
+        // site (confirmed via grep, all 7) is one of the 7 fields
+        // sanitize_settings() now encrypts, so this decrypt is
+        // unconditionally correct here. sanitize_settings() re-encrypts on
+        // save (same migration-as-side-effect pattern as ACBP-SEC1's
+        // render_api_key_field()).
+        $value = ACB_Crypto_Helper::decrypt_or_plaintext( $this->options[ $key ] ?? '' );
         $description = $args['description'] ?? '';
         ?>
         <input type="password"
@@ -2433,20 +2462,29 @@ final class Autonomous_Content_Bot {
 
             $provider = null;
 
+            // ACBP-SEC2 AC-S10 / scope item 3: a second, separate
+            // consumption choke point for the same 4 credential fields
+            // decrypted in ACB_Social_Promotion_Agent::init_providers() --
+            // this AJAX "test connection" action constructs the provider
+            // classes directly from $this->options and calls
+            // test_connection(), which makes a real API call. Found via
+            // this slice's own grep sweep (not named in INTAKE.md's
+            // two-choke-point list); decrypted here with the same
+            // ACB_Crypto_Helper::decrypt_or_plaintext() call, no new design.
             if ( $platform === 'twitter' ) {
                 require_once ACB_PLUGIN_DIR . 'includes/social-providers/class-twitter-provider.php';
                 $provider = new ACB_Twitter_Provider();
                 $provider->set_credentials( array(
                     'api_key'       => $this->options['twitter_api_key'] ?? '',
-                    'api_secret'    => $this->options['twitter_api_secret'] ?? '',
+                    'api_secret'    => ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['twitter_api_secret'] ?? '' ),
                     'access_token'  => $this->options['twitter_access_token'] ?? '',
-                    'access_secret' => $this->options['twitter_access_secret'] ?? '',
+                    'access_secret' => ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['twitter_access_secret'] ?? '' ),
                 ) );
             } elseif ( $platform === 'linkedin' ) {
                 require_once ACB_PLUGIN_DIR . 'includes/social-providers/class-linkedin-provider.php';
                 $provider = new ACB_LinkedIn_Provider();
                 $provider->set_credentials( array(
-                    'access_token' => $this->options['linkedin_access_token'] ?? '',
+                    'access_token' => ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['linkedin_access_token'] ?? '' ),
                     'person_urn'   => $this->options['linkedin_person_urn'] ?? '',
                 ) );
             } elseif ( $platform === 'facebook' ) {
@@ -2454,14 +2492,14 @@ final class Autonomous_Content_Bot {
                 $provider = new ACB_Facebook_Provider();
                 $provider->set_credentials( array(
                     'page_id'           => $this->options['facebook_page_id'] ?? '',
-                    'page_access_token' => $this->options['facebook_page_access_token'] ?? '',
+                    'page_access_token' => ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['facebook_page_access_token'] ?? '' ),
                 ) );
             } elseif ( $platform === 'instagram' ) {
                 require_once ACB_PLUGIN_DIR . 'includes/social-providers/class-instagram-provider.php';
                 $provider = new ACB_Instagram_Provider();
                 $provider->set_credentials( array(
                     'ig_business_id'    => $this->options['instagram_business_id'] ?? '',
-                    'page_access_token' => $this->options['facebook_page_access_token'] ?? '',
+                    'page_access_token' => ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['facebook_page_access_token'] ?? '' ),
                 ) );
             } else {
                 wp_send_json_error( array( 'message' => __( 'Unknown platform.', 'autonomous-content-bot' ) ) );

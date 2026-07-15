@@ -19,6 +19,18 @@ class ACB_Google_Ads_Client {
     private $options = array();
 
     public function __construct( array $options ) {
+        // ACBP-SEC2 AC-S10: google_ads_developer_token / _client_secret /
+        // _refresh_token may be versioned ciphertext (ACBP-SEC2 AC-S8) or,
+        // for a not-yet-migrated install, legacy plaintext. Decrypted once
+        // here -- this is the single choke point every construction site
+        // of this class shares (confirmed via grep: every `new
+        // ACB_Google_Ads_Client(...)` call passes the full options array),
+        // so nothing below this line needs to know about encryption.
+        // Non-secret sibling fields (customer_id, login_customer_id,
+        // client_id) are left untouched, unchanged from before.
+        $options['google_ads_developer_token'] = ACB_Crypto_Helper::decrypt_or_plaintext( (string) ( $options['google_ads_developer_token'] ?? '' ) );
+        $options['google_ads_client_secret'] = ACB_Crypto_Helper::decrypt_or_plaintext( (string) ( $options['google_ads_client_secret'] ?? '' ) );
+        $options['google_ads_refresh_token'] = ACB_Crypto_Helper::decrypt_or_plaintext( (string) ( $options['google_ads_refresh_token'] ?? '' ) );
         $this->options = $options;
     }
 

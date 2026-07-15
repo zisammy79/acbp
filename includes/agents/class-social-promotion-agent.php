@@ -68,10 +68,15 @@ class ACB_Social_Promotion_Agent extends ACB_Base_Agent {
 		if ( ! empty( $this->options['enable_twitter_promotion'] ) ) {
 			$twitter = new ACB_Twitter_Provider();
 			$twitter->set_credentials( array(
+				// twitter_api_secret / twitter_access_secret may be
+				// versioned ciphertext (ACBP-SEC2 AC-S8) or legacy
+				// plaintext; decrypt_or_plaintext() handles both
+				// (ACBP-SEC2 AC-S10). twitter_api_key / _access_token are
+				// non-secret, left as-is.
 				'api_key'       => $this->options['twitter_api_key'] ?? '',
-				'api_secret'    => $this->options['twitter_api_secret'] ?? '',
+				'api_secret'    => ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['twitter_api_secret'] ?? '' ),
 				'access_token'  => $this->options['twitter_access_token'] ?? '',
-				'access_secret' => $this->options['twitter_access_secret'] ?? '',
+				'access_secret' => ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['twitter_access_secret'] ?? '' ),
 			) );
 
 			if ( $twitter->is_configured() ) {
@@ -83,7 +88,10 @@ class ACB_Social_Promotion_Agent extends ACB_Base_Agent {
 		if ( ! empty( $this->options['enable_linkedin_promotion'] ) ) {
 			$linkedin = new ACB_LinkedIn_Provider();
 			$linkedin->set_credentials( array(
-				'access_token' => $this->options['linkedin_access_token'] ?? '',
+				// linkedin_access_token may be versioned ciphertext
+				// (ACBP-SEC2 AC-S8/AC-S10); linkedin_person_urn is
+				// non-secret, left as-is.
+				'access_token' => ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['linkedin_access_token'] ?? '' ),
 				'person_urn'   => $this->options['linkedin_person_urn'] ?? '',
 			) );
 
@@ -96,8 +104,11 @@ class ACB_Social_Promotion_Agent extends ACB_Base_Agent {
 		if ( ! empty( $this->options['enable_facebook_promotion'] ) ) {
 			$facebook = new ACB_Facebook_Provider();
 			$facebook->set_credentials( array(
+				// facebook_page_access_token may be versioned ciphertext
+				// (ACBP-SEC2 AC-S8/AC-S10); facebook_page_id is
+				// non-secret, left as-is.
 				'page_id'           => $this->options['facebook_page_id'] ?? '',
-				'page_access_token' => $this->options['facebook_page_access_token'] ?? '',
+				'page_access_token' => ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['facebook_page_access_token'] ?? '' ),
 			) );
 
 			if ( $facebook->is_configured() ) {
@@ -109,8 +120,14 @@ class ACB_Social_Promotion_Agent extends ACB_Base_Agent {
 		if ( ! empty( $this->options['enable_instagram_promotion'] ) ) {
 			$instagram = new ACB_Instagram_Provider();
 			$instagram->set_credentials( array(
+				// Reuses the same facebook_page_access_token stored value
+				// (pre-existing product design, unchanged by this slice --
+				// this is a straight decrypt of the existing read, not a
+				// new design decision; see ACBP-SEC2 INTAKE.md's second
+				// stop condition). Decrypted identically to the Facebook
+				// provider's read above.
 				'ig_business_id'    => $this->options['instagram_business_id'] ?? '',
-				'page_access_token' => $this->options['facebook_page_access_token'] ?? '',
+				'page_access_token' => ACB_Crypto_Helper::decrypt_or_plaintext( $this->options['facebook_page_access_token'] ?? '' ),
 			) );
 
 			if ( $instagram->is_configured() ) {
