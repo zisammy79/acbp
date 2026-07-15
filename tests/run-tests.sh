@@ -32,6 +32,23 @@
 # Settings page URL; ajax_save_step() case 4 and the two fields it
 # saves are provably unchanged (zero behavior change, UX-honesty fix
 # only).
+# fixture-d-parent / fixture-d-connector (ACBP-CUST1): a second,
+# synthetic customer ("democo") alone (fresco absent) loads correctly,
+# its pin is active, zero fresco strings/classes/pins present anywhere.
+# fixture-e-parent / fixture-e-connector (ACBP-CUST1/CUST2):
+# fresco+democo co-existence — both load, each site-guard pin/provider
+# resolves to the correct customer, neither leaks into the other's
+# config/content (parent side requires the ACBP-CUST2 migration-merge
+# fix to pass in full).
+# fixture-f-parent / fixture-f-connector (ACBP-CUST1): democo enabled
+# but its pack absent — degrades safely (module unavailable, never
+# fatal), proving the safe-degradation contract is customer-agnostic.
+# fixture-g-parent (ACBP-CUST2): sequential onboarding — democo detected
+# in a LATER request, after fresco's migration already settled in an
+# earlier one. Proves the per-module migration-tracking fix: the second
+# customer is now detected and seeded without disturbing the first
+# customer's already-settled data, and a third call with nothing new is
+# a true no-op.
 # Exit 0 when every fixture passes, 1 otherwise.
 set -u
 
@@ -39,7 +56,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v php >/dev/null 2>&1 || { echo "ERROR: php-cli is required" >&2; exit 1; }
 
 FAIL=0
-for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion fixture-sec3-analytics fixture-ux2-onboarding-notice; do
+for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion fixture-sec3-analytics fixture-ux2-onboarding-notice fixture-d-parent fixture-d-connector fixture-e-parent fixture-e-connector fixture-f-parent fixture-f-connector fixture-g-parent; do
   echo "==== $fixture ===="
   php -d display_errors=1 -d error_log=/dev/null \
     "$TESTS_DIR/$fixture.php"

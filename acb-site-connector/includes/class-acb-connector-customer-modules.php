@@ -151,37 +151,89 @@ class ACB_Connector_Customer_Modules {
     }
 
     /**
-     * One-time, idempotent upgrade migration.
+     * Idempotent, per-module upgrade migration.
      *
-     * Detected modules are enabled (only when the operator has not already
-     * configured the option) and their seed options written (only when
-     * absent). Fresh installs detect nothing and get no modules enabled.
+     * Mirrors ACB_Customer_Modules::maybe_migrate() (parent plugin) exactly
+     * - see that method's docblock for the full rationale. Detection runs
+     * at most once PER MODULE (guarded by MIGRATED_OPTION's per-module
+     * `detected_modules` record), and shared seed_options are merged
+     * rather than first-writer-wins, so a customer pack installed after an
+     * earlier customer's migration already settled still gets detected and
+     * seeded on its own first run (ACBP-CUST2 fix).
      */
     public static function maybe_migrate(): void {
-        if ( get_option( self::MIGRATED_OPTION ) !== false ) {
+        $migration_record = get_option( self::MIGRATED_OPTION );
+        $already_migrated = array();
+        if ( is_array( $migration_record )
+            && isset( $migration_record['detected_modules'] )
+            && is_array( $migration_record['detected_modules'] ) ) {
+            $already_migrated = array_map( 'strval', $migration_record['detected_modules'] );
+        } elseif ( $migration_record !== false ) {
             return;
         }
 
-        $detected = array();
-        $seeded   = array();
+        $newly_detected = array();
+        $seeded         = array();
+        $seed_values    = array();
+        $preexisting    = array();
         foreach ( self::definitions() as $module_id => $definition ) {
+            $module_id = (string) $module_id;
+            if ( in_array( $module_id, $already_migrated, true ) ) {
+                continue;
+            }
             if ( ! is_array( $definition ) || ! isset( $definition['detect'] ) || ! is_callable( $definition['detect'] ) ) {
                 continue;
             }
             if ( true !== call_user_func( $definition['detect'] ) ) {
                 continue;
             }
-            $detected[] = (string) $module_id;
+            $newly_detected[] = $module_id;
             foreach ( (array) ( $definition['seed_options'] ?? array() ) as $option_name => $value ) {
-                if ( get_option( $option_name ) === false ) {
-                    update_option( $option_name, $value );
-                    $seeded[] = (string) $option_name;
+                $option_name = (string) $option_name;
+                if ( ! array_key_exists( $option_name, $preexisting ) ) {
+                    $preexisting[ $option_name ] = ( get_option( $option_name ) !== false );
+                }
+                if ( array_key_exists( $option_name, $seed_values ) ) {
+                    if ( is_array( $seed_values[ $option_name ] ) && is_array( $value ) ) {
+                        $seed_values[ $option_name ] = $value + $seed_values[ $option_name ];
+                    }
+                } elseif ( $preexisting[ $option_name ] ) {
+                    $existing_value = get_option( $option_name );
+                    if ( is_array( $existing_value ) && is_array( $value ) ) {
+                        $seed_values[ $option_name ] = $existing_value + $value;
+                    }
+                } else {
+                    $seed_values[ $option_name ] = $value;
+                }
+                if ( ! in_array( $option_name, $seeded, true ) ) {
+                    $seeded[] = $option_name;
                 }
             }
         }
 
-        if ( ! empty( $detected ) && get_option( self::OPTION ) === false ) {
-            update_option( self::OPTION, array_values( array_unique( $detected ) ) );
+        foreach ( $seed_values as $option_name => $value ) {
+            update_option( $option_name, $value );
+        }
+
+        if ( ! empty( $newly_detected ) ) {
+            $enabled = get_option( self::OPTION );
+            if ( $enabled === false ) {
+                update_option( self::OPTION, array_values( array_unique( $newly_detected ) ) );
+            } elseif ( is_array( $enabled ) ) {
+                $merged = array_values( array_unique( array_merge( $enabled, $newly_detected ) ) );
+                if ( $merged !== array_values( $enabled ) ) {
+                    update_option( self::OPTION, $merged );
+                }
+            }
+        }
+
+        if ( empty( $newly_detected ) && $migration_record !== false ) {
+            return;
+        }
+
+        $prior_seeded = array();
+        if ( is_array( $migration_record ) && isset( $migration_record['seeded_options'] ) && is_array( $migration_record['seeded_options'] ) ) {
+            $prior_seeded = array_map( 'strval', $migration_record['seeded_options'] );
         }
 
         update_option(
@@ -189,8 +241,8 @@ class ACB_Connector_Customer_Modules {
             array(
                 'schema_version'   => '1.0',
                 'migrated_at'      => gmdate( 'c' ),
-                'detected_modules' => array_values( array_unique( $detected ) ),
-                'seeded_options'   => array_values( array_unique( $seeded ) ),
+                'detected_modules' => array_values( array_unique( array_merge( $already_migrated, $newly_detected ) ) ),
+                'seeded_options'   => array_values( array_unique( array_merge( $prior_seeded, $seeded ) ) ),
             )
         );
     }
