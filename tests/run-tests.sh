@@ -13,6 +13,12 @@
 # encryption at rest (round trip, legacy-plaintext migration-on-save,
 # decrypt-on-use), connector-key path zero-behavior-change after the
 # crypto-helper extraction, and the /acb/v1/pair failed-exchange rate limit.
+# fixture-sec2-crypto / fixture-sec2-google-ads / fixture-sec2-social-promotion
+# (ACBP-SEC2): the 7 remaining Google Ads / Twitter / LinkedIn / Facebook
+# secret fields encrypted at rest (round trip, legacy-plaintext
+# migration-on-save, no second write path), reusing the same
+# ACB_Crypto_Helper envelope, plus decrypt-on-use at both real consumption
+# choke points (ACB_Google_Ads_Client, ACB_Social_Promotion_Agent).
 # Exit 0 when every fixture passes, 1 otherwise.
 set -u
 
@@ -20,7 +26,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v php >/dev/null 2>&1 || { echo "ERROR: php-cli is required" >&2; exit 1; }
 
 FAIL=0
-for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit; do
+for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion; do
   echo "==== $fixture ===="
   php -d display_errors=1 -d error_log=/dev/null \
     "$TESTS_DIR/$fixture.php"
