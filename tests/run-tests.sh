@@ -19,6 +19,12 @@
 # migration-on-save, no second write path), reusing the same
 # ACB_Crypto_Helper envelope, plus decrypt-on-use at both real consumption
 # choke points (ACB_Google_Ads_Client, ACB_Social_Promotion_Agent).
+# fixture-sec3-analytics (ACBP-SEC3): ga_credentials_json (GCP
+# service-account JSON) encrypted at rest (round trip, legacy-plaintext
+# migration-on-save via the new dedicated render_ga_credentials_field()
+# callback, render_textarea_field() itself provably untouched), plus
+# decrypt-on-use at ACB_Analytics_Agent::get_access_token()'s real
+# consumption choke point.
 # Exit 0 when every fixture passes, 1 otherwise.
 set -u
 
@@ -26,7 +32,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v php >/dev/null 2>&1 || { echo "ERROR: php-cli is required" >&2; exit 1; }
 
 FAIL=0
-for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion; do
+for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion fixture-sec3-analytics; do
   echo "==== $fixture ===="
   php -d display_errors=1 -d error_log=/dev/null \
     "$TESTS_DIR/$fixture.php"
