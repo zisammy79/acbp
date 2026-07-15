@@ -378,6 +378,18 @@ class ACB_Onboarding_Wizard {
         <h2 style="margin-top: 0;"><?php esc_html_e( 'Google Integrations', 'autonomous-content-bot' ); ?></h2>
         <p><?php esc_html_e( 'Connect Google Analytics and Search Console to improve content recommendations.', 'autonomous-content-bot' ); ?></p>
 
+        <div class="notice notice-warning" style="margin: 0 0 15px;">
+            <p>
+                <strong><?php esc_html_e( 'This step alone does not activate Google Analytics.', 'autonomous-content-bot' ); ?></strong>
+                <?php esc_html_e( 'The GA4 Property ID and Search Console URL below are saved, but no Analytics data will flow until you also add a Google Cloud service-account JSON credential on the main Settings page. That credential is not collected here.', 'autonomous-content-bot' ); ?>
+            </p>
+            <p>
+                <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-settings' ) ); ?>" target="_blank" rel="noopener noreferrer">
+                    <?php esc_html_e( 'Go to Settings → Analytics & Optimization to add your service-account credentials', 'autonomous-content-bot' ); ?>
+                </a>
+            </p>
+        </div>
+
         <form id="acb-wizard-google-form">
             <input type="hidden" name="step" value="4">
             <table class="form-table">
