@@ -285,7 +285,7 @@ jQuery.post(ajaxurl, {
 ## 📝 Code Quality
 
 - **PSR-4 Autoloading**: All classes follow WordPress naming conventions
-- **Type Safety**: PHP 7.4+ type hints where appropriate
+- **Type Safety**: PHP 8.2+ type hints where appropriate
 - **Error Handling**: Try-catch blocks with specific exception types
 - **Logging**: Comprehensive logging at debug/info/warning/error levels
 - **Documentation**: Full PHPDoc blocks for all classes and methods

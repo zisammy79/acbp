@@ -512,4 +512,4 @@ Your Autonomous Content Bot plugin is now installed with the complete 21-feature
 
 **Plugin Version**: 2.0.0
 **Last Updated**: February 3, 2026
-**Minimum Requirements**: WordPress 5.8+, PHP 7.4+
+**Minimum Requirements**: WordPress 5.8+, PHP 8.2+

@@ -192,7 +192,7 @@ Re-optimization:
 define('WP_DEBUG', true);
 
 // Check for PHP errors in debug.log
-// Ensure PHP 7.4+ installed
+// Ensure PHP 8.2+ installed
 ```
 
 ### Schema Markup Not Appearing

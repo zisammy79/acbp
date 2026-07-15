@@ -44,7 +44,7 @@
 **Error:** `Parse error: syntax error, unexpected ':'`
 
 **Solution:**
-The plugin requires **PHP 7.4 or higher**. Check your PHP version:
+The plugin requires **PHP 8.2 or higher**. Check your PHP version:
 1. Create file `phpinfo.php` in your WordPress root:
    ```php
    <?php phpinfo(); ?>
@@ -54,7 +54,7 @@ The plugin requires **PHP 7.4 or higher**. Check your PHP version:
 4. If < 7.4, upgrade PHP in cPanel or contact your host
 
 **How to upgrade PHP:**
-- cPanel: MultiPHP Manager → Select domain → Choose PHP 7.4+
+- cPanel: MultiPHP Manager → Select domain → Choose PHP 8.2+
 - Plesk: PHP Settings → PHP version
 - Contact host if unsure
 
@@ -336,9 +336,9 @@ Once you've identified and fixed the problem:
 
 ---
 
-**Most Common Solution:** Upgrade to PHP 7.4+ or PHP 8.0+
+**Most Common Solution:** Upgrade to PHP 8.2+
 
-If your host doesn't support PHP 7.4+, you'll need to either:
+If your host doesn't support PHP 8.2+, you'll need to either:
 - Upgrade your hosting plan
 - Switch to a host that supports modern PHP (Recommended: Cloudways, WP Engine, Kinsta, SiteGround)
 

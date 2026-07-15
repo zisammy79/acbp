@@ -1,5 +1,20 @@
 # Plugin Fixes Applied - Autonomous Content Bot
 
+## Note (2026-07-15)
+
+The historical narrative below (Fix Date: January 27, 2026) is preserved
+unchanged and was accurate as of that date, including its
+"Compatibility: PHP 7.4 - PHP 8.3+" claim. Since then, unrelated later
+code changes (use of `match()`, PHP 8.0+, and a standalone `true` return
+type, PHP 8.2+) have raised the plugin's real minimum PHP requirement.
+**The actual current minimum PHP requirement is PHP 8.2, not PHP 7.4.**
+This was empirically established (Docker-tested across 4 PHP versions)
+and shipped by slices CI1/CI2; see `INSTALLATION_GUIDE.md` and
+`TROUBLESHOOTING.md` for the current, authoritative requirement
+statement. Nothing below this note has been altered.
+
+---
+
 ## 🔧 All Errors Corrected
 
 ### Issue Identified
