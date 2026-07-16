@@ -432,6 +432,48 @@
             });
         });
 
+        // Scan-driven suggestions (brand/keywords/voice/organization):
+        // Apply one field, or all of them.
+        function acbApplySuggestion(field, $btn) {
+            var $status = $('#acb-suggestions-status');
+            $btn.prop('disabled', true);
+            return $.post(ajaxurl, {
+                action: 'acb_apply_scan_suggestion',
+                field: field,
+                nonce: window.acbGapNonce || ''
+            }).done(function(response) {
+                if (response.success) {
+                    $status.html('<span style="color:#00a32a;">&#10003; Applied ' + field + '.</span>');
+                    $btn.closest('.acb-suggestion-row').css('opacity', '0.6');
+                } else {
+                    $btn.prop('disabled', false);
+                    $status.html('<span style="color:#d63638;">' + (response.data && response.data.message ? response.data.message : 'Apply failed.') + '</span>');
+                }
+            }).fail(function() {
+                $btn.prop('disabled', false);
+                $status.html('<span style="color:#d63638;">Request failed. Please try again.</span>');
+            });
+        }
+
+        $(document).on('click', '.acb-apply-suggestion', function() {
+            var $btn = $(this);
+            acbApplySuggestion($btn.data('field'), $btn);
+        });
+
+        $('#acb-apply-all-suggestions').on('click', function() {
+            var $allBtn = $(this).prop('disabled', true);
+            var chain = $.Deferred().resolve();
+            $('.acb-apply-suggestion:not(:disabled)').each(function() {
+                var $btn = $(this);
+                chain = chain.then(function() {
+                    return acbApplySuggestion($btn.data('field'), $btn);
+                });
+            });
+            chain.always(function() {
+                $allBtn.prop('disabled', false);
+            });
+        });
+
         // Discovery keyword pills
         if ($('#acb-pill-list').length) {
             var $pillList = $('#acb-pill-list');

@@ -101,6 +101,7 @@ class ACB_AEO_Module {
 		require_once $aeo_dir . 'class-acb-lifecycle.php';
 		require_once $aeo_dir . 'class-acb-background-crawler.php';
 		require_once $aeo_dir . 'class-acb-discovery-dashboard.php';
+		require_once $aeo_dir . 'class-acb-scan-suggestions.php';
 		require_once $aeo_dir . 'class-acb-promotion-pack.php';
 		require_once $aeo_dir . 'class-aeo-admin.php';
 		require_once $aeo_dir . 'class-value-gate.php';
@@ -120,6 +121,7 @@ class ACB_AEO_Module {
 		ACB_AEO_FAQ::instance();
 		ACB_AEO_Sources::instance();    // Sources/Citations block
 		ACB_Background_Crawler::instance();
+		ACB_Scan_Suggestions::instance();
 		ACB_Promotion_Pack::instance();
 		add_action( 'transition_post_status', array( $this, 'on_post_status_transition' ), 5, 3 );
 		ACB_AEO_LLMS_TXT::instance();   // Serves virtual llms.txt

@@ -260,6 +260,19 @@ function wp_hash( $data, $scheme = 'auth' ) { return hash_hmac( 'md5', (string) 
 function wp_rand( $min = 0, $max = 0 ) { return random_int( (int) $min, (int) ( $max ?: PHP_INT_MAX ) ); }
 function is_category( $category = '' ) { return false; }
 function get_bloginfo( $show = '' ) { return 'Test Site'; }
+// ---------------------------------------------------------------- posts (minimal, seedable)
+// No real post/term storage exists in this harness. Default empty --
+// safe for every pre-existing fixture (none call these). Seed
+// $GLOBALS['acb_test_posts'] / ['acb_test_post_categories'] /
+// ['acb_test_post_tags'] to exercise a caller's real WP-data-gathering
+// glue (e.g. ACB_Scan_Suggestions::generate(), ACBP-JOURNEY1 issue 3)
+// without a real WordPress install.
+$GLOBALS['acb_test_posts'] = array();
+$GLOBALS['acb_test_post_categories'] = array();
+$GLOBALS['acb_test_post_tags'] = array();
+function get_posts( $args = array() ) { return $GLOBALS['acb_test_posts']; }
+function get_the_category( $post_id = 0 ) { return $GLOBALS['acb_test_post_categories'][ $post_id ] ?? array(); }
+function get_the_tags( $post_id = 0 ) { return $GLOBALS['acb_test_post_tags'][ $post_id ] ?? false; }
 function is_wp_error( $thing ) { return $thing instanceof WP_Error; }
 
 // ---------------------------------------------------------------- admin-screen primitives
@@ -341,6 +354,11 @@ function selected( $a, $b = true, $echo = true ) {
 }
 function checked( $a, $b = true, $echo = true ) {
     $result = ( (string) $a === (string) $b ) ? " checked='checked'" : '';
+    if ( $echo ) { echo $result; }
+    return $result;
+}
+function disabled( $a, $b = true, $echo = true ) {
+    $result = ( (string) $a === (string) $b ) ? " disabled='disabled'" : '';
     if ( $echo ) { echo $result; }
     return $result;
 }

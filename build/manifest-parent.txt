@@ -17,6 +17,7 @@ includes/aeo/class-acb-background-crawler.php
 includes/aeo/class-acb-discovery-dashboard.php
 includes/aeo/class-acb-lifecycle.php
 includes/aeo/class-acb-promotion-pack.php
+includes/aeo/class-acb-scan-suggestions.php
 includes/aeo/class-aeo-admin.php
 includes/aeo/class-aeo-faq.php
 includes/aeo/class-aeo-humans-txt.php

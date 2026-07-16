@@ -125,6 +125,8 @@ class ACB_Discovery_Dashboard {
                 <div id="acb-scan-existing-results" class="acb-scan-results"></div>
             </div>
 
+            <?php self::render_scan_suggestions_panel(); ?>
+
             <!-- Choose Your Next Step (ACBP-JOURNEY1 issue 4) -->
             <div style="margin-top: 20px; background: #f6f7f7; border: 1px solid #c3c4c7; padding: 20px; border-radius: 4px;">
                 <h3 style="margin-top: 0;"><?php esc_html_e( 'Choose Your Next Step', 'autonomous-content-bot' ); ?></h3>
@@ -140,6 +142,81 @@ class ACB_Discovery_Dashboard {
             var acbKeywordNonce = '<?php echo esc_js( wp_create_nonce( 'acb_keyword_metrics' ) ); ?>';
             var acbGapNonce = '<?php echo esc_js( wp_create_nonce( 'acb_aeo_nonce' ) ); ?>';
             </script>
+        </div>
+        <?php
+    }
+
+    /**
+     * "Suggested from Your Scan" panel (ACBP-JOURNEY1 issue 3): once a
+     * content scan has completed, turn it into deterministic, accept-
+     * able suggestions for brand / keywords / voice / organization.
+     * Never written automatically -- shown for review, applied only on
+     * explicit user action (Apply / Apply All).
+     */
+    private static function render_scan_suggestions_panel(): void {
+        if ( ! class_exists( 'ACB_Scan_Suggestions' ) ) {
+            return;
+        }
+
+        if ( ! ACB_Scan_Suggestions::has_completed_scan() ) {
+            ?>
+            <div style="margin-top: 20px; background: #f6f7f7; border: 1px solid #c3c4c7; padding: 20px; border-radius: 4px;">
+                <h2 style="margin: 0 0 8px 0;"><?php esc_html_e( 'Suggested from Your Scan', 'autonomous-content-bot' ); ?></h2>
+                <p style="color: #50575e; margin: 0;"><?php esc_html_e( 'Run a scan above to get suggestions for your brand, keywords, voice, and organization details.', 'autonomous-content-bot' ); ?></p>
+            </div>
+            <?php
+            return;
+        }
+
+        $suggestions = ACB_Scan_Suggestions::generate();
+        ?>
+        <div id="acb-scan-suggestions" style="margin-top: 20px; background: #fff; border: 1px solid #c3c4c7; padding: 20px; border-radius: 4px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; flex-wrap: wrap; gap: 10px;">
+                <h2 style="margin: 0;"><?php esc_html_e( 'Suggested from Your Scan', 'autonomous-content-bot' ); ?></h2>
+                <button type="button" id="acb-apply-all-suggestions" class="button button-primary"><?php esc_html_e( 'Apply All', 'autonomous-content-bot' ); ?></button>
+            </div>
+            <p style="color: #50575e; margin: 0 0 15px 0;"><?php esc_html_e( 'Derived from your scanned content. Review each suggestion, then Apply the ones you want -- nothing is changed until you do.', 'autonomous-content-bot' ); ?></p>
+
+            <div class="acb-suggestion-row" data-field="brand" style="display:flex; justify-content:space-between; align-items:flex-start; gap:15px; padding:12px 0; border-top:1px solid #f0f0f1;">
+                <div>
+                    <strong><?php esc_html_e( 'Brand', 'autonomous-content-bot' ); ?></strong>
+                    <div><?php echo esc_html( $suggestions['brand']['value'] ); ?></div>
+                    <p style="color:#999; font-size:12px; margin:4px 0 0;"><?php echo esc_html( sprintf( __( 'Based on: %s', 'autonomous-content-bot' ), $suggestions['brand']['source'] ) ); ?></p>
+                </div>
+                <button type="button" class="button acb-apply-suggestion" data-field="brand"><?php esc_html_e( 'Apply', 'autonomous-content-bot' ); ?></button>
+            </div>
+
+            <div class="acb-suggestion-row" data-field="keywords" style="display:flex; justify-content:space-between; align-items:flex-start; gap:15px; padding:12px 0; border-top:1px solid #f0f0f1;">
+                <div>
+                    <strong><?php esc_html_e( 'Targeted Keywords', 'autonomous-content-bot' ); ?></strong>
+                    <div><?php echo esc_html( $suggestions['keywords']['value'] ?: __( '(no keyword signals found in scanned content)', 'autonomous-content-bot' ) ); ?></div>
+                    <p style="color:#999; font-size:12px; margin:4px 0 0;"><?php echo esc_html( sprintf( __( 'Based on: %s', 'autonomous-content-bot' ), $suggestions['keywords']['source'] ) ); ?></p>
+                </div>
+                <button type="button" class="button acb-apply-suggestion" data-field="keywords" <?php disabled( $suggestions['keywords']['value'] === '' ); ?>><?php esc_html_e( 'Apply', 'autonomous-content-bot' ); ?></button>
+            </div>
+
+            <div class="acb-suggestion-row" data-field="voice" style="display:flex; justify-content:space-between; align-items:flex-start; gap:15px; padding:12px 0; border-top:1px solid #f0f0f1;">
+                <div>
+                    <strong><?php esc_html_e( 'Voice / Tone', 'autonomous-content-bot' ); ?></strong>
+                    <div><?php echo esc_html( ucfirst( $suggestions['voice']['tone_preset'] ) ); ?><?php echo $suggestions['voice']['persona'] ? ' -- ' . esc_html( $suggestions['voice']['persona'] ) : ''; ?></div>
+                    <p style="color:#999; font-size:12px; margin:4px 0 0;"><?php echo esc_html( sprintf( __( 'Based on: %s', 'autonomous-content-bot' ), $suggestions['voice']['source'] ) ); ?></p>
+                </div>
+                <button type="button" class="button acb-apply-suggestion" data-field="voice"><?php esc_html_e( 'Apply', 'autonomous-content-bot' ); ?></button>
+            </div>
+
+            <div class="acb-suggestion-row" data-field="organization" style="display:flex; justify-content:space-between; align-items:flex-start; gap:15px; padding:12px 0; border-top:1px solid #f0f0f1;">
+                <div>
+                    <strong><?php esc_html_e( 'Organization Details', 'autonomous-content-bot' ); ?></strong>
+                    <div><?php echo esc_html( $suggestions['organization']['description'] ?: __( '(no description signal found)', 'autonomous-content-bot' ) ); ?></div>
+                    <?php if ( $suggestions['organization']['industry'] ) : ?>
+                        <div style="color:#50575e; font-size:13px;"><?php echo esc_html( sprintf( __( 'Industry: %s', 'autonomous-content-bot' ), $suggestions['organization']['industry'] ) ); ?></div>
+                    <?php endif; ?>
+                    <p style="color:#999; font-size:12px; margin:4px 0 0;"><?php echo esc_html( sprintf( __( 'Based on: %s', 'autonomous-content-bot' ), $suggestions['organization']['source'] ) ); ?></p>
+                </div>
+                <button type="button" class="button acb-apply-suggestion" data-field="organization"><?php esc_html_e( 'Apply', 'autonomous-content-bot' ); ?></button>
+            </div>
+
+            <div id="acb-suggestions-status" style="margin-top: 10px;"></div>
         </div>
         <?php
     }

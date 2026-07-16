@@ -76,6 +76,15 @@
 # acbGapNonce) is present on the documented 'gaps' route so the existing
 # auto-scan-on-first_scan JS trigger has something to click; the
 # "Choose Your Next Step" branching CTA is present and correctly linked.
+# fixture-journey1-scan-suggestions (ACBP-JOURNEY1 issue 3): the pure
+# generate_from_signals() deterministically derives brand/keywords/
+# voice/organization suggestions from site + scanned-content signals
+# (category/tag/title-term frequency, prose-shape tone heuristics);
+# has_completed_scan() gates on the real crawler status; apply() writes
+# the expected acb_settings/acb_aeo_settings options per field, never
+# automatically; ajax_apply() is permission+nonce gated; the Discovery
+# Hub panel shows a "scan first" placeholder before a scan and all four
+# accept-able suggestion rows after one.
 # (Further fixture-journey1-* entries are appended, one per remediated
 # issue, alongside that issue's own commit — see BUILD_REPORT.md for the
 # per-issue index.)
@@ -86,7 +95,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v php >/dev/null 2>&1 || { echo "ERROR: php-cli is required" >&2; exit 1; }
 
 FAIL=0
-for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion fixture-sec3-analytics fixture-ux2-onboarding-notice fixture-d-parent fixture-d-connector fixture-e-parent fixture-e-connector fixture-f-parent fixture-f-connector fixture-g-parent fixture-journey1-notice-scope fixture-journey1-connection-test fixture-journey1-live-models fixture-journey1-promotion-clarity fixture-journey1-discovery-cta; do
+for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion fixture-sec3-analytics fixture-ux2-onboarding-notice fixture-d-parent fixture-d-connector fixture-e-parent fixture-e-connector fixture-f-parent fixture-f-connector fixture-g-parent fixture-journey1-notice-scope fixture-journey1-connection-test fixture-journey1-live-models fixture-journey1-promotion-clarity fixture-journey1-discovery-cta fixture-journey1-scan-suggestions; do
   echo "==== $fixture ===="
   php -d display_errors=1 -d error_log=/dev/null \
     "$TESTS_DIR/$fixture.php"
