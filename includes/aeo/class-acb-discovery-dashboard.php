@@ -15,9 +15,24 @@ class ACB_Discovery_Dashboard {
         $settings = get_option( 'acb_settings', array() );
         $raw = $settings['targeted_llm_keywords'] ?? '';
         $keywords = self::parse_keywords( $raw );
+        $first_scan = isset( $_GET['first_scan'] ) && '1' === $_GET['first_scan'];
         ?>
         <div class="wrap acb-discovery">
             <h1><?php esc_html_e( 'Discovery Dashboard', 'autonomous-content-bot' ); ?></h1>
+
+            <?php if ( $first_scan ) : ?>
+                <!-- ACBP-JOURNEY1 issue 4: wizard completion lands here with
+                     ?first_scan=1; make the next action unmistakable rather
+                     than relying solely on the silent auto-click of
+                     #acb-scan-existing-btn below. -->
+                <div style="background: #eafaf1; border: 1px solid #b8e6c9; border-left: 4px solid #00a32a; padding: 16px 20px; border-radius: 4px; margin-bottom: 20px; display: flex; align-items: center; gap: 14px;">
+                    <span class="dashicons dashicons-yes-alt" style="color: #00a32a; font-size: 28px; width: 28px; height: 28px;"></span>
+                    <div>
+                        <strong><?php esc_html_e( 'Setup complete!', 'autonomous-content-bot' ); ?></strong>
+                        <?php esc_html_e( 'Your next step: scan your existing content so ACBP can suggest keywords and content opportunities. Scanning now automatically -- or press "Scan Now" below at any time.', 'autonomous-content-bot' ); ?>
+                    </div>
+                </div>
+            <?php endif; ?>
 
             <div class="acb-discovery-metrics">
                 <div class="acb-metric-card">
@@ -84,9 +99,46 @@ class ACB_Discovery_Dashboard {
                 <?php endif; ?>
             </div>
 
+            <!-- Scan Existing Content Card (ACBP-JOURNEY1 issues 3/4: this
+                 page is the documented Discovery Hub landing target
+                 (USER_JOURNEY.md, wizard's ?first_scan=1 redirect,
+                 assets/js/admin.js's auto-scan-on-first_scan trigger) --
+                 the scan control itself must live here for any of that to
+                 actually work; it was lost when this page replaced
+                 render_content_gaps_page() at the 'gaps' subtab route. -->
+            <div style="margin-top: 20px; background: #fff; border: 1px solid #c3c4c7; padding: 20px; border-radius: 4px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h2 style="margin: 0;"><?php esc_html_e( 'Scan Existing Content', 'autonomous-content-bot' ); ?></h2>
+                        <p style="color: #50575e; margin: 5px 0 0 0;"><?php esc_html_e( 'Analyze your published posts to find missing SEO keywords and AEO question opportunities, and generate suggestions below.', 'autonomous-content-bot' ); ?></p>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <button type="button" id="acb-scan-existing-btn" class="button button-primary"><?php esc_html_e( 'Scan Now', 'autonomous-content-bot' ); ?></button>
+                        <button type="button" id="acb-run-now-btn" class="button"><?php esc_html_e( 'Run Now', 'autonomous-content-bot' ); ?></button>
+                        <button type="button" id="acb-cancel-scan-btn" class="button"><?php esc_html_e( 'Cancel Scan', 'autonomous-content-bot' ); ?></button>
+                    </div>
+                </div>
+                <div id="acb-scan-existing-status" style="display: none; margin-bottom: 15px;"></div>
+                <div class="acb-scan-progress" style="display:none; margin-bottom:12px; background:#f0f0f1; border-radius:6px; overflow:hidden; height:12px;">
+                    <div class="acb-scan-progress-bar" style="height:12px; width:0; background:#2271b1; color:#fff; font-size:10px; line-height:12px; text-align:center;"></div>
+                </div>
+                <div id="acb-scan-existing-results" class="acb-scan-results"></div>
+            </div>
+
+            <!-- Choose Your Next Step (ACBP-JOURNEY1 issue 4) -->
+            <div style="margin-top: 20px; background: #f6f7f7; border: 1px solid #c3c4c7; padding: 20px; border-radius: 4px;">
+                <h3 style="margin-top: 0;"><?php esc_html_e( 'Choose Your Next Step', 'autonomous-content-bot' ); ?></h3>
+                <p style="color: #50575e;"><?php esc_html_e( 'Decide whether to optimize existing content or generate new articles based on gaps.', 'autonomous-content-bot' ); ?></p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-optimizer&subtab=quality' ) ); ?>" class="button button-primary"><?php esc_html_e( 'Optimize Existing Content', 'autonomous-content-bot' ); ?></a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-planner' ) ); ?>" class="button"><?php esc_html_e( 'Generate New Content', 'autonomous-content-bot' ); ?></a>
+                </div>
+            </div>
+
             <script>
             var acbDiscoveryNonce = '<?php echo esc_js( wp_create_nonce( 'acb_discovery_metrics' ) ); ?>';
             var acbKeywordNonce = '<?php echo esc_js( wp_create_nonce( 'acb_keyword_metrics' ) ); ?>';
+            var acbGapNonce = '<?php echo esc_js( wp_create_nonce( 'acb_aeo_nonce' ) ); ?>';
             </script>
         </div>
         <?php
