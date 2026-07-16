@@ -141,6 +141,21 @@ class ACB_Content_Cockpit {
     }
 
     /**
+     * Render the Social Promotion widget body (ACBP-JOURNEY1 issue 6):
+     * delegates to ACB_Promotion_Pack's shared prerequisites panel so
+     * the Cockpit widget and the full Promotion Pack page explain
+     * "what promotion does + prerequisites + one next step" identically,
+     * with a plain-text fallback if that module somehow failed to load.
+     */
+    private function render_promotion_widget_body() {
+        if ( class_exists( 'ACB_Promotion_Pack' ) ) {
+            ACB_Promotion_Pack::render_prerequisites_panel( 'widget' );
+            return;
+        }
+        echo '<p style="color: #50575e;">' . esc_html__( 'Social Promotion module not loaded.', 'autonomous-content-bot' ) . '</p>';
+    }
+
+    /**
      * Render Dashboard (main cockpit)
      */
     public function render_cockpit() {
@@ -438,57 +453,7 @@ class ACB_Content_Cockpit {
                     <span class="dashicons dashicons-share" style="color: #1da1f2;"></span>
                     <?php esc_html_e( 'Social Promotion', 'autonomous-content-bot' ); ?>
                 </h2>
-                <?php
-                $acb_options = get_option( 'acb_settings', array() );
-                $social_enabled = ! empty( $acb_options['enable_social_promotion'] );
-                $twitter_configured = ! empty( $acb_options['twitter_api_key'] );
-                $linkedin_configured = ! empty( $acb_options['linkedin_access_token'] );
-                $facebook_configured = ! empty( $acb_options['facebook_page_id'] ) && ! empty( $acb_options['facebook_page_access_token'] );
-                $instagram_configured = ! empty( $acb_options['instagram_business_id'] ) && ! empty( $acb_options['facebook_page_access_token'] );
-                $social_posts_count = (int) get_option( 'acb_social_posts_sent', 0 );
-                ?>
-                <?php if ( $social_enabled && ( $twitter_configured || $linkedin_configured || $facebook_configured || $instagram_configured ) ) : ?>
-                    <div style="margin: 10px 0;">
-                        <?php if ( $twitter_configured ) : ?>
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                <span style="color: #00a32a;">&#10003;</span>
-                                <span><?php esc_html_e( 'Twitter/X connected', 'autonomous-content-bot' ); ?></span>
-                            </div>
-                        <?php endif; ?>
-                        <?php if ( $linkedin_configured ) : ?>
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                <span style="color: #00a32a;">&#10003;</span>
-                                <span><?php esc_html_e( 'LinkedIn connected', 'autonomous-content-bot' ); ?></span>
-                            </div>
-                        <?php endif; ?>
-                        <?php if ( $facebook_configured ) : ?>
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                <span style="color: #00a32a;">&#10003;</span>
-                                <span><?php esc_html_e( 'Facebook connected', 'autonomous-content-bot' ); ?></span>
-                            </div>
-                        <?php endif; ?>
-                        <?php if ( $instagram_configured ) : ?>
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                <span style="color: #00a32a;">&#10003;</span>
-                                <span><?php esc_html_e( 'Instagram connected', 'autonomous-content-bot' ); ?></span>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                    <p class="acb-stat-label">
-                        <?php printf( esc_html__( '%d social posts sent', 'autonomous-content-bot' ), $social_posts_count ); ?>
-                    </p>
-                    <p><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-settings' ) ); ?>" class="button button-small"><?php esc_html_e( 'Configure Social', 'autonomous-content-bot' ); ?></a></p>
-                    <?php if ( $social_posts_count > 0 ) : ?>
-                        <p><a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-optimizer&subtab=gaps' ) ); ?>" class="button button-small"><?php esc_html_e( 'Discover More Topics →', 'autonomous-content-bot' ); ?></a></p>
-                    <?php endif; ?>
-                <?php else : ?>
-                    <p style="color: #50575e;"><?php esc_html_e( 'Automatically share new articles to social media after publishing.', 'autonomous-content-bot' ); ?></p>
-                    <p>
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=acb-settings' ) ); ?>" class="button button-small">
-                            <?php esc_html_e( 'Set Up Social Sharing', 'autonomous-content-bot' ); ?>
-                        </a>
-                    </p>
-                <?php endif; ?>
+                <?php $this->render_promotion_widget_body(); ?>
             </div>
 
         </div>

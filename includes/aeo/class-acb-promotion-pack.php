@@ -116,6 +116,112 @@ class ACB_Promotion_Pack {
         wp_send_json_success( array( 'status' => $status ) );
     }
 
+    /**
+     * Which social connections are configured vs missing, plus overall
+     * enable state and the running "posts sent" count. Single source of
+     * truth shared by the Cockpit "Social Promotion" widget and this
+     * page's own prerequisites panel (ACBP-JOURNEY1 issue 6).
+     *
+     * @return array{
+     *   social_enabled: bool,
+     *   connections: array<string, array{label: string, configured: bool}>,
+     *   any_configured: bool,
+     *   posts_sent: int,
+     * }
+     */
+    public static function get_connection_status(): array {
+        $options = get_option( 'acb_settings', array() );
+
+        $connections = array(
+            'twitter'   => array(
+                'label'      => __( 'Twitter/X', 'autonomous-content-bot' ),
+                'configured' => ! empty( $options['twitter_api_key'] ),
+            ),
+            'linkedin'  => array(
+                'label'      => __( 'LinkedIn', 'autonomous-content-bot' ),
+                'configured' => ! empty( $options['linkedin_access_token'] ),
+            ),
+            'facebook'  => array(
+                'label'      => __( 'Facebook', 'autonomous-content-bot' ),
+                'configured' => ! empty( $options['facebook_page_id'] ) && ! empty( $options['facebook_page_access_token'] ),
+            ),
+            'instagram' => array(
+                'label'      => __( 'Instagram', 'autonomous-content-bot' ),
+                'configured' => ! empty( $options['instagram_business_id'] ) && ! empty( $options['facebook_page_access_token'] ),
+            ),
+        );
+
+        $any_configured = false;
+        foreach ( $connections as $connection ) {
+            if ( $connection['configured'] ) {
+                $any_configured = true;
+                break;
+            }
+        }
+
+        return array(
+            'social_enabled' => ! empty( $options['enable_social_promotion'] ),
+            'connections'    => $connections,
+            'any_configured' => $any_configured,
+            'posts_sent'     => (int) get_option( 'acb_social_posts_sent', 0 ),
+        );
+    }
+
+    /**
+     * Render the shared "purpose + prerequisites + one next step" panel
+     * (ACBP-JOURNEY1 issue 6). Used at the top of this page and by the
+     * Cockpit "Social Promotion" widget, so the two entry points to the
+     * same feature explain it identically.
+     *
+     * @param string $context 'widget' (compact, Cockpit widget) or 'page' (full Promotion Pack page)
+     */
+    public static function render_prerequisites_panel( string $context = 'page' ): void {
+        $status = self::get_connection_status();
+        $settings_url = admin_url( 'admin.php?page=acb-settings' );
+        ?>
+        <p style="color: #50575e;">
+            <?php esc_html_e( 'Promotion turns each published article into ready-to-post snippets for your social accounts -- sent automatically when a connected account is configured and enabled, or copied manually otherwise.', 'autonomous-content-bot' ); ?>
+        </p>
+        <div style="margin: 10px 0;">
+            <?php foreach ( $status['connections'] as $connection ) : ?>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                    <?php if ( $connection['configured'] ) : ?>
+                        <span style="color: #00a32a;" title="<?php esc_attr_e( 'Configured', 'autonomous-content-bot' ); ?>">&#10003;</span>
+                    <?php else : ?>
+                        <span style="color: #d63638;" title="<?php esc_attr_e( 'Not configured', 'autonomous-content-bot' ); ?>">&#10007;</span>
+                    <?php endif; ?>
+                    <span><?php echo esc_html( $connection['label'] ); ?></span>
+                    <span style="color: #999; font-size: 12px;">
+                        <?php echo $connection['configured'] ? esc_html__( 'connected', 'autonomous-content-bot' ) : esc_html__( 'not connected', 'autonomous-content-bot' ); ?>
+                    </span>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <?php
+        // One clear next step, in priority order: nothing connected yet,
+        // then not enabled, then (once both are true) the steady-state
+        // action for this $context.
+        if ( ! $status['any_configured'] ) :
+            ?>
+            <div style="background: #fff3cd; padding: 12px 15px; border-radius: 4px; border-left: 4px solid #ffc107; margin: 10px 0;">
+                <p style="margin: 0;"><strong><?php esc_html_e( 'Next step: connect at least one social account.', 'autonomous-content-bot' ); ?></strong></p>
+                <p style="margin: 8px 0 0;"><a href="<?php echo esc_url( $settings_url ); ?>" class="button button-primary button-small"><?php esc_html_e( 'Connect a Social Account', 'autonomous-content-bot' ); ?></a></p>
+            </div>
+        <?php elseif ( ! $status['social_enabled'] ) : ?>
+            <div style="background: #fff3cd; padding: 12px 15px; border-radius: 4px; border-left: 4px solid #ffc107; margin: 10px 0;">
+                <p style="margin: 0;"><strong><?php esc_html_e( 'Next step: turn on automatic social promotion.', 'autonomous-content-bot' ); ?></strong> <?php esc_html_e( 'You have a connected account, but automatic posting is currently off -- snippets can still be copied manually below.', 'autonomous-content-bot' ); ?></p>
+                <p style="margin: 8px 0 0;"><a href="<?php echo esc_url( $settings_url ); ?>" class="button button-primary button-small"><?php esc_html_e( 'Enable Social Promotion in Settings', 'autonomous-content-bot' ); ?></a></p>
+            </div>
+        <?php elseif ( 'widget' === $context ) : ?>
+            <p class="acb-stat-label"><?php printf( esc_html__( '%d social posts sent', 'autonomous-content-bot' ), $status['posts_sent'] ); ?></p>
+            <p><a href="<?php echo esc_url( $settings_url ); ?>" class="button button-small"><?php esc_html_e( 'Configure Social', 'autonomous-content-bot' ); ?></a></p>
+        <?php else : ?>
+            <p style="color: #00a32a;"><strong><?php esc_html_e( 'Ready.', 'autonomous-content-bot' ); ?></strong> <?php printf( esc_html__( 'Publishing an article automatically generates and sends its promotion pack. %d sent so far.', 'autonomous-content-bot' ), $status['posts_sent'] ); ?></p>
+        <?php endif; ?>
+        <?php
+    }
+
     public static function render_admin_page(): void {
         if ( ! current_user_can( 'manage_options' ) ) {
             echo '<div class="wrap"><h1>' . esc_html__( 'Promotion Pack', 'autonomous-content-bot' ) . '</h1>';
@@ -142,6 +248,14 @@ class ACB_Promotion_Pack {
         <div class="wrap">
             <h1><?php esc_html_e( 'Promotion Pack', 'autonomous-content-bot' ); ?></h1>
             <input type="hidden" id="acb-promo-nonce" value="<?php echo esc_attr( $nonce ); ?>">
+
+            <?php
+            // ACBP-JOURNEY1 issue 6: state plainly what this page does,
+            // which social connections are configured vs missing, and
+            // one clear next action -- before the (potentially empty or
+            // pending-only) post list below.
+            self::render_prerequisites_panel( 'page' );
+            ?>
 
             <?php if ( empty( $posts ) ) : ?>
                 <p><?php esc_html_e( 'No promotion packs found yet. Publish a post to generate one.', 'autonomous-content-bot' ); ?></p>
