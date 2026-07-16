@@ -46,15 +46,25 @@ class ACB_OpenAI_Client extends ACB_Base_LLM_Provider {
     /**
      * Get power models
      *
+     * ACBP-JOURNEY1 issue 1: this catalog is now the single source of
+     * truth (get_configured_providers_with_models() in the onboarding
+     * wizard previously carried its own hardcoded second copy that had
+     * already drifted from this one in both directions — this list
+     * merges both, keeping every previously-offered entry so an
+     * already-selected model ID in `acb_settings` still round-trips).
+     *
      * @return array
      */
     public function get_power_models() {
         return array(
-            'gpt-4o'        => 'GPT-4o (Recommended)',
-            'gpt-4-turbo'   => 'GPT-4 Turbo',
-            'gpt-4'         => 'GPT-4',
+            'gpt-4.1'       => 'GPT-4.1 (Recommended)',
+            'gpt-4o'        => 'GPT-4o',
+            'o3'            => 'o3 (Reasoning)',
+            'o4-mini'       => 'o4-mini (Reasoning)',
             'o1'            => 'o1 (Reasoning)',
             'o1-mini'       => 'o1-mini (Reasoning)',
+            'gpt-4-turbo'   => 'GPT-4 Turbo',
+            'gpt-4'         => 'GPT-4',
         );
     }
 
@@ -65,7 +75,9 @@ class ACB_OpenAI_Client extends ACB_Base_LLM_Provider {
      */
     public function get_speed_models() {
         return array(
-            'gpt-4o-mini'   => 'GPT-4o Mini (Recommended)',
+            'gpt-4.1-mini'  => 'GPT-4.1 Mini (Recommended)',
+            'gpt-4.1-nano'  => 'GPT-4.1 Nano',
+            'gpt-4o-mini'   => 'GPT-4o Mini',
             'gpt-3.5-turbo' => 'GPT-3.5 Turbo',
         );
     }
@@ -76,7 +88,7 @@ class ACB_OpenAI_Client extends ACB_Base_LLM_Provider {
      * @return string
      */
     public function get_default_power_model() {
-        return 'gpt-4o';
+        return 'gpt-4.1';
     }
 
     /**
@@ -85,7 +97,7 @@ class ACB_OpenAI_Client extends ACB_Base_LLM_Provider {
      * @return string
      */
     public function get_default_speed_model() {
-        return 'gpt-4o-mini';
+        return 'gpt-4.1-mini';
     }
 
     /**

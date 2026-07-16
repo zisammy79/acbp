@@ -556,61 +556,38 @@ class ACB_Onboarding_Wizard {
     }
 
     /**
-     * Get configured providers with their available models
+     * Get configured providers with their available models.
+     *
+     * ACBP-JOURNEY1 issue 1 fix: this used to carry its own hardcoded
+     * duplicate of each provider's power/speed model catalog, which had
+     * already drifted from the canonical catalogs in
+     * includes/llm-providers/class-*-client.php (independently
+     * confirmed: OpenAI's copy here was newer than the canonical class;
+     * Anthropic's and Google's were older / used since-superseded
+     * defaults) — exactly the kind of staleness that produces a
+     * confusing 404 from the connection-test probe. There is now a
+     * single source of truth: the provider classes themselves.
      *
      * @param array $settings Current settings
      * @return array Providers with models
      */
     private function get_configured_providers_with_models( $settings ) {
+        $catalog = array(
+            'openai'    => array( 'class' => 'ACB_OpenAI_Client', 'key' => 'openai_api_key' ),
+            'anthropic' => array( 'class' => 'ACB_Anthropic_Client', 'key' => 'anthropic_api_key' ),
+            'google'    => array( 'class' => 'ACB_Google_Client', 'key' => 'google_api_key' ),
+        );
+
         $providers = array();
-
-        // OpenAI
-        if ( ! empty( $settings['openai_api_key'] ) ) {
-            $providers['openai'] = array(
-                'name' => 'OpenAI',
-                'power_models' => array(
-                    'gpt-4.1'       => 'GPT-4.1',
-                    'gpt-4o'        => 'GPT-4o',
-                    'o3'            => 'o3 (Reasoning)',
-                    'o4-mini'       => 'o4-mini (Reasoning)',
-                    'gpt-4-turbo'   => 'GPT-4 Turbo',
-                ),
-                'speed_models' => array(
-                    'gpt-4.1-mini'  => 'GPT-4.1 Mini',
-                    'gpt-4.1-nano'  => 'GPT-4.1 Nano',
-                    'gpt-4o-mini'   => 'GPT-4o Mini',
-                ),
-            );
-        }
-
-        // Anthropic
-        if ( ! empty( $settings['anthropic_api_key'] ) ) {
-            $providers['anthropic'] = array(
-                'name' => 'Anthropic',
-                'power_models' => array(
-                    'claude-opus-4-20250514'     => 'Claude Opus 4',
-                    'claude-sonnet-4-20250514'   => 'Claude Sonnet 4',
-                    'claude-3-5-sonnet-20241022' => 'Claude 3.5 Sonnet',
-                ),
-                'speed_models' => array(
-                    'claude-3-5-haiku-20241022' => 'Claude 3.5 Haiku',
-                ),
-            );
-        }
-
-        // Google
-        if ( ! empty( $settings['google_api_key'] ) ) {
-            $providers['google'] = array(
-                'name' => 'Google AI',
-                'power_models' => array(
-                    'gemini-2.5-pro'   => 'Gemini 2.5 Pro',
-                    'gemini-2.5-flash' => 'Gemini 2.5 Flash',
-                    'gemini-2.0-pro'   => 'Gemini 2.0 Pro',
-                ),
-                'speed_models' => array(
-                    'gemini-2.0-flash'      => 'Gemini 2.0 Flash',
-                    'gemini-2.0-flash-lite' => 'Gemini 2.0 Flash Lite',
-                ),
+        foreach ( $catalog as $provider_id => $meta ) {
+            if ( empty( $settings[ $meta['key'] ] ) || ! class_exists( $meta['class'] ) ) {
+                continue;
+            }
+            $client = new $meta['class']();
+            $providers[ $provider_id ] = array(
+                'name'         => $client->get_display_name(),
+                'power_models' => $client->get_power_models(),
+                'speed_models' => $client->get_speed_models(),
             );
         }
 
@@ -715,9 +692,26 @@ class ACB_Onboarding_Wizard {
             $client = new ACB_LLM_Client( $test_options );
             $result = $client->test_connection();
             if ( $result['success'] ) {
-                wp_send_json_success( array( 'message' => __( 'Connected!', 'autonomous-content-bot' ) ) );
+                wp_send_json_success( array(
+                    // ACBP-JOURNEY1 issue 1 fix: surface the real,
+                    // provider-named result message (e.g. "Successfully
+                    // connected to Anthropic (Claude) using ... model.")
+                    // instead of a hardcoded generic string, so a
+                    // successful test is as informative as a failed one.
+                    'message' => $result['message'] ?? __( 'Connected!', 'autonomous-content-bot' ),
+                ) );
             } else {
-                wp_send_json_error( array( 'message' => $result['error'] ?? __( 'Connection failed.', 'autonomous-content-bot' ) ) );
+                // ACBP-JOURNEY1 issue 1 fix (the concrete, director-grounded
+                // bug): test_connection() returns its failure text under
+                // the 'message' key (see ACB_Base_LLM_Provider::
+                // test_connection() / ACB_LLM_Client::test_connection()),
+                // never 'error'. Reading $result['error'] here always
+                // missed, silently discarding the real, clear,
+                // provider-named failure reason (e.g. "Anthropic (Claude)
+                // connection failed: Anthropic Error (404): model not
+                // found") in favor of the generic fallback on every single
+                // failure. Read the key the provider layer actually sets.
+                wp_send_json_error( array( 'message' => $result['message'] ?? __( 'Connection failed.', 'autonomous-content-bot' ) ) );
             }
         } catch ( Exception $e ) {
             acb_log( 'error', 'Wizard API test failed: ' . $e->getMessage() );

@@ -142,6 +142,73 @@ function admin_url( $path = '' ) { return home_url( '/wp-admin/' . ltrim( $path,
 function rest_url( $path = '' ) { return home_url( '/wp-json/' . ltrim( $path, '/' ) ); }
 function wp_parse_url( $url, $component = -1 ) { return parse_url( $url, $component ); }
 
+// ---------------------------------------------------------------- HTTP (stubbed provider layer)
+// No real network call is ever made by this harness. Test fixtures seed
+// $GLOBALS['acb_test_http_stub'] with either:
+//  - a callable: function( string $url, array $args, string $method ): array — returns
+//    an array( 'status' => int, 'body' => string ) or a WP_Error-returning shape, or
+//  - an array of canned responses keyed by a URL substring, each shaped
+//    array( 'status' => int, 'body' => string ) (first substring match wins).
+// wp_remote_get()/wp_remote_post() both funnel through this so the exact
+// same product code path used against real WordPress (make_request() /
+// wp_remote_post() in class-base-llm-provider.php, wp_remote_get() in
+// each provider's fetch_available_models()) is exercised here, just
+// against a stub instead of the network — added for ACBP-JOURNEY1
+// issues 1 and 2 (structural, no-real-key connection-test and live
+// model-fetch coverage).
+$GLOBALS['acb_test_http_stub'] = null;
+$GLOBALS['acb_test_http_calls'] = array();
+
+function acb_test_http_dispatch( string $url, array $args, string $method ) {
+    $GLOBALS['acb_test_http_calls'][] = array( 'url' => $url, 'args' => $args, 'method' => $method );
+
+    $stub = $GLOBALS['acb_test_http_stub'] ?? null;
+
+    if ( is_callable( $stub ) ) {
+        $result = call_user_func( $stub, $url, $args, $method );
+    } elseif ( is_array( $stub ) ) {
+        $result = null;
+        foreach ( $stub as $needle => $canned ) {
+            if ( is_int( $needle ) ) {
+                continue;
+            }
+            if ( strpos( $url, $needle ) !== false ) {
+                $result = $canned;
+                break;
+            }
+        }
+        if ( $result === null ) {
+            $result = array( 'status' => 599, 'body' => wp_json_encode( array( 'error' => array( 'message' => 'no stub configured for URL: ' . $url ) ) ) );
+        }
+    } else {
+        return new WP_Error( 'acb_test_http_unstubbed', 'No HTTP stub configured for this test run.' );
+    }
+
+    if ( $result instanceof WP_Error ) {
+        return $result;
+    }
+
+    return array(
+        'response' => array( 'code' => (int) ( $result['status'] ?? 200 ) ),
+        'body'     => (string) ( $result['body'] ?? '' ),
+    );
+}
+
+function wp_remote_post( $url, $args = array() ) {
+    return acb_test_http_dispatch( (string) $url, (array) $args, 'POST' );
+}
+function wp_remote_get( $url, $args = array() ) {
+    return acb_test_http_dispatch( (string) $url, (array) $args, 'GET' );
+}
+function wp_remote_retrieve_response_code( $response ) {
+    if ( is_wp_error( $response ) ) { return 0; }
+    return (int) ( $response['response']['code'] ?? 0 );
+}
+function wp_remote_retrieve_body( $response ) {
+    if ( is_wp_error( $response ) ) { return ''; }
+    return (string) ( $response['body'] ?? '' );
+}
+
 // ---------------------------------------------------------------- misc
 function wp_json_encode( $data, $options = 0, $depth = 512 ) { return json_encode( $data, $options, $depth ); }
 function sanitize_text_field( $str ) { return trim( strip_tags( (string) $str ) ); }
@@ -225,7 +292,21 @@ function wp_die( $message = '', $title = '', $args = array() ) {
 
 function check_ajax_referer( $action = -1, $query_arg = false, $stop = true ) { return true; }
 
-class ACB_Test_WP_Send_Json_Exception extends RuntimeException {
+// Extends Error (not Exception/RuntimeException) deliberately: in real
+// WordPress, wp_send_json_success()/wp_send_json_error() end the request
+// via wp_die(), which application code's own `catch ( Exception $e )`
+// blocks around the same call (a common, valid pattern -- e.g.
+// ajax_test_api()'s try/catch in class-acb-onboarding-wizard.php) never
+// intercepts, because execution has already terminated. Simulating that
+// stop-execution with a plain Exception/RuntimeException subclass would
+// let a surrounding `catch ( Exception $e )` swallow it and re-wrap it
+// as a second, generic wp_send_json_error() call -- a test-harness
+// artifact with no real-WordPress equivalent. Error and Exception are
+// both Throwable but not related to each other, so `catch (Exception $e)`
+// correctly does not catch this, while fixtures that catch it by its
+// own concrete class name (every fixture in this repo does) are
+// unaffected.
+class ACB_Test_WP_Send_Json_Exception extends Error {
     public $data;
     public $success;
     public function __construct( $data, bool $success ) {

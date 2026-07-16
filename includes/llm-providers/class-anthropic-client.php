@@ -53,12 +53,30 @@ class ACB_Anthropic_Client extends ACB_Base_LLM_Provider {
     /**
      * Get power models
      *
+     * ACBP-JOURNEY1 issue 1: the connection-test probe (test_connection()
+     * in the base provider) always calls chat_completion() with
+     * get_default_speed_model(), and the wizard's/settings' "Test"
+     * button surfaces whatever that call returns. A default model ID
+     * naming an Anthropic snapshot that has since been retired 404s the
+     * probe with a confusing generic-looking error. claude-sonnet-4-5-*
+     * / claude-haiku-4-5-* are added as the current generation and made
+     * the new defaults below; the prior generation (Opus 4 / Sonnet 4 /
+     * 3.5 Sonnet / 3 Opus / 3.5 Haiku / 3 Haiku) is kept, unchanged, so
+     * existing installs with an already-selected power/speed model in
+     * `acb_settings` keep working exactly as before (this list only
+     * changes what a *new* selection defaults to). Real-key
+     * confirmation against Anthropic's live catalog is reserved to the
+     * operator (see BUILD_REPORT.md) — no real provider key is available
+     * to this remediation.
+     *
      * @return array
      */
     public function get_power_models() {
         return array(
-            'claude-opus-4-20250514'     => 'Claude Opus 4 (Most Capable)',
-            'claude-sonnet-4-20250514'   => 'Claude Sonnet 4 (Recommended)',
+            'claude-opus-4-1-20250805'   => 'Claude Opus 4.1 (Most Capable)',
+            'claude-sonnet-4-5-20250929' => 'Claude Sonnet 4.5 (Recommended)',
+            'claude-opus-4-20250514'     => 'Claude Opus 4',
+            'claude-sonnet-4-20250514'   => 'Claude Sonnet 4',
             'claude-3-opus-20240229'     => 'Claude 3 Opus',
             'claude-3-5-sonnet-20241022' => 'Claude 3.5 Sonnet',
         );
@@ -71,7 +89,8 @@ class ACB_Anthropic_Client extends ACB_Base_LLM_Provider {
      */
     public function get_speed_models() {
         return array(
-            'claude-3-5-haiku-20241022' => 'Claude 3.5 Haiku (Recommended)',
+            'claude-haiku-4-5-20251001' => 'Claude Haiku 4.5 (Recommended)',
+            'claude-3-5-haiku-20241022' => 'Claude 3.5 Haiku',
             'claude-3-haiku-20240307'   => 'Claude 3 Haiku',
         );
     }
@@ -82,7 +101,7 @@ class ACB_Anthropic_Client extends ACB_Base_LLM_Provider {
      * @return string
      */
     public function get_default_power_model() {
-        return 'claude-sonnet-4-20250514';
+        return 'claude-sonnet-4-5-20250929';
     }
 
     /**
@@ -91,7 +110,7 @@ class ACB_Anthropic_Client extends ACB_Base_LLM_Provider {
      * @return string
      */
     public function get_default_speed_model() {
-        return 'claude-3-5-haiku-20241022';
+        return 'claude-haiku-4-5-20251001';
     }
 
     /**

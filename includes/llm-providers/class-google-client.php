@@ -60,11 +60,20 @@ class ACB_Google_Client extends ACB_Base_LLM_Provider {
     /**
      * Get speed models
      *
+     * ACBP-JOURNEY1 issue 1: the connection-test probe uses
+     * get_default_speed_model(); gemini-2.5-flash is added as the
+     * current generation and made the new default (kept ahead of the
+     * 2.0/1.5 entries, which remain as documented fallback choices for
+     * existing installs). Real-key confirmation against Google's live
+     * catalog is reserved to the operator — see BUILD_REPORT.md.
+     *
      * @return array
      */
     public function get_speed_models() {
         return array(
-            'gemini-2.0-flash'      => 'Gemini 2.0 Flash (Recommended)',
+            'gemini-2.5-flash'      => 'Gemini 2.5 Flash (Recommended)',
+            'gemini-2.5-flash-lite' => 'Gemini 2.5 Flash Lite',
+            'gemini-2.0-flash'      => 'Gemini 2.0 Flash',
             'gemini-2.0-flash-lite' => 'Gemini 2.0 Flash Lite',
             'gemini-1.5-flash'      => 'Gemini 1.5 Flash',
         );
@@ -85,7 +94,7 @@ class ACB_Google_Client extends ACB_Base_LLM_Provider {
      * @return string
      */
     public function get_default_speed_model() {
-        return 'gemini-2.0-flash';
+        return 'gemini-2.5-flash';
     }
 
     /**
