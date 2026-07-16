@@ -304,4 +304,61 @@ class ACB_Google_Client extends ACB_Base_LLM_Provider {
 
         return parent::extract_error_message( $data, $status_code );
     }
+
+    /**
+     * Live-fetch models from Google's real /v1beta/models endpoint
+     * (ACBP-JOURNEY1 issue 2). Response shape:
+     * { "models": [ { "name": "models/gemini-2.5-pro", "displayName": "Gemini 2.5 Pro", "supportedGenerationMethods": [...] }, ... ] }
+     * Only models that support 'generateContent' (the method this
+     * provider actually uses -- see chat_completion() above) are
+     * included, and the leading "models/" prefix is stripped so the IDs
+     * are directly usable as the %s in $this->api_url_template.
+     *
+     * @return array array( 'success' => bool, 'models' => array<string,string>, 'error' => string|null )
+     */
+    public function fetch_available_models() {
+        if ( ! $this->is_configured() ) {
+            return array(
+                'success' => false,
+                'models'  => array(),
+                'error'   => sprintf( '%s API key not configured.', $this->get_display_name() ),
+            );
+        }
+
+        $url = 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' . rawurlencode( $this->api_key );
+
+        try {
+            $response = $this->make_get_request( $url, array() );
+        } catch ( Exception $e ) {
+            return array(
+                'success' => false,
+                'models'  => array(),
+                'error'   => sprintf( '%s model listing failed: %s', $this->get_display_name(), $e->getMessage() ),
+            );
+        }
+
+        $models = array();
+        foreach ( (array) ( $response['models'] ?? array() ) as $entry ) {
+            $name = $entry['name'] ?? '';
+            if ( $name === '' ) {
+                continue;
+            }
+            $methods = (array) ( $entry['supportedGenerationMethods'] ?? array() );
+            if ( ! empty( $methods ) && ! in_array( 'generateContent', $methods, true ) ) {
+                continue;
+            }
+            $id = ( strpos( $name, 'models/' ) === 0 ) ? substr( $name, strlen( 'models/' ) ) : $name;
+            $models[ $id ] = $entry['displayName'] ?? $id;
+        }
+
+        if ( empty( $models ) ) {
+            return array(
+                'success' => false,
+                'models'  => array(),
+                'error'   => sprintf( '%s returned an empty model list.', $this->get_display_name() ),
+            );
+        }
+
+        return array( 'success' => true, 'models' => $models, 'error' => null );
+    }
 }

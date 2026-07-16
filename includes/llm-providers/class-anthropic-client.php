@@ -187,4 +187,55 @@ class ACB_Anthropic_Client extends ACB_Base_LLM_Provider {
 
         return parent::extract_error_message( $data, $status_code );
     }
+
+    /**
+     * Live-fetch models from Anthropic's real /v1/models endpoint
+     * (ACBP-JOURNEY1 issue 2). Response shape:
+     * { "data": [ { "id": "claude-...", "display_name": "Claude ...", "type": "model" }, ... ], "has_more": bool }
+     *
+     * @return array array( 'success' => bool, 'models' => array<string,string>, 'error' => string|null )
+     */
+    public function fetch_available_models() {
+        if ( ! $this->is_configured() ) {
+            return array(
+                'success' => false,
+                'models'  => array(),
+                'error'   => sprintf( '%s API key not configured.', $this->get_display_name() ),
+            );
+        }
+
+        $headers = array(
+            'x-api-key'         => $this->api_key,
+            'anthropic-version' => $this->api_version,
+        );
+
+        try {
+            $response = $this->make_get_request( 'https://api.anthropic.com/v1/models?limit=100', $headers );
+        } catch ( Exception $e ) {
+            return array(
+                'success' => false,
+                'models'  => array(),
+                'error'   => sprintf( '%s model listing failed: %s', $this->get_display_name(), $e->getMessage() ),
+            );
+        }
+
+        $models = array();
+        foreach ( (array) ( $response['data'] ?? array() ) as $entry ) {
+            $id = $entry['id'] ?? '';
+            if ( $id === '' ) {
+                continue;
+            }
+            $models[ $id ] = $entry['display_name'] ?? $id;
+        }
+
+        if ( empty( $models ) ) {
+            return array(
+                'success' => false,
+                'models'  => array(),
+                'error'   => sprintf( '%s returned an empty model list.', $this->get_display_name() ),
+            );
+        }
+
+        return array( 'success' => true, 'models' => $models, 'error' => null );
+    }
 }

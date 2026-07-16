@@ -131,6 +131,42 @@ abstract class ACB_Base_LLM_Provider implements ACB_LLM_Provider {
     }
 
     /**
+     * Make HTTP GET request (ACBP-JOURNEY1 issue 2: used by
+     * fetch_available_models() to call the provider's real /models
+     * listing endpoint).
+     *
+     * @param string $url     API endpoint URL
+     * @param array  $headers HTTP headers
+     * @return array Decoded response body
+     * @throws ACB_Retryable_Exception On retryable errors
+     * @throws Exception On non-retryable errors
+     */
+    protected function make_get_request( string $url, array $headers ) {
+        $response = wp_remote_get( $url, array(
+            'headers' => $headers,
+            'timeout' => $this->timeout,
+        ) );
+
+        return $this->handle_response( $response );
+    }
+
+    /**
+     * Live-fetch the models actually available to the configured API
+     * key from the provider's real /models endpoint (ACBP-JOURNEY1
+     * issue 2). Default: not supported by this provider; overridden by
+     * each concrete provider that has a real listing endpoint.
+     *
+     * @return array array( 'success' => bool, 'models' => array<string,string> id => display_name, 'error' => string|null )
+     */
+    public function fetch_available_models() {
+        return array(
+            'success' => false,
+            'models'  => array(),
+            'error'   => sprintf( '%s does not support live model listing.', $this->get_display_name() ),
+        );
+    }
+
+    /**
      * Handle HTTP response
      *
      * @param array|WP_Error $response HTTP response

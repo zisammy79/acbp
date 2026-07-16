@@ -53,6 +53,17 @@
 # suppresses foreign admin_notices/all_admin_notices callbacks on ACBP's
 # own screens while keeping ACBP's own (ACB_-class) notices intact, and
 # never touches non-ACBP screens.
+# fixture-journey1-connection-test (ACBP-JOURNEY1 issue 1): the wizard's
+# ajax_test_api() surfaces the real provider-named failure message (not
+# a generic fallback) on a stubbed 401/404 HTTP response, decrypt-before-
+# use holds for a stored SEC1-3-encrypted key at the connection-test
+# path, and a stubbed 200 succeeds.
+# fixture-journey1-live-models (ACBP-JOURNEY1 issue 2): each provider's
+# fetch_available_models() parses the real /models response shape
+# (Anthropic/Google/OpenAI) against a stubbed HTTP layer; a successful
+# ajax_test_api() caches the live list and get_configured_providers_with_models()
+# serves it (models_source=live); an untested key falls back to the
+# documented static catalog (models_source=static), never empty.
 # (Further fixture-journey1-* entries are appended, one per remediated
 # issue, alongside that issue's own commit — see BUILD_REPORT.md for the
 # per-issue index.)
@@ -63,7 +74,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v php >/dev/null 2>&1 || { echo "ERROR: php-cli is required" >&2; exit 1; }
 
 FAIL=0
-for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion fixture-sec3-analytics fixture-ux2-onboarding-notice fixture-d-parent fixture-d-connector fixture-e-parent fixture-e-connector fixture-f-parent fixture-f-connector fixture-g-parent fixture-journey1-notice-scope fixture-journey1-connection-test; do
+for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion fixture-sec3-analytics fixture-ux2-onboarding-notice fixture-d-parent fixture-d-connector fixture-e-parent fixture-e-connector fixture-f-parent fixture-f-connector fixture-g-parent fixture-journey1-notice-scope fixture-journey1-connection-test fixture-journey1-live-models; do
   echo "==== $fixture ===="
   php -d display_errors=1 -d error_log=/dev/null \
     "$TESTS_DIR/$fixture.php"

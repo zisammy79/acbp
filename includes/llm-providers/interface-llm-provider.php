@@ -106,4 +106,15 @@ interface ACB_LLM_Provider {
      * @return array Result with 'success' and 'message' keys
      */
     public function test_connection();
+
+    /**
+     * Live-fetch the models actually available to the configured API
+     * key from the provider's real /models endpoint (ACBP-JOURNEY1
+     * issue 2: replaces the static catalog with what the account can
+     * really use, when the provider supports listing and the fetch
+     * succeeds).
+     *
+     * @return array array( 'success' => bool, 'models' => array<string,string>, 'error' => string|null )
+     */
+    public function fetch_available_models();
 }

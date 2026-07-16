@@ -163,4 +163,70 @@ class ACB_OpenAI_Client extends ACB_Base_LLM_Provider {
             'finish_reason' => $response['choices'][0]['finish_reason'] ?? 'unknown',
         );
     }
+
+    /**
+     * Live-fetch models from OpenAI's real /v1/models endpoint
+     * (ACBP-JOURNEY1 issue 2). Response shape:
+     * { "object": "list", "data": [ { "id": "gpt-4o", "object": "model", ... }, ... ] }
+     * OpenAI's /v1/models lists every model on the account, including
+     * non-chat models (embeddings, tts, whisper, dall-e, moderation,
+     * realtime/audio, ...) that this provider's chat_completion() could
+     * never use; only chat-capable-looking IDs are kept.
+     *
+     * @return array array( 'success' => bool, 'models' => array<string,string>, 'error' => string|null )
+     */
+    public function fetch_available_models() {
+        if ( ! $this->is_configured() ) {
+            return array(
+                'success' => false,
+                'models'  => array(),
+                'error'   => sprintf( '%s API key not configured.', $this->get_display_name() ),
+            );
+        }
+
+        $headers = array(
+            'Authorization' => 'Bearer ' . $this->api_key,
+        );
+
+        try {
+            $response = $this->make_get_request( 'https://api.openai.com/v1/models', $headers );
+        } catch ( Exception $e ) {
+            return array(
+                'success' => false,
+                'models'  => array(),
+                'error'   => sprintf( '%s model listing failed: %s', $this->get_display_name(), $e->getMessage() ),
+            );
+        }
+
+        $exclude_substrings = array( 'audio', 'realtime', 'transcribe', 'tts', 'embedding', 'moderation', 'dall-e', 'whisper', 'image', 'search' );
+        $models = array();
+        foreach ( (array) ( $response['data'] ?? array() ) as $entry ) {
+            $id = $entry['id'] ?? '';
+            if ( $id === '' || ! preg_match( '/^(gpt-|o[0-9])/i', $id ) ) {
+                continue;
+            }
+            $id_lower = strtolower( $id );
+            $excluded = false;
+            foreach ( $exclude_substrings as $needle ) {
+                if ( strpos( $id_lower, $needle ) !== false ) {
+                    $excluded = true;
+                    break;
+                }
+            }
+            if ( $excluded ) {
+                continue;
+            }
+            $models[ $id ] = $id;
+        }
+
+        if ( empty( $models ) ) {
+            return array(
+                'success' => false,
+                'models'  => array(),
+                'error'   => sprintf( '%s returned an empty model list.', $this->get_display_name() ),
+            );
+        }
+
+        return array( 'success' => true, 'models' => $models, 'error' => null );
+    }
 }

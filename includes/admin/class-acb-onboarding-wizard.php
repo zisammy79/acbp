@@ -466,6 +466,32 @@ class ACB_Onboarding_Wizard {
         <h2 style="margin-top: 0;"><?php esc_html_e( 'Select Your Models', 'autonomous-content-bot' ); ?></h2>
         <p><?php esc_html_e( 'Choose which AI models to use for content generation.', 'autonomous-content-bot' ); ?></p>
 
+        <?php
+        // ACBP-JOURNEY1 issue 2 (AC-2): make the model source (live
+        // account fetch vs. the documented static fallback) explicit,
+        // per configured provider.
+        foreach ( $configured_providers as $provider_data_for_note ) {
+            if ( ( $provider_data_for_note['models_source'] ?? 'static' ) === 'live' ) {
+                ?>
+                <p class="description" style="color:#00a32a;"><span class="dashicons dashicons-cloud" style="font-size:16px;vertical-align:text-bottom;"></span> <?php esc_html_e( 'Showing the models actually available to your connected account(s), fetched live from the provider.', 'autonomous-content-bot' ); ?></p>
+                <?php
+                break;
+            }
+        }
+        $any_static = false;
+        foreach ( $configured_providers as $provider_data_for_note ) {
+            if ( ( $provider_data_for_note['models_source'] ?? 'static' ) === 'static' ) {
+                $any_static = true;
+                break;
+            }
+        }
+        if ( $any_static ) :
+            ?>
+            <p class="description"><?php esc_html_e( 'Using the standard model list (press "Test" on the API Keys step to fetch the exact models available to your account).', 'autonomous-content-bot' ); ?></p>
+            <?php
+        endif;
+        ?>
+
         <?php if ( empty( $configured_providers ) ) : ?>
             <div style="background: #fff3cd; padding: 15px; border-radius: 4px; border-left: 4px solid #ffc107;">
                 <p style="margin: 0;"><strong><?php esc_html_e( 'No valid API keys configured.', 'autonomous-content-bot' ); ?></strong></p>
@@ -568,6 +594,16 @@ class ACB_Onboarding_Wizard {
      * confusing 404 from the connection-test probe. There is now a
      * single source of truth: the provider classes themselves.
      *
+     * ACBP-JOURNEY1 issue 2: when a live model list was cached for this
+     * exact provider + key by a prior successful ajax_test_api() call
+     * (see cache_live_models() below), it is used here in place of the
+     * static catalog (split into power/speed buckets by a naming
+     * heuristic); otherwise this falls back to the documented static
+     * catalog (each provider class's own get_power_models()/
+     * get_speed_models()), so the Models step is never empty just
+     * because a live fetch hasn't happened yet (e.g. the key was saved
+     * without ever pressing "Test").
+     *
      * @param array $settings Current settings
      * @return array Providers with models
      */
@@ -584,14 +620,121 @@ class ACB_Onboarding_Wizard {
                 continue;
             }
             $client = new $meta['class']();
+
+            $plaintext_key = ACB_Crypto_Helper::decrypt_or_plaintext( $settings[ $meta['key'] ] );
+            $live_models = $plaintext_key !== ''
+                ? get_transient( self::live_models_transient_key( $provider_id, $plaintext_key ) )
+                : false;
+
+            if ( is_array( $live_models ) && ! empty( $live_models ) ) {
+                $split = self::split_models_by_speed( $live_models );
+                $providers[ $provider_id ] = array(
+                    'name'          => $client->get_display_name(),
+                    'power_models'  => $split['power'],
+                    'speed_models'  => $split['speed'],
+                    'models_source' => 'live',
+                );
+                continue;
+            }
+
             $providers[ $provider_id ] = array(
-                'name'         => $client->get_display_name(),
-                'power_models' => $client->get_power_models(),
-                'speed_models' => $client->get_speed_models(),
+                'name'          => $client->get_display_name(),
+                'power_models'  => $client->get_power_models(),
+                'speed_models'  => $client->get_speed_models(),
+                'models_source' => 'static',
             );
         }
 
         return $providers;
+    }
+
+    /**
+     * Transient name for the cached live model list of one provider +
+     * one exact key, so switching to a different key never reuses a
+     * stale list from a previously-tested key.
+     *
+     * @param string $provider_id   'openai' | 'anthropic' | 'google'
+     * @param string $plaintext_key The decrypted API key
+     * @return string
+     */
+    private static function live_models_transient_key( string $provider_id, string $plaintext_key ): string {
+        return 'acb_live_models_' . $provider_id . '_' . substr( hash( 'sha256', $plaintext_key ), 0, 16 );
+    }
+
+    /**
+     * Best-effort live-fetch + cache of $provider's available models
+     * right after a successful ajax_test_api() connection test.
+     * Failure is silent by design: get_configured_providers_with_models()
+     * falls back to the documented static catalog when no cached live
+     * list is found (AC-2).
+     *
+     * @param ACB_LLM_Client $client        Already-constructed client for the tested provider only
+     * @param string         $provider_id   'openai' | 'anthropic' | 'google'
+     * @param string         $plaintext_key The exact key that was just tested
+     */
+    private static function cache_live_models( ACB_LLM_Client $client, string $provider_id, string $plaintext_key ) {
+        if ( $plaintext_key === '' ) {
+            return;
+        }
+        $result = $client->fetch_live_models( $provider_id );
+        if ( empty( $result['success'] ) || empty( $result['models'] ) ) {
+            return;
+        }
+        set_transient(
+            self::live_models_transient_key( $provider_id, $plaintext_key ),
+            $result['models'],
+            HOUR_IN_SECONDS
+        );
+    }
+
+    /**
+     * Split a flat live-fetched model list (id => display_name) into
+     * 'power' and 'speed' buckets by a naming heuristic (models whose id
+     * or display name names a smaller/faster tier -- mini/flash/haiku/
+     * nano/lite/turbo -- are "speed"; everything else is "power"). Every
+     * provider names its faster/cheaper tier this way as of this
+     * remediation's model catalogs, so this heuristic classifies
+     * correctly for the catalogs already shipped here; it degrades
+     * gracefully (an unrecognized new model name lands in "power",
+     * still selectable) rather than dropping any live-fetched model.
+     *
+     * @param array<string,string> $models id => display_name
+     * @return array{power: array<string,string>, speed: array<string,string>}
+     */
+    private static function split_models_by_speed( array $models ): array {
+        $speed_markers = array( 'mini', 'flash', 'haiku', 'nano', 'lite', 'turbo' );
+        $power = array();
+        $speed = array();
+
+        foreach ( $models as $id => $display_name ) {
+            $haystack = strtolower( $id . ' ' . $display_name );
+            $is_speed = false;
+            foreach ( $speed_markers as $marker ) {
+                if ( strpos( $haystack, $marker ) !== false ) {
+                    $is_speed = true;
+                    break;
+                }
+            }
+            if ( $is_speed ) {
+                $speed[ $id ] = $display_name;
+            } else {
+                $power[ $id ] = $display_name;
+            }
+        }
+
+        // Never return an empty bucket when there is at least one model:
+        // a provider whose entire live list happens to be all one tier
+        // (e.g. only "-mini" models available to this key) should still
+        // populate both the Power and Speed selects rather than leaving
+        // one empty.
+        if ( empty( $power ) && ! empty( $speed ) ) {
+            $power = $speed;
+        }
+        if ( empty( $speed ) && ! empty( $power ) ) {
+            $speed = $power;
+        }
+
+        return array( 'power' => $power, 'speed' => $speed );
     }
 
     private function render_step_publishing_social( $settings ) {
@@ -692,6 +835,16 @@ class ACB_Onboarding_Wizard {
             $client = new ACB_LLM_Client( $test_options );
             $result = $client->test_connection();
             if ( $result['success'] ) {
+                // ACBP-JOURNEY1 issue 2: after a verified connection,
+                // best-effort live-fetch the provider's actually-
+                // available models and cache them (keyed to this
+                // provider + this exact key, so a different key never
+                // reuses a stale cached list) for the Models step to
+                // prefer over the static catalog. A failed/unsupported
+                // fetch is silent here -- the documented static fallback
+                // in get_configured_providers_with_models() covers it.
+                self::cache_live_models( $client, $provider, $api_key );
+
                 wp_send_json_success( array(
                     // ACBP-JOURNEY1 issue 1 fix: surface the real,
                     // provider-named result message (e.g. "Successfully

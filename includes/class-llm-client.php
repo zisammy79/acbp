@@ -374,6 +374,28 @@ class ACB_LLM_Client {
     }
 
     /**
+     * Live-fetch the models actually available for $provider_id
+     * (ACBP-JOURNEY1 issue 2). Convenience wrapper around
+     * ACB_LLM_Provider::fetch_available_models() that also handles an
+     * unknown/unregistered provider id gracefully.
+     *
+     * @param string $provider_id Provider identifier ('openai' | 'anthropic' | 'google')
+     * @return array array( 'success' => bool, 'models' => array<string,string>, 'error' => string|null )
+     */
+    public function fetch_live_models( string $provider_id ) {
+        $provider = $this->get_provider( $provider_id );
+        if ( ! $provider ) {
+            return array(
+                'success' => false,
+                'models'  => array(),
+                'error'   => 'Unknown provider: ' . $provider_id,
+            );
+        }
+
+        return $provider->fetch_available_models();
+    }
+
+    /**
      * Generate image using configured image provider
      *
      * @param string $prompt Image generation prompt
