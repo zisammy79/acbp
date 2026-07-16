@@ -135,9 +135,29 @@ class ACB_Crypto_Helper {
     /**
      * Encrypt with the version-tagged envelope. See class docblock.
      *
+     * Idempotency guard (ACBP-JOURNEY2): if the input already carries the
+     * VERSION_PREFIX, it is already this helper's ciphertext envelope —
+     * return it unchanged instead of encrypting it again. Without this
+     * guard, a value that is encrypted more than once (e.g. the
+     * onboarding wizard's step-3 AJAX handler encrypting explicitly, then
+     * WordPress core's update_option() re-invoking sanitize_settings()
+     * via the sanitize_option_{$option} filter registered by
+     * register_setting(), which encrypts a second time) becomes wrapped
+     * in two ciphertext layers. decrypt_or_plaintext() only ever strips
+     * one layer, so the "plaintext" it returns would still start with
+     * `enc:v1:` and the real secret becomes unrecoverable. This makes
+     * re-encryption of already-tagged input a no-op from every call site,
+     * so double-encryption cannot occur regardless of how many times a
+     * value passes through this method. Does not change the decrypt
+     * path, the envelope format, or key derivation.
+     *
      * @return string|WP_Error
      */
     public static function encrypt_versioned( string $plaintext ) {
+        if ( strpos( $plaintext, self::VERSION_PREFIX ) === 0 ) {
+            return $plaintext;
+        }
+
         $encrypted = self::encrypt( $plaintext );
         if ( is_wp_error( $encrypted ) ) {
             return $encrypted;
@@ -182,6 +202,14 @@ class ACB_Crypto_Helper {
      * with the versioned envelope, returns '' unchanged, and fails open
      * to the original plaintext (rather than silently discarding the
      * operator's key) if encryption is unavailable on this server.
+     *
+     * Idempotent (ACBP-JOURNEY2): delegates to encrypt_versioned(), which
+     * returns already-tagged input unchanged rather than re-encrypting
+     * it, so calling this method more than once on the same value (e.g.
+     * once from the onboarding wizard's explicit encrypt-before-store and
+     * again from sanitize_settings() via update_option()'s
+     * sanitize_option_{$option} filter) is safe and never accumulates
+     * ciphertext layers.
      */
     public static function encrypt_or_empty( string $plaintext ): string {
         if ( $plaintext === '' ) {

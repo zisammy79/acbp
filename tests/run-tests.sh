@@ -88,6 +88,16 @@
 # (Further fixture-journey1-* entries are appended, one per remediated
 # issue, alongside that issue's own commit — see BUILD_REPORT.md for the
 # per-issue index.)
+# fixture-journey2-idempotent-crypto (ACBP-JOURNEY2): ACB_Crypto_Helper's
+# encrypt_versioned()/encrypt_or_empty() idempotency guard — fixes
+# JOURNEY1's headline finding (wizard API-key double-encryption).
+# encrypt(encrypt(x)) === encrypt(x); a plaintext still gets exactly one
+# enc:v1: layer; empty stays empty; fail-open-to-plaintext on
+# crypto-unavailable unchanged (real child-process openssl_encrypt
+# disable); and the exact release-blocker scenario through the real
+# ACB_Onboarding_Wizard::ajax_save_step() + Autonomous_Content_Bot::
+# sanitize_settings() code paths — single decrypt_or_plaintext()
+# recovers the original key across repeated re-saves, no accumulation.
 # Exit 0 when every fixture passes, 1 otherwise.
 set -u
 
@@ -95,7 +105,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v php >/dev/null 2>&1 || { echo "ERROR: php-cli is required" >&2; exit 1; }
 
 FAIL=0
-for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion fixture-sec3-analytics fixture-ux2-onboarding-notice fixture-d-parent fixture-d-connector fixture-e-parent fixture-e-connector fixture-f-parent fixture-f-connector fixture-g-parent fixture-journey1-notice-scope fixture-journey1-connection-test fixture-journey1-live-models fixture-journey1-promotion-clarity fixture-journey1-discovery-cta fixture-journey1-scan-suggestions; do
+for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion fixture-sec3-analytics fixture-ux2-onboarding-notice fixture-d-parent fixture-d-connector fixture-e-parent fixture-e-connector fixture-f-parent fixture-f-connector fixture-g-parent fixture-journey1-notice-scope fixture-journey1-connection-test fixture-journey1-live-models fixture-journey1-promotion-clarity fixture-journey1-discovery-cta fixture-journey1-scan-suggestions fixture-journey2-idempotent-crypto; do
   echo "==== $fixture ===="
   php -d display_errors=1 -d error_log=/dev/null \
     "$TESTS_DIR/$fixture.php"
