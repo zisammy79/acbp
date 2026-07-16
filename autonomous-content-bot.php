@@ -183,6 +183,10 @@ final class Autonomous_Content_Bot {
         // Load Content Cockpit
         require_once ACB_PLUGIN_DIR . 'includes/admin/class-acb-content-cockpit.php';
 
+        // Load Admin Notice Scope (ACBP-JOURNEY1 issue 5: suppress
+        // foreign admin_notices on ACBP's own full-screen pages).
+        require_once ACB_PLUGIN_DIR . 'includes/admin/class-acb-notice-scope.php';
+
         // Load AEO Module
         error_log('ACB: Loading includes/aeo/class-aeo-module.php');
         require_once ACB_PLUGIN_DIR . 'includes/aeo/class-aeo-module.php';
@@ -323,6 +327,9 @@ final class Autonomous_Content_Bot {
 
         // Initialize Content Cockpit
         add_action( 'init', array( 'ACB_Content_Cockpit', 'instance' ) );
+
+        // Initialize Admin Notice Scope (ACBP-JOURNEY1 issue 5)
+        add_action( 'init', array( 'ACB_Notice_Scope', 'instance' ) );
 
         // Customers DB upgrade hook. Hooked to 'init', not 'plugins_loaded'
         // (ACBP-RC2 fix): this registration call itself only runs from

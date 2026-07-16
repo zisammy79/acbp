@@ -273,6 +273,19 @@ function sanitize_title( $title ) {
 }
 function wp_unslash( $value ) { return $value; }
 
+// ---------------------------------------------------------------- WP_Hook
+// Minimal shape-compatible stand-in for WordPress core's real WP_Hook
+// class (public $callbacks keyed by priority => id => array('function'=>
+// callable, 'accepted_args'=>int)). Added for ACBP-JOURNEY1 issue 5
+// (ACB_Notice_Scope) fixture coverage of the real
+// strip_foreign_callbacks() code path, which mutates $GLOBALS['wp_filter']
+// exactly as it would against a real WordPress install.
+if ( ! class_exists( 'WP_Hook' ) ) {
+    class WP_Hook {
+        public $callbacks = array();
+    }
+}
+
 // ---------------------------------------------------------------- WP_Error
 if ( ! class_exists( 'WP_Error' ) ) {
     class WP_Error {

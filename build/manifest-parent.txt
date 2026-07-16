@@ -8,6 +8,7 @@ autonomous-content-bot.php
 includes/admin/class-acb-client-portal.php
 includes/admin/class-acb-content-cockpit.php
 includes/admin/class-acb-customers-page.php
+includes/admin/class-acb-notice-scope.php
 includes/admin/class-acb-onboarding-wizard.php
 includes/admin/class-acb-runs-page.php
 includes/admin/class-content-planner-page.php

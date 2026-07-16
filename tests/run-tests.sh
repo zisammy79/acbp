@@ -49,6 +49,13 @@
 # customer is now detected and seeded without disturbing the first
 # customer's already-settled data, and a third call with nothing new is
 # a true no-op.
+# fixture-journey1-notice-scope (ACBP-JOURNEY1 issue 5): ACB_Notice_Scope
+# suppresses foreign admin_notices/all_admin_notices callbacks on ACBP's
+# own screens while keeping ACBP's own (ACB_-class) notices intact, and
+# never touches non-ACBP screens.
+# (Further fixture-journey1-* entries are appended, one per remediated
+# issue, alongside that issue's own commit — see BUILD_REPORT.md for the
+# per-issue index.)
 # Exit 0 when every fixture passes, 1 otherwise.
 set -u
 
@@ -56,7 +63,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v php >/dev/null 2>&1 || { echo "ERROR: php-cli is required" >&2; exit 1; }
 
 FAIL=0
-for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion fixture-sec3-analytics fixture-ux2-onboarding-notice fixture-d-parent fixture-d-connector fixture-e-parent fixture-e-connector fixture-f-parent fixture-f-connector fixture-g-parent; do
+for fixture in fixture-a-parent fixture-a-connector fixture-b-parent fixture-b-connector fixture-c-parent fixture-c-connector fixture-runs-data fixture-runs-actions fixture-sec1-crypto fixture-sec1-ratelimit fixture-sec2-crypto fixture-sec2-google-ads fixture-sec2-social-promotion fixture-sec3-analytics fixture-ux2-onboarding-notice fixture-d-parent fixture-d-connector fixture-e-parent fixture-e-connector fixture-f-parent fixture-f-connector fixture-g-parent fixture-journey1-notice-scope; do
   echo "==== $fixture ===="
   php -d display_errors=1 -d error_log=/dev/null \
     "$TESTS_DIR/$fixture.php"
