@@ -372,8 +372,8 @@ final class Autonomous_Content_Bot {
 
             // Model Configuration
             'llm_provider'       => 'openai',
-            'power_model'        => 'gpt-4',
-            'speed_model'        => 'gpt-3.5-turbo',
+            'power_model'        => 'gpt-4.1',
+            'speed_model'        => 'gpt-4.1-mini',
             'image_provider'     => 'openai',
             'image_model'        => 'dall-e-3',
 
@@ -1437,8 +1437,8 @@ final class Autonomous_Content_Bot {
             : 'openai';
 
         // Model selections
-        $sanitized['power_model'] = sanitize_text_field( $input['power_model'] ?? 'gpt-4' );
-        $sanitized['speed_model'] = sanitize_text_field( $input['speed_model'] ?? 'gpt-3.5-turbo' );
+        $sanitized['power_model'] = sanitize_text_field( $input['power_model'] ?? 'gpt-4.1' );
+        $sanitized['speed_model'] = sanitize_text_field( $input['speed_model'] ?? 'gpt-4.1-mini' );
         $sanitized['image_model'] = sanitize_text_field( $input['image_model'] ?? 'dall-e-3' );
 
         // Cron settings

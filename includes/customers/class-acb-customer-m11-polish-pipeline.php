@@ -269,7 +269,7 @@ class ACB_Customer_M11_Polish_Pipeline {
                 'prior_review'             => array(
                     'score'    => $prior['score'] ?? null,
                     'provider' => $prior['llm_review']['provider'] ?? 'openai',
-                    'model'    => $prior['llm_review']['model'] ?? 'gpt-4o',
+                    'model'    => $prior['llm_review']['model'] ?? 'gpt-4.1',
                 ),
                 'deterministic'            => $deterministic,
                 'reviewed_at'              => gmdate( 'c' ),

@@ -929,8 +929,8 @@ class ACB_Onboarding_Wizard {
                 break;
             case 6:
                 $settings['llm_provider'] = sanitize_text_field( $_POST['llm_provider'] ?? 'openai' );
-                $settings['power_model'] = sanitize_text_field( $_POST['power_model'] ?? 'gpt-4' );
-                $settings['speed_model'] = sanitize_text_field( $_POST['speed_model'] ?? 'gpt-3.5-turbo' );
+                $settings['power_model'] = sanitize_text_field( $_POST['power_model'] ?? 'gpt-4.1' );
+                $settings['speed_model'] = sanitize_text_field( $_POST['speed_model'] ?? 'gpt-4.1-mini' );
                 break;
             case 7:
                 $settings['post_type'] = sanitize_text_field( $_POST['post_type'] ?? 'post' );
